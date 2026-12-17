@@ -58,7 +58,25 @@ function sfx(kind){
  case 'blast':layer(0,.44,.02,.48,2750,235,.8);layer(.01,.35,.02,.24,175,49);break
  case 'rise':layer(0,.79,.54,.41,120,1600,.65);layer(0,.76,.47,.18,41,88);break
  case 'reveal':hit(.78);layer(0,1,.064,.37,840,95,.6);break
- case 'drum':layer(0,.38,.008,.057,92,47);layer(0,.12,.004,.047,920,320,1);break
+ case 'plant':
+ case 'weight':
+ case 'touchdown':{
+ const level=kind==='touchdown'?1:kind==='plant'?.46:.31
+ // Compressed leather, then the sole settling across grit. No pitched oscillator.
+ layer(0,.19,.007,.53*level,182,103,.82)
+ layer(.009,.126,.006,.29*level,470,290,.65)
+ layer(.021,.16,.016,.096*level,2150,710,.63)
+ if(kind==='touchdown')layer(.058,.24,.017,.14,950,240,.65)
+ break
+ }
+ case 'brake':
+ case 'skid':{
+ const slide=kind==='skid'
+ layer(0,slide?.33:.19,.023,slide?.23:.123,1130,250,.55)
+ layer(.027,slide?.24:.15,.025,slide?.08:.036,3150,940,.75)
+ layer(.04,.15,.013,.15,255,148,.71)
+ break
+ }
  case 'start':hit(.36);break
  case 'select':layer(0,.08,.002,.16,1600,420,1)
  }
@@ -113,6 +131,7 @@ function cpu(p,q){
  return k
 }
 function control(p,q,k){
+ const wasAir=p.y>0,was=p.a,age=p.n,oldDir=p.stepDir
  let dir=+!!k.right-!!k.left
  p.n++;p.ttl--;p.window--;p.parry--;p.lock--
  if(p.d&&p.n>=p.d){
@@ -166,7 +185,20 @@ function control(p,q,k){
  }
  if(['dash','evade'].includes(p.a)){p.x+=p.dir*(p.a==='dash'?5:!p.id&&p.ss===2?5:3.5);if(p.n%3===0)burst(p.x,floor,'#ffdab1',3,.55)}
  if(p.a==='wind')burst(p.x+Math.random()*50-25,floor,'#ffdf81',2)
- if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=0;if(p.fall){crack(p);p.fall=false;act(p,'hurt',16)}}}
+ if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=0;if(!p.fall)sfx('touchdown');else{crack(p);p.fall=false;act(p,'hurt',16)}}}
+ if(!wasAir&&!p.y&&!p.v){
+  if(was==='walk'&&p.a==='idle'&&age>=6)sfx('brake')
+  if((was==='dash'||was==='evade')&&was!==p.a)sfx('skid')
+  if(p.a==='walk'){
+   if(was!=='walk'||dir!==oldDir)p.stride=0
+   p.stepDir=dir
+   if((dir>0?p.x<482:p.x>30)&&!(dir===p.f&&dist(p,q)<=37)){
+    p.stride++
+    if(p.stride%24===5)sfx('plant')
+    if(p.stride%24===17)sfx('weight')
+   }
+  }
+ }
 }
 function cinema(p,type){film={p,type,n:0};shots=[];p.m=0;sfx('rise')}
 function spacing(){
@@ -233,7 +265,7 @@ function tick(){
  return
  }
  for(let f of P)f.m=practice?100:Math.min(100,f.m+.38)
- beat++;if(beat%40===1||beat%80===31)sfx('drum')
+ beat++
  shake=Math.max(0,shake-1)
  for(let p of P){let q=P[1-P.indexOf(p)];control(p,q,p===P[0]?k:practice?{}:cpu(p,q));if(film)return}
  spacing()
