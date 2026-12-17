@@ -198,6 +198,7 @@ function sparks(){
  if(!freeze||!fx.length)return
  let o=fx.at(-1),x=o.x,y=o.y-24
  if(o.color!=='#fff4a8'&&o.color!=='#65ffff')return
+ if(freeze<=3&&fx.length<10){glow(x,y,16,'#ffbb42');return}
  let col=o.color==='#65ffff'?ice:'#ff7916'
  glow(x,y,39,col+'ef')
  for(let j=0;j<20;j++){
@@ -208,7 +209,7 @@ function sparks(){
 }
 function render(){
  c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low'
- c.save();if(shake&&mode==='fight')c.translate(Math.round(Math.sin(t*7)*shake*.5),0)
+ c.save();if(shake&&mode==='fight')c.translate(Math.round(Math.sin(t*7)*shake*.34),0)
  stage()
  if(mode==='menu')select()
  else{

@@ -1,12 +1,68 @@
 const forms=[{version:'Cell Games Teen Gohan',start:0,path:['BASE','SUPER SAIYAN','SUPER SAIYAN 2']},{version:'Vegeta Z through Super',start:0,path:['BASE','SUPER SAIYAN','SUPER VEGETA','SUPER SAIYAN 2','SUPER SAIYAN GOD','SUPER SAIYAN BLUE','BLUE EVOLVED','ULTRA EGO']}]
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),names=['TEEN GOHAN','VEGETA'],floor=235
 let pending={},practice=false,mode='menu',pick=0,P=[],shots=[],fx=[],tiles=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
-function sound(a,b,d=.1,type='square',vol=.038){
- if(!audio||mute)return
- let o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime
- o.type=type;o.frequency.value=a;o.frequency.exponentialRampToValueAtTime(b,n+d);g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(audio.destination);o.start();o.stop(n+d)
+// Original Foley layers. Separate noise stream keeps combat randomness independent.
+let master,noise,limiter
+function wake(){
+ if(!audio){
+ audio=new AudioContext({latencyHint:'interactive'})
+ master=audio.createGain();limiter=audio.createWaveShaper()
+ limiter.curve=Float32Array.from({length:4097},(_,i)=>.88*Math.tanh((i/2048-1)*1.45))
+ master.connect(limiter).connect(audio.destination)
+ noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
+ const data=noise.getChannelData(0);let seed=17
+ for(let i=0;i<data.length;i++){seed=Math.imul(1664525,seed)+1013904223|0;data[i]=seed/2147483648}
+ }
+ if(audio.state==='suspended')audio.resume()
 }
-function wake(){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}
+function sfx(kind){
+ if(!audio||mute)return
+ const now=audio.currentTime, jitter=.96+.08*(now*73%1)
+ function layer(delay,duration,attack,volume,from,to,q=0){
+ const at=now+delay,end=at+duration,g=audio.createGain()
+ let source=q?audio.createBufferSource():audio.createOscillator(),node=source
+ if(q){
+ source.buffer=noise;node=audio.createBiquadFilter();node.type='bandpass';node.Q.value=q
+ source.connect(node)
+ }
+ node.frequency.setValueAtTime(from*jitter,at)
+ node.frequency.exponentialRampToValueAtTime(to*jitter,at+duration*.66)
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(volume,at+attack)
+ g.gain.exponentialRampToValueAtTime(.0001,end)
+ node.connect(g).connect(master)
+ if(q)source.start(at,now%.7);else source.start(at)
+ source.stop(end+.005)
+ }
+ function hit(power){
+ layer(0,.095,.001,.58*power,5700,1350,.65)
+ layer(.004,.17,.003,.56*power,1250,310,1)
+ layer(.009,.31,.005,.44*power,151,45)
+ layer(.015,.25,.004,.24*power,325,81)
+ layer(.044,.31,.009,.21*power,580,135,.8)
+ }
+ switch(kind){
+ case 'rush':
+ layer(0,.24,.066,.35,430,1550,.75);layer(.023,.21,.058,.39,950,162,.85);break
+ case 'swish':layer(0,.125,.029,.23,1600,380,.7);break
+ case 'light':layer(0,.085,.001,.38,3400,870,.85);layer(.003,.13,.003,.23,243,98);break
+ case 'heavy':hit(.94);break
+ case 'block':
+ case 'perfect':
+ layer(0,.115,.002,.55,630,265,1.2);layer(.012,.12,.002,.31,980,450,2);layer(.002,.12,.002,.17,174,112)
+ if(kind==='perfect'){layer(0,.19,.002,.62,6800,1900,2);layer(.012,.26,.002,.33,2850,2000,6)}
+ break
+ case 'land':
+ hit(.52)
+ for(let j=0;j<5;j++)layer(.038+j*.022,.09,.002,.15,1500+j*480,920,1)
+ layer(.05,.31,.044,.22,1750,450,.7);break
+ case 'blast':layer(0,.44,.02,.48,2750,235,.8);layer(.01,.35,.02,.24,175,49);break
+ case 'rise':layer(0,.79,.54,.41,120,1600,.65);layer(0,.76,.47,.18,41,88);break
+ case 'reveal':hit(.78);layer(0,1,.064,.37,840,95,.6);break
+ case 'drum':layer(0,.38,.008,.057,92,47);layer(0,.12,.004,.047,920,320,1);break
+ case 'start':hit(.36);break
+ case 'select':layer(0,.08,.002,.16,1600,420,1)
+ }
+}
 const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyJ:'jab',KeyI:'heavy',KeyK:'evade',KeyL:'skill',KeyU:'guard',KeyO:'super',Enter:'go',KeyR:'reset',Escape:'menu',KeyM:'mute',KeyP:'practice'}
 onkeydown=e=>{if(map[e.code]){e.preventDefault();wake();keys[map[e.code]]=true}}
 onkeyup=e=>keys[map[e.code]]=false
@@ -29,13 +85,13 @@ function help(){tips.innerHTML=pick?'<i>L / ○</i> Tap shot · hold for charged
 help()
 function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];help()}
 function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0}}
-function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sound(220,880,.4)}
+function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sfx('start')}
 function act(p,a,d=0){if(a!=='two')p.chain=false;Object.assign(p,{a,d,n:0,used:false,hit:false})}
 function say(p,msg,d=42){p.msg=msg;p.ttl=d}
 function burst(x,y,color,n=12,s=1){while(n--)fx.push({x,y,u:(Math.random()-.5)*8*s,v:-Math.random()*5*s,color,l:12+Math.random()*12})}
 function crack(p){
  let i=Math.floor(p.x/32);tiles[i]=Math.min(2,(tiles[i]||0)+1)
- burst(p.x,floor,'#ffc28c',24,1.5);shake=8;sound(125,21,.34,'sawtooth',.12)
+ burst(p.x,floor,'#ffc28c',24,1);fx.splice(-12);shake=3;sfx('land')
 }
 const moves={jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16]}
 const dist=(p,q)=>Math.abs(q.x-p.x),free=p=>['idle','walk','low','guard'].includes(p.a)
@@ -71,7 +127,7 @@ function control(p,q,k){
  if(p.a==='charge'&&(!k.skill||p.n>=65)){
  let big=p.n>=(p.ss>=5?10:p.ss>=3?17:30)
  shots.push({owner:p,x:p.x+p.f*27,y:floor-p.y-43,f:p.f,big})
- act(p,'cast',big?24:17);sound(big?800:520,72,.3,'sawtooth')
+ act(p,'cast',big?24:17);sfx('blast')
  }
  if(p.a==='counter'&&p.hit){
  if(k.$jab)act(p,'jab',16)
@@ -112,7 +168,7 @@ function control(p,q,k){
  if(p.a==='wind')burst(p.x+Math.random()*50-25,floor,'#ffdf81',2)
  if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=0;if(p.fall){crack(p);p.fall=false;act(p,'hurt',16)}}}
 }
-function cinema(p,type){film={p,type,n:0};shots=[];p.m=0;sound(65,1050,.8,'triangle',.2)}
+function cinema(p,type){film={p,type,n:0};shots=[];p.m=0;sfx('rise')}
 function spacing(){
  for(let p of P)p.x=Math.min(482,Math.max(30,p.x))
  let [l,r]=P.slice().sort((a,b)=>a.x-b.x)
@@ -132,8 +188,8 @@ function strikeDamage(p,q,base){
 function damage(p,q,a,dmg){
  if(q.a==='evade'&&q.n<15||q.a==='feint'&&q.n<6)return
  if(q.a==='guard'){
- if(q.parry>0){q.window=29;q.parry=0;say(q,q.id?'PERFECT':'PERFECT  + ○',29);act(p,'stun',30);q.m=Math.min(100,q.m+25);freeze=7;sound(1400,400,.3);burst(q.x,floor-52,'#65ffff',25)}
- else{q.x+=p.f*5;burst(q.x,floor-46,'#90dbff');sound(180,90);q.m=Math.min(100,q.m+6)}
+ if(q.parry>0){q.window=29;q.parry=0;say(q,q.id?'PERFECT':'PERFECT  + ○',29);act(p,'stun',30);q.m=Math.min(100,q.m+25);freeze=7;sfx('perfect');burst(q.x,floor-52,'#65ffff',25)}
+ else{q.x+=p.f*5;burst(q.x,floor-46,'#90dbff');sfx('block');q.m=Math.min(100,q.m+6)}
  return
  }
  p.hit=true
@@ -145,7 +201,7 @@ function damage(p,q,a,dmg){
  if(hard){q.y=Math.max(1,q.y);q.v=a==='launch'?9:a==='slam'?-9:4;q.fall=true}
  if(a==='slam')q.y=43
  if(a==='counter')say(p,'□  /  △  /  ×',30)
- freeze=hard?6:3;shake=hard?6:2;burst(q.x,floor-q.y-43,'#fff4a8',hard?28:12);sound(hard?200:320,32,.19,'sawtooth',.1)
+ freeze=hard?6:3;shake=hard?3:0;burst(q.x,floor-q.y-43,'#fff4a8',hard?28:12);fx.splice(hard?-10:-7);sfx(hard?'heavy':'light')
 }
 function tick(){
  t++;let k=input()
@@ -153,7 +209,7 @@ function tick(){
  if(k.$practice||mode==='menu'&&k.$heavy){practice=mode==='menu'||!practice;start();return}
  if(k.$menu){practice=false;menu();return}
  if(mode==='menu'){
- if(k.$left||k.$right){pick=1-pick;help();sound(420,270)}
+ if(k.$left||k.$right){pick=1-pick;help();sfx('select')}
  if(k.$go||k.$evade||k.$jab){practice=false;start()}
  return
  }
@@ -166,7 +222,7 @@ function tick(){
  let {p,type}=film,q=P.find(x=>x!==p)
  if(++film.n===35){
  if(type==='gold')p.ss++
- burst(p.x,floor-25,'#ffda45',60,2);sound(970,48,.65,'sawtooth',.12)
+ burst(p.x,floor-25,'#ffda45',60,2);sfx('reveal')
  }
  if(film.n>=88){
  if(type==='reverse'){act(q,'idle');damage(p,q,'reverse',28);freeze=0;p.m=0}
@@ -177,12 +233,13 @@ function tick(){
  return
  }
  for(let f of P)f.m=practice?100:Math.min(100,f.m+.38)
- beat++;if(beat%10===0){let i=beat/10%16;sound([98,98,147,116][i>>2],52,.17,'triangle',.11);if(i%2)sound([392,466,523,587,698,587,523,349][i>>1],330,.13,'square',.014)}
+ beat++;if(beat%40===1||beat%80===31)sfx('drum')
  shake=Math.max(0,shake-1)
  for(let p of P){let q=P[1-P.indexOf(p)];control(p,q,p===P[0]?k:practice?{}:cpu(p,q));if(film)return}
  spacing()
  for(let p of P){
  let q=P[1-P.indexOf(p)],m=moves[p.a]
+ if(m&&p.n===m[0]-(m[0]>=7?5:2))sfx(m[0]>=7?'rush':'swish')
  if(m&&!p.used&&p.n>=m[0]&&p.n<m[0]+4&&dist(p,q)<=m[2]&&Math.abs(p.y-q.y)<(p.a==='launch'?77:48)&&(q.x-p.x)*p.f>0){
  p.used=true;damage(p,q,p.a,m[3])
  }
