@@ -41,3 +41,14 @@ Equal forms deal the same damage. A heavy deals 14 HP at equal strength. Against
 ## Development
 
 The forms array in fight.js stores version-specific paths and zero-based starting slots. Both current starters use zero. Match logic runs at 60 steps per second. art.js draws the stage and poses. Run `node balance.cjs` for deterministic strike comparisons and CPU matches with different input delays. Run node test.cjs with Playwright available and Chrome installed to exercise the browser and simulated standard gamepad.
+
+## Movement checkpoint · Antigravity / Codex handoff
+
+Use the existing private steezocodes/breakfall main branch. Check git status before switching tools. Pull with git pull --ff-only from a clean checkout. Read AGENTS.md and push tested changes before switching back. Leave unrelated local changes alone.
+
+- Walk with arrows, D-pad or left stick. Double tap left or right within 15 simulation ticks to dash. Forward covers more ground. After five ticks you can brake with the opposite direction, guard, jump or attack.
+- Jump with Up. Steer horizontally or release to slow your drift.
+- Land a grounded heavy (I / Triangle) or launcher (Down + heavy). Tap Up when PURSUE appears for one automatic flying kick. The input works during hitstop and for 8 ticks after a heavy or 13 after a launcher. Blocks and airborne hits do not grant pursuit.
+- On defense, hold K / Cross during the approaching kick to evade. Choose a direction or let the game move you away. Practice mode gives you a passive target.
+
+Run node balance.cjs directly. With Playwright and Chrome available run node movement.cjs, node smoke.cjs and node test.cjs sequentially. The last test refreshes screenshots. Set BREAKFALL_URL to the running local game URL for the movement test, otherwise it opens index.html. Next playtest the pursuit cue and dash braking with a physical DualSense. Check for unintended double taps near the stick threshold before changing balance.

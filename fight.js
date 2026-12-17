@@ -102,7 +102,7 @@ function input(){
 function help(){tips.innerHTML=pick?'<i>L / ○</i> Tap shot · hold for charged pressure<br><i>O / R1</i> Full meter · transform before they interrupt<br>Powered · double tap after heavy connects':'<i>L / ○</i> Feint · counter after perfect guard<br>Then <i>□</i> chain · <i>△</i> slam · <i>×</i> escape · idle to guard<br><i>O / R1</i> Transform twice · <i>L1 + R1 / U + O</i> reverse'}
 help()
 function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];help()}
-function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0}}
+function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0,vx:0,chase:0}}
 function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sfx('start')}
 function act(p,a,d=0){if(a!=='two')p.chain=false;Object.assign(p,{a,d,n:0,used:false,hit:false})}
 function say(p,msg,d=42){p.msg=msg;p.ttl=d}
@@ -111,9 +111,11 @@ function crack(p){
  let i=Math.floor(p.x/32);tiles[i]=Math.min(2,(tiles[i]||0)+1)
  burst(p.x,floor,'#ffc28c',24,1);fx.splice(-12);shake=3;sfx('land')
 }
-const moves={jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16]}
+const moves={pursuit:[10,25,60,8],jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16]}
 const dist=(p,q)=>Math.abs(q.x-p.x),free=p=>['idle','walk','low','guard'].includes(p.a)
 function cpu(p,q){
+ if(p.chase>0&&p.chase===8&&Math.random()<.55)return {$up:true}
+ if(q.a==='pursuit'&&q.n===6&&Math.random()<.35)return {evade:true}
  let k={},r=dist(p,q),tow=p.f===1?'right':'left'
  if(--p.ai<=0&&free(p)){
  let z=Math.random();p.ai=12+Math.random()*16
@@ -133,7 +135,18 @@ function cpu(p,q){
 function control(p,q,k){
  const wasAir=p.y>0,was=p.a,age=p.n,oldDir=p.stepDir
  let dir=+!!k.right-!!k.left
+ if(p.chase>0){
+  if(k.$up&&p.hit&&q.fall&&q.y>0){
+   p.v=p.a==='launch'?8.65:3.9;p.vx=0
+   act(p,'pursuit',25);p.chase=0;p.ttl=0
+   say(q,'× / K  EVADE',10)
+  }else p.chase--
+ }
  p.n++;p.ttl--;p.window--;p.parry--;p.lock--
+ if(q.a==='pursuit'&&q.n>=5&&q.n<=10&&p.a==='hurt'&&p.fall&&k.evade){
+  act(p,'evade',16);p.dir=dir||-p.f;p.fall=false;p.ttl=0
+ }
+ if(p.a==='dash'&&p.n>=5&&(k.guard||k.$up||k.$jab||k.$heavy||dir===-p.dir))act(p,'idle')
  if(p.d&&p.n>=p.d){
  if(p.a==='counter'&&p.hit){
  // Only a character with an explicit list of opponent versions can use this animation.
@@ -156,7 +169,7 @@ function control(p,q,k){
  if(['jab','two'].includes(p.a)&&k.$jab&&p.n>=4)p.chain=true
  if(p.chain&&['jab','two'].includes(p.a)&&p.n>=9){act(p,p.a==='jab'?'two':'three',p.a==='jab'?17:24);p.chain=false}
  let dash=false
- if(k.$left||k.$right){dash=dir&&dir===p.last&&beat-p.tap<15;p.last=dir;p.tap=beat}
+ if(k.$left||k.$right){dash=dir&&dir===p.last&&beat-p.tap<15;p.last=dir;p.tap=dash?-99:beat}
  if(p.ss&&p.id&&p.a==='heavy'&&p.hit&&dash){act(p,'dash',11);p.dir=dir}
  if(free(p)){
  p.chain=false
@@ -177,15 +190,20 @@ function control(p,q,k){
  else if(k.$skill)act(p,p.id?'charge':'feint',p.id?0:15)
  else if(dash&&!p.y){act(p,'dash',11);p.dir=dir}
  else{
- if(k.$up&&!p.y)p.v=p.ss===4?10:8.8
+ if(k.$up&&!p.y){p.v=p.ss===4?9.45:8.15;p.vx=dir*2.85;p.tap=-99}
  let a=k.down&&!p.y?'low':dir?'walk':'idle'
  if(a!==p.a&&!(p.a==='guard'&&p.d&&a==='idle'&&!p.v))act(p,a)
- if(a!=='low')p.x+=dir*(p.y?2:p.ss>=4?2.7:p.ss===2?(p.id?1.55:2.55):1.75+p.ss*.2)
+ if(a!=='low'&&!p.y&&!p.v)p.x+=dir*(p.ss>=4?2.85:p.ss===2?(p.id?1.8:2.7):2.1+p.ss*.2)*(dir===p.f?1:.88)
  }
  }
- if(['dash','evade'].includes(p.a)){p.x+=p.dir*(p.a==='dash'?5:!p.id&&p.ss===2?5:3.5);if(p.n%3===0)burst(p.x,floor,'#ffdab1',3,.55)}
+ if(p.a==='pursuit'&&p.n<=9)p.x+=p.f*Math.min(7,Math.max(0,dist(p,q)-45))
+ if((p.y||p.v)&&!p.fall&&free(p)){
+  p.vx=dir?p.vx+Math.max(-.57,Math.min(.57,dir*2.85-p.vx)):p.vx*.84
+  p.x+=p.vx
+ }
+ if(['dash','evade'].includes(p.a)){p.x+=p.dir*(p.a==='dash'?(p.dir===p.f?7:5.6)*(1-p.n*.055):!p.id&&p.ss===2?5:3.5);if(p.n%3===0)burst(p.x,floor,'#ffdab1',3,.55)}
  if(p.a==='wind')burst(p.x+Math.random()*50-25,floor,'#ffdf81',2)
- if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=0;if(!p.fall)sfx('touchdown');else{crack(p);p.fall=false;act(p,'hurt',16)}}}
+ if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=p.vx=0;if(!p.fall)sfx('touchdown');else{crack(p);p.fall=false;act(p,'hurt',16)}}}
  if(!wasAir&&!p.y&&!p.v){
   if(was==='walk'&&p.a==='idle'&&age>=6)sfx('brake')
   if((was==='dash'||was==='evade')&&was!==p.a)sfx('skid')
@@ -228,6 +246,10 @@ function damage(p,q,a,dmg){
  let hard=['heavy','slam','launch','big','reverse','three'].includes(a)
  q.hp=Math.max(practice?1:0,q.hp-strikeDamage(p,q,dmg));q.rag=Math.max(q.rag,+(q.hp<=70)+ +(q.hp<=35))
  for(let f of [p,q])f.m=Math.min(100,f.m+dmg*5+(f===p?8:5))
+ q.chase=q.vx=0
+ if((a==='launch'||a==='heavy')&&!p.y&&!q.y){
+  p.chase=a==='launch'?13:8;say(p,'↑  PURSUE',p.chase)
+ }
  act(q,'hurt',a==='counter'?44:hard?25:14)
  q.x+=p.f*(a==='counter'?5:hard?27:3)
  if(hard){q.y=Math.max(1,q.y);q.v=a==='launch'?9:a==='slam'?-9:4;q.fall=true}
@@ -247,7 +269,7 @@ function tick(){
  }
  if(k.$reset||mode==='end'&&(k.$go||k.$evade)){start();return}
  if(mode==='end'||paused)return
- if(freeze>0){freeze--;for(let a of ['jab','heavy','evade','skill','super'])if(k['$'+a])pending[a]=true;return}
+ if(freeze>0){freeze--;for(let a of ['jab','heavy','evade','skill','super','up'])if(k['$'+a])pending[a]=true;return}
  for(let a in pending)k['$'+a]=true;pending={}
  fx=fx.filter(f=>{f.x+=f.u;f.y+=f.v;f.v+=.32;return --f.l>0})
  if(film){
@@ -259,7 +281,7 @@ function tick(){
  if(film.n>=88){
  if(type==='reverse'){act(q,'idle');damage(p,q,'reverse',28);freeze=0;p.m=0}
  let left=p.x<q.x
- for(let f of P){act(f,'idle');f.x=(f===p)===left?165:347;f.y=f.v=f.window=f.parry=0;f.fall=false;f.ai=28;f.tap=-99;f.hold=f.block=f.ttl=0}
+ for(let f of P){act(f,'idle');f.x=(f===p)===left?165:347;f.y=f.v=f.vx=f.chase=f.window=f.parry=0;f.fall=false;f.ai=28;f.tap=-99;f.hold=f.block=f.ttl=0}
  spacing();film=null;if(!q.hp)mode='end'
  }
  return

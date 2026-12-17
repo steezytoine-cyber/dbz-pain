@@ -69,13 +69,13 @@ function pose(p){
  let {a,n,y}=p,m=moves[a]
  if(m){
  let d=n-m[0]
- if(d<0)return a==='slam'?12:a==='launch'?3:a==='three'?10:4
- if(d<7)return {jab:5,two:6,three:7,heavy:6,launch:12,counter:6,slam:15}[a]
+ if(d<0)return a==='pursuit'?11:a==='slam'?12:a==='launch'?3:a==='three'?10:4
+ if(d<7)return {pursuit:7,jab:5,two:6,three:7,heavy:6,launch:12,counter:6,slam:15}[a]
  if(d<12)return a==='slam'?15:5
  return a==='counter'?1:0
  }
  if(y&&free(p))return 10
- return ({walk:[2,1,0,1][Math.floor(n/6)%4],low:3,guard:8,hurt:n<12?9:3,stun:9,wind:n<12?3:14,cast:13,charge:4,evade:n<5?3:n<14?11:1,dash:11,feint:n<7?4:3,wrist:8})[a]??(n%104>79?0:1)
+ return ({walk:[2,1,0,1][Math.floor(n/6)%4],low:3,guard:8,hurt:n<12?9:3,stun:9,wind:n<12?3:14,cast:13,charge:4,evade:n<5?3:n<14?11:1,dash:p.dir===p.f?11:8,feint:n<7?4:3,wrist:8})[a]??(n%104>79?0:1)
 }
 function aura(p,col,amp){
  c.save();c.globalCompositeOperation='lighter'
