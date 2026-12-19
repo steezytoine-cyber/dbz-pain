@@ -1,6 +1,6 @@
-# Breakfall
+# DBZ Pain
 
-Double-click **Play Breakfall.command** on the Mac or open index.html in Chrome. Keep index.html, art.js, fight.js and the assets folder together. No network or installation is needed to play. If Chrome has an older copy open, reload it.
+Double-click **Play DBZ Pain.command** on the Mac or open index.html in Chrome. Keep index.html, art.js, fight.js and the assets folder together. No network or installation is needed to play. If Chrome has an older copy open, reload it.
 
 Connect the DualSense with a data cable, focus the game, then press a direction. The header reports when Chrome exposes the gamepad. Use left or right to choose and Cross or Enter to start. Triangle at character select or P starts practice with full meter and a passive opponent who survives at 1 HP. Press Esc or Share for selection, R for a restart or Cross after KO. M toggles sound.
 
@@ -51,4 +51,4 @@ Use the existing private steezocodes/breakfall main branch. Check git status bef
 - Land a grounded heavy (I / Triangle) or launcher (Down + heavy). Tap Up when PURSUE appears for one automatic flying kick. The input works during hitstop and for 8 ticks after a heavy or 13 after a launcher. Blocks and airborne hits do not grant pursuit.
 - On defense, hold K / Cross during the approaching kick to evade. Choose a direction or let the game move you away. Practice mode gives you a passive target.
 
-Run node balance.cjs directly. With Playwright and Chrome available run node movement.cjs, node smoke.cjs and node test.cjs sequentially. The last test refreshes screenshots. Set BREAKFALL_URL to the running local game URL for the movement test, otherwise it opens index.html. Next playtest the pursuit cue and dash braking with a physical DualSense. Check for unintended double taps near the stick threshold before changing balance.
+Run node balance.cjs directly. With Playwright and Chrome available run node movement.cjs, node smoke.cjs and node test.cjs sequentially. The last test refreshes screenshots. Set DBZ_PAIN_URL (or BREAKFALL_URL) to the running local game URL for the movement test, otherwise it opens index.html. Next playtest the pursuit cue and dash braking with a physical DualSense. Check for unintended double taps near the stick threshold before changing balance.

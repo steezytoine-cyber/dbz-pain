@@ -4,7 +4,7 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
 const page=await browser.newPage(),errors=[]
 page.on('pageerror',e=>errors.push(e.message))
-await page.goto(process.env.BREAKFALL_URL||'file://'+process.cwd()+'/index.html')
+await page.goto(process.env.DBZ_PAIN_URL||process.env.BREAKFALL_URL||'file://'+process.cwd()+'/index.html')
 await page.evaluate(()=>ready)
 await page.keyboard.down('p');await page.waitForFunction(()=>practice);await page.keyboard.up('p')
 await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>P[0].x>170);await page.keyboard.up('ArrowRight')
