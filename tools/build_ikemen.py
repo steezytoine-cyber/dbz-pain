@@ -896,6 +896,13 @@ mask = 1
     )
     # Move title menu cleanly centered under our forged chrome logo
     sys_def = re.sub(r"(?m)^menu\.pos\s*=\s*\d+,\s*\d+", "menu.pos = 640, 448", sys_def, count=1)
+    # Tighten Character Select grid to clean 1x4 DBZ Pain roster row (zero empty boxes, wrapping enabled!)
+    sys_def = re.sub(r"(?m)^rows\s*=\s*\d+", "rows = 1", sys_def, count=1)
+    sys_def = re.sub(r"(?m)^columns\s*=\s*\d+", "columns = 4", sys_def, count=1)
+    sys_def = re.sub(r"(?m)^wrapping\s*=\s*\d+", "wrapping = 1", sys_def, count=1)
+    sys_def = re.sub(r"(?m)^pos\s*=\s*479,\s*128", "pos = 420, 175", sys_def, count=1)
+    sys_def = re.sub(r"(?m)^showemptyboxes\s*=\s*\d+", "showemptyboxes = 0", sys_def, count=1)
+    sys_def = re.sub(r"(?m)^moveoveremptyboxes\s*=\s*\d+", "moveoveremptyboxes = 0", sys_def, count=1)
     with open(os.path.join(dst_dir, "system.def"), "w", encoding="utf-8") as f:
         f.write(sys_def)
     print(f"Wrote DBZ Pain Screenpack -> {dst_dir}/system.def")
@@ -933,13 +940,14 @@ def update_select_and_config():
         "ExternalShaders": [],
     })
     # PS5 DualSense macOS GLFW Budokai/Hyper DBZ button mapping:
-    # UP=D-Pad Up(14), DOWN=D-Pad Down(16), LEFT=D-Pad Left(17), RIGHT=D-Pad Right(15) (Left Stick works natively too!)
+    # Note: Button 14 on PS5 DualSense is the Mic Mute button, so D-Pad Hat starts at 15:
+    # UP=15 (D-Pad Up), DOWN=17 (D-Pad Down), LEFT=18 (D-Pad Left), RIGHT=16 (D-Pad Right) (Left Stick works too!)
     # A=Cross(1) Kick, B=Circle(2) Ki Blast, C=R2(7) Hold to Charge Ki,
     # X=Square(0) Light Chain, Y=Triangle(3) Heavy/Launch, Z=R1(5) Super Beam,
     # START=Create(8), D=L1(4), W=L2(6) Heavy Ki Blast, MENU=Options(9) Pause!
     if "JoystickConfig" in cfg and len(cfg["JoystickConfig"]) > 0:
         cfg["JoystickConfig"][0]["Buttons"] = [
-            "14", "16", "17", "15",
+            "15", "17", "18", "16",
             "1", "2", "7",
             "0", "3", "5",
             "8", "4", "6", "9"
