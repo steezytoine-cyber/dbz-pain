@@ -91,6 +91,1157 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 
 ;Default language victory quotes **MUGEN 1.0**
 ;The default language victory quotes must be implemented in English.
+
+; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---
+
+[RemapPreset form0_d1]
+0,0 = 1000,0
+0,1 = 1000,1
+0,2 = 1000,2
+0,3 = 1000,3
+0,4 = 1000,4
+0,5 = 1000,5
+0,6 = 1000,6
+0,7 = 1000,7
+0,8 = 1000,8
+0,9 = 1000,9
+0,10 = 1000,10
+0,11 = 1000,11
+0,12 = 1000,12
+0,13 = 1000,13
+0,14 = 1000,14
+0,15 = 1000,15
+100,0 = 1000,0
+100,1 = 1000,1
+100,2 = 1000,2
+100,3 = 1000,3
+100,4 = 1000,4
+100,5 = 1000,5
+100,6 = 1000,6
+100,7 = 1000,7
+100,8 = 1000,8
+100,9 = 1000,9
+100,10 = 1000,10
+100,11 = 1000,11
+100,12 = 1000,12
+100,13 = 1000,13
+100,14 = 1000,14
+100,15 = 1000,15
+200,0 = 1000,0
+200,1 = 1000,1
+200,2 = 1000,2
+200,3 = 1000,3
+200,4 = 1000,4
+200,5 = 1000,5
+200,6 = 1000,6
+200,7 = 1000,7
+200,8 = 1000,8
+200,9 = 1000,9
+200,10 = 1000,10
+200,11 = 1000,11
+200,12 = 1000,12
+200,13 = 1000,13
+200,14 = 1000,14
+200,15 = 1000,15
+300,0 = 1000,0
+300,1 = 1000,1
+300,2 = 1000,2
+300,3 = 1000,3
+300,4 = 1000,4
+300,5 = 1000,5
+300,6 = 1000,6
+300,7 = 1000,7
+300,8 = 1000,8
+300,9 = 1000,9
+300,10 = 1000,10
+300,11 = 1000,11
+300,12 = 1000,12
+300,13 = 1000,13
+300,14 = 1000,14
+300,15 = 1000,15
+400,0 = 1000,0
+400,1 = 1000,1
+400,2 = 1000,2
+400,3 = 1000,3
+400,4 = 1000,4
+400,5 = 1000,5
+400,6 = 1000,6
+400,7 = 1000,7
+400,8 = 1000,8
+400,9 = 1000,9
+400,10 = 1000,10
+400,11 = 1000,11
+400,12 = 1000,12
+400,13 = 1000,13
+400,14 = 1000,14
+400,15 = 1000,15
+
+[RemapPreset form0_d2]
+0,0 = 1500,0
+0,1 = 1500,1
+0,2 = 1500,2
+0,3 = 1500,3
+0,4 = 1500,4
+0,5 = 1500,5
+0,6 = 1500,6
+0,7 = 1500,7
+0,8 = 1500,8
+0,9 = 1500,9
+0,10 = 1500,10
+0,11 = 1500,11
+0,12 = 1500,12
+0,13 = 1500,13
+0,14 = 1500,14
+0,15 = 1500,15
+100,0 = 1500,0
+100,1 = 1500,1
+100,2 = 1500,2
+100,3 = 1500,3
+100,4 = 1500,4
+100,5 = 1500,5
+100,6 = 1500,6
+100,7 = 1500,7
+100,8 = 1500,8
+100,9 = 1500,9
+100,10 = 1500,10
+100,11 = 1500,11
+100,12 = 1500,12
+100,13 = 1500,13
+100,14 = 1500,14
+100,15 = 1500,15
+200,0 = 1500,0
+200,1 = 1500,1
+200,2 = 1500,2
+200,3 = 1500,3
+200,4 = 1500,4
+200,5 = 1500,5
+200,6 = 1500,6
+200,7 = 1500,7
+200,8 = 1500,8
+200,9 = 1500,9
+200,10 = 1500,10
+200,11 = 1500,11
+200,12 = 1500,12
+200,13 = 1500,13
+200,14 = 1500,14
+200,15 = 1500,15
+300,0 = 1500,0
+300,1 = 1500,1
+300,2 = 1500,2
+300,3 = 1500,3
+300,4 = 1500,4
+300,5 = 1500,5
+300,6 = 1500,6
+300,7 = 1500,7
+300,8 = 1500,8
+300,9 = 1500,9
+300,10 = 1500,10
+300,11 = 1500,11
+300,12 = 1500,12
+300,13 = 1500,13
+300,14 = 1500,14
+300,15 = 1500,15
+400,0 = 1500,0
+400,1 = 1500,1
+400,2 = 1500,2
+400,3 = 1500,3
+400,4 = 1500,4
+400,5 = 1500,5
+400,6 = 1500,6
+400,7 = 1500,7
+400,8 = 1500,8
+400,9 = 1500,9
+400,10 = 1500,10
+400,11 = 1500,11
+400,12 = 1500,12
+400,13 = 1500,13
+400,14 = 1500,14
+400,15 = 1500,15
+
+[RemapPreset form100_d0]
+0,0 = 100,0
+0,1 = 100,1
+0,2 = 100,2
+0,3 = 100,3
+0,4 = 100,4
+0,5 = 100,5
+0,6 = 100,6
+0,7 = 100,7
+0,8 = 100,8
+0,9 = 100,9
+0,10 = 100,10
+0,11 = 100,11
+0,12 = 100,12
+0,13 = 100,13
+0,14 = 100,14
+0,15 = 100,15
+100,0 = 100,0
+100,1 = 100,1
+100,2 = 100,2
+100,3 = 100,3
+100,4 = 100,4
+100,5 = 100,5
+100,6 = 100,6
+100,7 = 100,7
+100,8 = 100,8
+100,9 = 100,9
+100,10 = 100,10
+100,11 = 100,11
+100,12 = 100,12
+100,13 = 100,13
+100,14 = 100,14
+100,15 = 100,15
+200,0 = 100,0
+200,1 = 100,1
+200,2 = 100,2
+200,3 = 100,3
+200,4 = 100,4
+200,5 = 100,5
+200,6 = 100,6
+200,7 = 100,7
+200,8 = 100,8
+200,9 = 100,9
+200,10 = 100,10
+200,11 = 100,11
+200,12 = 100,12
+200,13 = 100,13
+200,14 = 100,14
+200,15 = 100,15
+300,0 = 100,0
+300,1 = 100,1
+300,2 = 100,2
+300,3 = 100,3
+300,4 = 100,4
+300,5 = 100,5
+300,6 = 100,6
+300,7 = 100,7
+300,8 = 100,8
+300,9 = 100,9
+300,10 = 100,10
+300,11 = 100,11
+300,12 = 100,12
+300,13 = 100,13
+300,14 = 100,14
+300,15 = 100,15
+400,0 = 100,0
+400,1 = 100,1
+400,2 = 100,2
+400,3 = 100,3
+400,4 = 100,4
+400,5 = 100,5
+400,6 = 100,6
+400,7 = 100,7
+400,8 = 100,8
+400,9 = 100,9
+400,10 = 100,10
+400,11 = 100,11
+400,12 = 100,12
+400,13 = 100,13
+400,14 = 100,14
+400,15 = 100,15
+
+[RemapPreset form100_d1]
+0,0 = 1100,0
+0,1 = 1100,1
+0,2 = 1100,2
+0,3 = 1100,3
+0,4 = 1100,4
+0,5 = 1100,5
+0,6 = 1100,6
+0,7 = 1100,7
+0,8 = 1100,8
+0,9 = 1100,9
+0,10 = 1100,10
+0,11 = 1100,11
+0,12 = 1100,12
+0,13 = 1100,13
+0,14 = 1100,14
+0,15 = 1100,15
+100,0 = 1100,0
+100,1 = 1100,1
+100,2 = 1100,2
+100,3 = 1100,3
+100,4 = 1100,4
+100,5 = 1100,5
+100,6 = 1100,6
+100,7 = 1100,7
+100,8 = 1100,8
+100,9 = 1100,9
+100,10 = 1100,10
+100,11 = 1100,11
+100,12 = 1100,12
+100,13 = 1100,13
+100,14 = 1100,14
+100,15 = 1100,15
+200,0 = 1100,0
+200,1 = 1100,1
+200,2 = 1100,2
+200,3 = 1100,3
+200,4 = 1100,4
+200,5 = 1100,5
+200,6 = 1100,6
+200,7 = 1100,7
+200,8 = 1100,8
+200,9 = 1100,9
+200,10 = 1100,10
+200,11 = 1100,11
+200,12 = 1100,12
+200,13 = 1100,13
+200,14 = 1100,14
+200,15 = 1100,15
+300,0 = 1100,0
+300,1 = 1100,1
+300,2 = 1100,2
+300,3 = 1100,3
+300,4 = 1100,4
+300,5 = 1100,5
+300,6 = 1100,6
+300,7 = 1100,7
+300,8 = 1100,8
+300,9 = 1100,9
+300,10 = 1100,10
+300,11 = 1100,11
+300,12 = 1100,12
+300,13 = 1100,13
+300,14 = 1100,14
+300,15 = 1100,15
+400,0 = 1100,0
+400,1 = 1100,1
+400,2 = 1100,2
+400,3 = 1100,3
+400,4 = 1100,4
+400,5 = 1100,5
+400,6 = 1100,6
+400,7 = 1100,7
+400,8 = 1100,8
+400,9 = 1100,9
+400,10 = 1100,10
+400,11 = 1100,11
+400,12 = 1100,12
+400,13 = 1100,13
+400,14 = 1100,14
+400,15 = 1100,15
+
+[RemapPreset form100_d2]
+0,0 = 1600,0
+0,1 = 1600,1
+0,2 = 1600,2
+0,3 = 1600,3
+0,4 = 1600,4
+0,5 = 1600,5
+0,6 = 1600,6
+0,7 = 1600,7
+0,8 = 1600,8
+0,9 = 1600,9
+0,10 = 1600,10
+0,11 = 1600,11
+0,12 = 1600,12
+0,13 = 1600,13
+0,14 = 1600,14
+0,15 = 1600,15
+100,0 = 1600,0
+100,1 = 1600,1
+100,2 = 1600,2
+100,3 = 1600,3
+100,4 = 1600,4
+100,5 = 1600,5
+100,6 = 1600,6
+100,7 = 1600,7
+100,8 = 1600,8
+100,9 = 1600,9
+100,10 = 1600,10
+100,11 = 1600,11
+100,12 = 1600,12
+100,13 = 1600,13
+100,14 = 1600,14
+100,15 = 1600,15
+200,0 = 1600,0
+200,1 = 1600,1
+200,2 = 1600,2
+200,3 = 1600,3
+200,4 = 1600,4
+200,5 = 1600,5
+200,6 = 1600,6
+200,7 = 1600,7
+200,8 = 1600,8
+200,9 = 1600,9
+200,10 = 1600,10
+200,11 = 1600,11
+200,12 = 1600,12
+200,13 = 1600,13
+200,14 = 1600,14
+200,15 = 1600,15
+300,0 = 1600,0
+300,1 = 1600,1
+300,2 = 1600,2
+300,3 = 1600,3
+300,4 = 1600,4
+300,5 = 1600,5
+300,6 = 1600,6
+300,7 = 1600,7
+300,8 = 1600,8
+300,9 = 1600,9
+300,10 = 1600,10
+300,11 = 1600,11
+300,12 = 1600,12
+300,13 = 1600,13
+300,14 = 1600,14
+300,15 = 1600,15
+400,0 = 1600,0
+400,1 = 1600,1
+400,2 = 1600,2
+400,3 = 1600,3
+400,4 = 1600,4
+400,5 = 1600,5
+400,6 = 1600,6
+400,7 = 1600,7
+400,8 = 1600,8
+400,9 = 1600,9
+400,10 = 1600,10
+400,11 = 1600,11
+400,12 = 1600,12
+400,13 = 1600,13
+400,14 = 1600,14
+400,15 = 1600,15
+
+[RemapPreset form200_d0]
+0,0 = 200,0
+0,1 = 200,1
+0,2 = 200,2
+0,3 = 200,3
+0,4 = 200,4
+0,5 = 200,5
+0,6 = 200,6
+0,7 = 200,7
+0,8 = 200,8
+0,9 = 200,9
+0,10 = 200,10
+0,11 = 200,11
+0,12 = 200,12
+0,13 = 200,13
+0,14 = 200,14
+0,15 = 200,15
+100,0 = 200,0
+100,1 = 200,1
+100,2 = 200,2
+100,3 = 200,3
+100,4 = 200,4
+100,5 = 200,5
+100,6 = 200,6
+100,7 = 200,7
+100,8 = 200,8
+100,9 = 200,9
+100,10 = 200,10
+100,11 = 200,11
+100,12 = 200,12
+100,13 = 200,13
+100,14 = 200,14
+100,15 = 200,15
+200,0 = 200,0
+200,1 = 200,1
+200,2 = 200,2
+200,3 = 200,3
+200,4 = 200,4
+200,5 = 200,5
+200,6 = 200,6
+200,7 = 200,7
+200,8 = 200,8
+200,9 = 200,9
+200,10 = 200,10
+200,11 = 200,11
+200,12 = 200,12
+200,13 = 200,13
+200,14 = 200,14
+200,15 = 200,15
+300,0 = 200,0
+300,1 = 200,1
+300,2 = 200,2
+300,3 = 200,3
+300,4 = 200,4
+300,5 = 200,5
+300,6 = 200,6
+300,7 = 200,7
+300,8 = 200,8
+300,9 = 200,9
+300,10 = 200,10
+300,11 = 200,11
+300,12 = 200,12
+300,13 = 200,13
+300,14 = 200,14
+300,15 = 200,15
+400,0 = 200,0
+400,1 = 200,1
+400,2 = 200,2
+400,3 = 200,3
+400,4 = 200,4
+400,5 = 200,5
+400,6 = 200,6
+400,7 = 200,7
+400,8 = 200,8
+400,9 = 200,9
+400,10 = 200,10
+400,11 = 200,11
+400,12 = 200,12
+400,13 = 200,13
+400,14 = 200,14
+400,15 = 200,15
+
+[RemapPreset form200_d1]
+0,0 = 1200,0
+0,1 = 1200,1
+0,2 = 1200,2
+0,3 = 1200,3
+0,4 = 1200,4
+0,5 = 1200,5
+0,6 = 1200,6
+0,7 = 1200,7
+0,8 = 1200,8
+0,9 = 1200,9
+0,10 = 1200,10
+0,11 = 1200,11
+0,12 = 1200,12
+0,13 = 1200,13
+0,14 = 1200,14
+0,15 = 1200,15
+100,0 = 1200,0
+100,1 = 1200,1
+100,2 = 1200,2
+100,3 = 1200,3
+100,4 = 1200,4
+100,5 = 1200,5
+100,6 = 1200,6
+100,7 = 1200,7
+100,8 = 1200,8
+100,9 = 1200,9
+100,10 = 1200,10
+100,11 = 1200,11
+100,12 = 1200,12
+100,13 = 1200,13
+100,14 = 1200,14
+100,15 = 1200,15
+200,0 = 1200,0
+200,1 = 1200,1
+200,2 = 1200,2
+200,3 = 1200,3
+200,4 = 1200,4
+200,5 = 1200,5
+200,6 = 1200,6
+200,7 = 1200,7
+200,8 = 1200,8
+200,9 = 1200,9
+200,10 = 1200,10
+200,11 = 1200,11
+200,12 = 1200,12
+200,13 = 1200,13
+200,14 = 1200,14
+200,15 = 1200,15
+300,0 = 1200,0
+300,1 = 1200,1
+300,2 = 1200,2
+300,3 = 1200,3
+300,4 = 1200,4
+300,5 = 1200,5
+300,6 = 1200,6
+300,7 = 1200,7
+300,8 = 1200,8
+300,9 = 1200,9
+300,10 = 1200,10
+300,11 = 1200,11
+300,12 = 1200,12
+300,13 = 1200,13
+300,14 = 1200,14
+300,15 = 1200,15
+400,0 = 1200,0
+400,1 = 1200,1
+400,2 = 1200,2
+400,3 = 1200,3
+400,4 = 1200,4
+400,5 = 1200,5
+400,6 = 1200,6
+400,7 = 1200,7
+400,8 = 1200,8
+400,9 = 1200,9
+400,10 = 1200,10
+400,11 = 1200,11
+400,12 = 1200,12
+400,13 = 1200,13
+400,14 = 1200,14
+400,15 = 1200,15
+
+[RemapPreset form200_d2]
+0,0 = 1700,0
+0,1 = 1700,1
+0,2 = 1700,2
+0,3 = 1700,3
+0,4 = 1700,4
+0,5 = 1700,5
+0,6 = 1700,6
+0,7 = 1700,7
+0,8 = 1700,8
+0,9 = 1700,9
+0,10 = 1700,10
+0,11 = 1700,11
+0,12 = 1700,12
+0,13 = 1700,13
+0,14 = 1700,14
+0,15 = 1700,15
+100,0 = 1700,0
+100,1 = 1700,1
+100,2 = 1700,2
+100,3 = 1700,3
+100,4 = 1700,4
+100,5 = 1700,5
+100,6 = 1700,6
+100,7 = 1700,7
+100,8 = 1700,8
+100,9 = 1700,9
+100,10 = 1700,10
+100,11 = 1700,11
+100,12 = 1700,12
+100,13 = 1700,13
+100,14 = 1700,14
+100,15 = 1700,15
+200,0 = 1700,0
+200,1 = 1700,1
+200,2 = 1700,2
+200,3 = 1700,3
+200,4 = 1700,4
+200,5 = 1700,5
+200,6 = 1700,6
+200,7 = 1700,7
+200,8 = 1700,8
+200,9 = 1700,9
+200,10 = 1700,10
+200,11 = 1700,11
+200,12 = 1700,12
+200,13 = 1700,13
+200,14 = 1700,14
+200,15 = 1700,15
+300,0 = 1700,0
+300,1 = 1700,1
+300,2 = 1700,2
+300,3 = 1700,3
+300,4 = 1700,4
+300,5 = 1700,5
+300,6 = 1700,6
+300,7 = 1700,7
+300,8 = 1700,8
+300,9 = 1700,9
+300,10 = 1700,10
+300,11 = 1700,11
+300,12 = 1700,12
+300,13 = 1700,13
+300,14 = 1700,14
+300,15 = 1700,15
+400,0 = 1700,0
+400,1 = 1700,1
+400,2 = 1700,2
+400,3 = 1700,3
+400,4 = 1700,4
+400,5 = 1700,5
+400,6 = 1700,6
+400,7 = 1700,7
+400,8 = 1700,8
+400,9 = 1700,9
+400,10 = 1700,10
+400,11 = 1700,11
+400,12 = 1700,12
+400,13 = 1700,13
+400,14 = 1700,14
+400,15 = 1700,15
+
+[RemapPreset form300_d0]
+0,0 = 300,0
+0,1 = 300,1
+0,2 = 300,2
+0,3 = 300,3
+0,4 = 300,4
+0,5 = 300,5
+0,6 = 300,6
+0,7 = 300,7
+0,8 = 300,8
+0,9 = 300,9
+0,10 = 300,10
+0,11 = 300,11
+0,12 = 300,12
+0,13 = 300,13
+0,14 = 300,14
+0,15 = 300,15
+100,0 = 300,0
+100,1 = 300,1
+100,2 = 300,2
+100,3 = 300,3
+100,4 = 300,4
+100,5 = 300,5
+100,6 = 300,6
+100,7 = 300,7
+100,8 = 300,8
+100,9 = 300,9
+100,10 = 300,10
+100,11 = 300,11
+100,12 = 300,12
+100,13 = 300,13
+100,14 = 300,14
+100,15 = 300,15
+200,0 = 300,0
+200,1 = 300,1
+200,2 = 300,2
+200,3 = 300,3
+200,4 = 300,4
+200,5 = 300,5
+200,6 = 300,6
+200,7 = 300,7
+200,8 = 300,8
+200,9 = 300,9
+200,10 = 300,10
+200,11 = 300,11
+200,12 = 300,12
+200,13 = 300,13
+200,14 = 300,14
+200,15 = 300,15
+300,0 = 300,0
+300,1 = 300,1
+300,2 = 300,2
+300,3 = 300,3
+300,4 = 300,4
+300,5 = 300,5
+300,6 = 300,6
+300,7 = 300,7
+300,8 = 300,8
+300,9 = 300,9
+300,10 = 300,10
+300,11 = 300,11
+300,12 = 300,12
+300,13 = 300,13
+300,14 = 300,14
+300,15 = 300,15
+400,0 = 300,0
+400,1 = 300,1
+400,2 = 300,2
+400,3 = 300,3
+400,4 = 300,4
+400,5 = 300,5
+400,6 = 300,6
+400,7 = 300,7
+400,8 = 300,8
+400,9 = 300,9
+400,10 = 300,10
+400,11 = 300,11
+400,12 = 300,12
+400,13 = 300,13
+400,14 = 300,14
+400,15 = 300,15
+
+[RemapPreset form300_d1]
+0,0 = 1300,0
+0,1 = 1300,1
+0,2 = 1300,2
+0,3 = 1300,3
+0,4 = 1300,4
+0,5 = 1300,5
+0,6 = 1300,6
+0,7 = 1300,7
+0,8 = 1300,8
+0,9 = 1300,9
+0,10 = 1300,10
+0,11 = 1300,11
+0,12 = 1300,12
+0,13 = 1300,13
+0,14 = 1300,14
+0,15 = 1300,15
+100,0 = 1300,0
+100,1 = 1300,1
+100,2 = 1300,2
+100,3 = 1300,3
+100,4 = 1300,4
+100,5 = 1300,5
+100,6 = 1300,6
+100,7 = 1300,7
+100,8 = 1300,8
+100,9 = 1300,9
+100,10 = 1300,10
+100,11 = 1300,11
+100,12 = 1300,12
+100,13 = 1300,13
+100,14 = 1300,14
+100,15 = 1300,15
+200,0 = 1300,0
+200,1 = 1300,1
+200,2 = 1300,2
+200,3 = 1300,3
+200,4 = 1300,4
+200,5 = 1300,5
+200,6 = 1300,6
+200,7 = 1300,7
+200,8 = 1300,8
+200,9 = 1300,9
+200,10 = 1300,10
+200,11 = 1300,11
+200,12 = 1300,12
+200,13 = 1300,13
+200,14 = 1300,14
+200,15 = 1300,15
+300,0 = 1300,0
+300,1 = 1300,1
+300,2 = 1300,2
+300,3 = 1300,3
+300,4 = 1300,4
+300,5 = 1300,5
+300,6 = 1300,6
+300,7 = 1300,7
+300,8 = 1300,8
+300,9 = 1300,9
+300,10 = 1300,10
+300,11 = 1300,11
+300,12 = 1300,12
+300,13 = 1300,13
+300,14 = 1300,14
+300,15 = 1300,15
+400,0 = 1300,0
+400,1 = 1300,1
+400,2 = 1300,2
+400,3 = 1300,3
+400,4 = 1300,4
+400,5 = 1300,5
+400,6 = 1300,6
+400,7 = 1300,7
+400,8 = 1300,8
+400,9 = 1300,9
+400,10 = 1300,10
+400,11 = 1300,11
+400,12 = 1300,12
+400,13 = 1300,13
+400,14 = 1300,14
+400,15 = 1300,15
+
+[RemapPreset form300_d2]
+0,0 = 1800,0
+0,1 = 1800,1
+0,2 = 1800,2
+0,3 = 1800,3
+0,4 = 1800,4
+0,5 = 1800,5
+0,6 = 1800,6
+0,7 = 1800,7
+0,8 = 1800,8
+0,9 = 1800,9
+0,10 = 1800,10
+0,11 = 1800,11
+0,12 = 1800,12
+0,13 = 1800,13
+0,14 = 1800,14
+0,15 = 1800,15
+100,0 = 1800,0
+100,1 = 1800,1
+100,2 = 1800,2
+100,3 = 1800,3
+100,4 = 1800,4
+100,5 = 1800,5
+100,6 = 1800,6
+100,7 = 1800,7
+100,8 = 1800,8
+100,9 = 1800,9
+100,10 = 1800,10
+100,11 = 1800,11
+100,12 = 1800,12
+100,13 = 1800,13
+100,14 = 1800,14
+100,15 = 1800,15
+200,0 = 1800,0
+200,1 = 1800,1
+200,2 = 1800,2
+200,3 = 1800,3
+200,4 = 1800,4
+200,5 = 1800,5
+200,6 = 1800,6
+200,7 = 1800,7
+200,8 = 1800,8
+200,9 = 1800,9
+200,10 = 1800,10
+200,11 = 1800,11
+200,12 = 1800,12
+200,13 = 1800,13
+200,14 = 1800,14
+200,15 = 1800,15
+300,0 = 1800,0
+300,1 = 1800,1
+300,2 = 1800,2
+300,3 = 1800,3
+300,4 = 1800,4
+300,5 = 1800,5
+300,6 = 1800,6
+300,7 = 1800,7
+300,8 = 1800,8
+300,9 = 1800,9
+300,10 = 1800,10
+300,11 = 1800,11
+300,12 = 1800,12
+300,13 = 1800,13
+300,14 = 1800,14
+300,15 = 1800,15
+400,0 = 1800,0
+400,1 = 1800,1
+400,2 = 1800,2
+400,3 = 1800,3
+400,4 = 1800,4
+400,5 = 1800,5
+400,6 = 1800,6
+400,7 = 1800,7
+400,8 = 1800,8
+400,9 = 1800,9
+400,10 = 1800,10
+400,11 = 1800,11
+400,12 = 1800,12
+400,13 = 1800,13
+400,14 = 1800,14
+400,15 = 1800,15
+
+[RemapPreset form400_d0]
+0,0 = 400,0
+0,1 = 400,1
+0,2 = 400,2
+0,3 = 400,3
+0,4 = 400,4
+0,5 = 400,5
+0,6 = 400,6
+0,7 = 400,7
+0,8 = 400,8
+0,9 = 400,9
+0,10 = 400,10
+0,11 = 400,11
+0,12 = 400,12
+0,13 = 400,13
+0,14 = 400,14
+0,15 = 400,15
+100,0 = 400,0
+100,1 = 400,1
+100,2 = 400,2
+100,3 = 400,3
+100,4 = 400,4
+100,5 = 400,5
+100,6 = 400,6
+100,7 = 400,7
+100,8 = 400,8
+100,9 = 400,9
+100,10 = 400,10
+100,11 = 400,11
+100,12 = 400,12
+100,13 = 400,13
+100,14 = 400,14
+100,15 = 400,15
+200,0 = 400,0
+200,1 = 400,1
+200,2 = 400,2
+200,3 = 400,3
+200,4 = 400,4
+200,5 = 400,5
+200,6 = 400,6
+200,7 = 400,7
+200,8 = 400,8
+200,9 = 400,9
+200,10 = 400,10
+200,11 = 400,11
+200,12 = 400,12
+200,13 = 400,13
+200,14 = 400,14
+200,15 = 400,15
+300,0 = 400,0
+300,1 = 400,1
+300,2 = 400,2
+300,3 = 400,3
+300,4 = 400,4
+300,5 = 400,5
+300,6 = 400,6
+300,7 = 400,7
+300,8 = 400,8
+300,9 = 400,9
+300,10 = 400,10
+300,11 = 400,11
+300,12 = 400,12
+300,13 = 400,13
+300,14 = 400,14
+300,15 = 400,15
+400,0 = 400,0
+400,1 = 400,1
+400,2 = 400,2
+400,3 = 400,3
+400,4 = 400,4
+400,5 = 400,5
+400,6 = 400,6
+400,7 = 400,7
+400,8 = 400,8
+400,9 = 400,9
+400,10 = 400,10
+400,11 = 400,11
+400,12 = 400,12
+400,13 = 400,13
+400,14 = 400,14
+400,15 = 400,15
+
+[RemapPreset form400_d1]
+0,0 = 1400,0
+0,1 = 1400,1
+0,2 = 1400,2
+0,3 = 1400,3
+0,4 = 1400,4
+0,5 = 1400,5
+0,6 = 1400,6
+0,7 = 1400,7
+0,8 = 1400,8
+0,9 = 1400,9
+0,10 = 1400,10
+0,11 = 1400,11
+0,12 = 1400,12
+0,13 = 1400,13
+0,14 = 1400,14
+0,15 = 1400,15
+100,0 = 1400,0
+100,1 = 1400,1
+100,2 = 1400,2
+100,3 = 1400,3
+100,4 = 1400,4
+100,5 = 1400,5
+100,6 = 1400,6
+100,7 = 1400,7
+100,8 = 1400,8
+100,9 = 1400,9
+100,10 = 1400,10
+100,11 = 1400,11
+100,12 = 1400,12
+100,13 = 1400,13
+100,14 = 1400,14
+100,15 = 1400,15
+200,0 = 1400,0
+200,1 = 1400,1
+200,2 = 1400,2
+200,3 = 1400,3
+200,4 = 1400,4
+200,5 = 1400,5
+200,6 = 1400,6
+200,7 = 1400,7
+200,8 = 1400,8
+200,9 = 1400,9
+200,10 = 1400,10
+200,11 = 1400,11
+200,12 = 1400,12
+200,13 = 1400,13
+200,14 = 1400,14
+200,15 = 1400,15
+300,0 = 1400,0
+300,1 = 1400,1
+300,2 = 1400,2
+300,3 = 1400,3
+300,4 = 1400,4
+300,5 = 1400,5
+300,6 = 1400,6
+300,7 = 1400,7
+300,8 = 1400,8
+300,9 = 1400,9
+300,10 = 1400,10
+300,11 = 1400,11
+300,12 = 1400,12
+300,13 = 1400,13
+300,14 = 1400,14
+300,15 = 1400,15
+400,0 = 1400,0
+400,1 = 1400,1
+400,2 = 1400,2
+400,3 = 1400,3
+400,4 = 1400,4
+400,5 = 1400,5
+400,6 = 1400,6
+400,7 = 1400,7
+400,8 = 1400,8
+400,9 = 1400,9
+400,10 = 1400,10
+400,11 = 1400,11
+400,12 = 1400,12
+400,13 = 1400,13
+400,14 = 1400,14
+400,15 = 1400,15
+
+[RemapPreset form400_d2]
+0,0 = 1900,0
+0,1 = 1900,1
+0,2 = 1900,2
+0,3 = 1900,3
+0,4 = 1900,4
+0,5 = 1900,5
+0,6 = 1900,6
+0,7 = 1900,7
+0,8 = 1900,8
+0,9 = 1900,9
+0,10 = 1900,10
+0,11 = 1900,11
+0,12 = 1900,12
+0,13 = 1900,13
+0,14 = 1900,14
+0,15 = 1900,15
+100,0 = 1900,0
+100,1 = 1900,1
+100,2 = 1900,2
+100,3 = 1900,3
+100,4 = 1900,4
+100,5 = 1900,5
+100,6 = 1900,6
+100,7 = 1900,7
+100,8 = 1900,8
+100,9 = 1900,9
+100,10 = 1900,10
+100,11 = 1900,11
+100,12 = 1900,12
+100,13 = 1900,13
+100,14 = 1900,14
+100,15 = 1900,15
+200,0 = 1900,0
+200,1 = 1900,1
+200,2 = 1900,2
+200,3 = 1900,3
+200,4 = 1900,4
+200,5 = 1900,5
+200,6 = 1900,6
+200,7 = 1900,7
+200,8 = 1900,8
+200,9 = 1900,9
+200,10 = 1900,10
+200,11 = 1900,11
+200,12 = 1900,12
+200,13 = 1900,13
+200,14 = 1900,14
+200,15 = 1900,15
+300,0 = 1900,0
+300,1 = 1900,1
+300,2 = 1900,2
+300,3 = 1900,3
+300,4 = 1900,4
+300,5 = 1900,5
+300,6 = 1900,6
+300,7 = 1900,7
+300,8 = 1900,8
+300,9 = 1900,9
+300,10 = 1900,10
+300,11 = 1900,11
+300,12 = 1900,12
+300,13 = 1900,13
+300,14 = 1900,14
+300,15 = 1900,15
+400,0 = 1900,0
+400,1 = 1900,1
+400,2 = 1900,2
+400,3 = 1900,3
+400,4 = 1900,4
+400,5 = 1900,5
+400,6 = 1900,6
+400,7 = 1900,7
+400,8 = 1900,8
+400,9 = 1900,9
+400,10 = 1900,10
+400,11 = 1900,11
+400,12 = 1900,12
+400,13 = 1900,13
+400,14 = 1900,14
+400,15 = 1900,15
+
 [Quotes]
 victory1 = "Know your place! You never stood a chance against the Prince of all Saiyans."
 victory2 = "Pathetic! Even Kakarot put up more of a fight than that."
@@ -3235,7 +4386,53 @@ type = ChangeState
 trigger1 = vel y > 0 && pos y >= 0
 value = 106
 
-;--- Override Stand & Crouch Guard (130 / 131) with Form-Persistent anim + Hold-L2 ---
+;--- Override ALL Guard States (120, 130, 131, 132, 140, 150..155) with Form-Persistent anim + Rock-Solid Hold-L2 ---
+[Statedef 120]
+type = U
+physics = U
+
+[State 120, HiToLo]
+type = StateTypeSet
+trigger1 = statetype = S && command = "holddown"
+statetype = C
+physics = C
+
+[State 120, LoToHi]
+type = StateTypeSet
+trigger1 = statetype = C && command != "holddown"
+statetype = S
+physics = S
+
+[State 120, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 120 + (statetype = C) + (statetype = A)*2 + var(41)
+
+[State 120, PhysS]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = S
+physics = S
+
+[State 120, PhysC]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = C
+physics = C
+
+[State 120, PhysA]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = A
+physics = A
+
+[State 120, ToGuarding]
+type = ChangeState
+trigger1 = animtime = 0
+value = 130 + (statetype = C) + (statetype = A)*2
+
+[State 120, StopGuard]
+type = ChangeState
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
+value = 140
+
 [Statedef 130]
 type = S
 physics = S
@@ -3273,6 +4470,243 @@ value = 130
 type = ChangeState
 trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
 value = 140
+
+[Statedef 132]
+type = A
+physics = N
+
+[State 132, Anim]
+type = ChangeAnim
+trigger1 = anim != (132 + var(41))
+value = 132 + var(41)
+
+[State 132, Grav]
+type = VelAdd
+trigger1 = 1
+y = const(movement.yaccel)
+
+[State 132, Land]
+type = ChangeState
+trigger1 = pos y >= 0 && vel y > 0
+value = ifelse((command = "holdback" || command = "hold_w") && inguarddist, 130, 52)
+
+[State 132, StopGuard]
+type = ChangeState
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
+value = 140
+
+[Statedef 140]
+type = U
+physics = U
+ctrl = 1
+
+[State 140, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 140 + (statetype = C) + (statetype = A)*2 + var(41)
+
+[State 140, PhysS]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = S
+physics = S
+
+[State 140, PhysC]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = C
+physics = C
+
+[State 140, PhysA]
+type = StateTypeSet
+trigger1 = time = 0 && statetype = A
+physics = A
+
+[State 140, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = ifelse(statetype = A, 50, ifelse(statetype = C, 11, 0))
+ctrl = 1
+
+;--- Stand Guard Hit (Shaking 150 & Knockback 151 — Form-Locked!) ---
+[Statedef 150]
+type = S
+movetype = H
+physics = N
+velset = 0,0
+
+[State 150, Anim]
+type = ChangeAnim
+trigger1 = 1
+value = 150 + var(41)
+
+[State 150, HiToLo]
+type = StateTypeSet
+trigger1 = statetype = S && command = "holddown"
+statetype = C
+physics = C
+
+[State 150, LoToHi]
+type = StateTypeSet
+trigger1 = statetype = C && command != "holddown"
+statetype = S
+physics = S
+
+[State 150, ShakeOver]
+type = ChangeState
+trigger1 = hitshakeover
+value = 151 + 2*(command = "holddown")
+
+[Statedef 151]
+type = S
+movetype = H
+physics = S
+
+[State 151, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 150 + var(41)
+
+[State 151, HitVel]
+type = HitVelSet
+trigger1 = time = 0
+x = 1
+
+[State 151, StopSlide]
+type = VelSet
+trigger1 = time = gethitvar(slidetime)
+trigger2 = hitover
+x = 0
+
+[State 151, Ctrl]
+type = CtrlSet
+trigger1 = time = gethitvar(ctrltime)
+value = 1
+
+[State 151, HiToLo]
+type = StateTypeSet
+trigger1 = statetype = S && command = "holddown"
+statetype = C
+physics = C
+
+[State 151, End]
+type = ChangeState
+trigger1 = hitover
+value = 130
+ctrl = 1
+
+;--- Crouch Guard Hit (Shaking 152 & Knockback 153 — Form-Locked!) ---
+[Statedef 152]
+type = C
+movetype = H
+physics = N
+velset = 0,0
+
+[State 152, Anim]
+type = ChangeAnim
+trigger1 = 1
+value = 151 + var(41)
+
+[State 152, HiToLo]
+type = StateTypeSet
+trigger1 = statetype = S && command = "holddown"
+statetype = C
+physics = C
+
+[State 152, LoToHi]
+type = StateTypeSet
+trigger1 = statetype = C && command != "holddown"
+statetype = S
+physics = S
+
+[State 152, ShakeOver]
+type = ChangeState
+trigger1 = hitshakeover
+value = 151 + 2*(command = "holddown")
+
+[Statedef 153]
+type = C
+movetype = H
+physics = C
+
+[State 153, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 151 + var(41)
+
+[State 153, HitVel]
+type = HitVelSet
+trigger1 = time = 0
+x = 1
+
+[State 153, StopSlide]
+type = VelSet
+trigger1 = time = gethitvar(slidetime)
+trigger2 = hitover
+x = 0
+
+[State 153, Ctrl]
+type = CtrlSet
+trigger1 = time = gethitvar(ctrltime)
+value = 1
+
+[State 153, LoToHi]
+type = StateTypeSet
+trigger1 = statetype = C && command != "holddown"
+statetype = S
+physics = S
+
+[State 153, End]
+type = ChangeState
+trigger1 = hitover
+value = 131
+ctrl = 1
+
+;--- Air Guard Hit (Shaking 154 & Knockback 155 — Form-Locked!) ---
+[Statedef 154]
+type = A
+movetype = H
+physics = N
+velset = 0,0
+
+[State 154, Anim]
+type = ChangeAnim
+trigger1 = 1
+value = 152 + var(41)
+
+[State 154, ShakeOver]
+type = ChangeState
+trigger1 = hitshakeover
+value = 155
+
+[Statedef 155]
+type = A
+movetype = H
+physics = N
+
+[State 155, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 152 + var(41)
+
+[State 155, HitVel]
+type = HitVelSet
+trigger1 = time = 0
+x = 1
+y = 1
+
+[State 155, Ctrl]
+type = CtrlSet
+trigger1 = time = gethitvar(ctrltime)
+value = 1
+
+[State 155, Grav]
+type = VelAdd
+trigger1 = 1
+y = const(movement.yaccel)
+
+[State 155, Land]
+type = ChangeState
+trigger1 = pos y >= 0 && vel y > 0
+value = ifelse((command = "holdback" || command = "hold_w") && inguarddist, 130, 52)
 
 ;--- Hold L2 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
 [Statedef 720]
@@ -4138,17 +5572,24 @@ type = Explod
 trigger1 = time = 1
 anim = 2221
 postype = left
-pos = ifelse(teamside = 1, 16, 644), 592
+pos = ifelse(teamside = 1, 16, 610), 475
+scale = 1.08, 1.08
 bindtime = -1
-removetime = 42
+removetime = 48
 ontop = 1
 ownpal = 1
 supermovetime = 999
 
 [State 3065, DashBurst]
 type = VelSet
-trigger1 = time = 8
-x = 34
+trigger1 = time = [8, 23]
+x = 38
+y = ifelse(p2dist y < -30, -10, ifelse(pos y < 0 && p2dist y > 20, 10, 0))
+
+[State 3065, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
 
 [State 3065, AfterImage]
 type = AfterImage
@@ -4216,11 +5657,21 @@ type = Explod
 trigger1 = time = 0
 anim = 2220
 postype = left
-pos = ifelse(teamside = 1, 16, 644), 592
+pos = ifelse(teamside = 1, 16, 610), 475
+scale = 1.08, 1.08
 bindtime = -1
-removetime = 120
+removetime = 122
 ontop = 1
 ownpal = 1
+supermovetime = 999
+
+[State 3066, RapidAfterImage]
+type = AfterImage
+trigger1 = time = 0 || time = 30 || time = 60
+time = 32
+length = 9
+palbright = 55, 55, 110
+trans = add
 
 [State 3066, Rapid400HitCounter]
 type = HitAdd
@@ -4229,17 +5680,24 @@ value = 4
 
 [State 3066, RapidSnds]
 type = PlaySnd
-trigger1 = time >= 4 && time <= 84 && (time % 5 = 0)
+trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
 value = 5, 3
+
+[State 3066, RapidShake]
+type = EnvShake
+trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
+time = 6
+ampl = -7
+freq = 110
 
 [State 3066, RapidSparks]
 type = Explod
-trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
+trigger1 = time >= 4 && time <= 84 && (time % 2 = 0)
 anim = 2310
-pos = 85, -195 + ifelse((time % 8 = 0), -50, 35)
+pos = ifelse((time % 4 = 0), 75, 115), -205 + ifelse((time % 6 = 0), -58, ifelse((time % 6 = 2), 10, 48))
 postype = p1
-removetime = 7
-scale = 1.0, 1.0
+removetime = 6
+scale = 0.85, 0.85
 sprpriority = 5
 trans = add
 ownpal = 1
@@ -4386,29 +5844,50 @@ trigger1 = time >= 114
 value = 5050
 
 ;===========================================================================
-; M3.2 DBZ MOBILITY: 8-WAY FLIGHT (755), SKY-DASH (754), HOMING SUPER DASH (750),
-;                    AIR DASHES (102/107), AERIAL KI BLAST (1106) & FLUID 3-HIT AUTO-CHAIN (205/208)!
+; M4.2 STICKY FREESTYLE MvC / FIGHTERZ NORMALS (200/205/208/230/210/215 + HOLD-TRIANGLE DIG-IN 218!)
+;   - Magnetic forward step-in + tight low pushback + layered haptic hitstop/shake/flash
+;   - Zero whiff gaps across L->L->H, L->H->L, H->L, H->H->L, K->L->H & Square->Square->Hold Triangle!
 ;===========================================================================
 [Statedef 205]
 type = S
 movetype = A
 physics = S
 juggle = 1
-velset = 7.5, 0
+velset = 0, 0
 ctrl = 0
 anim = 205
 poweradd = 34
+
+[State 205, ChainCount]
+type = VarAdd
+trigger1 = time = 0 && prevstateno >= 210
+v = 30
+value = 1
+ignorehitpause = 1
+
+[State 205, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 10.5, 4.5)
 
 [State 205, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 1
 
+[State 205, HapticShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 6
+ampl = -3
+freq = 100
+ignorehitpause = 1
+
 [State 205, HitDef]
 type = HitDef
 trigger1 = animelem = 2
 attr = S, NA
-damage = 38, 0
+damage = 36, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
@@ -4418,10 +5897,11 @@ sparkxy = -10, -205
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
-ground.slidetime = 14
-ground.hittime = 19
-ground.velocity = -5.5
-air.velocity = -4.5, -11
+ground.slidetime = 16
+ground.hittime = 23
+ground.velocity = -2.8
+air.velocity = -3.8, -11.5
+forcenofall = 1
 
 [State 205, End]
 type = ChangeState
@@ -4434,10 +5914,22 @@ type = S
 movetype = A
 physics = S
 juggle = 2
-velset = 9.0, 0
+velset = 0, 0
 ctrl = 0
 anim = 208
 poweradd = 44
+
+[State 208, ChainCount]
+type = VarAdd
+trigger1 = time = 0 && prevstateno >= 210
+v = 30
+value = 1
+ignorehitpause = 1
+
+[State 208, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 12.0, 5.5)
 
 [State 208, AfterImage]
 type = AfterImage
@@ -4455,28 +5947,28 @@ value = 0, 2
 type = EnvShake
 trigger1 = movehit = 1
 time = 8
-ampl = -4
-freq = 90
+ampl = -5
+freq = 105
 ignorehitpause = 1
 
 [State 208, HitDef]
 type = HitDef
 trigger1 = animelem = 2
 attr = S, NA
-damage = 52, 2
+damage = 48, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 12, 15
+pausetime = 11, 15
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 17
-ground.hittime = 24
-ground.velocity = -8.0
-air.velocity = -6.0, -12
+ground.slidetime = 18
+ground.hittime = 26
+ground.velocity = -3.8
+air.velocity = -4.8, -12.5
 forcenofall = 1
 
 [State 208, End]
@@ -4800,15 +6292,28 @@ type = S
 movetype = A
 physics = S
 juggle = 1
-velset = 2.5, 0
+velset = 0, 0
 ctrl = 0
 anim = 200
 poweradd = 28
+
+[State 200, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 8.5, 3.5)
 
 [State 200, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 0
+
+[State 200, HapticShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 5
+ampl = -3
+freq = 100
+ignorehitpause = 1
 
 [State 200, HitDef]
 type = HitDef
@@ -4818,16 +6323,17 @@ damage = 30, 0
 animtype = Light
 guardflag = MA
 hitflag = MAF
-pausetime = 7, 9
+pausetime = 7, 10
 sparkno = 0
 sparkxy = -10, -220
 hitsound = 5, 0
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 12
-ground.hittime = 17
-ground.velocity = -6.5
-air.velocity = -4.5, -10
+ground.slidetime = 14
+ground.hittime = 20
+ground.velocity = -2.4
+air.velocity = -3.8, -10.5
+forcenofall = 1
 
 [State 200, End]
 type = ChangeState
@@ -4840,34 +6346,55 @@ type = S
 movetype = A
 physics = S
 juggle = 2
-velset = 5.0, 0
+velset = 0, 0
 ctrl = 0
 anim = 230
 poweradd = 36
+
+[State 230, ChainCount]
+type = VarAdd
+trigger1 = time = 0 && prevstateno >= 200 && prevstateno <= 230
+v = 30
+value = 1
+ignorehitpause = 1
+
+[State 230, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 10.5, 4.5)
 
 [State 230, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 1
 
+[State 230, HapticShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 7
+ampl = -5
+freq = 105
+ignorehitpause = 1
+
 [State 230, HitDef]
 type = HitDef
 trigger1 = animelem = 2
 attr = S, NA
-damage = 46, 0
+damage = 44, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
-pausetime = 9, 12
+pausetime = 10, 13
 sparkno = 1
 sparkxy = -10, -195
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
-ground.slidetime = 15
-ground.hittime = 20
-ground.velocity = -8.5
-air.velocity = -5.5, -11
+ground.slidetime = 16
+ground.hittime = 24
+ground.velocity = -3.4
+air.velocity = -4.5, -11.5
+forcenofall = 1
 
 [State 230, End]
 type = ChangeState
@@ -4880,10 +6407,15 @@ type = S
 movetype = A
 physics = S
 juggle = 3
-velset = 7.0, 0
+velset = 0, 0
 ctrl = 0
 anim = 210
 poweradd = 58
+
+[State 210, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 11.5, 5.0)
 
 [State 210, Snd]
 type = PlaySnd
@@ -4893,32 +6425,199 @@ value = 0, 2
 [State 210, HeavyShake]
 type = EnvShake
 trigger1 = movehit = 1
-time = 9
-ampl = -5
-freq = 90
+time = 11
+ampl = -8
+freq = 105
+ignorehitpause = 1
+
+[State 210, ImpactBurst]
+type = Explod
+trigger1 = movehit = 1
+anim = 2310
+pos = 105, -210
+postype = p1
+removetime = 7
+scale = 0.72, 0.72
+sprpriority = 5
+trans = add
+ownpal = 1
 ignorehitpause = 1
 
 [State 210, HitDef]
 type = HitDef
 trigger1 = animelem = 2
 attr = S, NA
-damage = 74, 4
+damage = 68, 4
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 15, 19
+pausetime = 14, 18
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 18
-ground.hittime = 25
-ground.velocity = -10.5
-air.velocity = -7.5, -13
+ground.slidetime = 20
+ground.hittime = 28
+ground.velocity = -4.2
+air.velocity = -5.5, -13.0
 forcenofall = 1
 
 [State 210, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- M4.2 HEAVY 2 (Triangle -> Triangle: Crushing Elbow Gut-Buster — cancels into Light / Kick / Dig-In / Launcher!) ---
+[Statedef 215]
+type = S
+movetype = A
+physics = S
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 215
+poweradd = 62
+
+[State 215, MagnetStep]
+type = VelSet
+trigger1 = time = 0
+x = ifelse(p2bodydist x > 14, 12.5, 5.5)
+
+[State 215, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 14
+length = 6
+palbright = 40, 30, 20
+trans = add
+
+[State 215, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 2
+
+[State 215, HapticShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 13
+ampl = -9
+freq = 110
+ignorehitpause = 1
+
+[State 215, ImpactBurst]
+type = Explod
+trigger1 = movehit = 1
+anim = 2310
+pos = 110, -200
+postype = p1
+removetime = 8
+scale = 0.85, 0.85
+sprpriority = 5
+trans = add
+ownpal = 1
+ignorehitpause = 1
+
+[State 215, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 74, 5
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 15, 20
+sparkno = 3
+sparkxy = -10, -200
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 22
+ground.hittime = 30
+ground.velocity = -3.8
+air.velocity = -5.0, -13.5
+forcenofall = 1
+
+[State 215, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- M4.2 HOLD-TRIANGLE HEAVY STICKY DIG-IN (Square->Square->Hold Triangle: Bone-Crunching Stomach Dig-In!) ---
+[Statedef 218]
+type = S
+movetype = A
+physics = S
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 218
+poweradd = 78
+
+[State 218, MagnetLunge]
+type = VelSet
+trigger1 = time = 0 || time = 4
+x = ifelse(p2bodydist x > 12, 14.5, 6.0)
+
+[State 218, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 18
+length = 7
+palbright = 70, 45, 20
+trans = add
+
+[State 218, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 218, HapticMegaCrunch]
+type = EnvShake
+trigger1 = movehit = 1
+time = 16
+ampl = -11
+freq = 115
+ignorehitpause = 1
+
+[State 218, ImpactShockwave]
+type = Explod
+trigger1 = movehit = 1
+anim = 2310
+pos = 115, -205
+postype = p1
+removetime = 10
+scale = 1.15, 1.15
+sprpriority = 5
+trans = add
+ownpal = 1
+ignorehitpause = 1
+
+[State 218, DigInHitDef]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 88, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 18, 24
+sparkno = 3
+sparkxy = -10, -205
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 24
+ground.hittime = 34
+ground.velocity = -1.4
+air.velocity = -2.5, -14.0
+palfx.time = 10
+palfx.add = 120, 80, 40
+forcenofall = 1
+
+[State 218, End]
 type = ChangeState
 trigger1 = animtime = 0
 value = 0
@@ -5705,11 +7404,13 @@ trigger1 = time = 2 && !NumExplod(3102)
 anim = ifelse(var(32) = 0, 2220, 2221)
 ID = 3102
 postype = left
-pos = ifelse(teamside = 1, 16, 644), 592
+pos = ifelse(teamside = 1, 16, 610), 475
+scale = 1.08, 1.08
 bindtime = -1
 removetime = -1
 ontop = 1
 ownpal = 1
+supermovetime = 999
 
 ; --- BLAZING BEAM SHAFT FROM EACH FIGHTER'S HANDS ---
 [State 3100, BeamShaft]
@@ -6050,11 +7751,13 @@ type = Explod
 trigger1 = time = 14
 anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
 postype = left
-pos = ifelse(teamside = 1, 16, 624), 592
+pos = ifelse(teamside = 1, 16, 610), 475
+scale = 1.08, 1.08
 bindtime = -1
-removetime = 105
+removetime = 115
 ontop = 1
 ownpal = 1
+supermovetime = 999
 
 [State 3500, End]
 type = ChangeState
@@ -6100,6 +7803,199 @@ v = 44
 value = 1
 ignorehitpause = 1
 
+; --- M4.2 HOLD-TRIANGLE TIMER (var(27)) & BIDIRECTIONAL CHAIN COUNTER (var(30)) ---
+[State -2, IncHoldY]
+type = VarAdd
+trigger1 = command = "hold_y"
+v = 27
+value = 1
+ignorehitpause = 1
+
+[State -2, ResetHoldY]
+type = VarSet
+trigger1 = command != "hold_y" && var(27) > 0
+v = 27
+value = 0
+ignorehitpause = 1
+
+[State -2, ResetChainSwitch]
+type = VarSet
+trigger1 = p2movetype != H && var(30) > 0
+v = 30
+value = 0
+ignorehitpause = 1
+
+; --- M4.2 LIVE PROGRESSIVE BATTLE DAMAGE TIER (var(46): 0=Fresh, 1=<=65% Scuffed/Torn, 2=<=35% Shredded/Bloodied!) ---
+[State -2, CalcDamageTier]
+type = VarSet
+trigger1 = 1
+v = 46
+value = ifelse(life <= (lifemax * 35 / 100), 2, ifelse(life <= (lifemax * 65 / 100), 1, 0))
+ignorehitpause = 1
+
+[State -2, CalcRemapKey]
+type = VarSet
+trigger1 = 1
+v = 47
+value = var(41) + var(46)
+ignorehitpause = 1
+
+; Mid-fight cloth-rip / armor-shatter visual burst when crossing 65% or 35% HP!
+[State -2, ClothTearSnd]
+type = PlaySnd
+trigger1 = roundstate = 2 && var(46) > var(48)
+value = 5, 2
+ignorehitpause = 1
+
+[State -2, ClothTearShake]
+type = EnvShake
+trigger1 = roundstate = 2 && var(46) > var(48)
+time = 10
+ampl = -7
+freq = 100
+ignorehitpause = 1
+
+[State -2, ClothTearDebrisL]
+type = Explod
+trigger1 = roundstate = 2 && var(46) > var(48)
+anim = 2302
+pos = -18, -195
+postype = p1
+vel = -7, -9
+accel = 0, 0.72
+removetime = 24
+scale = 0.65, 0.65
+sprpriority = 4
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, ClothTearDebrisR]
+type = Explod
+trigger1 = roundstate = 2 && var(46) > var(48)
+anim = 2302
+pos = 18, -185
+postype = p1
+vel = 7, -10
+accel = 0, 0.72
+removetime = 24
+scale = 0.65, 0.65
+sprpriority = 4
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, SyncDamageBurstTracker]
+type = VarSet
+trigger1 = var(46) != var(48)
+v = 48
+value = var(46)
+ignorehitpause = 1
+
+; --- M4.2 RENDERER-LEVEL FORM + BATTLE-DAMAGE SPRITE REMAP LOCK (100% IMPOSSIBLE TO FLASH BASE HAIR OR LOSE TEARS!) ---
+[State -2, Remap_0_d1]
+type = RemapSprite
+trigger1 = var(47) = 1 && var(45) != 1
+preset = "form0_d1"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_0_d2]
+type = RemapSprite
+trigger1 = var(47) = 2 && var(45) != 2
+preset = "form0_d2"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_100_d0]
+type = RemapSprite
+trigger1 = var(47) = 10000 && var(45) != 10000
+preset = "form100_d0"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_100_d1]
+type = RemapSprite
+trigger1 = var(47) = 10001 && var(45) != 10001
+preset = "form100_d1"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_100_d2]
+type = RemapSprite
+trigger1 = var(47) = 10002 && var(45) != 10002
+preset = "form100_d2"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_200_d0]
+type = RemapSprite
+trigger1 = var(47) = 20000 && var(45) != 20000
+preset = "form200_d0"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_200_d1]
+type = RemapSprite
+trigger1 = var(47) = 20001 && var(45) != 20001
+preset = "form200_d1"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_200_d2]
+type = RemapSprite
+trigger1 = var(47) = 20002 && var(45) != 20002
+preset = "form200_d2"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_300_d0]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 30000 && var(45) != 30000
+preset = "form300_d0"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_300_d1]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 30001 && var(45) != 30001
+preset = "form300_d1"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_300_d2]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 30002 && var(45) != 30002
+preset = "form300_d2"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_400_d0]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 40000 && var(45) != 40000
+preset = "form400_d0"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_400_d1]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 40001 && var(45) != 40001
+preset = "form400_d1"
+reset = 1
+ignorehitpause = 1
+
+[State -2, Remap_400_d2]
+type = RemapSprite
+trigger1 = var(43) = 5 && var(47) = 40002 && var(45) != 40002
+preset = "form400_d2"
+reset = 1
+ignorehitpause = 1
+
+[State -2, SyncRemapTracker]
+type = VarSet
+trigger1 = var(47) > 0 && var(45) != var(47)
+v = 45
+value = var(47)
+ignorehitpause = 1
+
 ; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
 [State -2, LiveTransformAnimSwap]
 type = ChangeAnim
@@ -6128,7 +8024,21 @@ trigger1 = var(40) > 0
 value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
 ignorehitpause = 1
 
-; --- M4.1 REAL ADDITIVE FLOWING ANIME FLAME AURAS (BEHIND FIGHTER!) & MICRO-FORKED BIO-LIGHTNING ---
+; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
+[State -2, HighKiAndSSJFlameAura]
+type = Explod
+trigger1 = roundstate = 2 && ((var(40) = 0 && power >= 2000) || var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
+anim = 2030
+pos = 0, 12
+postype = p1
+bindtime = -1
+removetime = 15
+scale = ifelse(var(40) >= 2, 1.08, 0.94), ifelse(var(40) >= 2, 1.08, 0.94)
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+
 [State -2, SSJ2ContinuousLightning]
 type = Explod
 trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 18 = 0)
@@ -6164,7 +8074,8 @@ trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
 anim = 2400
 ID = 2499
 postype = left
-pos = ifelse(teamside = 1, 16, 624), 592
+pos = ifelse(teamside = 1, 16, 610), 475
+scale = 1.08, 1.08
 bindtime = -1
 removetime = 95
 ontop = 1
