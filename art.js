@@ -35,7 +35,7 @@ const spriteMetrics=[
  {
   bounds:[[45,25,210,253],[308,16,457,253],[574,11,708,253],[831,54,960,247],[44,280,201,509],[290,276,489,509],[533,284,754,505],[792,269,1007,508],[53,533,197,766],[297,545,480,766],[570,519,704,760],[805,552,992,760],[58,779,191,1021],[296,789,467,1020],[565,782,718,1020],[821,788,965,1020]],
   anchors:[[124,250],[382,250],[634,250],[896,244],[127,506],[374,506],[638,502],[882,505],[127,763],[382,763],[638,757],[900,757],[127,1018],[382,1017],[638,1017],[893,1017]],
-  hairLimit:[89,92,94,75,89,91,86,93,91,86,94,81,94,90,93,90],
+  hairLimit:[72,74,76,62,72,74,70,75,74,70,76,66,76,72,75,73],
   scale:.545,
   face:[32,12,92,78]
  }
@@ -48,12 +48,17 @@ function sprite(id,ss,n){
  const img=document.createElement('canvas');img.width=w;img.height=h
  const ctx=img.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h,0,0,w,h)
  if(id&&ss>=4){
-  const pixels=ctx.getImageData(0,0,w,Math.min(h,meta.hairLimit[n])),d=pixels.data
-  let hue=[[224,28,44],[26,196,232],[36,78,225],[152,44,218]][ss-4]
+  const lim=Math.min(h,meta.hairLimit[n]),topBand=Math.floor(lim*.64)
+  const pixels=ctx.getImageData(0,0,w,lim),d=pixels.data
+  let hue=[[216,28,44],[26,196,232],[36,78,225],[152,44,218]][ss-4]
   for(let i=0;i<d.length;i+=4){
-   let R=d[i],G=d[i+1],B=d[i+2]
-   if(d[i+3]>40&&R>105&&G>78&&G>B*1.25&&R-B>32&&G>R*.52){
-    let v=(R*.42+G*.58)/255,k=Math.min(1,v*1.38),a=Math.max(0,(v-.76)*2.8)
+   if(d[i+3]<=40)continue
+   let R=d[i],G=d[i+1],B=d[i+2],py=(i>>2)/w
+   let isHair=py<topBand
+    ?(R>95&&G>60&&R-B>36&&G-B>20&&(G-B)>(R-G)*.45)
+    :(R>110&&G>85&&(G-B)>40&&(G-B)>(R-G)*1.15)
+   if(isHair){
+    let v=(R*.42+G*.58)/255,k=Math.min(1,v*1.32),a=Math.max(0,(v-.80)*2.4)
     for(let j=0;j<3;j++)d[i+j]=hue[j]*k*(1-a)+255*a
    }
   }
