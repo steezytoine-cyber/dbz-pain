@@ -362,9 +362,11 @@ def build_air(is_ssj=False):
     act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
     act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
 
-    # Budokai Ki Charge Pose (Action 730) & Instant Transmission / Z-Vanish Pose (Action 740)
+    # Budokai Ki Charge Pose (Action 730), Instant Transmission (740), Counter Breaker Stance (745) & Burst (746)
     act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
     act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
+    act(745, [(8, 6), (14, 6)], hurt_std(), loop=True)
+    act(746, [(14, 4), (6, 6)])
 
     # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
     lines.append("\n[Begin Action 2000]")
@@ -377,6 +379,10 @@ def build_air(is_ssj=False):
 
     lines.append("\n[Begin Action 2030]")
     lines.append("Loopstart\n2030,0, 0,0, 3\n2030,1, 0,0, 3\n2030,2, 0,0, 3")
+
+    # Hold-R1 Flush Gradient Special Palette HUD Animations (2100 base + 2101..2104 aura-lit slots)
+    for aid, grp in [(2100, 2100), (2101, 2101), (2102, 2102), (2103, 2103), (2104, 2104)]:
+        lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
 
     # Standard Hit Reactions & Knockdowns (5000..5300) matching exact finite vs hold timings from common1.cns
     finite_hits = {
@@ -412,11 +418,16 @@ def fx_sprites_for(slug):
         {"grp": 2030, "idx": 0, "path": os.path.join(SLICES, f"{pre}_aura_0.png"), "ax": 140, "ay": 380},
         {"grp": 2030, "idx": 1, "path": os.path.join(SLICES, f"{pre}_aura_1.png"), "ax": 140, "ay": 380},
         {"grp": 2030, "idx": 2, "path": os.path.join(SLICES, f"{pre}_aura_2.png"), "ax": 140, "ay": 380},
+        {"grp": 2100, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_base.png"), "ax": 0, "ay": 0},
+        {"grp": 2101, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_0.png"), "ax": 0, "ay": 0},
+        {"grp": 2102, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_1.png"), "ax": 0, "ay": 0},
+        {"grp": 2103, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_2.png"), "ax": 0, "ay": 0},
+        {"grp": 2104, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_3.png"), "ax": 0, "ay": 0},
     ]
 
 
 DBZ_CMD_HEADER = """
-; --- DBZ Pain Budokai / Hyper DBZ Final Zero-Duplicate DualSense Commands ---
+; --- DBZ Pain Budokai / Xenoverse / Hyper DBZ Zero-Duplicate DualSense Commands ---
 [Command]
 name = "hold_c"
 command = /c
@@ -428,8 +439,13 @@ command = /w
 time = 1
 
 [Command]
-name = "dbz_vanish"
-command = d
+name = "hold_z"
+command = /z
+time = 1
+
+[Command]
+name = "hold_d"
+command = /d
 time = 1
 
 [Command]
@@ -441,20 +457,25 @@ time = 3
 name = "dbz_chord_by"
 command = b+y
 time = 3
-
-[Command]
-name = "dbz_super"
-command = z
-time = 1
 """
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; L1 (d): Instant Transmission / Z-Vanish Counter (burns 1 full meter bar = 1000 Power, teleports behind opponent!)
-[State -1, DBZ L1 Instant Transmission Counter]
+; HOLD L1 (d) upon incoming attack (or hold >= 11 ticks): Counter Breaker Stance -> Stuns attacker wide open!
+[State -1, DBZ Hold-L1 Counter Breaker]
+type = ChangeState
+value = 745
+triggerall = command = "hold_d"
+triggerall = !var(21)
+triggerall = (p2movetype = A && var(20) >= 4) || var(20) >= 11
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+
+; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
+[State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
 value = 740
-triggerall = command = "dbz_vanish"
+triggerall = var(24) = [1, 10]
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
@@ -477,45 +498,77 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; Cross + Square (a+x): Rush Strike Special
-[State -1, DBZ Chord Cross+Square Rush Strike]
+; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS ===
+; R1 + Cross (a) at 2000+ Power: ULTIMATE ATTACK (Father-Son Kamehameha / Final Flash)
+[State -1, DBZ R1+Cross ULTIMATE]
 type = ChangeState
-value = 1000
-triggerall = command = "dbz_chord_ax"
+value = 3060
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-; Circle + Triangle (b+y): Overhead Breaker Special
-[State -1, DBZ Chord Circle+Triangle Breaker]
-type = ChangeState
-value = 1200
-triggerall = command = "dbz_chord_by"
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-
-; R1 (z): Super Beam Finisher at 1000+ Power, OR Heavy Charged Ki Blast at 250+ Power
-[State -1, DBZ Super Beam Finisher (R1 at 1000+ Power)]
+; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun)
+[State -1, DBZ R1+Triangle Signature Beam]
 type = ChangeState
 value = 3055
-triggerall = command = "dbz_super"
+triggerall = command = "hold_z" && command = "y"
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Heavy Ki Blast (R1 under 1000 Power)]
+; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
+[State -1, DBZ R1+Square Rush Special]
 type = ChangeState
-value = 1115
-triggerall = command = "dbz_super"
-triggerall = power >= 250 && power < 1000
+value = 1015
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 
-; Circle (b): Single Dedicated Soft Ki Blast
+; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
+[State -1, DBZ R1+Circle Energy Surge]
+type = ChangeState
+value = 1116
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
+[State -1, DBZ Tap-R1 Hard Ki Blast]
+type = ChangeState
+value = 1115
+triggerall = var(25) = [1, 11]
+triggerall = power >= 250
+triggerall = numprojid(2010) < 1
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+
+; Cross + Square (a+x, not holding R1): Rush Strike
+[State -1, DBZ Chord Cross+Square Rush Strike]
+type = ChangeState
+value = 1000
+triggerall = command != "hold_z" && command = "dbz_chord_ax"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle + Triangle (b+y, not holding R1): Overhead Breaker
+[State -1, DBZ Chord Circle+Triangle Breaker]
+type = ChangeState
+value = 1200
+triggerall = command != "hold_z" && command = "dbz_chord_by"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle (b, not holding R1): Single Dedicated Soft Ki Blast
 [State -1, DBZ Soft Ki Blast (Circle)]
 type = ChangeState
 value = 1105
-triggerall = command = "b"
+triggerall = command != "hold_z" && command = "b"
 triggerall = numprojid(2000) < 2
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
@@ -529,17 +582,17 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; Capcom Chains: Square -> Triangle / Down+Triangle Launcher
+; Capcom Chains: Square -> Triangle / Down+Triangle Launcher (when not holding R1)
 [State -1, DBZ Capcom Chain Square->Triangle]
 type = ChangeState
 value = 210
-triggerall = command = "y" && command != "holddown"
+triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = stateno = 200 && movecontact
 
 [State -1, DBZ Capcom Chain Square->Launcher]
 type = ChangeState
 value = 410
-triggerall = command = "y" && command = "holddown"
+triggerall = command != "hold_z" && command = "y" && command = "holddown"
 trigger1 = (stateno = 200 || stateno = 210) && movecontact
 """
 
@@ -690,6 +743,166 @@ trigger1 = time >= 10
 value = 0
 ctrl = 1
 
+;--- HOLD L1: Counter Breaker Stance (State 745 -> catches attack, bursts 746 & stuns foe 747!) ---
+[Statedef 745]
+type = S
+movetype = I
+physics = S
+anim = 745
+velset = 0,0
+ctrl = 0
+
+[State 745, MarkBreakerUsed]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+ignorehitpause = 1
+
+[State 745, ParryChime]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 1
+
+[State 745, ParryGlow]
+type = PalFX
+trigger1 = time = 1 || time = 11
+time = 10
+add = 70, 50, 120
+sinadd = 50, 50, 80, 10
+
+[State 745, AuraRing]
+type = Explod
+trigger1 = time = 1
+anim = 2030
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 0.9, 0.9
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+
+[State 745, CounterBreakerReversal]
+type = ReversalDef
+trigger1 = time = [1, 24]
+reversal.attr = SCA, AA, AT
+pausetime = 16, 22
+sparkno = 3
+sparkxy = 25, -210
+hitsound = 5, 4
+p1stateno = 746
+p2stateno = 747
+
+[State 745, ReleaseOrTimeout]
+type = ChangeState
+trigger1 = time >= 32
+trigger2 = time >= 14 && command != "hold_d"
+value = 0
+ctrl = 1
+
+;--- Counter Breaker Success Burst (Player 1 recovers fast in 10 frames!) ---
+[Statedef 746]
+type = S
+movetype = I
+physics = S
+anim = 746
+velset = 0,0
+ctrl = 0
+poweradd = 120
+
+[State 746, Invuln]
+type = NotHitBy
+trigger1 = time < 10
+value = SCA
+
+[State 746, SuperFlash]
+type = Pause
+trigger1 = time = 0
+time = 10
+movetime = 4
+
+[State 746, BurstSnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 4
+
+[State 746, Shake]
+type = EnvShake
+trigger1 = time = 0
+time = 16
+ampl = -9
+freq = 90
+
+[State 746, BurstGlow]
+type = PalFX
+trigger1 = time = 0
+time = 10
+add = 140, 120, 60
+
+[State 746, Shockwave]
+type = Explod
+trigger1 = time = 0
+anim = 2030
+pos = 0, 0
+postype = p1
+removetime = 12
+scale = 1.45, 1.45
+sprpriority = 4
+ownpal = 1
+
+[State 746, ReadyToCombo]
+type = ChangeState
+trigger1 = time >= 10
+value = 0
+ctrl = 1
+
+;--- Counter Breaker Victim State (Opponent stunned wide open for 70 frames -> multi-combo window!) ---
+[Statedef 747]
+type = S
+movetype = H
+physics = N
+velset = -3.5, 0
+ctrl = 0
+
+[State 747, DizzyAnim]
+type = ChangeAnim
+trigger1 = time = 0
+value = ifelse(SelfAnimExist(5300), 5300, 5000)
+
+[State 747, AirDrop]
+type = VelAdd
+trigger1 = pos y < 0
+y = 0.85
+
+[State 747, LandFloor]
+type = PosSet
+trigger1 = pos y >= 0
+y = 0
+
+[State 747, StopY]
+type = VelSet
+trigger1 = pos y >= 0
+y = 0
+
+[State 747, Friction]
+type = VelMul
+trigger1 = time >= 6
+x = 0.84
+
+[State 747, StunPulse]
+type = PalFX
+trigger1 = time % 14 = 0
+time = 7
+add = 110, 90, 20
+
+[State 747, Recover]
+type = SelfState
+trigger1 = time >= 70
+value = 0
+ctrl = 1
+
 ;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---
 [Statedef 730]
 type = S
@@ -786,7 +999,7 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Heavy Charged Ki Blast (QCF + Circle / L2) ---
+;--- TAP R1: Hard Ki Blast (250+ Power — fast 2-hit knockback energy blast) ---
 [Statedef 1115]
 type = S
 movetype = A
@@ -845,7 +1058,73 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Super Beam Finisher (R1 / z at 1000+ Power: Masenko / Galick Surge) ---
+;--- R1 + Circle: Special 3 Heavy Energy Surge (500 Power — 3-hit Dragon Surge / Big Bang Surge) ---
+[Statedef 1116]
+type = S
+movetype = A
+physics = S
+anim = 1110
+velset = 0,0
+ctrl = 0
+poweradd = -500
+
+[State 1116, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1116, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1116, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 14
+ampl = -7
+
+[State 1116, Projectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2011
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 1.30, 1.25
+projremove = 1
+projremovetime = 70
+projhits = 3
+projmisstime = 4
+velocity = 30, 0
+offset = 165, -205
+attr = S, SP
+damage = 54, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -20, -9
+air.velocity = -18, -9
+fall = 1
+fall.recover = 0
+
+[State 1116, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- R1 + Triangle: Super Beam Finisher (1000+ Power: Masenko / Galick Gun) ---
 [Statedef 3055]
 type = S
 movetype = A
@@ -854,6 +1133,13 @@ anim = 3050
 velset = 0,0
 ctrl = 0
 poweradd = -1000
+
+[State 3055, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
 
 [State 3055, SuperPause]
 type = SuperPause
@@ -926,6 +1212,325 @@ type = ChangeState
 trigger1 = animtime = 0
 value = 0
 ctrl = 1
+
+;--- R1 + Square: Special 1 Z-Rush / Saiyan Rush Strike (500 Power) ---
+[Statedef 1015]
+type = S
+movetype = A
+physics = S
+anim = 1000
+velset = 18, 0
+ctrl = 0
+poweradd = -500
+
+[State 1015, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1015, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 16
+length = 6
+trans = add
+
+[State 1015, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1015, HitDef]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, SA
+damage = 96, 14
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 12, 14
+sparkno = 3
+sparkxy = -10, -210
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -8
+air.velocity = -16, -8
+fall = 1
+
+[State 1015, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- R1 + Cross: ULTIMATE ATTACK (2000 Power — Father-Son Kamehameha / Final Flash) ---
+[Statedef 3060]
+type = S
+movetype = A
+physics = S
+anim = 3050
+velset = 0,0
+ctrl = 0
+poweradd = -2000
+
+[State 3060, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3060, SuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 36
+movetime = 14
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3060, AuraBurst]
+type = Explod
+trigger1 = time = 2 || time = 12 || time = 22
+anim = 2030
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.65, 1.65
+sprpriority = 4
+ownpal = 1
+
+[State 3060, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3060, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 32
+ampl = -13
+freq = 95
+
+[State 3060, UltimateProjectile]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3060
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 2.05, 1.85
+projremove = 1
+projremovetime = 80
+projhits = 8
+projmisstime = 3
+velocity = 38, 0
+offset = 185, -205
+attr = S, HP
+damage = 46, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -26, -12
+air.velocity = -24, -12
+fall = 1
+fall.recover = 0
+
+[State 3060, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;===========================================================================
+; ALWAYS-ACTIVE [Statedef -2]: Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
+;   var(20)=L1 hold ticks, var(21)=L1 Counter Breaker used, var(24)=L1 release-tap ticks
+;   var(22)=R1 hold ticks, var(23)=R1 Palette Art used,     var(25)=R1 release-tap ticks
+;===========================================================================
+[Statedef -2]
+
+; --- L1 (d) Tap-vs-Hold Tracker ---
+[State -2, Clear L1 Release]
+type = VarSet
+trigger1 = 1
+v = 24
+value = 0
+
+[State -2, Capture L1 Release Tap]
+type = VarSet
+trigger1 = command != "hold_d" && var(20) > 0
+v = 24
+value = ifelse(var(21) = 0, var(20), 0)
+
+[State -2, Reset L1 Hold]
+type = VarSet
+trigger1 = command != "hold_d"
+v = 20
+value = 0
+
+[State -2, Reset L1 Used]
+type = VarSet
+trigger1 = command != "hold_d"
+v = 21
+value = 0
+
+[State -2, Inc L1 Hold]
+type = VarAdd
+trigger1 = command = "hold_d"
+v = 20
+value = 1
+
+; --- R1 (z) Tap-vs-Hold Tracker ---
+[State -2, Clear R1 Release]
+type = VarSet
+trigger1 = 1
+v = 25
+value = 0
+
+[State -2, Capture R1 Release Tap]
+type = VarSet
+trigger1 = command != "hold_z" && var(22) > 0
+v = 25
+value = ifelse(var(23) = 0, var(22), 0)
+
+[State -2, Reset R1 Hold]
+type = VarSet
+trigger1 = command != "hold_z"
+v = 22
+value = 0
+
+[State -2, Reset R1 Used]
+type = VarSet
+trigger1 = command != "hold_z"
+v = 23
+value = 0
+
+[State -2, Inc R1 Hold]
+type = VarAdd
+trigger1 = command = "hold_z"
+v = 22
+value = 1
+
+; --- Hold R1 (>= 9 ticks) Sleek Flush Special/Finisher Palette Overlay (never flickers on quick Tap-R1!) ---
+[State -2, Show R1 Palette Base]
+type = Explod
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && !NumExplod(2100)
+anim = 2100
+ID = 2100
+postype = left
+pos = ifelse(teamside = 1, 24, 836), 515
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, Glow Slot 0 Square (500+ Power)]
+type = Explod
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2101)
+anim = 2101
+ID = 2101
+postype = left
+pos = ifelse(teamside = 1, 24, 836), 515
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, Glow Slot 1 Triangle (1000+ Power)]
+type = Explod
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
+anim = 2102
+ID = 2102
+postype = left
+pos = ifelse(teamside = 1, 24, 836), 515
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, Glow Slot 2 Circle (500+ Power)]
+type = Explod
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2103)
+anim = 2103
+ID = 2103
+postype = left
+pos = ifelse(teamside = 1, 24, 836), 515
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, Glow Slot 3 Cross ULTIMATE (2000+ Power)]
+type = Explod
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
+anim = 2104
+ID = 2104
+postype = left
+pos = ifelse(teamside = 1, 24, 836), 515
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, Hide Base]
+type = RemoveExplod
+trigger1 = (command != "hold_z" || roundstate != 2) && NumExplod(2100)
+ID = 2100
+ignorehitpause = 1
+
+[State -2, Hide Slot 0]
+type = RemoveExplod
+trigger1 = (command != "hold_z" || roundstate != 2 || power < 500) && NumExplod(2101)
+ID = 2101
+ignorehitpause = 1
+
+[State -2, Hide Slot 1]
+type = RemoveExplod
+trigger1 = (command != "hold_z" || roundstate != 2 || power < 1000) && NumExplod(2102)
+ID = 2102
+ignorehitpause = 1
+
+[State -2, Hide Slot 2]
+type = RemoveExplod
+trigger1 = (command != "hold_z" || roundstate != 2 || power < 500) && NumExplod(2103)
+ID = 2103
+ignorehitpause = 1
+
+[State -2, Hide Slot 3]
+type = RemoveExplod
+trigger1 = (command != "hold_z" || roundstate != 2 || power < 2000) && NumExplod(2104)
+ID = 2104
+ignorehitpause = 1
 """
 
 
@@ -1138,16 +1743,17 @@ def update_select_and_config():
         "MSAA": False,
         "ZoomActive": True,
         "ExternalShaders": [],
+        "ControllerStickSensitivity": 0.35,
     })
-    # PS5 DualSense macOS GLFW Budokai/Hyper DBZ button mapping:
-    # Note: Button 14 on PS5 DualSense is the Mic Mute button, so D-Pad Hat starts at 15:
-    # UP=15 (D-Pad Up), DOWN=17 (D-Pad Down), LEFT=18 (D-Pad Left), RIGHT=16 (D-Pad Right) (Left Stick works too!)
-    # A=Cross(1) Kick, B=Circle(2) Ki Blast, C=R2(7) Hold to Charge Ki,
-    # X=Square(0) Light Chain, Y=Triangle(3) Heavy/Launch, Z=R1(5) Super Beam,
-    # START=Create(8), D=L1(4), W=L2(6) Heavy Ki Blast, MENU=Options(9) Pause!
+    # PS5 DualSense macOS GLFW Budokai / Hyper DBZ / Xenoverse mapping:
+    # Left Analog Stick axes (leftx=a0, lefty=a1): UP=-3 (a1 < -0.35), DOWN=-4 (a1 > +0.35), LEFT=-1 (a0 < -0.35), RIGHT=-2 (a0 > +0.35)
+    # (Note: D-Pad hat buttons are 15=Up, 17=Down, 18=Left, 16=Right; IKEMEN GO v0.99.0 binds 1 directional source per slot.)
+    # A=Cross(1) Kick, B=Circle(2) Soft Ki Blast, C=R2(7) Hold to Charge Ki,
+    # X=Square(0) Light Chain, Y=Triangle(3) Heavy/Launch, Z=R1(5) Tap=Hard Ki Blast / Hold=Special Palette,
+    # START=Create(8), D=L1(4) Tap=1-Bar Instant Transmission / Hold=Counter Breaker, W=L2(6) Block, MENU=Options(9) Pause!
     if "JoystickConfig" in cfg and len(cfg["JoystickConfig"]) > 0:
         cfg["JoystickConfig"][0]["Buttons"] = [
-            "15", "17", "18", "16",
+            "-3", "-4", "-1", "-2",
             "1", "2", "7",
             "0", "3", "5",
             "8", "4", "6", "9"

@@ -371,7 +371,7 @@ time = 1
 
 ; Don't remove the following line. It's required by the CMD standard.
 
-; --- DBZ Pain Budokai / Hyper DBZ Final Zero-Duplicate DualSense Commands ---
+; --- DBZ Pain Budokai / Xenoverse / Hyper DBZ Zero-Duplicate DualSense Commands ---
 [Command]
 name = "hold_c"
 command = /c
@@ -383,8 +383,13 @@ command = /w
 time = 1
 
 [Command]
-name = "dbz_vanish"
-command = d
+name = "hold_z"
+command = /z
+time = 1
+
+[Command]
+name = "hold_d"
+command = /d
 time = 1
 
 [Command]
@@ -397,19 +402,24 @@ name = "dbz_chord_by"
 command = b+y
 time = 3
 
-[Command]
-name = "dbz_super"
-command = z
-time = 1
-
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; L1 (d): Instant Transmission / Z-Vanish Counter (burns 1 full meter bar = 1000 Power, teleports behind opponent!)
-[State -1, DBZ L1 Instant Transmission Counter]
+; HOLD L1 (d) upon incoming attack (or hold >= 11 ticks): Counter Breaker Stance -> Stuns attacker wide open!
+[State -1, DBZ Hold-L1 Counter Breaker]
+type = ChangeState
+value = 745
+triggerall = command = "hold_d"
+triggerall = !var(21)
+triggerall = (p2movetype = A && var(20) >= 4) || var(20) >= 11
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+
+; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
+[State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
 value = 740
-triggerall = command = "dbz_vanish"
+triggerall = var(24) = [1, 10]
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
@@ -432,45 +442,77 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; Cross + Square (a+x): Rush Strike Special
-[State -1, DBZ Chord Cross+Square Rush Strike]
+; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS ===
+; R1 + Cross (a) at 2000+ Power: ULTIMATE ATTACK (Father-Son Kamehameha / Final Flash)
+[State -1, DBZ R1+Cross ULTIMATE]
 type = ChangeState
-value = 1000
-triggerall = command = "dbz_chord_ax"
+value = 3060
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-; Circle + Triangle (b+y): Overhead Breaker Special
-[State -1, DBZ Chord Circle+Triangle Breaker]
-type = ChangeState
-value = 1200
-triggerall = command = "dbz_chord_by"
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-
-; R1 (z): Super Beam Finisher at 1000+ Power, OR Heavy Charged Ki Blast at 250+ Power
-[State -1, DBZ Super Beam Finisher (R1 at 1000+ Power)]
+; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun)
+[State -1, DBZ R1+Triangle Signature Beam]
 type = ChangeState
 value = 3055
-triggerall = command = "dbz_super"
+triggerall = command = "hold_z" && command = "y"
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Heavy Ki Blast (R1 under 1000 Power)]
+; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
+[State -1, DBZ R1+Square Rush Special]
 type = ChangeState
-value = 1115
-triggerall = command = "dbz_super"
-triggerall = power >= 250 && power < 1000
+value = 1015
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 
-; Circle (b): Single Dedicated Soft Ki Blast
+; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
+[State -1, DBZ R1+Circle Energy Surge]
+type = ChangeState
+value = 1116
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
+[State -1, DBZ Tap-R1 Hard Ki Blast]
+type = ChangeState
+value = 1115
+triggerall = var(25) = [1, 11]
+triggerall = power >= 250
+triggerall = numprojid(2010) < 1
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+
+; Cross + Square (a+x, not holding R1): Rush Strike
+[State -1, DBZ Chord Cross+Square Rush Strike]
+type = ChangeState
+value = 1000
+triggerall = command != "hold_z" && command = "dbz_chord_ax"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle + Triangle (b+y, not holding R1): Overhead Breaker
+[State -1, DBZ Chord Circle+Triangle Breaker]
+type = ChangeState
+value = 1200
+triggerall = command != "hold_z" && command = "dbz_chord_by"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle (b, not holding R1): Single Dedicated Soft Ki Blast
 [State -1, DBZ Soft Ki Blast (Circle)]
 type = ChangeState
 value = 1105
-triggerall = command = "b"
+triggerall = command != "hold_z" && command = "b"
 triggerall = numprojid(2000) < 2
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
@@ -484,17 +526,17 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; Capcom Chains: Square -> Triangle / Down+Triangle Launcher
+; Capcom Chains: Square -> Triangle / Down+Triangle Launcher (when not holding R1)
 [State -1, DBZ Capcom Chain Square->Triangle]
 type = ChangeState
 value = 210
-triggerall = command = "y" && command != "holddown"
+triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = stateno = 200 && movecontact
 
 [State -1, DBZ Capcom Chain Square->Launcher]
 type = ChangeState
 value = 410
-triggerall = command = "y" && command = "holddown"
+triggerall = command != "hold_z" && command = "y" && command = "holddown"
 trigger1 = (stateno = 200 || stateno = 210) && movecontact
 
 

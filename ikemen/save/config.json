@@ -32,7 +32,7 @@
     "data/tag.zss",
     "data/training.zss"
   ],
-  "ControllerStickSensitivity": 0.4,
+  "ControllerStickSensitivity": 0.35,
   "Credits": 10,
   "DebugClipboardRows": 2,
   "DebugClsnDarken": true,
@@ -214,10 +214,10 @@
     {
       "Joystick": 0,
       "Buttons": [
-        "15",
-        "17",
-        "18",
-        "16",
+        "-3",
+        "-4",
+        "-1",
+        "-2",
         "1",
         "2",
         "7",
