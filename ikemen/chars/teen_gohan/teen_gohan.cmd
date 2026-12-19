@@ -491,8 +491,43 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS ===
+; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (GROUND + FULL SPECIAL-TO-SUPER CANCELS + MID-AIR SPECIALS/BEAMS!) ===
+; MID-AIR SUPER BEAM FINISHER (R1 + Triangle OR R1 + Cross in Air / Flight / Air Combos / Air Z-Rush, 1000+ Power — Video #13 Flow!)
+[State -1, DBZ Mid-Air Super Beam Finisher]
+type = ChangeState
+value = 3056
+triggerall = command = "hold_z" && (command = "y" || command = "a")
+triggerall = power >= 1000
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 1018 && time >= 12
+trigger5 = stateno = 750 && movecontact
+
+; MID-AIR Z-RUSH COMBO SMASH (R1 + Square in Air / Flight / Air Combos, 500+ Power — cancels straight into Mid-Air Super Beam 3056!)
+[State -1, DBZ Mid-Air Z-Rush Smash]
+type = ChangeState
+value = 1018
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; MID-AIR DIAGONAL "EAT THIS!" KI BARRAGE (Tap R1 OR R1 + Circle in Air / Flight / Air Combos, 250+ Power — Video #13 f_09!)
+[State -1, DBZ Mid-Air Diagonal Ki Barrage]
+type = ChangeState
+value = 1117
+triggerall = power >= 250
+triggerall = (command = "hold_z" && command = "b") || (var(25) = [1, 11])
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
 ; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 400-HIT CINEMATIC DBZ PAIN RUSH (3065); Long Range -> ULTIMATE BEAM (3060)!
+; TRUE SPECIAL-TO-SUPER CANCEL: Cancel out of Rush Strike (1000), Z-Rush (1015/1016), Wall Bounce (1200) & Super Dash (750)!
 [State -1, DBZ R1+Cross 400-HIT PAIN RUSH ULTIMATE]
 type = ChangeState
 value = 3065
@@ -501,6 +536,8 @@ triggerall = power >= 2000 && p2bodydist x <= 460
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
 
 [State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
 type = ChangeState
@@ -510,8 +547,10 @@ triggerall = power >= 2000 && p2bodydist x > 460
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
 
-; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun)
+; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun) — SUPER CANCELABLE FROM ANY SPECIAL!
 [State -1, DBZ R1+Triangle Signature Beam]
 type = ChangeState
 value = 3055
@@ -520,6 +559,8 @@ triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
 
 ; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
 [State -1, DBZ R1+Square Rush Special]
@@ -529,6 +570,7 @@ triggerall = command = "hold_z" && command = "x"
 triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
 ; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
 [State -1, DBZ R1+Circle Energy Surge]
@@ -538,6 +580,8 @@ triggerall = command = "hold_z" && command = "b"
 triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 
 ; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
 [State -1, DBZ Tap-R1 Hard Ki Blast]
@@ -641,7 +685,7 @@ trigger2 = command != "hold_z" && (command = "y" || command = "x")
 type = ChangeState
 value = 218
 triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
-triggerall = var(27) >= 5 && stateno != 218
+triggerall = var(33) >= 5 && stateno != 218
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
 
 ; Down + Triangle Launcher (410) cancelable out of EVERY ground normal including Heavy 2 (215) & Hold-Triangle Dig-In (218)!
