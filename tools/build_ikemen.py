@@ -387,6 +387,30 @@ def build_air(is_ssj=False):
     act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
     act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
 
+    # M3.2 Connected 3-Hit Auto-Chain Normals (205 gut dig, 208 spinning backfist),
+    # Air Dashes (102/107), Homing Z-Super Dash (750), Sky-Dash (754), 8-Way DBZ Flight Hover (755),
+    # Aerial Ki Blast (1106), 12-Hit Z-Rush Flurry (1016) & 45-Hit PAIN RUSH Cutscene Assault (3065/3066)!
+    act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
+    act(208, [(11, 3), (7, 6), (6, 4), (0, 5)], hurt_std(), clsn1_on={1: "20, -295, 250, -140"})
+    act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
+    act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
+    lines.append("\n[Begin Action 750]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -290, 175, -60")
+    lines.append("Clsn2Default: 1\n Clsn2[0] = -55, -290, 55, -20")
+    lines.append("Loopstart")
+    lines.append(f"{g},11, 0,0, 4")
+    act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
+    act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
+    act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
+    lines.append("\n[Begin Action 1016]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
+    lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
+    lines.append("\n[Begin Action 3065]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
+    lines.append("Loopstart")
+    lines.append(f"{g},11, 0,0, 4")
+    act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
+
     # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
     lines.append("\n[Begin Action 2000]")
     lines.append("Clsn1Default: 1\n Clsn1[0] = -45, -32, 48, 32")
@@ -509,6 +533,21 @@ time = 3
 name = "dbz_chord_by"
 command = b+y
 time = 3
+
+[Command]
+name = "dbz_superdash"
+command = x+y
+time = 4
+
+[Command]
+name = "dbz_airdash_f"
+command = F, F
+time = 12
+
+[Command]
+name = "dbz_airdash_b"
+command = B, B
+time = 12
 """
 
 DBZ_CMD_STATES = """
@@ -552,12 +591,21 @@ triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS ===
-; R1 + Cross (a) at 2000+ Power: ULTIMATE ATTACK (Father-Son Kamehameha / Final Flash)
-[State -1, DBZ R1+Cross ULTIMATE]
+; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 45-HIT CINEMATIC PAIN RUSH ASSAULT (3065); Long Range -> ULTIMATE BEAM (3060)!
+[State -1, DBZ R1+Cross 45-HIT PAIN RUSH ULTIMATE]
+type = ChangeState
+value = 3065
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000 && p2bodydist x <= 380
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+
+[State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
 type = ChangeState
 value = 3060
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000
+triggerall = power >= 2000 && p2bodydist x > 380
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -635,8 +683,51 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; === M3 STICKY MvC / FIGHTERZ / SPARKING ZERO CHAIN CANCEL & AIR RAVE TREE ===
-; Ground: Square(200) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
+; === M3.2 DBZ MOBILITY: SKY-DASH -> 8-WAY FLIGHT (Up+Square+Triangle), HOMING SUPER DASH (Square+Triangle), AIR DASH! ===
+; Up + Square + Triangle (x+y): SKY-DASH INTO FREE 8-WAY DBZ FLIGHT MODE!
+[State -1, DBZ Sky-Dash into Flight]
+type = ChangeState
+value = 754
+triggerall = command != "hold_z" && command = "dbz_superdash" && command = "holdup"
+trigger1 = ctrl
+trigger2 = stateno = 755
+
+; Square + Triangle (x+y, not holding Up): HOMING Z-SUPER DASH (Ground, Air, Flight, or Cancel after Launcher/Heavies!)
+[State -1, DBZ Homing Z-Super Dash]
+type = ChangeState
+value = 750
+triggerall = command != "hold_z" && command = "dbz_superdash" && command != "holdup"
+trigger1 = ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [200, 240]) && movecontact
+trigger4 = stateno = 410 && movehit
+
+; Mid-Air Forward & Back Air Dash (Double-Tap F,F / B,B in mid-air!)
+[State -1, DBZ Air Dash Forward]
+type = ChangeState
+value = 102
+triggerall = statetype = A && command = "dbz_airdash_f"
+trigger1 = ctrl && pos y < -45
+trigger2 = stateno = 755
+
+[State -1, DBZ Air Dash Back]
+type = ChangeState
+value = 107
+triggerall = statetype = A && command = "dbz_airdash_b"
+trigger1 = ctrl && pos y < -45
+trigger2 = stateno = 755
+
+; Aerial Soft Ki Blast (Circle in mid-air or Flight!)
+[State -1, DBZ Air Soft Ki Blast]
+type = ChangeState
+value = 1106
+triggerall = command != "hold_z" && command = "b" && numprojid(2000) < 2
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+
+; === M3.2 CONNECTED FLUID FIGHTERZ / HYPER DBZ AUTO-CHAIN & AIR RAVE TREE ===
+; Ground: Square(200) -> Square(205 Gut Dig) -> Square(208 Backfist) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
 [State -1, DBZ Air Rave Super-Jump Chase after Launcher]
 type = ChangeState
 value = 605
@@ -644,23 +735,51 @@ triggerall = stateno = 410 && movehit
 trigger1 = command = "holdup"
 trigger2 = command != "hold_z" && (command = "y" || command = "x")
 
-[State -1, DBZ Sticky Chain Square->Kick]
+[State -1, DBZ Fluid Auto-Chain Hit 2 (Square->Gut Dig)]
+type = ChangeState
+value = 205
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Fluid Auto-Chain Hit 3 (Gut Dig->Spinning Backfist)]
+type = ChangeState
+value = 208
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+trigger1 = stateno = 205 && movecontact
+
+[State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208) && movecontact
 
-[State -1, DBZ Sticky Chain Light/Kick->Heavy Dig-In]
+[State -1, DBZ Sticky Chain -> Heavy Dig-In]
 type = ChangeState
 value = 210
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) && movecontact
 
 [State -1, DBZ Sticky Chain -> Down+Triangle Launcher]
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 210 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 230) && movecontact
+
+; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
+[State -1, DBZ Flight Light]
+type = ChangeState
+value = 600
+trigger1 = stateno = 755 && command != "hold_z" && command = "x"
+
+[State -1, DBZ Flight Kick]
+type = ChangeState
+value = 630
+trigger1 = stateno = 755 && command != "hold_z" && command = "a"
+
+[State -1, DBZ Flight Spike]
+type = ChangeState
+value = 610
+trigger1 = stateno = 755 && command != "hold_z" && command = "y"
 
 ; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
 [State -1, DBZ Air Rave j.Square->j.Kick]
@@ -1300,13 +1419,13 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- R1 + Square: Special 1 Z-Rush / Saiyan Rush Strike (500 Power) ---
+;--- R1 + Square: Special 1 — 12-HIT Z-TELEPORT FLURRY RUSH (500 Power!) ---
 [Statedef 1015]
 type = S
 movetype = A
 physics = S
 anim = 1000
-velset = 18, 0
+velset = 22, 0
 ctrl = 0
 poweradd = -500
 
@@ -1320,8 +1439,9 @@ ignorehitpause = 1
 [State 1015, AfterImage]
 type = AfterImage
 trigger1 = time = 1
-time = 16
-length = 6
+time = 18
+length = 7
+palbright = 40, 40, 80
 trans = add
 
 [State 1015, Snd]
@@ -1333,27 +1453,116 @@ value = 0, 3
 type = HitDef
 trigger1 = animelem = 3
 attr = S, SA
-damage = 96, 14
+damage = 28, 6
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 12, 14
+pausetime = 8, 12
 sparkno = 3
 sparkxy = -10, -210
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 20
-ground.hittime = 22
-ground.velocity = -18, -8
-air.velocity = -16, -8
-fall = 1
+ground.hittime = 24
+ground.velocity = -4, 0
+p1stateno = 1016
+p2stateno = 1017
 
 [State 1015, End]
 type = ChangeState
 trigger1 = animtime = 0
 value = 0
 ctrl = 1
+
+;--- 12-Hit Z-Teleport Flurry Assault (P1) ---
+[Statedef 1016]
+type = S
+movetype = A
+physics = N
+anim = 1016
+velset = 0, 0
+ctrl = 0
+
+[State 1016, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 1016, FlurryHits]
+type = HitAdd
+trigger1 = time = 3 || time = 6 || time = 9 || time = 12 || time = 15 || time = 18 || time = 21 || time = 24 || time = 27 || time = 30 || time = 33
+value = 1
+
+[State 1016, FlurrySnd]
+type = PlaySnd
+trigger1 = time = 3 || time = 9 || time = 15 || time = 21 || time = 27 || time = 33
+value = 5, 3
+
+[State 1016, FlurrySparks]
+type = Explod
+trigger1 = time = 3 || time = 11 || time = 19 || time = 27 || time = 33
+anim = 2310
+pos = 95, -200
+postype = p1
+removetime = 8
+scale = 0.72, 0.72
+sprpriority = 5
+ownpal = 1
+
+[State 1016, FlurryShake]
+type = EnvShake
+trigger1 = time = 3 || time = 15 || time = 27 || time = 33
+time = 8
+ampl = -6
+freq = 90
+
+[State 1016, VanishStep]
+type = PosAdd
+trigger1 = time = 12 || time = 24
+x = 12
+
+[State 1016, End]
+type = ChangeState
+trigger1 = time >= 38
+value = 0
+ctrl = 1
+
+;--- 12-Hit Z-Teleport Flurry Victim (P2) ---
+[Statedef 1017]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+ctrl = 0
+
+[State 1017, HitAnim]
+type = ChangeAnim
+trigger1 = time = 0 || time = 10 || time = 20 || time = 30
+value = 5000
+
+[State 1017, ChipDmg]
+type = LifeAdd
+trigger1 = time = 3 || time = 6 || time = 9 || time = 12 || time = 15 || time = 18 || time = 21 || time = 24 || time = 27 || time = 30
+value = -10
+kill = 0
+
+[State 1017, FinisherDmg]
+type = LifeAdd
+trigger1 = time = 34
+value = -24
+kill = 1
+
+[State 1017, LaunchEnd]
+type = VelSet
+trigger1 = time = 34
+x = -17
+y = -9
+
+[State 1017, ExitFall]
+type = SelfState
+trigger1 = time >= 36
+value = 5050
 
 ;--- R1 + Cross: ULTIMATE ATTACK (2000 Power — Father-Son Kamehameha / Final Flash) ---
 [Statedef 3060]
@@ -1442,6 +1651,672 @@ fall.recover = 0
 type = ChangeState
 trigger1 = animtime = 0
 value = 0
+ctrl = 1
+
+;===========================================================================
+; M3.2 CINEMATIC 45-HIT "PAIN RUSH" ULTIMATE CUTSCENE (R1+Cross at Close/Mid Range, 2000 Power!)
+;   - Darkens sky, displays Fighter Portrait Cut-In Banner, hyper-dashes in, locks target into
+;     a blistering 45-hit cross-screen Z-Vanish teleport barrage + point-blank Mega Beam Finisher!
+;===========================================================================
+[Statedef 3065]
+type = S
+movetype = A
+physics = N
+anim = 3065
+velset = 0, 0
+ctrl = 0
+poweradd = -2000
+
+[State 3065, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3065, SuperPause]
+type = SuperPause
+trigger1 = time = 1
+time = 26
+movetime = 8
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3065, PortraitCutIn]
+type = Explod
+trigger1 = time = 1
+anim = 2221
+postype = left
+pos = ifelse(teamside = 1, 16, 644), 592
+bindtime = -1
+removetime = 42
+ontop = 1
+ownpal = 1
+supermovetime = 999
+
+[State 3065, DashBurst]
+type = VelSet
+trigger1 = time = 8
+x = 34
+
+[State 3065, AfterImage]
+type = AfterImage
+trigger1 = time = 8
+time = 24
+length = 8
+palbright = 60, 45, 95
+trans = add
+
+[State 3065, RushSnd]
+type = PlaySnd
+trigger1 = time = 8
+value = 0, 4
+
+[State 3065, GrabHit]
+type = HitDef
+trigger1 = time = [8, 24]
+attr = S, HA
+damage = 25, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 10, 14
+sparkno = 3
+sparkxy = 0, -200
+hitsound = 5, 4
+guardsound = 6, 0
+ground.velocity = -2, 0
+p1stateno = 3066
+p2stateno = 3067
+
+[State 3065, StopIfWhiff]
+type = VelMul
+trigger1 = time >= 24
+x = 0.78
+
+[State 3065, EndWhiff]
+type = ChangeState
+trigger1 = time >= 32
+value = 0
+ctrl = 1
+
+;--- 45-Hit PAIN RUSH Cutscene Assault (P1 — Teleporting across opponent + Point-Blank Ultimate Beam!) ---
+[Statedef 3066]
+type = S
+movetype = A
+physics = N
+anim = 3066
+velset = 0, 0
+ctrl = 0
+
+[State 3066, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 3066, DarkSky]
+type = BGPalFX
+trigger1 = time % 10 = 0 && time < 125
+time = 12
+mul = 105, 95, 140
+
+[State 3066, CutInBanner]
+type = Explod
+trigger1 = time = 0
+anim = 2220
+postype = left
+pos = ifelse(teamside = 1, 16, 644), 592
+bindtime = -1
+removetime = 120
+ontop = 1
+ownpal = 1
+
+[State 3066, Rapid40HitCounter]
+type = HitAdd
+trigger1 = time >= 4 && time <= 84 && (time % 2 = 0)
+value = 1
+
+[State 3066, RapidSnds]
+type = PlaySnd
+trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
+value = 5, 3
+
+[State 3066, RapidSparks]
+type = Explod
+trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
+anim = 2310
+pos = 85, -195 + ifelse((time % 12 = 0), -45, 30)
+postype = p1
+removetime = 7
+scale = 0.92, 0.92
+sprpriority = 5
+ownpal = 1
+
+[State 3066, VanishCrossLeftRight]
+type = PosAdd
+trigger1 = time = 18 || time = 36 || time = 54 || time = 72
+x = p2dist x + 105
+
+[State 3066, VanishTurn]
+type = Turn
+trigger1 = (time = 19 || time = 37 || time = 55 || time = 73) && p2dist x < 0
+
+[State 3066, VanishFlash]
+type = Explod
+trigger1 = time = 18 || time = 36 || time = 54 || time = 72
+anim = 2030
+pos = 0, 0
+postype = p1
+removetime = 8
+scale = 1.15, 1.15
+sprpriority = 4
+ownpal = 1
+
+[State 3066, StepBackForClimaxBeam]
+type = PosAdd
+trigger1 = time = 88
+x = -180
+
+[State 3066, ClimaxPose]
+type = ChangeAnim
+trigger1 = time = 88
+value = 3100
+
+[State 3066, ClimaxRoar]
+type = PlaySnd
+trigger1 = time = 90
+value = 0, 4
+
+[State 3066, ClimaxShake]
+type = EnvShake
+trigger1 = time = 90
+time = 36
+ampl = -15
+freq = 95
+
+[State 3066, ClimaxBeam]
+type = Explod
+trigger1 = time = 90
+anim = 2200
+pos = 115, -205
+postype = p1
+bindtime = -1
+removetime = 34
+scale = 2.0, 1.9
+sprpriority = 5
+ownpal = 1
+
+[State 3066, Climax5Hits]
+type = HitAdd
+trigger1 = time = 92 || time = 96 || time = 100 || time = 104 || time = 108
+value = 1
+
+[State 3066, ClimaxMegaCrater]
+type = Explod
+trigger1 = time = 92
+anim = 2301
+pos = 0, 0
+postype = p2
+removetime = 260
+sprpriority = -3
+ownpal = 1
+
+[State 3066, End]
+type = ChangeState
+trigger1 = time >= 126
+value = 0
+ctrl = 1
+
+;--- 45-Hit PAIN RUSH Victim State (P2) ---
+[Statedef 3067]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+ctrl = 0
+
+[State 3067, SnapFloor]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 3067, FlurryAnim]
+type = ChangeAnim
+trigger1 = time < 90 && (time % 8 = 0)
+value = 5000
+
+[State 3067, FlurryShake]
+type = PosAdd
+trigger1 = time < 86 && (time % 4 = 0)
+x = ifelse((time % 8 = 0), 8, -8)
+
+[State 3067, FlurryDmg]
+type = LifeAdd
+trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
+value = -8
+kill = 0
+
+[State 3067, ClimaxBeamDmg]
+type = LifeAdd
+trigger1 = time = 94 || time = 102 || time = 110
+value = -42
+kill = 1
+
+[State 3067, ClimaxFlash]
+type = PalFX
+trigger1 = time = 92
+time = 24
+add = 180, 150, 130
+
+[State 3067, ClimaxBlastLaunch]
+type = VelSet
+trigger1 = time = 112
+x = -24
+y = -12
+
+[State 3067, ExitFall]
+type = SelfState
+trigger1 = time >= 114
+value = 5050
+
+;===========================================================================
+; M3.2 DBZ MOBILITY: 8-WAY FLIGHT (755), SKY-DASH (754), HOMING SUPER DASH (750),
+;                    AIR DASHES (102/107), AERIAL KI BLAST (1106) & FLUID 3-HIT AUTO-CHAIN (205/208)!
+;===========================================================================
+[Statedef 205]
+type = S
+movetype = A
+physics = S
+juggle = 1
+velset = 7.5, 0
+ctrl = 0
+anim = 205
+poweradd = 34
+
+[State 205, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 1
+
+[State 205, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 38, 0
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 9, 12
+sparkno = 1
+sparkxy = -10, -205
+hitsound = 5, 1
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 14
+ground.hittime = 19
+ground.velocity = -5.5
+air.velocity = -4.5, -11
+
+[State 205, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[Statedef 208]
+type = S
+movetype = A
+physics = S
+juggle = 2
+velset = 9.0, 0
+ctrl = 0
+anim = 208
+poweradd = 44
+
+[State 208, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 12
+length = 5
+trans = add
+
+[State 208, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 2
+
+[State 208, Shake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 8
+ampl = -4
+freq = 90
+ignorehitpause = 1
+
+[State 208, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 52, 2
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 12, 15
+sparkno = 2
+sparkxy = -10, -210
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 17
+ground.hittime = 24
+ground.velocity = -8.0
+air.velocity = -6.0, -12
+forcenofall = 1
+
+[State 208, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Mid-Air Forward Air Dash (Double-Tap Forward in Air!) ---
+[Statedef 102]
+type = A
+movetype = I
+physics = N
+anim = 102
+velset = 22.0, -1.0
+ctrl = 0
+
+[State 102, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 1
+
+[State 102, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 16
+length = 6
+palbright = 40, 40, 75
+trans = add
+
+[State 102, AirCtrl]
+type = CtrlSet
+trigger1 = time >= 6
+value = 1
+
+[State 102, EndToHoverOrFall]
+type = ChangeState
+trigger1 = time >= 13
+value = 50
+ctrl = 1
+
+;--- Mid-Air Back Air Dash (Double-Tap Back in Air!) ---
+[Statedef 107]
+type = A
+movetype = I
+physics = N
+anim = 107
+velset = -19.5, -1.0
+ctrl = 0
+
+[State 107, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 1
+
+[State 107, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 14
+length = 5
+trans = add
+
+[State 107, AirCtrl]
+type = CtrlSet
+trigger1 = time >= 6
+value = 1
+
+[State 107, End]
+type = ChangeState
+trigger1 = time >= 12
+value = 50
+ctrl = 1
+
+;--- HOMING Z-SUPER DASH (Square + Triangle: Blasts straight toward opponent on ground OR high in sky!) ---
+[Statedef 750]
+type = A
+movetype = A
+physics = N
+anim = 750
+velset = 0, 0
+ctrl = 0
+poweradd = 25
+
+[State 750, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 3
+
+[State 750, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 24
+length = 8
+palbright = 65, 65, 95
+trans = add
+
+[State 750, DashAura]
+type = Explod
+trigger1 = time = 0 || time = 10
+anim = 2030
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 11
+scale = 1.1, 1.1
+sprpriority = 3
+ownpal = 1
+
+[State 750, HomingVelocity]
+type = VelSet
+trigger1 = time = [1, 22]
+x = ifelse(p2dist x >= -20, 24.5, -24.5)
+y = ifelse(p2dist y < -35, -13.5, ifelse(p2dist y > 40, 12.5, ifelse(pos y > -20, -2.5, 0)))
+
+[State 750, FloorGuard]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 750, SuperDashHit]
+type = HitDef
+trigger1 = time = [1, 22] && !movecontact
+attr = A, SA
+damage = 42, 4
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 10, 14
+sparkno = 2
+sparkxy = -10, -180
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 16
+ground.hittime = 22
+ground.velocity = -4.0, -10.5
+air.velocity = -3.5, -11.5
+fall = 0
+
+[State 750, FollowUpOnHit]
+type = ChangeState
+trigger1 = movecontact
+value = ifelse(pos y < -25, 755, 0)
+ctrl = 1
+
+[State 750, EndDash]
+type = ChangeState
+trigger1 = time >= 24
+value = ifelse(pos y < -25, 755, 0)
+ctrl = 1
+
+;--- SKY-DASH ASCENT (Up + Square + Triangle: Blasts high into the sky & enters 8-Way DBZ Flight!) ---
+[Statedef 754]
+type = A
+movetype = I
+physics = N
+anim = 754
+velset = 4.0, -21.0
+ctrl = 0
+
+[State 754, LaunchCrater]
+type = Explod
+trigger1 = time = 0 && pos y >= -15
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 160
+sprpriority = -3
+ownpal = 1
+
+[State 754, LaunchRocks]
+type = Explod
+trigger1 = time = 0 && pos y >= -15
+anim = 2302
+pos = -20, -6
+postype = p1
+vel = -6, -10
+accel = 0, 0.72
+removetime = 28
+sprpriority = 4
+ownpal = 1
+
+[State 754, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 3
+
+[State 754, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 16
+length = 6
+palbright = 45, 55, 95
+trans = add
+
+[State 754, EnterFlight]
+type = ChangeState
+trigger1 = time >= 12 || pos y <= -380
+value = 755
+ctrl = 1
+
+;--- FREE 8-WAY DBZ FLIGHT / HOVER MODE (State 755 — Steer weightlessly through the sky!) ---
+[Statedef 755]
+type = A
+movetype = I
+physics = N
+anim = 755
+velset = 0, 0
+ctrl = 1
+
+[State 755, AutoFace]
+type = Turn
+trigger1 = p2dist x < -25
+
+[State 755, FlightAura]
+type = Explod
+trigger1 = time = 0 || (time > 0 && time % 16 = 0)
+anim = 2030
+pos = 0, 15
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 0.88, 0.88
+sprpriority = 2
+ownpal = 1
+removeongethit = 1
+
+[State 755, MoveX]
+type = VelSet
+trigger1 = 1
+x = ifelse(command = "holdfwd", 13.5, ifelse(command = "holdback", -12.0, 0))
+
+[State 755, MoveY]
+type = VelSet
+trigger1 = 1
+y = ifelse(command = "holdup" && pos y > -430, -11.5, ifelse(command = "holddown", 12.5, 0))
+
+[State 755, CeilingClamp]
+type = PosSet
+trigger1 = pos y < -435
+y = -435
+
+[State 755, TouchdownLand]
+type = PosSet
+trigger1 = pos y >= 0
+y = 0
+
+[State 755, LandToStand]
+type = ChangeState
+trigger1 = pos y >= 0
+value = 0
+ctrl = 1
+
+[State 755, DropOutWithL2]
+type = ChangeState
+trigger1 = time >= 10 && command = "hold_w"
+value = 50
+ctrl = 1
+
+;--- Aerial Soft Ki Blast (Circle in Mid-Air or Flight!) ---
+[Statedef 1106]
+type = A
+movetype = A
+physics = N
+anim = 1106
+velset = -2.0, -1.0
+ctrl = 0
+poweradd = 22
+
+[State 1106, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 2
+
+[State 1106, AirProjectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2000
+projanim = 2000
+projhitanim = -1
+projremanim = -1
+projscale = 1.0, 1.0
+projremove = 1
+projremovetime = 55
+velocity = 24, ifelse(p2dist y > 60, 7, 0)
+offset = 125, -185
+attr = A, SP
+damage = 42, 6
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 2
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 16
+ground.velocity = -9
+air.velocity = -7, -6
+
+[State 1106, EndBackToFlight]
+type = ChangeState
+trigger1 = animtime = 0
+value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
 ;===========================================================================
@@ -2576,7 +3451,7 @@ trigger1 = roundstate = 2 && !NumExplod(2250)
 anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
 ID = 2250
 postype = left
-pos = ifelse(teamside = 1, 152, 950), 96
+pos = ifelse(teamside = 1, 152, 950), 124
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -2889,38 +3764,56 @@ def build_screenpack():
     dst_dir = os.path.join(IKEMEN, "data", "dbzpain")
     os.makedirs(dst_dir, exist_ok=True)
 
-    # Patch fight.sff with gritty gunmetal DBZ Pain Lifebar (900/901) & DBZ Scouter Power-Level Meter (910/911)!
+    # Patch fight.sff with AUTHENTIC DBZ SCOUTER-SHAPED HEALTH BAR (900/901) & WHITE-TRIM KI VISOR (910/911)!
     patch_system_sff(
         os.path.join(src_dir, "fight.sff"),
         os.path.join(dst_dir, "fight.sff"),
         [
-            {"grp": 900, "idx": 0, "path": os.path.join(SLICES, "hud_life_frame.png"), "ax": 446, "ay": 0},
-            {"grp": 901, "idx": 0, "path": os.path.join(SLICES, "hud_life_fill.png"), "ax": 427, "ay": 0},
+            {"grp": 900, "idx": 0, "path": os.path.join(SLICES, "hud_life_frame.png"), "ax": 464, "ay": 0},
+            {"grp": 901, "idx": 0, "path": os.path.join(SLICES, "hud_life_fill.png"), "ax": 390, "ay": 0},
             {"grp": 910, "idx": 0, "path": os.path.join(SLICES, "hud_scouter_frame.png"), "ax": 260, "ay": 0},
-            {"grp": 911, "idx": 0, "path": os.path.join(SLICES, "hud_scouter_fill.png"), "ax": 239, "ay": 0},
+            {"grp": 911, "idx": 0, "path": os.path.join(SLICES, "hud_scouter_fill.png"), "ax": 234, "ay": 0},
         ],
     )
 
     fight_def = open(os.path.join(src_dir, "fight.def"), "r", encoding="utf-8-sig").read()
-    # Swap stock Lifebar frame & fill to our gritty DBZ Pain gunmetal + fiery gold-emerald HUD
+    # Position & align authentic DBZ Scouter-shaped Lifebar (white Saiyan earpiece on outside, emerald lens visor filling cleanly!)
+    fight_def = fight_def.replace("p1.pos    = 590,40", "p1.pos    = 590,30", 1)
+    fight_def = fight_def.replace("p2.pos    = 690,40", "p2.pos    = 690,30", 1)
+    fight_def = fight_def.replace("p1.bg0.anim = 10", ";p1.bg0.anim = 10", 1)
+    fight_def = fight_def.replace("p2.bg0.anim = 10", ";p2.bg0.anim = 10", 1)
     fight_def = fight_def.replace("p1.bg1.spr = 11,0", "p1.bg1.spr = 900,0")
     fight_def = fight_def.replace("p2.bg1.spr = 11,0", "p2.bg1.spr = 900,0")
     fight_def = fight_def.replace("p1.front.spr = 13,0", "p1.front.spr = 901,0")
     fight_def = fight_def.replace("p2.front.spr = 13,0", "p2.front.spr = 901,0")
+    fight_def = fight_def.replace("p1.front.offset = -6,6", "p1.front.offset = -10,15", 1)
+    fight_def = fight_def.replace("p2.front.offset = 6,6", "p2.front.offset = 10,15", 1)
     fight_def = fight_def.replace("p1.shift.spr = 13,0", "p1.shift.spr = 901,0")
     fight_def = fight_def.replace("p2.shift.spr = 13,0", "p2.shift.spr = 901,0")
-    # Swap stock Powerbar frame, fill & counter font to our glowing green DBZ Scouter Power-Level HUD!
+    fight_def = fight_def.replace("p1.shift.offset = -6,6", "p1.shift.offset = -10,15", 1)
+    fight_def = fight_def.replace("p2.shift.offset = 6,6", "p2.shift.offset = 10,15", 1)
+    fight_def = fight_def.replace("p1.mid.offset = -6,6", "p1.mid.offset = -10,15", 1)
+    fight_def = fight_def.replace("p2.mid.offset = 6,6", "p2.mid.offset = 10,15", 1)
+    fight_def = fight_def.replace("p1.range.x  = -6,-433", "p1.range.x  = -10,-400", 1)
+    fight_def = fight_def.replace("p2.range.x = 6,433", "p2.range.x = 10,400", 1)
+    # Position & align matching white-trim Scouter Ki Powerbar right underneath (y=90)
+    fight_def = fight_def.replace("p1.pos    = 590,70", "p1.pos    = 590,90")
+    fight_def = fight_def.replace("p2.pos    = 690,70", "p2.pos    = 690,90")
+    fight_def = fight_def.replace("p1.bg0.anim = 40", ";p1.bg0.anim = 40")
+    fight_def = fight_def.replace("p2.bg0.anim = 40", ";p2.bg0.anim = 40")
     fight_def = fight_def.replace("p1.bg1.spr = 41,0", "p1.bg1.spr = 910,0")
     fight_def = fight_def.replace("p2.bg1.spr = 41,0", "p2.bg1.spr = 910,0")
     fight_def = fight_def.replace("p1.front.anim = 43", "p1.front.spr = 911,0")
     fight_def = fight_def.replace("p2.front.anim = 43", "p2.front.spr = 911,0")
-    fight_def = fight_def.replace("p1.front.offset = -6,4", "p1.front.offset = -10,14")
-    fight_def = fight_def.replace("p2.front.offset = 6,4", "p2.front.offset = 10,14")
+    fight_def = fight_def.replace("p1.front.offset = -6,4", "p1.front.offset = -8,6")
+    fight_def = fight_def.replace("p2.front.offset = 6,4", "p2.front.offset = 8,6")
+    fight_def = fight_def.replace("p1.range.x = -6,-245", "p1.range.x = -8,-242")
+    fight_def = fight_def.replace("p2.range.x  = 6,245", "p2.range.x  = 8,242")
     fight_def = fight_def.replace("p1.counter.font = 4,0, 0, 242,242,255", "p1.counter.font = 4,0, 0, 80,255,130")
     fight_def = fight_def.replace("p2.counter.font = 4,0, 0, 242,242,255", "p2.counter.font = 4,0, 0, 80,255,130")
     with open(os.path.join(dst_dir, "fight.def"), "w", encoding="utf-8") as f:
         f.write(fight_def)
-    print(f"Wrote DBZ Scouter HUD -> {dst_dir}/fight.def & fight.sff")
+    print(f"Wrote Authentic DBZ Scouter-Shaped Health Bar & Ki Visor HUD -> {dst_dir}/fight.def & fight.sff")
 
     patch_system_sff(
         os.path.join(src_dir, "system.sff"),

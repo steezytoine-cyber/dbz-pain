@@ -44,36 +44,36 @@ scale = 4
 ;-----------------------------------------------------------
 [Lifebar]
 ;Player 1
-p1.pos    = 590,40
-p1.bg0.anim = 10
+p1.pos    = 590,30
+;p1.bg0.anim = 10
 p1.bg0.offset = -6,6
 p1.bg1.spr = 900,0
 p1.mid.anim = 12
-p1.mid.offset = -6,6
+p1.mid.offset = -10,15
 p1.front.spr = 901,0
-p1.front.offset = -6,6
+p1.front.offset = -10,15
 p1.shift.spr = 901,0          ;Ikemen feature
-p1.shift.offset = -6,6       ;Ikemen feature
+p1.shift.offset = -10,15       ;Ikemen feature
 p1.shift.palfx.add = 0,-50,0 ;Ikemen feature
-p1.range.x  = -6,-433
+p1.range.x  = -10,-400
 ;Player 2
-p2.pos    = 690,40
-p2.bg0.anim = 10
+p2.pos    = 690,30
+;p2.bg0.anim = 10
 p2.bg0.offset = 6,6
 p2.bg0.facing = -1
 p2.bg1.spr = 900,0
 p2.bg1.facing = -1
 p2.mid.anim = 12
-p2.mid.offset = 6,6
+p2.mid.offset = 10,15
 p2.mid.facing = -1
 p2.front.spr = 901,0
-p2.front.offset = 6,6
+p2.front.offset = 10,15
 p2.front.facing = -1
 p2.shift.spr = 901,0          ;Ikemen feature
-p2.shift.offset = 6,6        ;Ikemen feature
+p2.shift.offset = 10,15        ;Ikemen feature
 p2.shift.facing = -1         ;Ikemen feature
 p2.shift.palfx.add = 0,-50,0 ;Ikemen feature
-p2.range.x = 6,433
+p2.range.x = 10,400
 
 [Begin Action 10] ;Darkened lifebar background 
 10,0, 0,0, 1, , AS224D32
@@ -737,21 +737,21 @@ p2.range.x = 6,433
 ;-----------------------------------------------------------
 [Powerbar]
 ;Player 1
-p1.pos    = 590,70
-p1.bg0.anim = 40
+p1.pos    = 590,90
+;p1.bg0.anim = 40
 p1.bg0.offset = -6,4
 p1.bg1.spr = 910,0
 ;p1.mid.spr = 42,0
 p1.front.spr = 911,0
-p1.front.offset = -10,14
-p1.range.x = -6,-245
+p1.front.offset = -8,6
+p1.range.x = -8,-242
 p1.counter.offset = -256,15
 p1.counter.font = 4,0, 0, 80,255,130
 p1.levelbars = 0             ;Ikemen feature
 
 ;Player 2
-p2.pos    = 690,70
-p2.bg0.anim = 40
+p2.pos    = 690,90
+;p2.bg0.anim = 40
 p2.bg0.offset = 6,4
 p2.bg0.facing = -1
 p2.bg1.spr = 910,0
@@ -759,9 +759,9 @@ p2.bg1.facing = -1
 ;p2.mid.spr = 42,0
 ;p2.mid.facing = -1
 p2.front.spr = 911,0
-p2.front.offset = 10,14
+p2.front.offset = 8,6
 p2.front.facing = -1
-p2.range.x  = 6,245
+p2.range.x  = 8,242
 p2.counter.offset = 259,15
 p2.counter.font = 4,0, 0, 80,255,130
 p2.levelbars = 0             ;Ikemen feature

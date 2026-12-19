@@ -402,6 +402,21 @@ name = "dbz_chord_by"
 command = b+y
 time = 3
 
+[Command]
+name = "dbz_superdash"
+command = x+y
+time = 4
+
+[Command]
+name = "dbz_airdash_f"
+command = F, F
+time = 12
+
+[Command]
+name = "dbz_airdash_b"
+command = B, B
+time = 12
+
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
@@ -444,12 +459,21 @@ triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS ===
-; R1 + Cross (a) at 2000+ Power: ULTIMATE ATTACK (Father-Son Kamehameha / Final Flash)
-[State -1, DBZ R1+Cross ULTIMATE]
+; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 45-HIT CINEMATIC PAIN RUSH ASSAULT (3065); Long Range -> ULTIMATE BEAM (3060)!
+[State -1, DBZ R1+Cross 45-HIT PAIN RUSH ULTIMATE]
+type = ChangeState
+value = 3065
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000 && p2bodydist x <= 380
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+
+[State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
 type = ChangeState
 value = 3060
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000
+triggerall = power >= 2000 && p2bodydist x > 380
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -527,8 +551,51 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; === M3 STICKY MvC / FIGHTERZ / SPARKING ZERO CHAIN CANCEL & AIR RAVE TREE ===
-; Ground: Square(200) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
+; === M3.2 DBZ MOBILITY: SKY-DASH -> 8-WAY FLIGHT (Up+Square+Triangle), HOMING SUPER DASH (Square+Triangle), AIR DASH! ===
+; Up + Square + Triangle (x+y): SKY-DASH INTO FREE 8-WAY DBZ FLIGHT MODE!
+[State -1, DBZ Sky-Dash into Flight]
+type = ChangeState
+value = 754
+triggerall = command != "hold_z" && command = "dbz_superdash" && command = "holdup"
+trigger1 = ctrl
+trigger2 = stateno = 755
+
+; Square + Triangle (x+y, not holding Up): HOMING Z-SUPER DASH (Ground, Air, Flight, or Cancel after Launcher/Heavies!)
+[State -1, DBZ Homing Z-Super Dash]
+type = ChangeState
+value = 750
+triggerall = command != "hold_z" && command = "dbz_superdash" && command != "holdup"
+trigger1 = ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [200, 240]) && movecontact
+trigger4 = stateno = 410 && movehit
+
+; Mid-Air Forward & Back Air Dash (Double-Tap F,F / B,B in mid-air!)
+[State -1, DBZ Air Dash Forward]
+type = ChangeState
+value = 102
+triggerall = statetype = A && command = "dbz_airdash_f"
+trigger1 = ctrl && pos y < -45
+trigger2 = stateno = 755
+
+[State -1, DBZ Air Dash Back]
+type = ChangeState
+value = 107
+triggerall = statetype = A && command = "dbz_airdash_b"
+trigger1 = ctrl && pos y < -45
+trigger2 = stateno = 755
+
+; Aerial Soft Ki Blast (Circle in mid-air or Flight!)
+[State -1, DBZ Air Soft Ki Blast]
+type = ChangeState
+value = 1106
+triggerall = command != "hold_z" && command = "b" && numprojid(2000) < 2
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+
+; === M3.2 CONNECTED FLUID FIGHTERZ / HYPER DBZ AUTO-CHAIN & AIR RAVE TREE ===
+; Ground: Square(200) -> Square(205 Gut Dig) -> Square(208 Backfist) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
 [State -1, DBZ Air Rave Super-Jump Chase after Launcher]
 type = ChangeState
 value = 605
@@ -536,23 +603,51 @@ triggerall = stateno = 410 && movehit
 trigger1 = command = "holdup"
 trigger2 = command != "hold_z" && (command = "y" || command = "x")
 
-[State -1, DBZ Sticky Chain Square->Kick]
+[State -1, DBZ Fluid Auto-Chain Hit 2 (Square->Gut Dig)]
+type = ChangeState
+value = 205
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Fluid Auto-Chain Hit 3 (Gut Dig->Spinning Backfist)]
+type = ChangeState
+value = 208
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+trigger1 = stateno = 205 && movecontact
+
+[State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208) && movecontact
 
-[State -1, DBZ Sticky Chain Light/Kick->Heavy Dig-In]
+[State -1, DBZ Sticky Chain -> Heavy Dig-In]
 type = ChangeState
 value = 210
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) && movecontact
 
 [State -1, DBZ Sticky Chain -> Down+Triangle Launcher]
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 210 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 230) && movecontact
+
+; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
+[State -1, DBZ Flight Light]
+type = ChangeState
+value = 600
+trigger1 = stateno = 755 && command != "hold_z" && command = "x"
+
+[State -1, DBZ Flight Kick]
+type = ChangeState
+value = 630
+trigger1 = stateno = 755 && command != "hold_z" && command = "a"
+
+[State -1, DBZ Flight Spike]
+type = ChangeState
+value = 610
+trigger1 = stateno = 755 && command != "hold_z" && command = "y"
 
 ; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
 [State -1, DBZ Air Rave j.Square->j.Kick]
