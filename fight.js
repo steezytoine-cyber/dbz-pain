@@ -1,6 +1,10 @@
 const forms=[{version:'Cell Games Teen Gohan',start:0,path:['BASE','SUPER SAIYAN','SUPER SAIYAN 2']},{version:'Vegeta Z through Super',start:0,path:['BASE','SUPER SAIYAN','SUPER VEGETA','SUPER SAIYAN 2','SUPER SAIYAN GOD','SUPER SAIYAN BLUE','BLUE EVOLVED','ULTRA EGO']}]
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),names=['TEEN GOHAN','VEGETA'],floor=235
-let pending={},practice=false,mode='menu',pick=0,P=[],shots=[],fx=[],tiles=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
+const stages=[{id:'wasteland',name:'ROCKY WASTELAND'},{id:'harbor',name:'SUNSET OVERPASS'}]
+let pending={},practice=false,mode='menu',pick=0,stageId=0,crt=true,P=[],shots=[],fx=[],tiles=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
+function syncStageUi(){const el=document.getElementById?.('stageTag');if(el)el.textContent=stages[stageId].name+'  /  0'+(stageId+1)}
+function cycleStage(){stageId=(stageId+1)%stages.length;syncStageUi();sfx('select')}
+function toggleCrt(){crt=!crt;const el=document.getElementById?.('crtBtn');if(el)el.textContent=crt?'V · CRT ON':'V · CRT OFF'}
 // Original Foley layers. Separate noise stream keeps combat randomness independent.
 let master,noise,limiter
 function wake(){
@@ -81,7 +85,7 @@ function sfx(kind){
  case 'select':layer(0,.08,.002,.16,1600,420,1)
  }
 }
-const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyJ:'jab',KeyI:'heavy',KeyK:'evade',KeyL:'skill',KeyU:'guard',KeyO:'super',Enter:'go',KeyR:'reset',Escape:'menu',KeyM:'mute',KeyP:'practice'}
+const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyJ:'jab',KeyI:'heavy',KeyK:'evade',KeyL:'skill',KeyU:'guard',KeyO:'super',Enter:'go',KeyR:'reset',Escape:'menu',KeyM:'mute',KeyP:'practice',KeyV:'crt',KeyS:'stage'}
 onkeydown=e=>{if(map[e.code]){e.preventDefault();wake();keys[map[e.code]]=true}}
 onkeyup=e=>keys[map[e.code]]=false
 onblur=()=>{keys={};paused=mode==='fight'}
@@ -102,7 +106,7 @@ function input(){
 function help(){tips.innerHTML=pick?'<i>L / ○</i> Tap shot · hold for charged pressure<br><i>O / R1</i> Full meter · transform before they interrupt<br>Powered · double tap after heavy connects':'<i>L / ○</i> Feint · counter after perfect guard<br>Then <i>□</i> chain · <i>△</i> slam · <i>×</i> escape · idle to guard<br><i>O / R1</i> Transform twice · <i>L1 + R1 / U + O</i> reverse'}
 help()
 function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];help()}
-function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0,vx:0,chase:0}}
+function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,trail:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0,vx:0,chase:0,combo:0,comboTtl:0,comboDmg:0}}
 function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sfx('start')}
 function act(p,a,d=0){if(a!=='two')p.chain=false;Object.assign(p,{a,d,n:0,used:false,hit:false})}
 function say(p,msg,d=42){p.msg=msg;p.ttl=d}
@@ -243,13 +247,17 @@ function damage(p,q,a,dmg){
  return
  }
  p.hit=true
+ let counterHit=!!moves[q.a]&&!q.used&&q.n<moves[q.a][0]
  let hard=['heavy','slam','launch','big','reverse','three'].includes(a)
- q.hp=Math.max(practice?1:0,q.hp-strikeDamage(p,q,dmg));q.rag=Math.max(q.rag,+(q.hp<=70)+ +(q.hp<=35))
+ let dealt=strikeDamage(p,q,dmg)
+ q.hp=Math.max(practice?1:0,q.hp-dealt);q.rag=Math.max(q.rag,+(q.hp<=70)+ +(q.hp<=35))
+ if(q.a==='hurt'||q.a==='stun'){p.combo++;p.comboDmg+=dealt}else{p.combo=1;p.comboDmg=dealt}
+ p.comboTtl=75
  for(let f of [p,q])f.m=Math.min(100,f.m+dmg*5+(f===p?8:5))
  q.chase=q.vx=0
  if((a==='launch'||a==='heavy')&&!p.y&&!q.y){
   p.chase=a==='launch'?13:8;say(p,'↑  PURSUE',p.chase)
- }
+ }else if(counterHit){say(p,'COUNTER!',34)}
  act(q,'hurt',a==='counter'?44:hard?25:14)
  q.x+=p.f*(a==='counter'?5:hard?27:3)
  if(hard){q.y=Math.max(1,q.y);q.v=a==='launch'?9:a==='slam'?-9:4;q.fall=true}
@@ -259,11 +267,14 @@ function damage(p,q,a,dmg){
 }
 function tick(){
  t++;let k=input()
- if(k.$mute)document.querySelectorAll('button')[3].click()
+ if(k.$mute)(document.getElementById?.('muteBtn')||document.querySelectorAll('button')[3]).click()
+ if(k.$crt)toggleCrt()
+ if(k.$stage)cycleStage()
  if(k.$practice||mode==='menu'&&k.$heavy){practice=mode==='menu'||!practice;start();return}
  if(k.$menu){practice=false;menu();return}
  if(mode==='menu'){
  if(k.$left||k.$right){pick=1-pick;help();sfx('select')}
+ if(k.$guard||k.$super)cycleStage()
  if(k.$go||k.$evade||k.$jab){practice=false;start()}
  return
  }
@@ -286,7 +297,12 @@ function tick(){
  }
  return
  }
- for(let f of P)f.m=practice?100:Math.min(100,f.m+.38)
+ for(let f of P){
+  f.m=practice?100:Math.min(100,f.m+.38)
+  if(f.trail>f.hp)f.trail=Math.max(f.hp,f.trail-.42)
+  else f.trail=f.hp
+  if(f.comboTtl>0)f.comboTtl--;else f.combo=f.comboDmg=0
+ }
  beat++
  shake=Math.max(0,shake-1)
  for(let p of P){let q=P[1-P.indexOf(p)];control(p,q,p===P[0]?k:practice?{}:cpu(p,q));if(film)return}

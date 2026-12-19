@@ -1,11 +1,46 @@
-<!doctype html><meta charset=utf-8><title>DBZ Pain • Sunset Circuit</title>
+<!doctype html><meta charset=utf-8><title>DBZ Pain • Arcade Edition</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292039,#090c17 75%);color:#fff6da;font: bold clamp(11px,1.5vh,16px) monospace;min-height:100vh;display:grid;place-items:center}main{width:min(96vw,132vh,1400px)}header,footer{display:flex;justify-content:space-between;align-items:center;margin:9px 0;color:#91dfef;letter-spacing:1px}strong{font:italic 1000 2em Arial;letter-spacing:-2px;color:#ffbf51}canvas{width:100%;image-rendering:auto;box-shadow:0 0 0 2px #53435d;display:block}section{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:14px;line-height:1.45}b{color:#ffbd50}i{color:#86efed;font-style:normal}button{font:inherit;background:#25233a;color:inherit;border:1px solid #59516c;padding:5px;cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1d191c,#0b0a0d 72%,#050507 100%);color:#e8dfc8;font:bold clamp(11px,1.45vh,15px) monospace;min-height:100vh;display:grid;place-items:center}
+main{width:min(96vw,132vh,1400px)}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;color:#b8ad96;letter-spacing:1.2px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:clamp(34px,5.2vh,52px);width:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85))}
+.meta{font-size:.82em;color:#c9a66b;text-transform:uppercase;letter-spacing:1.6px}
+.stage-wrap{position:relative;border:2px solid #3a3330;box-shadow:0 12px 34px rgba(0,0,0,.78),inset 0 0 0 1px #5c4e41}
+canvas{width:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#09080a}
+#splash{position:absolute;inset:0;background:radial-gradient(circle at center,#1d191b 0%,#08070a 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;transition:opacity .25s ease}
+#splash.done{opacity:0;pointer-events:none}
+#splash img{width:min(54%,420px);height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.95))}
+#splash span{color:#c9a66b;letter-spacing:3px;font-size:.85em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:12px;line-height:1.45;color:#d6ccb8}
+b{color:#e0b45c}
+i{color:#8bcad1;font-style:normal}
+footer{flex-wrap:wrap}
+button{font:inherit;background:linear-gradient(#262225,#171417);color:#e8dfc8;border:1px solid #4d443c;padding:5px 9px;cursor:pointer;letter-spacing:1px}
+button:hover{border-color:#c9a66b;color:#fff4d8}
 </style>
-<main><header><strong>DBZ PAIN</strong> SUNSET CIRCUIT &nbsp; / &nbsp; 01 <span id="pad">KEYBOARD</span></header>
-<canvas width="1024" height="576"></canvas>
+<main>
+<header>
+ <div class="brand"><img src="assets/logo.png" alt="DBZ PAIN"><span class="meta" id="stageTag">ROCKY WASTELAND &nbsp;/&nbsp; 01</span></div>
+ <span id="pad">KEYBOARD</span>
+</header>
+<div class="stage-wrap">
+ <div id="splash"><img src="assets/logo.png" alt="DBZ PAIN"><span>FORGING ARENA...</span></div>
+ <canvas width="1024" height="576"></canvas>
+</div>
 <section>
-<div><b>← ↑ ↓ → / D-PAD · L STICK</b> Move · double tap ← or → to dash<br><b>J / □</b> Chain &nbsp; <b>I / △</b> Heavy &nbsp; <b>↓ + △</b> Launch<br><b>K / ×</b> Evade &nbsp; <b>U / L1</b> Guard · time it to parry<br><b>↑</b> Pursue launch / heavy hit · hold <b>K / ×</b> to escape</div>
-<div id="tips"></div></section>
-<footer><button onclick="practice=!practice;start()">P · PRACTICE</button><button onclick="menu()">ESC · SELECT</button><button onclick="start()">R · REMATCH</button><button onclick="mute=!mute;this.textContent=mute?'M · SOUND OFF':'M · SOUND ON'">M · SOUND ON</button><button onclick="document.querySelector('main').requestFullscreen()">FULLSCREEN</button></footer></main>
+ <div><b>← ↑ ↓ → / D-PAD · L STICK</b> Move · double tap ← or → to dash<br><b>J / □</b> Chain &nbsp; <b>I / △</b> Heavy &nbsp; <b>↓ + △</b> Launch<br><b>K / ×</b> Evade &nbsp; <b>U / L1</b> Guard · time it to parry<br><b>↑</b> Pursue launch / heavy hit · hold <b>K / ×</b> to escape</div>
+ <div id="tips"></div>
+</section>
+<footer>
+ <button onclick="practice=!practice;start()">P · PRACTICE</button>
+ <button onclick="menu()">ESC · SELECT</button>
+ <button onclick="start()">R · REMATCH</button>
+ <button id="muteBtn" onclick="mute=!mute;this.textContent=mute?'M · SOUND OFF':'M · SOUND ON'">M · SOUND ON</button>
+ <button id="stageBtn" onclick="cycleStage()">S · STAGE</button>
+ <button id="crtBtn" onclick="toggleCrt()">V · CRT ON</button>
+ <button onclick="document.querySelector('main').requestFullscreen()">FULLSCREEN</button>
+</footer>
+</main>
 <script src="fight.js"></script><script src="assets/palette.js"></script><script src="art.js"></script>
