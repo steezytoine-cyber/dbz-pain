@@ -417,9 +417,23 @@ name = "dbz_airdash_b"
 command = B, B
 time = 12
 
+[Command]
+name = "dbz_transform"
+command = s
+time = 1
+
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
+; MID-MATCH CANON TRANSFORMATION (Tap Create/Start OR Hold R2 + Tap L1 at 1000+ Power!)
+[State -1, DBZ Canon Transformation]
+type = ChangeState
+value = 3500
+triggerall = roundstate = 2 && statetype != A && ctrl && power >= 1000
+triggerall = var(40) < var(43)
+trigger1 = command = "dbz_transform"
+trigger2 = command = "hold_c" && command = "hold_d"
+
 ; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]
 type = ChangeState

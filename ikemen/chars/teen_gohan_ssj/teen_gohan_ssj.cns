@@ -3935,6 +3935,20 @@ time = 32
 ampl = -13
 freq = 95
 
+[State 3060, SakugaImpactBW]
+type = BGPalFX
+trigger1 = animelem = 3
+time = 5
+color = 0
+invertall = 1
+
+[State 3060, SakugaSilhouette]
+type = PalFX
+trigger1 = animelem = 3
+time = 5
+color = 0
+mul = 30, 30, 30
+
 [State 3060, UltimateProjectile]
 type = Projectile
 trigger1 = animelem = 3
@@ -4154,6 +4168,20 @@ trigger1 = time = 90
 time = 36
 ampl = -15
 freq = 95
+
+[State 3066, SakugaImpactBW]
+type = BGPalFX
+trigger1 = time = 90
+time = 6
+color = 0
+invertall = 1
+
+[State 3066, SakugaSilhouette]
+type = PalFX
+trigger1 = time = 90
+time = 6
+color = 0
+mul = 25, 25, 25
 
 [State 3066, ClimaxBeam]
 type = Explod
@@ -5525,6 +5553,20 @@ time = 34
 ampl = -15
 freq = 95
 
+[State 3105, SakugaImpactBW]
+type = BGPalFX
+trigger1 = time = 0
+time = 6
+color = 0
+invertall = 1
+
+[State 3105, SakugaSilhouette]
+type = PalFX
+trigger1 = time = 0
+time = 6
+color = 0
+mul = 25, 25, 25
+
 [State 3105, ColossalBeam]
 type = Explod
 trigger1 = time = 0
@@ -5615,7 +5657,245 @@ trigger1 = time >= 12
 value = 5050
 
 ;===========================================================================
-; ALWAYS-ACTIVE [Statedef -2]:
+; M4 MID-MATCH CANON TRANSFORMATION CUTSCENE (State 3500: Gohan Base->SSJ->SSJ2;
+;   Vegeta Base->SSJ->SSJ2->SSG->SSB->ULTRA EGO [Manga]!)
+;   var(40)=Current Form, var(41)=Anim Bank Offset (0/10000/20000/30000/40000),
+;   var(42)=Ultra Ego Damage-to-Power Rage Stacks, var(43)=Max Form (2 Gohan / 5 Vegeta)
+;===========================================================================
+[Statedef 3500]
+type = S
+movetype = I
+physics = S
+anim = 3500
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3500, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 3500, SuperFreeze]
+type = SuperPause
+trigger1 = time = 1
+time = 24
+movetime = 24
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3500, AdvanceForm]
+type = VarAdd
+trigger1 = time = 14
+v = 40
+value = 1
+
+[State 3500, UpdateBankOffset]
+type = VarSet
+trigger1 = time = 14
+v = 41
+value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <= 2, 10000, ifelse(var(40) = 3, 20000, ifelse(var(40) = 4, 30000, 40000))))
+
+[State 3500, SakugaAwakenFlash]
+type = BGPalFX
+trigger1 = time = 14
+time = 6
+color = 0
+invertall = 1
+
+[State 3500, RoarSnd]
+type = PlaySnd
+trigger1 = time = 14
+value = 0, 4
+
+[State 3500, Quake]
+type = EnvShake
+trigger1 = time = 14
+time = 26
+ampl = -11
+freq = 95
+
+[State 3500, TransformCrater]
+type = Explod
+trigger1 = time = 14
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 220
+sprpriority = -3
+ownpal = 1
+
+[State 3500, TransformRocksL]
+type = Explod
+trigger1 = time = 14
+anim = 2302
+pos = -35, -8
+postype = p1
+vel = -7, -13
+accel = 0, 0.72
+removetime = 34
+sprpriority = 4
+ownpal = 1
+
+[State 3500, TransformRocksR]
+type = Explod
+trigger1 = time = 14
+anim = 2302
+pos = 35, -8
+postype = p1
+vel = 7, -14
+accel = 0, 0.72
+removetime = 34
+sprpriority = 4
+ownpal = 1
+
+[State 3500, FormAuraPillar]
+type = Explod
+trigger1 = time = 14
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 28
+scale = 1.65, 1.65
+sprpriority = 4
+ownpal = 1
+
+[State 3500, BioLightningBurst]
+type = Explod
+trigger1 = time = 14 && var(40) >= 2
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 28
+scale = 1.45, 1.45
+sprpriority = 5
+ownpal = 1
+
+[State 3500, TransformDialogueCard]
+type = Explod
+trigger1 = time = 14
+anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 88
+ontop = 1
+ownpal = 1
+
+[State 3500, End]
+type = ChangeState
+trigger1 = time >= 38
+value = 0
+ctrl = 1
+
+;===========================================================================
+; ALWAYS-ACTIVE [Statedef -2]
+
+; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
+[State -2, InitMaxForm]
+type = VarSet
+trigger1 = var(43) = 0
+v = 43
+value = 2
+ignorehitpause = 1
+
+[State -2, InitStartForm]
+type = VarSet
+trigger1 = var(44) = 0
+v = 40
+value = 1
+ignorehitpause = 1
+
+[State -2, InitStartBank]
+type = VarSet
+trigger1 = var(44) = 0
+v = 41
+value = 10000
+ignorehitpause = 1
+
+[State -2, MarkFormInit]
+type = VarSet
+trigger1 = var(44) = 0
+v = 44
+value = 1
+ignorehitpause = 1
+
+; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+[State -2, LiveTransformAnimSwap]
+type = ChangeAnim
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
+value = anim + var(41)
+elem = animelemno(0)
+ignorehitpause = 1
+
+; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
+[State -2, UltraEgoDamageToPower]
+type = PowerAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
+value = 95
+ignorehitpause = 1
+
+[State -2, UltraEgoStackRage]
+type = VarAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
+v = 42
+value = 1
+ignorehitpause = 1
+
+[State -2, FormAttackScale]
+type = AttackMulSet
+trigger1 = var(40) > 0
+value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+ignorehitpause = 1
+
+; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
+[State -2, SSJ2ContinuousLightning]
+type = Explod
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.15, 1.15
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State -2, GodBlueUltraEgoAura]
+type = Explod
+trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
+pos = 0, 12
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.05, 1.05
+sprpriority = 2
+ownpal = 1
+removeongethit = 1
+
+; --- M4 PRE-FIGHT CHARACTER INTRO DIALOGUE BANNER ---
+[State -2, ShowIntroBanter]
+type = Explod
+trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
+anim = 2400
+ID = 2499
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 95
+ontop = 1
+ownpal = 1
+
+[State -2, HideIntroOnFight]
+type = RemoveExplod
+trigger1 = roundstate = 2 && NumExplod(2499)
+ID = 2499
+ignorehitpause = 1:
 ;   - Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
 ;   - 1-Bar Z-Burst Combo Breaker (L1 while being comboed!)
 ;   - Dynamic Physical Heavy Clashes (Mutual Flyback 760 / Ground-Skid Crumble 761)
@@ -5624,6 +5904,109 @@ value = 5050
 ;   - Systemic Ground Craters, Tumbling Rocks & Progressive Battle-Worn Aura Grit
 ;===========================================================================
 [Statedef -2]
+
+; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
+[State -2, InitMaxForm]
+type = VarSet
+trigger1 = var(43) = 0
+v = 43
+value = 2
+ignorehitpause = 1
+
+[State -2, InitStartForm]
+type = VarSet
+trigger1 = var(44) = 0
+v = 40
+value = 1
+ignorehitpause = 1
+
+[State -2, InitStartBank]
+type = VarSet
+trigger1 = var(44) = 0
+v = 41
+value = 10000
+ignorehitpause = 1
+
+[State -2, MarkFormInit]
+type = VarSet
+trigger1 = var(44) = 0
+v = 44
+value = 1
+ignorehitpause = 1
+
+; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+[State -2, LiveTransformAnimSwap]
+type = ChangeAnim
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
+value = anim + var(41)
+elem = animelemno(0)
+ignorehitpause = 1
+
+; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
+[State -2, UltraEgoDamageToPower]
+type = PowerAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
+value = 95
+ignorehitpause = 1
+
+[State -2, UltraEgoStackRage]
+type = VarAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
+v = 42
+value = 1
+ignorehitpause = 1
+
+[State -2, FormAttackScale]
+type = AttackMulSet
+trigger1 = var(40) > 0
+value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+ignorehitpause = 1
+
+; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
+[State -2, SSJ2ContinuousLightning]
+type = Explod
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.15, 1.15
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State -2, GodBlueUltraEgoAura]
+type = Explod
+trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
+pos = 0, 12
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.05, 1.05
+sprpriority = 2
+ownpal = 1
+removeongethit = 1
+
+; --- M4 PRE-FIGHT CHARACTER INTRO DIALOGUE BANNER ---
+[State -2, ShowIntroBanter]
+type = Explod
+trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
+anim = 2400
+ID = 2499
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 95
+ontop = 1
+ownpal = 1
+
+[State -2, HideIntroOnFight]
+type = RemoveExplod
+trigger1 = roundstate = 2 && NumExplod(2499)
+ID = 2499
+ignorehitpause = 1
 
 ; --- Cooldowns (var(26)=Physical Clash, var(29)=Beam Struggle) ---
 [State -2, DecClashCD]

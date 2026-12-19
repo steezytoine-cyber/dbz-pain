@@ -255,9 +255,10 @@ mask  = 0
         print(f"Wrote Stage DEF {def_path}")
 
 
-def build_air(is_ssj=False):
-    """Build complete MUGEN/IKEMEN GO .air mapping all standard + attack + hit states to our 16 poses."""
-    g = 100 if is_ssj else 0
+def build_air(is_ssj=False, form_banks=None):
+    """Build complete MUGEN/IKEMEN GO .air mapping all standard + attack + hit states across Base + all Canon Transformation banks!"""
+    if form_banks is None:
+        form_banks = [(0, 100 if is_ssj else 0)]
 
     def hurt_std():
         return "Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0"
@@ -268,150 +269,166 @@ def build_air(is_ssj=False):
     def hurt_air():
         return "Clsn2Default: 1\n Clsn2[0] = -60, -300, 60, -20"
 
-    lines = ["; DBZ Pain Animation Table (1280x720 localcoord)"]
+    lines = ["; DBZ Pain Animation Table (1280x720 localcoord — Multi-Form Canon Transformation Banks)"]
 
-    def act(num, frames, clsn2=None, loop=False, clsn1_on=None):
-        lines.append(f"\n[Begin Action {num}]")
-        if clsn2:
-            lines.append(clsn2)
-        if loop:
-            lines.append("Loopstart")
-        for i, (idx, ticks, *extra) in enumerate(frames):
-            if clsn1_on and i in clsn1_on:
-                box = clsn1_on[i]
-                lines.append("Clsn1: 1")
-                lines.append(f" Clsn1[0] = {box}")
-            ox, oy = (extra[0], extra[1]) if len(extra) >= 2 else (0, 0)
-            lines.append(f"{g},{idx}, {ox},{oy}, {ticks}")
+    def emit_pose_bank(off, g):
+        def act(num, frames, clsn2=None, loop=False, clsn1_on=None):
+            lines.append(f"\n[Begin Action {off + num}]")
+            if clsn2:
+                lines.append(clsn2)
+            if loop:
+                lines.append("Loopstart")
+            for i, (idx, ticks, *extra) in enumerate(frames):
+                if clsn1_on and i in clsn1_on:
+                    box = clsn1_on[i]
+                    lines.append("Clsn1: 1")
+                    lines.append(f" Clsn1[0] = {box}")
+                ox, oy = (extra[0], extra[1]) if len(extra) >= 2 else (0, 0)
+                lines.append(f"{g},{idx}, {ox},{oy}, {ticks}")
 
-    # Core movement & idle
-    act(0, [(0, 14), (1, 14)], hurt_std(), loop=True)             # Stand
-    act(5, [(1, 4), (0, 4)], hurt_std())                          # Stand Turn
-    act(6, [(3, 6)], hurt_crouch())                               # Crouch Turn
-    act(10, [(3, 4)], hurt_crouch())                              # Stand -> Crouch
-    act(11, [(3, 10)], hurt_crouch(), loop=True)                  # Crouching
-    act(12, [(1, 4)], hurt_std())                                 # Crouch -> Stand
-    act(20, [(2, 7), (1, 6), (0, 7), (1, 6)], hurt_std(), loop=True)  # Walk fwd
-    act(21, [(1, 7), (2, 7), (0, 7)], hurt_std(), loop=True)          # Walk back
-    act(40, [(3, 4)], hurt_crouch())                              # Jump start
-    act(41, [(10, -1)], hurt_air())                               # Jump up
-    act(42, [(10, -1)], hurt_air())                               # Jump fwd
-    act(43, [(10, -1)], hurt_air())                               # Jump back
-    act(44, [(10, -1)], hurt_air())                               # Air fall
-    act(45, [(10, -1)], hurt_air())                               # Air fall fwd
-    act(46, [(10, -1)], hurt_air())                               # Air fall back
-    act(47, [(3, 5)], hurt_crouch())                              # Jump land
-    act(100, [(11, 6), (11, 6)], hurt_std(), loop=True)           # Run / Dash fwd
-    act(105, [(8, 8), (10, 8)], hurt_air())                       # Hop back
-    act(106, [(3, 5)], hurt_crouch())                             # Hop land
+        # Core movement & idle
+        act(0, [(0, 14), (1, 14)], hurt_std(), loop=True)             # Stand
+        act(5, [(1, 4), (0, 4)], hurt_std())                          # Stand Turn
+        act(6, [(3, 6)], hurt_crouch())                               # Crouch Turn
+        act(10, [(3, 4)], hurt_crouch())                              # Stand -> Crouch
+        act(11, [(3, 10)], hurt_crouch(), loop=True)                  # Crouching
+        act(12, [(1, 4)], hurt_std())                                 # Crouch -> Stand
+        act(20, [(2, 7), (1, 6), (0, 7), (1, 6)], hurt_std(), loop=True)  # Walk fwd
+        act(21, [(1, 7), (2, 7), (0, 7)], hurt_std(), loop=True)          # Walk back
+        act(40, [(3, 4)], hurt_crouch())                              # Jump start
+        act(41, [(10, -1)], hurt_air())                               # Jump up
+        act(42, [(10, -1)], hurt_air())                               # Jump fwd
+        act(43, [(10, -1)], hurt_air())                               # Jump back
+        act(44, [(10, -1)], hurt_air())                               # Air fall
+        act(45, [(10, -1)], hurt_air())                               # Air fall fwd
+        act(46, [(10, -1)], hurt_air())                               # Air fall back
+        act(47, [(3, 5)], hurt_crouch())                              # Jump land
+        act(100, [(11, 6), (11, 6)], hurt_std(), loop=True)           # Run / Dash fwd
+        act(105, [(8, 8), (10, 8)], hurt_air())                       # Hop back
+        act(106, [(3, 5)], hurt_crouch())                             # Hop land
 
-    # Guarding
-    for a, pose_i, h in [
-        (120, 8, hurt_std()), (121, 3, hurt_crouch()), (122, 8, hurt_air()),
-        (130, 8, hurt_std()), (131, 3, hurt_crouch()), (132, 8, hurt_air()),
-        (140, 8, hurt_std()), (141, 3, hurt_crouch()), (142, 8, hurt_air()),
-        (150, 8, hurt_std()), (151, 3, hurt_crouch()), (152, 8, hurt_air()),
-    ]:
-        act(a, [(pose_i, 6)], h)
+        # Guarding
+        for a, pose_i, h in [
+            (120, 8, hurt_std()), (121, 3, hurt_crouch()), (122, 8, hurt_air()),
+            (130, 8, hurt_std()), (131, 3, hurt_crouch()), (132, 8, hurt_air()),
+            (140, 8, hurt_std()), (141, 3, hurt_crouch()), (142, 8, hurt_air()),
+            (150, 8, hurt_std()), (151, 3, hurt_crouch()), (152, 8, hurt_air()),
+        ]:
+            act(a, [(pose_i, 6)], h)
 
-    # Lose / Win / Intro / Taunt
-    act(170, [(9, 12), (3, -1)])
-    act(180, [(14, 16), (1, -1)])
-    act(181, [(14, 18), (0, -1)])
-    act(190, [(14, 24), (0, 12)])
-    act(191, [(14, 24), (0, 12)])
-    act(192, [(14, 24), (0, 12)])
-    act(195, [(14, 26), (0, 8)], hurt_std())
+        # Lose / Win / Intro / Taunt
+        act(170, [(9, 12), (3, -1)])
+        act(180, [(14, 16), (1, -1)])
+        act(181, [(14, 18), (0, -1)])
+        act(190, [(14, 24), (0, 12)])
+        act(191, [(14, 24), (0, 12)])
+        act(192, [(14, 24), (0, 12)])
+        act(195, [(14, 26), (0, 8)], hurt_std())
 
-    # Standing Normals (200 LP, 210 MP/HP, 230 LK, 240 HK)
-    act(200, [(4, 3), (5, 5), (4, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -290, 210, -170"})
-    act(210, [(4, 5), (6, 7), (5, 5), (0, 6)], hurt_std(), clsn1_on={1: "25, -295, 245, -155"})
-    act(230, [(4, 4), (7, 6), (1, 5)], hurt_std(), clsn1_on={1: "20, -260, 225, -120"})
-    act(240, [(10, 6), (7, 8), (1, 8)], hurt_std(), clsn1_on={1: "20, -290, 250, -135"})
+        # Standing Normals (200 LP, 210 MP/HP, 230 LK, 240 HK)
+        act(200, [(4, 3), (5, 5), (4, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -290, 210, -170"})
+        act(210, [(4, 5), (6, 7), (5, 5), (0, 6)], hurt_std(), clsn1_on={1: "25, -295, 245, -155"})
+        act(230, [(4, 4), (7, 6), (1, 5)], hurt_std(), clsn1_on={1: "20, -260, 225, -120"})
+        act(240, [(10, 6), (7, 8), (1, 8)], hurt_std(), clsn1_on={1: "20, -290, 250, -135"})
 
-    # Crouching Normals (400 cLP, 410 cHP Launcher!, 430 cLK, 440 cHK)
-    act(400, [(3, 3), (5, 5), (3, 4)], hurt_crouch(), clsn1_on={1: "20, -210, 200, -100"})
-    act(410, [(3, 5), (12, 8), (1, 8)], hurt_std(), clsn1_on={1: "15, -340, 205, -130"})
-    act(430, [(3, 4), (7, 6), (3, 5)], hurt_crouch(), clsn1_on={1: "20, -160, 215, -10"})
-    act(440, [(3, 6), (7, 8), (3, 8)], hurt_crouch(), clsn1_on={1: "20, -160, 240, -10"})
+        # Crouching Normals (400 cLP, 410 cHP Launcher!, 430 cLK, 440 cHK)
+        act(400, [(3, 3), (5, 5), (3, 4)], hurt_crouch(), clsn1_on={1: "20, -210, 200, -100"})
+        act(410, [(3, 5), (12, 8), (1, 8)], hurt_std(), clsn1_on={1: "15, -340, 205, -130"})
+        act(430, [(3, 4), (7, 6), (3, 5)], hurt_crouch(), clsn1_on={1: "20, -160, 215, -10"})
+        act(440, [(3, 6), (7, 8), (3, 8)], hurt_crouch(), clsn1_on={1: "20, -160, 240, -10"})
 
-    # Air Normals (600 jLP, 610 jHP Air Spike, 630 jLK, 640 jHK)
-    act(600, [(4, 3), (5, 6), (10, 6)], hurt_air(), clsn1_on={1: "20, -250, 210, -110"})
-    act(610, [(15, 5), (15, 8), (10, 8)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
-    act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
-    act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
+        # Air Normals (600 jLP, 610 jHP Air Spike, 630 jLK, 640 jHK)
+        act(600, [(4, 3), (5, 6), (10, 6)], hurt_air(), clsn1_on={1: "20, -250, 210, -110"})
+        act(610, [(15, 5), (15, 8), (10, 8)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
+        act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
+        act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
 
-    # Throw (800-820)
-    act(800, [(4, 5), (6, 6), (0, 6)], hurt_std())
-    act(810, [(4, 6), (6, 8), (15, 10), (0, 8)])
-    act(820, [(9, 14), (9, 14)])
+        # Throw (800-820)
+        act(800, [(4, 5), (6, 6), (0, 6)], hurt_std())
+        act(810, [(4, 6), (6, 8), (15, 10), (0, 8)])
+        act(820, [(9, 14), (9, 14)])
 
-    # Specials (1000-1210: Rush Palm/Kick, Ki Blast, Rising Uppercut, Overhead Smash)
-    for a in [1000, 1010, 1020, 1025, 1027]:
-        act(a, [(4, 4), (11, 5), (6, 8), (5, 6), (0, 5)], hurt_std(), clsn1_on={2: "20, -295, 255, -140"})
-    for a in [1050, 1051, 1052, 1055, 1056, 1060, 1061, 1070, 1071]:
-        act(a, [(3, 4), (12, 8), (10, 7), (7, 7), (1, 6)], hurt_std(), clsn1_on={1: "15, -340, 210, -120", 3: "20, -280, 245, -120"})
-    for a in [1100, 1110, 1120]:
-        act(a, [(4, 5), (13, 10), (13, 8), (0, 6)], hurt_std(), clsn1_on={1: "30, -270, 260, -140"})
-    for a in [1200, 1210]:
-        act(a, [(15, 7), (15, 9), (6, 6), (0, 6)], hurt_std(), clsn1_on={1: "20, -300, 245, -90"})
+        # Specials (1000-1210)
+        for a in [1000, 1010, 1020, 1025, 1027]:
+            act(a, [(4, 4), (11, 5), (6, 8), (5, 6), (0, 5)], hurt_std(), clsn1_on={2: "20, -295, 255, -140"})
+        for a in [1050, 1051, 1052, 1055, 1056, 1060, 1061, 1070, 1071]:
+            act(a, [(3, 4), (12, 8), (10, 7), (7, 7), (1, 6)], hurt_std(), clsn1_on={1: "15, -340, 210, -120", 3: "20, -280, 245, -120"})
+        for a in [1100, 1110, 1120]:
+            act(a, [(4, 5), (13, 10), (13, 8), (0, 6)], hurt_std(), clsn1_on={1: "30, -270, 260, -140"})
+        for a in [1200, 1210]:
+            act(a, [(15, 7), (15, 9), (6, 6), (0, 6)], hurt_std(), clsn1_on={1: "20, -300, 245, -90"})
 
-    # Supers (3000 Triple Rush / Super Finisher, 3050 Super Beam, 3500 Power Up / Transform)
-    act(3000, [(14, 10), (11, 4), (5, 4), (6, 5), (7, 6), (12, 7), (15, 10), (0, 8)], hurt_std(),
-        clsn1_on={2: "20,-290,230,-140", 3: "20,-295,250,-140", 4: "20,-285,255,-120", 5: "15,-340,220,-120", 6: "20,-300,255,-90"})
-    act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
-    act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
+        # Supers & Transformation Pose (3000, 3050, 3500)
+        act(3000, [(14, 10), (11, 4), (5, 4), (6, 5), (7, 6), (12, 7), (15, 10), (0, 8)], hurt_std(),
+            clsn1_on={2: "20,-290,230,-140", 3: "20,-295,250,-140", 4: "20,-285,255,-120", 5: "15,-340,220,-120", 6: "20,-300,255,-90"})
+        act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
+        act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
 
-    # Budokai Ki Charge Pose (Action 730), Instant Transmission (740), Counter Breaker Stance (745) & Burst (746)
-    act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
-    act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
-    # Action 745 MUST have a wide Clsn1 parry zone (wider than Clsn2) so ReversalDef catches incoming strikes 100% reliably!
-    lines.append("\n[Begin Action 745]")
-    lines.append("Clsn1Default: 1\n Clsn1[0] = -105, -360, 155, 10")
-    lines.append("Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0")
-    lines.append("Loopstart")
-    lines.append(f"{g},8, 0,0, 5")
-    lines.append(f"{g},14, 0,0, 5")
-    act(746, [(14, 4), (6, 6)])
+        # Custom DBZ Pain Poses
+        act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
+        act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
+        lines.append(f"\n[Begin Action {off + 745}]")
+        lines.append("Clsn1Default: 1\n Clsn1[0] = -105, -360, 155, 10")
+        lines.append("Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0")
+        lines.append("Loopstart")
+        lines.append(f"{g},8, 0,0, 5")
+        lines.append(f"{g},14, 0,0, 5")
+        act(746, [(14, 4), (6, 6)])
+        lines.append(f"\n[Begin Action {off + 748}]")
+        lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
+        lines.append(f"{g},14, 0,0, 6\n{g},14, 0,0, 10\n{g},0, 0,0, 6")
+        act(605, [(10, 6), (11, 8), (10, -1)], hurt_air())
+        act(760, [(9, 10), (9, 10), (3, 6)])
+        act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
+        act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
+        act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
+        act(208, [(11, 3), (7, 6), (6, 4), (0, 5)], hurt_std(), clsn1_on={1: "20, -295, 250, -140"})
+        act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
+        act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
+        lines.append(f"\n[Begin Action {off + 750}]")
+        lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -290, 175, -60")
+        lines.append("Clsn2Default: 1\n Clsn2[0] = -55, -290, 55, -20")
+        lines.append("Loopstart")
+        lines.append(f"{g},11, 0,0, 4")
+        act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
+        act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
+        act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
+        lines.append(f"\n[Begin Action {off + 1016}]")
+        lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
+        lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
+        lines.append(f"\n[Begin Action {off + 3065}]")
+        lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
+        lines.append("Loopstart")
+        lines.append(f"{g},11, 0,0, 4")
+        act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
 
-    # M3 Z-Burst Combo Breaker (Action 748: wide omnidirectional shockwave Clsn1!)
-    lines.append("\n[Begin Action 748]")
-    lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
-    lines.append(f"{g},14, 0,0, 6")
-    lines.append(f"{g},14, 0,0, 10")
-    lines.append(f"{g},0, 0,0, 6")
+        # Standard Hit Reactions & Knockdowns (5000..5300)
+        finite_hits = {
+            5000: [(9, 4), (9, 4)], 5001: [(9, 5), (9, 5)], 5002: [(9, 5), (9, 5)],
+            5010: [(9, 5), (9, 5)], 5011: [(9, 5), (9, 5), (9, 5)], 5012: [(9, 1), (9, 5), (9, 5)],
+            5020: [(3, 5), (3, 5)], 5021: [(3, 5), (3, 5)], 5022: [(3, 5), (3, 5)],
+            5030: [(9, 5)], 5035: [(9, 4), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
+            5050: [(9, 5), (9, 5)], 5051: [(9, 3), (9, 3)], 5090: [(9, 7)],
+            5100: [(9, 3)], 5101: [(9, 4), (3, 2)], 5110: [(3, 1)],
+            5120: [(3, 5), (1, 4), (0, 4)], 5150: [(3, 1)], 5170: [(9, 3)],
+            5210: [(10, 4), (1, 4), (0, 4)], 5300: [(9, 8), (3, 8), (9, 8), (3, 8)],
+        }
+        hold_hits = {
+            5005: [(9, 4), (9, -1)], 5006: [(9, 4), (9, -1)], 5007: [(9, 5), (9, -1)],
+            5015: [(9, 2), (9, -1)], 5016: [(9, 4), (9, -1)], 5017: [(9, 2), (9, -1)],
+            5025: [(3, 2), (3, -1)], 5026: [(3, 4), (3, -1)], 5027: [(3, 4), (3, -1)],
+            5061: [(9, 5), (9, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
+            5160: [(9, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
+        }
+        for a, fr in sorted(finite_hits.items()):
+            act(a, fr, loop=(a == 5300))
+        for a, fr in sorted(hold_hits.items()):
+            act(a, fr)
 
-    # M3 Air Rave Super-Jump Z-Chase (605), Physical Clashes (760 flyback, 761 ground skid), Beam Struggle Lock (3100)
-    act(605, [(10, 6), (11, 8), (10, -1)], hurt_air())
-    act(760, [(9, 10), (9, 10), (3, 6)])
-    act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
-    act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
+    for off, grp in form_banks:
+        emit_pose_bank(off, grp)
 
-    # M3.2 Connected 3-Hit Auto-Chain Normals (205 gut dig, 208 spinning backfist),
-    # Air Dashes (102/107), Homing Z-Super Dash (750), Sky-Dash (754), 8-Way DBZ Flight Hover (755),
-    # Aerial Ki Blast (1106), 12-Hit Z-Rush Flurry (1016) & 45-Hit PAIN RUSH Cutscene Assault (3065/3066)!
-    act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
-    act(208, [(11, 3), (7, 6), (6, 4), (0, 5)], hurt_std(), clsn1_on={1: "20, -295, 250, -140"})
-    act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
-    act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
-    lines.append("\n[Begin Action 750]")
-    lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -290, 175, -60")
-    lines.append("Clsn2Default: 1\n Clsn2[0] = -55, -290, 55, -20")
-    lines.append("Loopstart")
-    lines.append(f"{g},11, 0,0, 4")
-    act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
-    act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
-    act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
-    lines.append("\n[Begin Action 1016]")
-    lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
-    lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
-    lines.append("\n[Begin Action 3065]")
-    lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
-    lines.append("Loopstart")
-    lines.append(f"{g},11, 0,0, 4")
-    act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
-
-    # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
+    # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030 + M4 Bio-Lightning 2040 & God/Hakai Auras 2041..2043)
     lines.append("\n[Begin Action 2000]")
     lines.append("Clsn1Default: 1\n Clsn1[0] = -45, -32, 48, 32")
     lines.append("Loopstart\n2000,0, 0,0, 4")
@@ -420,15 +437,14 @@ def build_air(is_ssj=False):
     lines.append("Clsn1Default: 1\n Clsn1[0] = -88, -56, 92, 56")
     lines.append("Loopstart\n2010,0, 0,0, 4")
 
-    lines.append("\n[Begin Action 2030]")
-    lines.append("Loopstart\n2030,0, 0,0, 3\n2030,1, 0,0, 3\n2030,2, 0,0, 3")
+    for aid, grp in [(2030, 2030), (2040, 2040), (2041, 2041), (2042, 2042), (2043, 2043)]:
+        lines.append(f"\n[Begin Action {aid}]\nLoopstart\n{grp},0, 0,0, 3\n{grp},1, 0,0, 3\n{grp},2, 0,0, 3")
 
     # Hold-R1 Flush Gradient Special Palette HUD Animations (2100 base + 2101..2104 aura-lit slots)
     for aid, grp in [(2100, 2100), (2101, 2101), (2102, 2102), (2103, 2103), (2104, 2104)]:
         lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
 
-    # M3 Beam Struggle Shaft (2200), Pulsing Clash Sphere (2205), 9-Stage Mash Meter (2210..2218),
-    # Iconic DBZ Dialogue Cut-Ins (2220..2221), Scouter PL Badges (2250..2253), Craters/Rocks/Starburst (2300..2310)
+    # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
     lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
     for step in range(9):
@@ -442,28 +458,9 @@ def build_air(is_ssj=False):
     lines.append("\n[Begin Action 2302]\nLoopstart\n2302,0, 0,0, 4\n2303,0, 0,0, 4\n2304,0, 0,0, 4")
     lines.append("\n[Begin Action 2310]\n2310,0, 0,0, 10")
 
-    # Standard Hit Reactions & Knockdowns (5000..5300) matching exact finite vs hold timings from common1.cns
-    finite_hits = {
-        5000: [(9, 4), (9, 4)], 5001: [(9, 5), (9, 5)], 5002: [(9, 5), (9, 5)],
-        5010: [(9, 5), (9, 5)], 5011: [(9, 5), (9, 5), (9, 5)], 5012: [(9, 1), (9, 5), (9, 5)],
-        5020: [(3, 5), (3, 5)], 5021: [(3, 5), (3, 5)], 5022: [(3, 5), (3, 5)],
-        5030: [(9, 5)], 5035: [(9, 4), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
-        5050: [(9, 5), (9, 5)], 5051: [(9, 3), (9, 3)], 5090: [(9, 7)],
-        5100: [(9, 3)], 5101: [(9, 4), (3, 2)], 5110: [(3, 1)],
-        5120: [(3, 5), (1, 4), (0, 4)], 5150: [(3, 1)], 5170: [(9, 3)],
-        5210: [(10, 4), (1, 4), (0, 4)], 5300: [(9, 8), (3, 8), (9, 8), (3, 8)],
-    }
-    hold_hits = {
-        5005: [(9, 4), (9, -1)], 5006: [(9, 4), (9, -1)], 5007: [(9, 5), (9, -1)],
-        5015: [(9, 2), (9, -1)], 5016: [(9, 4), (9, -1)], 5017: [(9, 2), (9, -1)],
-        5025: [(3, 2), (3, -1)], 5026: [(3, 4), (3, -1)], 5027: [(3, 4), (3, -1)],
-        5061: [(9, 5), (9, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
-        5160: [(9, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
-    }
-    for a, fr in sorted(finite_hits.items()):
-        act(a, fr, loop=(a == 5300))
-    for a, fr in sorted(hold_hits.items()):
-        act(a, fr)
+    # M4 Intro & Canon Transformation Cutscene Dialogue Cards (2400..2405)
+    for did in range(2400, 2406):
+        lines.append(f"\n[Begin Action {did}]\n{did},0, 0,0, -1")
 
     return "\n".join(lines) + "\n"
 
@@ -499,6 +496,19 @@ def fx_sprites_for(slug):
         spr.append({"grp": 2210 + step, "idx": 0, "path": os.path.join(SLICES, f"clash_meter_{step}.png"), "ax": 0, "ay": 0})
     for tier in range(4):
         spr.append({"grp": 2250 + tier, "idx": 0, "path": os.path.join(SLICES, f"scouter_pl_{tier}.png"), "ax": 0, "ay": 0})
+    # M4 Bio-Lightning (2040), God/Blue/Ultra Ego Auras (2041..2043), and Intro/Transformation Dialogue Cards (2400..2405)
+    for f in range(3):
+        spr.append({"grp": 2040, "idx": f, "path": os.path.join(SLICES, f"fx_lightning_{f}.png"), "ax": 140, "ay": 380})
+        spr.append({"grp": 2041, "idx": f, "path": os.path.join(SLICES, f"aura_ssg_{f}.png"), "ax": 140, "ay": 380})
+        spr.append({"grp": 2042, "idx": f, "path": os.path.join(SLICES, f"aura_ssb_{f}.png"), "ax": 140, "ay": 380})
+        spr.append({"grp": 2043, "idx": f, "path": os.path.join(SLICES, f"aura_ue_{f}.png"), "ax": 140, "ay": 380})
+    spr.append({"grp": 2400, "idx": 0, "path": os.path.join(SLICES, f"{pre}_intro.png"), "ax": 0, "ay": 0})
+    if pre == "gohan":
+        for i, fn in [(2401, "gohan_tf_1.png"), (2402, "gohan_tf_2.png"), (2403, "gohan_tf_2.png"), (2404, "gohan_tf_2.png"), (2405, "gohan_tf_2.png")]:
+            spr.append({"grp": i, "idx": 0, "path": os.path.join(SLICES, fn), "ax": 0, "ay": 0})
+    else:
+        for i in range(1, 6):
+            spr.append({"grp": 2400 + i, "idx": 0, "path": os.path.join(SLICES, f"vegeta_tf_{i}.png"), "ax": 0, "ay": 0})
     return spr
 
 
@@ -548,10 +558,24 @@ time = 12
 name = "dbz_airdash_b"
 command = B, B
 time = 12
+
+[Command]
+name = "dbz_transform"
+command = s
+time = 1
 """
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
+; MID-MATCH CANON TRANSFORMATION (Tap Create/Start OR Hold R2 + Tap L1 at 1000+ Power!)
+[State -1, DBZ Canon Transformation]
+type = ChangeState
+value = 3500
+triggerall = roundstate = 2 && statetype != A && ctrl && power >= 1000
+triggerall = var(40) < var(43)
+trigger1 = command = "dbz_transform"
+trigger2 = command = "hold_c" && command = "hold_d"
+
 ; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]
 type = ChangeState
@@ -1615,6 +1639,20 @@ time = 32
 ampl = -13
 freq = 95
 
+[State 3060, SakugaImpactBW]
+type = BGPalFX
+trigger1 = animelem = 3
+time = 5
+color = 0
+invertall = 1
+
+[State 3060, SakugaSilhouette]
+type = PalFX
+trigger1 = animelem = 3
+time = 5
+color = 0
+mul = 30, 30, 30
+
 [State 3060, UltimateProjectile]
 type = Projectile
 trigger1 = animelem = 3
@@ -1834,6 +1872,20 @@ trigger1 = time = 90
 time = 36
 ampl = -15
 freq = 95
+
+[State 3066, SakugaImpactBW]
+type = BGPalFX
+trigger1 = time = 90
+time = 6
+color = 0
+invertall = 1
+
+[State 3066, SakugaSilhouette]
+type = PalFX
+trigger1 = time = 90
+time = 6
+color = 0
+mul = 25, 25, 25
 
 [State 3066, ClimaxBeam]
 type = Explod
@@ -3205,6 +3257,20 @@ time = 34
 ampl = -15
 freq = 95
 
+[State 3105, SakugaImpactBW]
+type = BGPalFX
+trigger1 = time = 0
+time = 6
+color = 0
+invertall = 1
+
+[State 3105, SakugaSilhouette]
+type = PalFX
+trigger1 = time = 0
+time = 6
+color = 0
+mul = 25, 25, 25
+
 [State 3105, ColossalBeam]
 type = Explod
 trigger1 = time = 0
@@ -3295,7 +3361,245 @@ trigger1 = time >= 12
 value = 5050
 
 ;===========================================================================
-; ALWAYS-ACTIVE [Statedef -2]:
+; M4 MID-MATCH CANON TRANSFORMATION CUTSCENE (State 3500: Gohan Base->SSJ->SSJ2;
+;   Vegeta Base->SSJ->SSJ2->SSG->SSB->ULTRA EGO [Manga]!)
+;   var(40)=Current Form, var(41)=Anim Bank Offset (0/10000/20000/30000/40000),
+;   var(42)=Ultra Ego Damage-to-Power Rage Stacks, var(43)=Max Form (2 Gohan / 5 Vegeta)
+;===========================================================================
+[Statedef 3500]
+type = S
+movetype = I
+physics = S
+anim = 3500
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3500, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 3500, SuperFreeze]
+type = SuperPause
+trigger1 = time = 1
+time = 24
+movetime = 24
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3500, AdvanceForm]
+type = VarAdd
+trigger1 = time = 14
+v = 40
+value = 1
+
+[State 3500, UpdateBankOffset]
+type = VarSet
+trigger1 = time = 14
+v = 41
+value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <= 2, 10000, ifelse(var(40) = 3, 20000, ifelse(var(40) = 4, 30000, 40000))))
+
+[State 3500, SakugaAwakenFlash]
+type = BGPalFX
+trigger1 = time = 14
+time = 6
+color = 0
+invertall = 1
+
+[State 3500, RoarSnd]
+type = PlaySnd
+trigger1 = time = 14
+value = 0, 4
+
+[State 3500, Quake]
+type = EnvShake
+trigger1 = time = 14
+time = 26
+ampl = -11
+freq = 95
+
+[State 3500, TransformCrater]
+type = Explod
+trigger1 = time = 14
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 220
+sprpriority = -3
+ownpal = 1
+
+[State 3500, TransformRocksL]
+type = Explod
+trigger1 = time = 14
+anim = 2302
+pos = -35, -8
+postype = p1
+vel = -7, -13
+accel = 0, 0.72
+removetime = 34
+sprpriority = 4
+ownpal = 1
+
+[State 3500, TransformRocksR]
+type = Explod
+trigger1 = time = 14
+anim = 2302
+pos = 35, -8
+postype = p1
+vel = 7, -14
+accel = 0, 0.72
+removetime = 34
+sprpriority = 4
+ownpal = 1
+
+[State 3500, FormAuraPillar]
+type = Explod
+trigger1 = time = 14
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 28
+scale = 1.65, 1.65
+sprpriority = 4
+ownpal = 1
+
+[State 3500, BioLightningBurst]
+type = Explod
+trigger1 = time = 14 && var(40) >= 2
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 28
+scale = 1.45, 1.45
+sprpriority = 5
+ownpal = 1
+
+[State 3500, TransformDialogueCard]
+type = Explod
+trigger1 = time = 14
+anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 88
+ontop = 1
+ownpal = 1
+
+[State 3500, End]
+type = ChangeState
+trigger1 = time >= 38
+value = 0
+ctrl = 1
+
+;===========================================================================
+; ALWAYS-ACTIVE [Statedef -2]
+
+; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
+[State -2, InitMaxForm]
+type = VarSet
+trigger1 = var(43) = 0
+v = 43
+value = __MAX_FORM__
+ignorehitpause = 1
+
+[State -2, InitStartForm]
+type = VarSet
+trigger1 = var(44) = 0
+v = 40
+value = __START_FORM__
+ignorehitpause = 1
+
+[State -2, InitStartBank]
+type = VarSet
+trigger1 = var(44) = 0
+v = 41
+value = __START_BANK__
+ignorehitpause = 1
+
+[State -2, MarkFormInit]
+type = VarSet
+trigger1 = var(44) = 0
+v = 44
+value = 1
+ignorehitpause = 1
+
+; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+[State -2, LiveTransformAnimSwap]
+type = ChangeAnim
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
+value = anim + var(41)
+elem = animelemno(0)
+ignorehitpause = 1
+
+; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
+[State -2, UltraEgoDamageToPower]
+type = PowerAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
+value = 95
+ignorehitpause = 1
+
+[State -2, UltraEgoStackRage]
+type = VarAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
+v = 42
+value = 1
+ignorehitpause = 1
+
+[State -2, FormAttackScale]
+type = AttackMulSet
+trigger1 = var(40) > 0
+value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+ignorehitpause = 1
+
+; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
+[State -2, SSJ2ContinuousLightning]
+type = Explod
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.15, 1.15
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State -2, GodBlueUltraEgoAura]
+type = Explod
+trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
+pos = 0, 12
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.05, 1.05
+sprpriority = 2
+ownpal = 1
+removeongethit = 1
+
+; --- M4 PRE-FIGHT CHARACTER INTRO DIALOGUE BANNER ---
+[State -2, ShowIntroBanter]
+type = Explod
+trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
+anim = 2400
+ID = 2499
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 95
+ontop = 1
+ownpal = 1
+
+[State -2, HideIntroOnFight]
+type = RemoveExplod
+trigger1 = roundstate = 2 && NumExplod(2499)
+ID = 2499
+ignorehitpause = 1:
 ;   - Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
 ;   - 1-Bar Z-Burst Combo Breaker (L1 while being comboed!)
 ;   - Dynamic Physical Heavy Clashes (Mutual Flyback 760 / Ground-Skid Crumble 761)
@@ -3304,6 +3608,109 @@ value = 5050
 ;   - Systemic Ground Craters, Tumbling Rocks & Progressive Battle-Worn Aura Grit
 ;===========================================================================
 [Statedef -2]
+
+; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
+[State -2, InitMaxForm]
+type = VarSet
+trigger1 = var(43) = 0
+v = 43
+value = __MAX_FORM__
+ignorehitpause = 1
+
+[State -2, InitStartForm]
+type = VarSet
+trigger1 = var(44) = 0
+v = 40
+value = __START_FORM__
+ignorehitpause = 1
+
+[State -2, InitStartBank]
+type = VarSet
+trigger1 = var(44) = 0
+v = 41
+value = __START_BANK__
+ignorehitpause = 1
+
+[State -2, MarkFormInit]
+type = VarSet
+trigger1 = var(44) = 0
+v = 44
+value = 1
+ignorehitpause = 1
+
+; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+[State -2, LiveTransformAnimSwap]
+type = ChangeAnim
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
+value = anim + var(41)
+elem = animelemno(0)
+ignorehitpause = 1
+
+; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
+[State -2, UltraEgoDamageToPower]
+type = PowerAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
+value = 95
+ignorehitpause = 1
+
+[State -2, UltraEgoStackRage]
+type = VarAdd
+trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
+v = 42
+value = 1
+ignorehitpause = 1
+
+[State -2, FormAttackScale]
+type = AttackMulSet
+trigger1 = var(40) > 0
+value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+ignorehitpause = 1
+
+; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
+[State -2, SSJ2ContinuousLightning]
+type = Explod
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.15, 1.15
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State -2, GodBlueUltraEgoAura]
+type = Explod
+trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
+pos = 0, 12
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.05, 1.05
+sprpriority = 2
+ownpal = 1
+removeongethit = 1
+
+; --- M4 PRE-FIGHT CHARACTER INTRO DIALOGUE BANNER ---
+[State -2, ShowIntroBanter]
+type = Explod
+trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
+anim = 2400
+ID = 2499
+postype = left
+pos = ifelse(teamside = 1, 16, 624), 592
+bindtime = -1
+removetime = 95
+ontop = 1
+ownpal = 1
+
+[State -2, HideIntroOnFight]
+type = RemoveExplod
+trigger1 = roundstate = 2 && NumExplod(2499)
+ID = 2499
+ignorehitpause = 1
 
 ; --- Cooldowns (var(26)=Physical Clash, var(29)=Beam Struggle) ---
 [State -2, DecClashCD]
@@ -3656,16 +4063,39 @@ def strip_statedefs(cns_text, nums):
 def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale, attack_power, speed_mult):
     char_dir = os.path.join(IKEMEN, "chars", slug)
     os.makedirs(char_dir, exist_ok=True)
+    pre = slug_prefix(slug)
+    is_vegeta = (pre == "vegeta")
+    max_form = 5 if is_vegeta else 2
 
-    # Build SFF v2 containing Base (grp 0), Super Saiyan (grp 100), Portraits (9000), and Ki/Aura FX (2000/2010/2030)
+    def load_extra_form_sprites():
+        extra = []
+        if is_vegeta:
+            for grp, tag in [(200, "vegeta_ssg"), (300, "vegeta_ssb"), (400, "vegeta_ue")]:
+                for item in manifest_ss:
+                    extra.append({
+                        "grp": grp, "idx": item["idx"],
+                        "path": os.path.join(SLICES, f"{tag}_{item['idx']:02d}.png"),
+                        "ax": item["ax"], "ay": item["ay"],
+                    })
+        else:
+            for item in manifest_ss:
+                extra.append({
+                    "grp": 200, "idx": item["idx"],
+                    "path": os.path.join(SLICES, f"gohan_ss2_{item['idx']:02d}.png"),
+                    "ax": item["ax"], "ay": item["ay"],
+                })
+        return extra
+
+    # Build SFF v2 containing Base (grp 0), SSJ (grp 100), SSJ2 / SSG / SSB / Ultra Ego banks, Portraits (9000), and all FX!
     sprites = [
-        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port0.png"), "ax": 0, "ay": 0},
-        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port1.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{pre}_port0.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{pre}_port1.png"), "ax": 0, "ay": 0},
     ]
     for item in manifest_base:
         sprites.append({"grp": 0, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
     for item in manifest_ss:
         sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    sprites.extend(load_extra_form_sprites())
     sprites.extend(fx_sprites_for(slug))
 
     write_sff_v2(os.path.join(char_dir, f"{slug}.sff"), sprites)
@@ -3674,28 +4104,29 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
     shutil.copy2(os.path.join(kfm_dir, "kfm.snd"), os.path.join(char_dir, f"{slug}.snd"))
 
-    # Write clean AIR (Base actions + FX)
+    # Write multi-form AIR containing Base + all Canon Transformation banks!
+    base_banks = [(0, 0), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 0), (10000, 100), (20000, 200)]
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
-        f.write(build_air(is_ssj=False))
+        f.write(build_air(form_banks=base_banks))
 
-    # Customize CMD: inject DBZ Pain Ki Blast, Ki Charge, Super Beam, and Chain Cancel commands
+    # Customize CMD
     cmd = open(os.path.join(kfm_dir, "kfm720.cmd"), "r").read()
     cmd = cmd.replace("[Statedef -1]", DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES, 1)
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
-    # Customize CNS (scale, attack, speed, strip overridden stock normals, append DBZ Pain M3 states)
-    cns = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns = strip_statedefs(cns, [200, 210, 230, 410, 600, 610, 630])
-    cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns, count=1)
-    cns = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns, count=1)
-    cns = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns, count=1)
-    cns = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(9.6 * speed_mult, 1)}", cns, count=1)
-    cns = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(8.4 * speed_mult, 1)}", cns, count=1)
-    cns = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(19.0 * speed_mult, 1)}, 0", cns, count=1)
-    cns = cns + "\n" + DBZ_CNS_STATES
+    # Customize CNS (Base starts at form 0, climbs full Canon Transformation Ladder mid-match!)
+    cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
+    cns_raw = strip_statedefs(cns_raw, [200, 210, 230, 410, 600, 610, 630])
+    cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(9.6 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(8.4 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(19.0 * speed_mult, 1)}, 0", cns_raw, count=1)
+    cns_base = cns_raw + "\n" + DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "0").replace("__START_BANK__", "0")
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
-        f.write(cns)
+        f.write(cns_base)
 
     # Write Fighter DEF
     def_txt = f"""; DBZ Pain Fighter - {display_name}
@@ -3728,23 +4159,26 @@ c = 1
     with open(os.path.join(char_dir, f"{slug}.def"), "w") as f:
         f.write(def_txt)
 
-    # Also create Super Saiyan playable alternate slot (uses grp 100 SSJ sprites + FX!)
+    # Also create Super Saiyan playable alternate slot (starts at SSJ & can STILL climb to SSJ2 / SSG / SSB / Ultra Ego!)
     ss_slug = f"{slug}_ssj"
     ss_dir = os.path.join(IKEMEN, "chars", ss_slug)
     os.makedirs(ss_dir, exist_ok=True)
     shutil.copy2(os.path.join(char_dir, f"{slug}.snd"), os.path.join(ss_dir, f"{ss_slug}.snd"))
     shutil.copy2(os.path.join(char_dir, f"{slug}.cmd"), os.path.join(ss_dir, f"{ss_slug}.cmd"))
     ss_sprites = [
-        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port0.png"), "ax": 0, "ay": 0},
-        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port1.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ss_port0.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{pre}_ss_port1.png"), "ax": 0, "ay": 0},
     ]
     for item in manifest_ss:
         ss_sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    ss_sprites.extend(load_extra_form_sprites())
     ss_sprites.extend(fx_sprites_for(slug))
     write_sff_v2(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_sprites)
+    ss_banks = [(0, 100), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 100), (10000, 100), (20000, 200)]
     with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
-        f.write(build_air(is_ssj=True))
-    ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns, count=1)
+        f.write(build_air(form_banks=ss_banks))
+    ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1) + "\n" + \
+             DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "1").replace("__START_BANK__", "10000")
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
         f.write(ss_cns)
     ss_def = def_txt.replace(f'name = "{display_name}"', f'name = "SSJ {display_name}"') \
@@ -3752,7 +4186,7 @@ c = 1
                     .replace(f"{slug}.", f"{ss_slug}.")
     with open(os.path.join(ss_dir, f"{ss_slug}.def"), "w") as f:
         f.write(ss_def)
-    print(f"Built IKEMEN GO fighter {slug} + {ss_slug} (with Ki Blasts, Ki Charge, Super Beam)")
+    print(f"Built IKEMEN GO fighter {slug} + {ss_slug} (M4 Multi-Form Canon Transformation Ladder: {max_form} forms!)")
 
 
 def slug_prefix(slug):
