@@ -560,7 +560,7 @@ def update_select_and_config():
         "WindowTitle": "DBZ PAIN",
         "Fullscreen": False,
         "VSync": 1,
-        "MSAA": 0,
+        "MSAA": False,
         "Bilinear": False,
         "ExternalShaders": ["external/shaders/Scanline.frag"],
         "Difficulty": 4,

@@ -69,7 +69,7 @@
   "MaxPlayerProjectile": 256,
   "Modules": [],
   "Motif": "data/dbzpain/system.def",
-  "MSAA": 0,
+  "MSAA": false,
   "NumSimul": [
     2,
     4
