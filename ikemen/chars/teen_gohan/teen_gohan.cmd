@@ -405,15 +405,16 @@ time = 3
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; HOLD L1 (d) upon incoming attack (or hold >= 11 ticks): Counter Breaker Stance -> Stuns attacker wide open!
+; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]
 type = ChangeState
 value = 745
 triggerall = command = "hold_d"
 triggerall = !var(21)
-triggerall = (p2movetype = A && var(20) >= 4) || var(20) >= 11
+triggerall = (p2movetype = A && var(20) >= 3) || var(20) >= 8
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
 
 ; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]

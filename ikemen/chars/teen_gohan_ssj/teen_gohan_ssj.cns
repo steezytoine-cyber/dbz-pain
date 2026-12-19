@@ -3611,10 +3611,10 @@ trigger1 = time >= 10
 value = 0
 ctrl = 1
 
-;--- HOLD L1: Counter Breaker Stance (State 745 -> catches attack, bursts 746 & stuns foe 747!) ---
+;--- HOLD L1: Counter Breaker Stance (State 745 -> catches melee/throw via ReversalDef + deflects blasts!) ---
 [Statedef 745]
 type = S
-movetype = I
+movetype = A
 physics = S
 anim = 745
 velset = 0,0
@@ -3629,32 +3629,32 @@ ignorehitpause = 1
 
 [State 745, ParryChime]
 type = PlaySnd
-trigger1 = time = 1
+trigger1 = time = 0
 value = 0, 1
 
 [State 745, ParryGlow]
 type = PalFX
-trigger1 = time = 1 || time = 11
-time = 10
-add = 70, 50, 120
-sinadd = 50, 50, 80, 10
+trigger1 = time = 0 || time = 12 || time = 24
+time = 12
+add = 75, 55, 130
+sinadd = 55, 55, 90, 12
 
 [State 745, AuraRing]
 type = Explod
-trigger1 = time = 1
+trigger1 = time = 0 || time = 14
 anim = 2030
 pos = 0, 0
 postype = p1
 bindtime = -1
-removetime = 12
-scale = 0.9, 0.9
+removetime = 14
+scale = 0.95, 0.95
 sprpriority = 3
 ownpal = 1
 removeongethit = 1
 
 [State 745, CounterBreakerReversal]
 type = ReversalDef
-trigger1 = time = [1, 24]
+trigger1 = time = [0, 36]
 reversal.attr = SCA, AA, AT
 pausetime = 16, 22
 sparkno = 3
@@ -3663,9 +3663,16 @@ hitsound = 5, 4
 p1stateno = 746
 p2stateno = 747
 
+[State 745, BlastDeflectOverride]
+type = HitOverride
+trigger1 = time = [0, 36]
+attr = SCA, AP
+stateno = 746
+time = 1
+
 [State 745, ReleaseOrTimeout]
 type = ChangeState
-trigger1 = time >= 32
+trigger1 = time >= 42
 trigger2 = time >= 14 && command != "hold_d"
 value = 0
 ctrl = 1

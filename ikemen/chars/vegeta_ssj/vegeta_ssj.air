@@ -599,11 +599,13 @@ Loopstart
 100,0, 0,0, 3
 
 [Begin Action 745]
+Clsn1Default: 1
+ Clsn1[0] = -105, -360, 155, 10
 Clsn2Default: 1
  Clsn2[0] = -60, -340, 60, 0
 Loopstart
-100,8, 0,0, 6
-100,14, 0,0, 6
+100,8, 0,0, 5
+100,14, 0,0, 5
 
 [Begin Action 746]
 100,14, 0,0, 4

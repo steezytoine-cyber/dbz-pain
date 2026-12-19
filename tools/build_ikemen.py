@@ -365,7 +365,13 @@ def build_air(is_ssj=False):
     # Budokai Ki Charge Pose (Action 730), Instant Transmission (740), Counter Breaker Stance (745) & Burst (746)
     act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
     act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
-    act(745, [(8, 6), (14, 6)], hurt_std(), loop=True)
+    # Action 745 MUST have a wide Clsn1 parry zone (wider than Clsn2) so ReversalDef catches incoming strikes 100% reliably!
+    lines.append("\n[Begin Action 745]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -105, -360, 155, 10")
+    lines.append("Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0")
+    lines.append("Loopstart")
+    lines.append(f"{g},8, 0,0, 5")
+    lines.append(f"{g},14, 0,0, 5")
     act(746, [(14, 4), (6, 6)])
 
     # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
@@ -461,15 +467,16 @@ time = 3
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; HOLD L1 (d) upon incoming attack (or hold >= 11 ticks): Counter Breaker Stance -> Stuns attacker wide open!
+; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]
 type = ChangeState
 value = 745
 triggerall = command = "hold_d"
 triggerall = !var(21)
-triggerall = (p2movetype = A && var(20) >= 4) || var(20) >= 11
+triggerall = (p2movetype = A && var(20) >= 3) || var(20) >= 8
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
 
 ; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]
@@ -743,10 +750,10 @@ trigger1 = time >= 10
 value = 0
 ctrl = 1
 
-;--- HOLD L1: Counter Breaker Stance (State 745 -> catches attack, bursts 746 & stuns foe 747!) ---
+;--- HOLD L1: Counter Breaker Stance (State 745 -> catches melee/throw via ReversalDef + deflects blasts!) ---
 [Statedef 745]
 type = S
-movetype = I
+movetype = A
 physics = S
 anim = 745
 velset = 0,0
@@ -761,32 +768,32 @@ ignorehitpause = 1
 
 [State 745, ParryChime]
 type = PlaySnd
-trigger1 = time = 1
+trigger1 = time = 0
 value = 0, 1
 
 [State 745, ParryGlow]
 type = PalFX
-trigger1 = time = 1 || time = 11
-time = 10
-add = 70, 50, 120
-sinadd = 50, 50, 80, 10
+trigger1 = time = 0 || time = 12 || time = 24
+time = 12
+add = 75, 55, 130
+sinadd = 55, 55, 90, 12
 
 [State 745, AuraRing]
 type = Explod
-trigger1 = time = 1
+trigger1 = time = 0 || time = 14
 anim = 2030
 pos = 0, 0
 postype = p1
 bindtime = -1
-removetime = 12
-scale = 0.9, 0.9
+removetime = 14
+scale = 0.95, 0.95
 sprpriority = 3
 ownpal = 1
 removeongethit = 1
 
 [State 745, CounterBreakerReversal]
 type = ReversalDef
-trigger1 = time = [1, 24]
+trigger1 = time = [0, 36]
 reversal.attr = SCA, AA, AT
 pausetime = 16, 22
 sparkno = 3
@@ -795,9 +802,16 @@ hitsound = 5, 4
 p1stateno = 746
 p2stateno = 747
 
+[State 745, BlastDeflectOverride]
+type = HitOverride
+trigger1 = time = [0, 36]
+attr = SCA, AP
+stateno = 746
+time = 1
+
 [State 745, ReleaseOrTimeout]
 type = ChangeState
-trigger1 = time >= 32
+trigger1 = time >= 42
 trigger2 = time >= 14 && command != "hold_d"
 value = 0
 ctrl = 1
