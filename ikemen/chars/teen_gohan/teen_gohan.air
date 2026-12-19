@@ -611,6 +611,39 @@ Loopstart
 0,14, 0,0, 4
 0,6, 0,0, 6
 
+[Begin Action 748]
+Clsn1Default: 1
+ Clsn1[0] = -220, -340, 220, 20
+0,14, 0,0, 6
+0,14, 0,0, 10
+0,0, 0,0, 6
+
+[Begin Action 605]
+Clsn2Default: 1
+ Clsn2[0] = -60, -300, 60, -20
+0,10, 0,0, 6
+0,11, 0,0, 8
+0,10, 0,0, -1
+
+[Begin Action 760]
+0,9, 0,0, 10
+0,9, 0,0, 10
+0,3, 0,0, 6
+
+[Begin Action 761]
+0,6, 0,0, 5
+0,8, 0,0, 5
+0,6, 0,0, 5
+0,8, 0,0, 5
+0,0, 0,0, 6
+
+[Begin Action 3100]
+Clsn2Default: 1
+ Clsn2[0] = -60, -340, 60, 0
+Loopstart
+0,13, 0,0, 6
+0,13, 0,0, 6
+
 [Begin Action 2000]
 Clsn1Default: 1
  Clsn1[0] = -45, -32, 48, 32
@@ -643,6 +676,75 @@ Loopstart
 
 [Begin Action 2104]
 2104,0, 0,0, -1
+
+[Begin Action 2200]
+Loopstart
+2200,0, 0,0, 4
+
+[Begin Action 2205]
+Loopstart
+2205,0, 0,0, 3
+2205,1, 0,0, 3
+
+[Begin Action 2210]
+2210,0, 0,0, -1
+
+[Begin Action 2211]
+2211,0, 0,0, -1
+
+[Begin Action 2212]
+2212,0, 0,0, -1
+
+[Begin Action 2213]
+2213,0, 0,0, -1
+
+[Begin Action 2214]
+2214,0, 0,0, -1
+
+[Begin Action 2215]
+2215,0, 0,0, -1
+
+[Begin Action 2216]
+2216,0, 0,0, -1
+
+[Begin Action 2217]
+2217,0, 0,0, -1
+
+[Begin Action 2218]
+2218,0, 0,0, -1
+
+[Begin Action 2220]
+2220,0, 0,0, -1
+
+[Begin Action 2221]
+2221,0, 0,0, -1
+
+[Begin Action 2250]
+2250,0, 0,0, -1
+
+[Begin Action 2251]
+2251,0, 0,0, -1
+
+[Begin Action 2252]
+2252,0, 0,0, -1
+
+[Begin Action 2253]
+2253,0, 0,0, -1
+
+[Begin Action 2300]
+2300,0, 0,0, -1
+
+[Begin Action 2301]
+2301,0, 0,0, -1
+
+[Begin Action 2302]
+Loopstart
+2302,0, 0,0, 4
+2303,0, 0,0, 4
+2304,0, 0,0, 4
+
+[Begin Action 2310]
+2310,0, 0,0, 10
 
 [Begin Action 5000]
 0,9, 0,0, 4

@@ -527,18 +527,45 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; Capcom Chains: Square -> Triangle / Down+Triangle Launcher (when not holding R1)
-[State -1, DBZ Capcom Chain Square->Triangle]
+; === M3 STICKY MvC / FIGHTERZ / SPARKING ZERO CHAIN CANCEL & AIR RAVE TREE ===
+; Ground: Square(200) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
+[State -1, DBZ Air Rave Super-Jump Chase after Launcher]
+type = ChangeState
+value = 605
+triggerall = stateno = 410 && movehit
+trigger1 = command = "holdup"
+trigger2 = command != "hold_z" && (command = "y" || command = "x")
+
+[State -1, DBZ Sticky Chain Square->Kick]
+type = ChangeState
+value = 230
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Sticky Chain Light/Kick->Heavy Dig-In]
 type = ChangeState
 value = 210
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 230) && movecontact
 
-[State -1, DBZ Capcom Chain Square->Launcher]
+[State -1, DBZ Sticky Chain -> Down+Triangle Launcher]
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 210) && movecontact
+trigger1 = (stateno = 200 || stateno = 210 || stateno = 230) && movecontact
+
+; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
+[State -1, DBZ Air Rave j.Square->j.Kick]
+type = ChangeState
+value = 630
+triggerall = statetype = A && command != "hold_z" && command = "a"
+trigger1 = stateno = 600 && movecontact
+
+[State -1, DBZ Air Rave j.Light/Kick->j.Heavy Spike]
+type = ChangeState
+value = 610
+triggerall = statetype = A && command != "hold_z" && command = "y"
+trigger1 = (stateno = 600 || stateno = 630) && movecontact
 
 
 ;===========================================================================

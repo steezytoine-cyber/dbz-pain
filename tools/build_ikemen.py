@@ -374,6 +374,19 @@ def build_air(is_ssj=False):
     lines.append(f"{g},14, 0,0, 5")
     act(746, [(14, 4), (6, 6)])
 
+    # M3 Z-Burst Combo Breaker (Action 748: wide omnidirectional shockwave Clsn1!)
+    lines.append("\n[Begin Action 748]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
+    lines.append(f"{g},14, 0,0, 6")
+    lines.append(f"{g},14, 0,0, 10")
+    lines.append(f"{g},0, 0,0, 6")
+
+    # M3 Air Rave Super-Jump Z-Chase (605), Physical Clashes (760 flyback, 761 ground skid), Beam Struggle Lock (3100)
+    act(605, [(10, 6), (11, 8), (10, -1)], hurt_air())
+    act(760, [(9, 10), (9, 10), (3, 6)])
+    act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
+    act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
+
     # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
     lines.append("\n[Begin Action 2000]")
     lines.append("Clsn1Default: 1\n Clsn1[0] = -45, -32, 48, 32")
@@ -389,6 +402,21 @@ def build_air(is_ssj=False):
     # Hold-R1 Flush Gradient Special Palette HUD Animations (2100 base + 2101..2104 aura-lit slots)
     for aid, grp in [(2100, 2100), (2101, 2101), (2102, 2102), (2103, 2103), (2104, 2104)]:
         lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
+
+    # M3 Beam Struggle Shaft (2200), Pulsing Clash Sphere (2205), 9-Stage Mash Meter (2210..2218),
+    # Iconic DBZ Dialogue Cut-Ins (2220..2221), Scouter PL Badges (2250..2253), Craters/Rocks/Starburst (2300..2310)
+    lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
+    lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
+    for step in range(9):
+        lines.append(f"\n[Begin Action {2210 + step}]\n{2210 + step},0, 0,0, -1")
+    lines.append("\n[Begin Action 2220]\n2220,0, 0,0, -1")
+    lines.append("\n[Begin Action 2221]\n2221,0, 0,0, -1")
+    for tier in range(4):
+        lines.append(f"\n[Begin Action {2250 + tier}]\n{2250 + tier},0, 0,0, -1")
+    lines.append("\n[Begin Action 2300]\n2300,0, 0,0, -1")
+    lines.append("\n[Begin Action 2301]\n2301,0, 0,0, -1")
+    lines.append("\n[Begin Action 2302]\nLoopstart\n2302,0, 0,0, 4\n2303,0, 0,0, 4\n2304,0, 0,0, 4")
+    lines.append("\n[Begin Action 2310]\n2310,0, 0,0, 10")
 
     # Standard Hit Reactions & Knockdowns (5000..5300) matching exact finite vs hold timings from common1.cns
     finite_hits = {
@@ -418,7 +446,8 @@ def build_air(is_ssj=False):
 
 def fx_sprites_for(slug):
     pre = slug_prefix(slug)
-    return [
+    beam_file = "beam_shaft_gold.png" if pre == "gohan" else "beam_shaft_violet.png"
+    spr = [
         {"grp": 2000, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_small.png"), "ax": 90, "ay": 38},
         {"grp": 2010, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_big.png"), "ax": 180, "ay": 70},
         {"grp": 2030, "idx": 0, "path": os.path.join(SLICES, f"{pre}_aura_0.png"), "ax": 140, "ay": 380},
@@ -429,7 +458,24 @@ def fx_sprites_for(slug):
         {"grp": 2102, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_1.png"), "ax": 0, "ay": 0},
         {"grp": 2103, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_2.png"), "ax": 0, "ay": 0},
         {"grp": 2104, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_3.png"), "ax": 0, "ay": 0},
+        # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
+        {"grp": 2200, "idx": 0, "path": os.path.join(SLICES, beam_file), "ax": 0, "ay": 55},
+        {"grp": 2205, "idx": 0, "path": os.path.join(SLICES, "beam_clash_orb_0.png"), "ax": 140, "ay": 140},
+        {"grp": 2205, "idx": 1, "path": os.path.join(SLICES, "beam_clash_orb_1.png"), "ax": 140, "ay": 140},
+        {"grp": 2220, "idx": 0, "path": os.path.join(SLICES, f"{pre}_clash_dlg_0.png"), "ax": 0, "ay": 0},
+        {"grp": 2221, "idx": 0, "path": os.path.join(SLICES, f"{pre}_clash_dlg_1.png"), "ax": 0, "ay": 0},
+        {"grp": 2300, "idx": 0, "path": os.path.join(SLICES, "fx_crater_sm.png"), "ax": 125, "ay": 37},
+        {"grp": 2301, "idx": 0, "path": os.path.join(SLICES, "fx_crater_lg.png"), "ax": 215, "ay": 57},
+        {"grp": 2302, "idx": 0, "path": os.path.join(SLICES, "fx_rock_0.png"), "ax": 26, "ay": 24},
+        {"grp": 2303, "idx": 0, "path": os.path.join(SLICES, "fx_rock_1.png"), "ax": 26, "ay": 24},
+        {"grp": 2304, "idx": 0, "path": os.path.join(SLICES, "fx_rock_2.png"), "ax": 26, "ay": 24},
+        {"grp": 2310, "idx": 0, "path": os.path.join(SLICES, "fx_clash_spark.png"), "ax": 130, "ay": 130},
     ]
+    for step in range(9):
+        spr.append({"grp": 2210 + step, "idx": 0, "path": os.path.join(SLICES, f"clash_meter_{step}.png"), "ax": 0, "ay": 0})
+    for tier in range(4):
+        spr.append({"grp": 2250 + tier, "idx": 0, "path": os.path.join(SLICES, f"scouter_pl_{tier}.png"), "ax": 0, "ay": 0})
+    return spr
 
 
 DBZ_CMD_HEADER = """
@@ -589,18 +635,45 @@ triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
-; Capcom Chains: Square -> Triangle / Down+Triangle Launcher (when not holding R1)
-[State -1, DBZ Capcom Chain Square->Triangle]
+; === M3 STICKY MvC / FIGHTERZ / SPARKING ZERO CHAIN CANCEL & AIR RAVE TREE ===
+; Ground: Square(200) -> Cross(230) -> Triangle(210) -> Down+Triangle Launcher(410) -> Air Chase(605)!
+[State -1, DBZ Air Rave Super-Jump Chase after Launcher]
+type = ChangeState
+value = 605
+triggerall = stateno = 410 && movehit
+trigger1 = command = "holdup"
+trigger2 = command != "hold_z" && (command = "y" || command = "x")
+
+[State -1, DBZ Sticky Chain Square->Kick]
+type = ChangeState
+value = 230
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Sticky Chain Light/Kick->Heavy Dig-In]
 type = ChangeState
 value = 210
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 230) && movecontact
 
-[State -1, DBZ Capcom Chain Square->Launcher]
+[State -1, DBZ Sticky Chain -> Down+Triangle Launcher]
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 210) && movecontact
+trigger1 = (stateno = 200 || stateno = 210 || stateno = 230) && movecontact
+
+; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
+[State -1, DBZ Air Rave j.Square->j.Kick]
+type = ChangeState
+value = 630
+triggerall = statetype = A && command != "hold_z" && command = "a"
+trigger1 = stateno = 600 && movecontact
+
+[State -1, DBZ Air Rave j.Light/Kick->j.Heavy Spike]
+type = ChangeState
+value = 610
+triggerall = statetype = A && command != "hold_z" && command = "y"
+trigger1 = (stateno = 600 || stateno = 630) && movecontact
 """
 
 DBZ_CNS_STATES = """
@@ -1372,11 +1445,1160 @@ value = 0
 ctrl = 1
 
 ;===========================================================================
-; ALWAYS-ACTIVE [Statedef -2]: Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
-;   var(20)=L1 hold ticks, var(21)=L1 Counter Breaker used, var(24)=L1 release-tap ticks
-;   var(22)=R1 hold ticks, var(23)=R1 Palette Art used,     var(25)=R1 release-tap ticks
+; M3 STICKY / ADAPTIVE WARRIOR NORMALS (MvC2 x FighterZ x Sparking Zero Feel!)
+;   Tight pushback, generous hit-confirm hitstun, heavy dig-in hitstop + micro-shake,
+;   true vertical Launcher (410), Super-Jump Air Chase (605), and Ground-Slam Air Spike (610)!
+;===========================================================================
+[Statedef 200]
+type = S
+movetype = A
+physics = S
+juggle = 1
+velset = 2.5, 0
+ctrl = 0
+anim = 200
+poweradd = 28
+
+[State 200, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 0
+
+[State 200, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 30, 0
+animtype = Light
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 9
+sparkno = 0
+sparkxy = -10, -220
+hitsound = 5, 0
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 17
+ground.velocity = -6.5
+air.velocity = -4.5, -10
+
+[State 200, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[Statedef 230]
+type = S
+movetype = A
+physics = S
+juggle = 2
+velset = 5.0, 0
+ctrl = 0
+anim = 230
+poweradd = 36
+
+[State 230, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 1
+
+[State 230, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 46, 0
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 9, 12
+sparkno = 1
+sparkxy = -10, -195
+hitsound = 5, 1
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 15
+ground.hittime = 20
+ground.velocity = -8.5
+air.velocity = -5.5, -11
+
+[State 230, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[Statedef 210]
+type = S
+movetype = A
+physics = S
+juggle = 3
+velset = 7.0, 0
+ctrl = 0
+anim = 210
+poweradd = 58
+
+[State 210, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 2
+
+[State 210, HeavyShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 9
+ampl = -5
+freq = 90
+ignorehitpause = 1
+
+[State 210, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, NA
+damage = 74, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 15, 19
+sparkno = 2
+sparkxy = -10, -210
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 25
+ground.velocity = -10.5
+air.velocity = -7.5, -13
+forcenofall = 1
+
+[State 210, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Down + Triangle: TRUE MvC / FIGHTERZ LAUNCHER (launches high for Air Rave Chase!) ---
+[Statedef 410]
+type = C
+movetype = A
+physics = C
+juggle = 2
+velset = 5.5, 0
+ctrl = 0
+anim = 410
+poweradd = 62
+
+[State 410, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 2
+
+[State 410, LaunchShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 12
+ampl = -7
+freq = 95
+ignorehitpause = 1
+
+[State 410, LaunchCrater]
+type = Explod
+trigger1 = movehit = 1
+anim = 2300
+pos = 65, 0
+postype = p1
+removetime = 160
+sprpriority = -3
+ownpal = 1
+ignorehitpause = 1
+
+[State 410, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = C, NA
+damage = 72, 4
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 14, 18
+sparkno = 3
+sparkxy = -10, -240
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 22
+ground.velocity = -3.2, -23.5
+air.velocity = -3.2, -21.5
+fall = 1
+fall.recover = 0
+
+[State 410, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- M3 AIR RAVE SUPER-JUMP Z-CHASE (State 605 after Launcher 410!) ---
+[Statedef 605]
+type = A
+movetype = I
+physics = A
+anim = 605
+velset = 6.2, -22.5
+ctrl = 0
+
+[State 605, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 1
+
+[State 605, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 20
+length = 6
+palbright = 35, 35, 65
+trans = add
+
+[State 605, AirCtrl]
+type = CtrlSet
+trigger1 = time >= 3
+value = 1
+
+[Statedef 600]
+type = A
+movetype = A
+physics = A
+juggle = 1
+ctrl = 0
+anim = 600
+poweradd = 26
+
+[State 600, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 0
+
+[State 600, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = A, NA
+damage = 32, 0
+animtype = Light
+guardflag = HA
+hitflag = MAF
+pausetime = 8, 10
+sparkno = 0
+sparkxy = -10, -170
+hitsound = 5, 0
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 16
+ground.velocity = -6
+air.velocity = -3.2, -11.5
+
+[State 600, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 50
+ctrl = 1
+
+[Statedef 630]
+type = A
+movetype = A
+physics = A
+juggle = 1
+ctrl = 0
+anim = 630
+poweradd = 36
+
+[State 630, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 1
+
+[State 630, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = A, NA
+damage = 48, 0
+animtype = Medium
+guardflag = HA
+hitflag = MAF
+pausetime = 10, 13
+sparkno = 1
+sparkxy = -10, -165
+hitsound = 5, 1
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 18
+ground.velocity = -7.5
+air.velocity = -3.8, -12.0
+
+[State 630, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 50
+ctrl = 1
+
+;--- Air Heavy Spike (j.Triangle: Slams opponent straight down into a Canyon Floor Crater!) ---
+[Statedef 610]
+type = A
+movetype = A
+physics = A
+juggle = 2
+ctrl = 0
+anim = 610
+poweradd = 58
+
+[State 610, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 2
+
+[State 610, SpikeShake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 13
+ampl = -8
+freq = 95
+ignorehitpause = 1
+
+[State 610, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = A, NA
+damage = 78, 4
+animtype = Heavy
+guardflag = HA
+hitflag = MAF
+pausetime = 15, 19
+sparkno = 3
+sparkxy = -10, -145
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 22
+ground.velocity = -12, 0
+air.velocity = -9.5, 19.5
+fall = 1
+fall.recover = 0
+
+[State 610, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 50
+ctrl = 1
+
+;===========================================================================
+; M3 1-BAR Z-BURST COMBO BREAKER (State 748: Break out of combos for 1000 Power!)
+;===========================================================================
+[Statedef 748]
+type = S
+movetype = A
+physics = N
+anim = 748
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 748, FloorSnap]
+type = PosSet
+trigger1 = time = 0 && pos y > 0
+y = 0
+
+[State 748, Invuln]
+type = NotHitBy
+trigger1 = time < 18
+value = SCA
+
+[State 748, SuperFlash]
+type = SuperPause
+trigger1 = time = 0
+time = 12
+movetime = 4
+darken = 1
+
+[State 748, Snd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 4
+
+[State 748, Shake]
+type = EnvShake
+trigger1 = time = 0
+time = 18
+ampl = -11
+freq = 95
+
+[State 748, BurstStar]
+type = Explod
+trigger1 = time = 0
+anim = 2310
+pos = 0, -180
+postype = p1
+removetime = 10
+scale = 1.45, 1.45
+sprpriority = 5
+ownpal = 1
+
+[State 748, BurstAura]
+type = Explod
+trigger1 = time = 0
+anim = 2030
+pos = 0, 0
+postype = p1
+removetime = 14
+scale = 1.55, 1.55
+sprpriority = 4
+ownpal = 1
+
+[State 748, BurstCrater]
+type = Explod
+trigger1 = time = 0 && pos y >= -15
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 180
+sprpriority = -3
+ownpal = 1
+
+[State 748, BurstRocks]
+type = Explod
+trigger1 = time = 1
+anim = 2302
+pos = -40, -10
+postype = p1
+vel = -7, -11
+accel = 0, 0.75
+removetime = 32
+sprpriority = 4
+ownpal = 1
+
+[State 748, BurstRocksR]
+type = Explod
+trigger1 = time = 1
+anim = 2302
+pos = 40, -10
+postype = p1
+vel = 7, -12
+accel = 0, 0.75
+removetime = 32
+sprpriority = 4
+ownpal = 1
+
+[State 748, ShockwaveHit]
+type = HitDef
+trigger1 = time = 2
+attr = S, SA
+damage = 25, 0
+animtype = Heavy
+guardflag =
+hitflag = MAF
+pausetime = 8, 12
+sparkno = 3
+sparkxy = 0, -190
+hitsound = 5, 4
+ground.type = High
+ground.velocity = -22, -10
+air.velocity = -22, -10
+fall = 1
+fall.recover = 0
+
+[State 748, FallAir]
+type = StateTypeSet
+trigger1 = pos y < 0
+statetype = A
+physics = A
+
+[State 748, End]
+type = ChangeState
+trigger1 = time >= 20
+value = ifelse(pos y < 0, 50, 0)
+ctrl = 1
+
+;===========================================================================
+; M3 PHYSICAL HEAVY CLASHES: Outcome A (760 Mutual Face-Smash Flyback)
+;                            Outcome B (761 Ground-Skidding Crumbling Stand-Off!)
+;===========================================================================
+[Statedef 760]
+type = A
+movetype = I
+physics = N
+anim = 760
+velset = -15.5, -5.5
+ctrl = 0
+
+[State 760, SetCD]
+type = VarSet
+trigger1 = time = 0
+v = 26
+value = 115
+
+[State 760, Invuln]
+type = NotHitBy
+trigger1 = time < 24
+value = SCA
+
+[State 760, ImpactFreeze]
+type = Pause
+trigger1 = time = 0 && teamside = 1
+time = 13
+movetime = 0
+
+[State 760, ClashSnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 5, 4
+
+[State 760, ClashShake]
+type = EnvShake
+trigger1 = time = 0
+time = 16
+ampl = -10
+freq = 95
+
+[State 760, ClashStarburst]
+type = Explod
+trigger1 = time = 0 && teamside = 1
+anim = 2310
+pos = 65, -205
+postype = p1
+removetime = 11
+scale = 1.35, 1.35
+sprpriority = 5
+ownpal = 1
+
+[State 760, PalFlash]
+type = PalFX
+trigger1 = time = 0
+time = 8
+add = 120, 95, 55
+
+[State 760, Gravity]
+type = VelAdd
+trigger1 = pos y < 0 || vel y < 0
+y = 0.88
+
+[State 760, SkidLand]
+type = PosSet
+trigger1 = time > 4 && pos y >= 0
+y = 0
+
+[State 760, LandCrater]
+type = Explod
+trigger1 = time > 4 && pos y >= 0 && vel y > 0
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 150
+sprpriority = -3
+ownpal = 1
+
+[State 760, LandVel]
+type = VelSet
+trigger1 = time > 4 && pos y >= 0
+y = 0
+
+[State 760, Friction]
+type = VelMul
+trigger1 = time > 4 && pos y >= 0
+x = 0.82
+
+[State 760, End]
+type = ChangeState
+trigger1 = time >= 26 && pos y >= 0
+value = 0
+ctrl = 1
+
+;--- Outcome B: Ground-Skidding Power Stand-Off Clash (feet dig & crumble canyon dirt!) ---
+[Statedef 761]
+type = S
+movetype = I
+physics = N
+anim = 761
+velset = -12.0, 0
+ctrl = 0
+
+[State 761, FloorSnap]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 761, SetCD]
+type = VarSet
+trigger1 = time = 0
+v = 26
+value = 115
+
+[State 761, Invuln]
+type = NotHitBy
+trigger1 = time < 26
+value = SCA
+
+[State 761, ImpactFreeze]
+type = Pause
+trigger1 = time = 0 && teamside = 1
+time = 10
+movetime = 0
+
+[State 761, ClashSnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 5, 4
+
+[State 761, Rumble]
+type = EnvShake
+trigger1 = time = 0 || time = 10
+time = 12
+ampl = -7
+freq = 90
+
+[State 761, ClashStarburst]
+type = Explod
+trigger1 = (time = 0 || time = 8) && teamside = 1
+anim = 2310
+pos = 55, -210
+postype = p1
+removetime = 9
+scale = 1.2, 1.2
+sprpriority = 5
+ownpal = 1
+
+[State 761, CrumbleCrater]
+type = Explod
+trigger1 = time = 2 || time = 12
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 170
+scale = 0.78, 0.78
+sprpriority = -3
+ownpal = 1
+
+[State 761, BootRocks]
+type = Explod
+trigger1 = time = 2 || time = 7 || time = 13
+anim = 2302
+pos = 18, -6
+postype = p1
+vel = 5.5, -9.5
+accel = 0, 0.72
+removetime = 28
+sprpriority = 4
+ownpal = 1
+
+[State 761, SkidFriction]
+type = VelMul
+trigger1 = time >= 3
+x = 0.87
+
+[State 761, End]
+type = ChangeState
+trigger1 = time >= 26
+value = 0
+ctrl = 1
+
+;===========================================================================
+; M3 CINEMATIC BUTTON-MASH BEAM STRUGGLE CLASH (States 3100, 3105 Winner, 3106 Loser!)
+;   - Iconic show-accurate Gohan / Vegeta dialogue cut-in cards (2220..2221)
+;   - Live 9-stage MASH [ ] /\\ O X tug-of-war meter (2210..2218)
+;   - Shifting dual energy beams (2200) & central plasma clash sphere (2205)!
+;===========================================================================
+[Statedef 3100]
+type = S
+movetype = I
+physics = N
+anim = 3100
+velset = 0, 0
+ctrl = 0
+
+[State 3100, InitVars]
+type = VarSet
+trigger1 = time = 0
+v = 27
+value = 0
+
+[State 3100, InitMeterCache]
+type = VarSet
+trigger1 = time = 0
+v = 28
+value = -1
+
+[State 3100, PickDialogueLine]
+type = VarSet
+trigger1 = time = 0
+v = 32
+value = ifelse(random < 500, 0, 1)
+
+[State 3100, SetCooldown]
+type = VarSet
+trigger1 = time = 0
+v = 29
+value = 260
+
+[State 3100, SnapGround]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 3100, FaceEnemy]
+type = Turn
+trigger1 = time = 0 && p2dist x < 0
+
+[State 3100, SpaceOutForBeams]
+type = VelSet
+trigger1 = time < 12 && p2bodydist x < 340
+x = -6.5
+
+[State 3100, StopSpace]
+type = VelSet
+trigger1 = time >= 12 || p2bodydist x >= 340
+x = 0
+
+[State 3100, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 3100, StormSky]
+type = BGPalFX
+trigger1 = time % 10 = 0
+time = 12
+mul = 135, 130, 165
+
+[State 3100, Rumble]
+type = EnvShake
+trigger1 = time % 12 = 0
+time = 12
+ampl = -6
+freq = 85
+
+[State 3100, ClashRoar]
+type = PlaySnd
+trigger1 = time = 1 || time = 45 || time = 90
+value = 0, 4
+
+; --- HUMAN BUTTON MASHING (Square / Triangle / Circle / Cross!) ---
+[State 3100, HumanMash]
+type = VarAdd
+trigger1 = !AILevel && time >= 4
+trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+v = 27
+value = 1
+
+[State 3100, HumanMashFlash]
+type = PalFX
+trigger1 = !AILevel && time >= 4
+trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+time = 4
+add = 90, 80, 45
+
+[State 3100, HumanMashSnd]
+type = PlaySnd
+trigger1 = !AILevel && time >= 4
+trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+value = 0, 2
+
+; --- CPU RIVAL MASHING (Balanced thrilling tug-of-war!) ---
+[State 3100, CpuMash]
+type = VarAdd
+trigger1 = AILevel > 0 && time >= 6 && (time % 9 = 0)
+v = 27
+value = 1
+
+; --- ICONIC SHOW-ACCURATE DBZ DIALOGUE CUT-IN CARD (bottom-left P1 / bottom-right P2) ---
+[State 3100, ShowDialogueCard]
+type = Explod
+trigger1 = time = 2 && !NumExplod(3102)
+anim = ifelse(var(32) = 0, 2220, 2221)
+ID = 3102
+postype = left
+pos = ifelse(teamside = 1, 16, 644), 592
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+
+; --- BLAZING BEAM SHAFT FROM EACH FIGHTER'S HANDS ---
+[State 3100, BeamShaft]
+type = Explod
+trigger1 = time = 1 && !NumExplod(3101)
+anim = 2200
+ID = 3101
+postype = p1
+pos = 115, -205
+bindtime = -1
+removetime = -1
+scale = 1.0, 1.15
+sprpriority = 4
+ownpal = 1
+
+; --- CENTRAL PULSING BEAM CLASH SPHERE (Physically shifts toward losing side as you mash!) ---
+[State 3100, RemoveOldOrb]
+type = RemoveExplod
+trigger1 = teamside = 1 && time >= 2 && (time % 4 = 0) && NumExplod(3105)
+ID = 3105
+
+[State 3100, SpawnShiftingOrb]
+type = Explod
+trigger1 = teamside = 1 && time >= 2 && !NumExplod(3105)
+anim = 2205
+ID = 3105
+postype = left
+pos = 640 + ifelse((var(27) - (enemynear, var(27))) > 8, 220, ifelse((var(27) - (enemynear, var(27))) < -8, -220, (var(27) - (enemynear, var(27))) * 26)), 415
+bindtime = -1
+removetime = 6
+scale = 1.15, 1.15
+sprpriority = 5
+ownpal = 1
+
+; --- LIVE 9-STAGE MASH METER HUD AT TOP-CENTER (teamside 1 owns display so never doubles!) ---
+[State 3100, UpdateMeterStage]
+type = RemoveExplod
+trigger1 = teamside = 1 && time >= 1 && NumExplod(3110)
+trigger1 = var(28) != ifelse((4 + (var(27) - (enemynear, var(27))) / 2) < 0, 0, ifelse((4 + (var(27) - (enemynear, var(27))) / 2) > 8, 8, 4 + (var(27) - (enemynear, var(27))) / 2))
+ID = 3110
+
+[State 3100, SpawnMeterHUD]
+type = Explod
+trigger1 = teamside = 1 && time >= 1 && !NumExplod(3110)
+anim = 2210 + ifelse((4 + (var(27) - (enemynear, var(27))) / 2) < 0, 0, ifelse((4 + (var(27) - (enemynear, var(27))) / 2) > 8, 8, 4 + (var(27) - (enemynear, var(27))) / 2))
+ID = 3110
+postype = left
+pos = 360, 118
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+
+[State 3100, CacheMeterStage]
+type = VarSet
+trigger1 = teamside = 1 && time >= 1
+v = 28
+value = ifelse((4 + (var(27) - (enemynear, var(27))) / 2) < 0, 0, ifelse((4 + (var(27) - (enemynear, var(27))) / 2) > 8, 8, 4 + (var(27) - (enemynear, var(27))) / 2))
+
+; --- CLIMAX RESOLUTION (145 frames OR early overpower by >= 9 mashes after frame 60!) ---
+[State 3100, WinClash]
+type = ChangeState
+trigger1 = time >= 145 && var(27) >= (enemynear, var(27))
+trigger2 = time >= 60 && (var(27) - (enemynear, var(27))) >= 9
+value = 3105
+
+[State 3100, LoseClash]
+type = ChangeState
+trigger1 = time >= 145 && var(27) < (enemynear, var(27))
+trigger2 = time >= 60 && ((enemynear, var(27)) - var(27)) >= 9
+value = 3106
+
+;--- BEAM STRUGGLE WINNER (Overpowering colossal finish + Mega Crater!) ---
+[Statedef 3105]
+type = S
+movetype = A
+physics = S
+anim = 3100
+velset = 0, 0
+ctrl = 0
+poweradd = 250
+
+[State 3105, Invuln]
+type = NotHitBy
+trigger1 = time < 30
+value = SCA
+
+[State 3105, Flash]
+type = SuperPause
+trigger1 = time = 0
+time = 16
+movetime = 4
+darken = 1
+
+[State 3105, Roar]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 4
+
+[State 3105, MegaShake]
+type = EnvShake
+trigger1 = time = 0
+time = 34
+ampl = -15
+freq = 95
+
+[State 3105, ColossalBeam]
+type = Explod
+trigger1 = time = 0
+anim = 2200
+pos = 115, -205
+postype = p1
+bindtime = -1
+removetime = 28
+scale = 1.9, 1.85
+sprpriority = 5
+ownpal = 1
+
+[State 3105, MegaCrater]
+type = Explod
+trigger1 = time = 2
+anim = 2301
+pos = 0, 0
+postype = p2
+removetime = 260
+sprpriority = -3
+ownpal = 1
+
+[State 3105, End]
+type = ChangeState
+trigger1 = time >= 32
+value = 0
+ctrl = 1
+
+;--- BEAM STRUGGLE LOSER (Engulfed & blasted across canyon!) ---
+[Statedef 3106]
+type = A
+movetype = H
+physics = N
+anim = 5050
+velset = -21, -11
+ctrl = 0
+
+[State 3106, TakeBeamDamage]
+type = LifeAdd
+trigger1 = time = 2
+value = -210
+kill = 1
+
+[State 3106, EngulfFlash]
+type = PalFX
+trigger1 = time = 0
+time = 24
+add = 180, 140, 120
+
+[State 3106, ExplosionStar]
+type = Explod
+trigger1 = time = 2
+anim = 2310
+pos = 0, -180
+postype = p1
+removetime = 14
+scale = 1.85, 1.85
+sprpriority = 5
+ownpal = 1
+
+[State 3106, BlastRocks1]
+type = Explod
+trigger1 = time = 3
+anim = 2302
+pos = 0, -120
+postype = p1
+vel = -9, -12
+accel = 0, 0.72
+removetime = 36
+sprpriority = 4
+ownpal = 1
+
+[State 3106, BlastRocks2]
+type = Explod
+trigger1 = time = 3
+anim = 2302
+pos = 0, -120
+postype = p1
+vel = 8, -14
+accel = 0, 0.72
+removetime = 36
+sprpriority = 4
+ownpal = 1
+
+[State 3106, ExitToFall]
+type = SelfState
+trigger1 = time >= 12
+value = 5050
+
+;===========================================================================
+; ALWAYS-ACTIVE [Statedef -2]:
+;   - Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
+;   - 1-Bar Z-Burst Combo Breaker (L1 while being comboed!)
+;   - Dynamic Physical Heavy Clashes (Mutual Flyback 760 / Ground-Skid Crumble 761)
+;   - Cinematic Button-Mash Beam Struggle Trigger + CPU Beam Clash Awareness
+;   - Live DBZ Scouter Power-Level Readout Badge (PL: 4,200 -> OVERLOAD!!)
+;   - Systemic Ground Craters, Tumbling Rocks & Progressive Battle-Worn Aura Grit
 ;===========================================================================
 [Statedef -2]
+
+; --- Cooldowns (var(26)=Physical Clash, var(29)=Beam Struggle) ---
+[State -2, DecClashCD]
+type = VarAdd
+trigger1 = var(26) > 0
+v = 26
+value = -1
+
+[State -2, DecBeamCD]
+type = VarAdd
+trigger1 = var(29) > 0
+v = 29
+value = -1
+
+; --- Cleanup Beam Struggle Explods whenever NOT in State 3100 ---
+[State -2, CleanBeamShaft]
+type = RemoveExplod
+trigger1 = stateno != 3100 && NumExplod(3101)
+ID = 3101
+ignorehitpause = 1
+
+[State -2, CleanBeamDlg]
+type = RemoveExplod
+trigger1 = stateno != 3100 && NumExplod(3102)
+ID = 3102
+ignorehitpause = 1
+
+[State -2, CleanBeamOrb]
+type = RemoveExplod
+trigger1 = stateno != 3100 && NumExplod(3105)
+ID = 3105
+ignorehitpause = 1
+
+[State -2, CleanBeamMeter]
+type = RemoveExplod
+trigger1 = stateno != 3100 && NumExplod(3110)
+ID = 3110
+ignorehitpause = 1
+
+; --- 1-BAR Z-BURST COMBO BREAKER (Press L1 while getting comboed with 1000+ Power!) ---
+[State -2, DBZ Z-Burst Combo Breaker]
+type = ChangeState
+value = 748
+trigger1 = !AILevel && roundstate = 2
+trigger1 = command = "hold_d" && power >= 1000
+trigger1 = movetype = H && (stateno = [5000, 5070])
+trigger1 = gethitvar(hitcount) >= 2 || stateno = 5050
+
+; --- PHYSICAL HEAVY CLASH TRIGGER (Simultaneous attacks in close range — synced symmetrically for BOTH fighters!) ---
+[State -2, DBZ Clash Sync With Opponent]
+type = ChangeState
+value = ifelse((enemynear, stateno = 760), 760, 761)
+trigger1 = roundstate = 2 && (stateno != [760, 761]) && (stateno != [3100, 3106])
+trigger1 = (enemynear, stateno = 760 || enemynear, stateno = 761) && (enemynear, time <= 2)
+
+[State -2, DBZ Clash Set Cooldown]
+type = VarSet
+trigger1 = roundstate = 2 && var(26) = 0
+trigger1 = movetype = A && p2movetype = A
+trigger1 = p2bodydist x <= 145 && abs(p2dist y) <= 95
+trigger1 = (stateno != [745, 769]) && (enemynear, stateno != [745, 769])
+trigger1 = (stateno != [3050, 3110]) && (enemynear, stateno != [3050, 3110])
+v = 26
+value = 115
+
+[State -2, DBZ Physical Clash Trigger]
+type = ChangeState
+value = ifelse(gametime % 2 = 0, 760, 761)
+trigger1 = roundstate = 2 && var(26) = 115
+trigger1 = movetype = A && p2movetype = A
+trigger1 = p2bodydist x <= 145 && abs(p2dist y) <= 95
+trigger1 = (stateno != [745, 769]) && (enemynear, stateno != [745, 769])
+trigger1 = (stateno != [3050, 3110]) && (enemynear, stateno != [3050, 3110])
+
+; --- CPU BEAM CLASH AWARENESS (When you fire a Super Beam, CPU fires back ~45% of the time if it has Ki!) ---
+[State -2, CPU Beam Clash Response]
+type = ChangeState
+value = ifelse(power >= 1000, 3055, 1116)
+trigger1 = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && var(29) = 0
+trigger1 = power >= 500
+trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060) && (enemynear, time = [2, 8])
+trigger1 = random < 480
+
+; --- CINEMATIC BEAM STRUGGLE TRIGGER (Simultaneous beams/blasts OR sync when opponent locks into 3100!) ---
+[State -2, TriggerBeamStruggle]
+type = ChangeState
+value = 3100
+triggerall = roundstate = 2 && stateno != 3100 && stateno != 3105 && stateno != 3106 && var(29) = 0
+trigger1 = (stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116) && time = [2, 24]
+trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060 || enemynear, stateno = 1115 || enemynear, stateno = 1116 || enemynear, numproj > 0)
+trigger2 = (enemynear, stateno = 3100) && (enemynear, time <= 6)
+
+; --- SYSTEMIC GROUND CRATERS & FLYING ROCKS ON HEAVY KNOCKDOWN SLAM (State 5100!) ---
+[State -2, SlamGroundCrater]
+type = Explod
+trigger1 = stateno = 5100 && time = 1
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 200
+sprpriority = -3
+ownpal = 1
+
+[State -2, SlamRocksL]
+type = Explod
+trigger1 = stateno = 5100 && time = 1
+anim = 2302
+pos = -25, -8
+postype = p1
+vel = -6, -10
+accel = 0, 0.72
+removetime = 30
+sprpriority = 4
+ownpal = 1
+
+[State -2, SlamRocksR]
+type = Explod
+trigger1 = stateno = 5100 && time = 1
+anim = 2302
+pos = 25, -8
+postype = p1
+vel = 6.5, -11
+accel = 0, 0.72
+removetime = 30
+sprpriority = 4
+ownpal = 1
+
+; --- LIVE DBZ SCOUTER POWER-LEVEL TIER READOUT (PL: 4,200 -> 9,001+ -> 48,000! -> OVERLOAD!!) ---
+[State -2, RemoveOldScouterPL]
+type = RemoveExplod
+trigger1 = roundstate = 2 && NumExplod(2250)
+trigger1 = var(30) != ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
+ID = 2250
+ignorehitpause = 1
+
+[State -2, HideScouterPL]
+type = RemoveExplod
+trigger1 = roundstate != 2 && NumExplod(2250)
+ID = 2250
+ignorehitpause = 1
+
+[State -2, ShowScouterPL]
+type = Explod
+trigger1 = roundstate = 2 && !NumExplod(2250)
+anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
+ID = 2250
+postype = left
+pos = ifelse(teamside = 1, 152, 950), 96
+bindtime = -1
+removetime = -1
+ontop = 1
+ownpal = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, CacheScouterPL]
+type = VarSet
+trigger1 = roundstate = 2
+v = 30
+value = ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
+ignorehitpause = 1
+
+; --- PROGRESSIVE BATTLE-WORN DAMAGE GRIT (Visible bruised pulse / combat intensity when HP < 40%) ---
+[State -2, BattleWornGrit]
+type = PalFX
+trigger1 = roundstate = 2 && life > 0 && life < (lifemax * 0.40) && (gametime % 24 = 0) && stateno != [745, 748]
+time = 5
+add = 28, -12, -12
+ignorehitpause = 1
 
 ; --- L1 (d) Tap-vs-Hold Tracker ---
 [State -2, Clear L1 Release]
@@ -1548,6 +2770,14 @@ ignorehitpause = 1
 """
 
 
+def strip_statedefs(cns_text, nums):
+    """Remove stock Statedef blocks that DBZ Pain overrides cleanly (zero duplicate Statedefs)."""
+    pattern = re.compile(
+        r"(?ms)^\[Statedef\s+(?:" + "|".join(str(n) for n in nums) + r")\b[^\]]*\].*?(?=^\[Statedef\s|\Z)"
+    )
+    return pattern.sub("", cns_text)
+
+
 def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale, attack_power, speed_mult):
     char_dir = os.path.join(IKEMEN, "chars", slug)
     os.makedirs(char_dir, exist_ok=True)
@@ -1579,8 +2809,9 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
-    # Customize CNS (scale, attack, speed, plus DBZ Pain Ki Charge, Ki Blast, Heavy Blast, Super Beam states)
+    # Customize CNS (scale, attack, speed, strip overridden stock normals, append DBZ Pain M3 states)
     cns = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
+    cns = strip_statedefs(cns, [200, 210, 230, 410, 600, 610, 630])
     cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns, count=1)
     cns = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns, count=1)
     cns = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns, count=1)
@@ -1657,8 +2888,39 @@ def build_screenpack():
     src_dir = os.path.join(IKEMEN, "data", "mugen1")
     dst_dir = os.path.join(IKEMEN, "data", "dbzpain")
     os.makedirs(dst_dir, exist_ok=True)
-    shutil.copy2(os.path.join(src_dir, "fight.def"), os.path.join(dst_dir, "fight.def"))
-    shutil.copy2(os.path.join(src_dir, "fight.sff"), os.path.join(dst_dir, "fight.sff"))
+
+    # Patch fight.sff with gritty gunmetal DBZ Pain Lifebar (900/901) & DBZ Scouter Power-Level Meter (910/911)!
+    patch_system_sff(
+        os.path.join(src_dir, "fight.sff"),
+        os.path.join(dst_dir, "fight.sff"),
+        [
+            {"grp": 900, "idx": 0, "path": os.path.join(SLICES, "hud_life_frame.png"), "ax": 446, "ay": 0},
+            {"grp": 901, "idx": 0, "path": os.path.join(SLICES, "hud_life_fill.png"), "ax": 427, "ay": 0},
+            {"grp": 910, "idx": 0, "path": os.path.join(SLICES, "hud_scouter_frame.png"), "ax": 260, "ay": 0},
+            {"grp": 911, "idx": 0, "path": os.path.join(SLICES, "hud_scouter_fill.png"), "ax": 239, "ay": 0},
+        ],
+    )
+
+    fight_def = open(os.path.join(src_dir, "fight.def"), "r", encoding="utf-8-sig").read()
+    # Swap stock Lifebar frame & fill to our gritty DBZ Pain gunmetal + fiery gold-emerald HUD
+    fight_def = fight_def.replace("p1.bg1.spr = 11,0", "p1.bg1.spr = 900,0")
+    fight_def = fight_def.replace("p2.bg1.spr = 11,0", "p2.bg1.spr = 900,0")
+    fight_def = fight_def.replace("p1.front.spr = 13,0", "p1.front.spr = 901,0")
+    fight_def = fight_def.replace("p2.front.spr = 13,0", "p2.front.spr = 901,0")
+    fight_def = fight_def.replace("p1.shift.spr = 13,0", "p1.shift.spr = 901,0")
+    fight_def = fight_def.replace("p2.shift.spr = 13,0", "p2.shift.spr = 901,0")
+    # Swap stock Powerbar frame, fill & counter font to our glowing green DBZ Scouter Power-Level HUD!
+    fight_def = fight_def.replace("p1.bg1.spr = 41,0", "p1.bg1.spr = 910,0")
+    fight_def = fight_def.replace("p2.bg1.spr = 41,0", "p2.bg1.spr = 910,0")
+    fight_def = fight_def.replace("p1.front.anim = 43", "p1.front.spr = 911,0")
+    fight_def = fight_def.replace("p2.front.anim = 43", "p2.front.spr = 911,0")
+    fight_def = fight_def.replace("p1.front.offset = -6,4", "p1.front.offset = -10,14")
+    fight_def = fight_def.replace("p2.front.offset = 6,4", "p2.front.offset = 10,14")
+    fight_def = fight_def.replace("p1.counter.font = 4,0, 0, 242,242,255", "p1.counter.font = 4,0, 0, 80,255,130")
+    fight_def = fight_def.replace("p2.counter.font = 4,0, 0, 242,242,255", "p2.counter.font = 4,0, 0, 80,255,130")
+    with open(os.path.join(dst_dir, "fight.def"), "w", encoding="utf-8") as f:
+        f.write(fight_def)
+    print(f"Wrote DBZ Scouter HUD -> {dst_dir}/fight.def & fight.sff")
 
     patch_system_sff(
         os.path.join(src_dir, "system.sff"),
