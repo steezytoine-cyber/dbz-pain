@@ -356,11 +356,26 @@ def build_air(is_ssj=False):
     for a in [1200, 1210]:
         act(a, [(15, 7), (15, 9), (6, 6), (0, 6)], hurt_std(), clsn1_on={1: "20, -300, 245, -90"})
 
-    # Supers (3000 Triple Rush / Super Finisher, 3050 Smash Super, 3500 Power Up / Transform)
+    # Supers (3000 Triple Rush / Super Finisher, 3050 Super Beam, 3500 Power Up / Transform)
     act(3000, [(14, 10), (11, 4), (5, 4), (6, 5), (7, 6), (12, 7), (15, 10), (0, 8)], hurt_std(),
         clsn1_on={2: "20,-290,230,-140", 3: "20,-295,250,-140", 4: "20,-285,255,-120", 5: "15,-340,220,-120", 6: "20,-300,255,-90"})
-    act(3050, [(14, 10), (11, 5), (13, 12), (13, 10), (0, 8)], hurt_std(), clsn1_on={2: "25,-280,290,-130"})
+    act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
     act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
+
+    # Budokai Ki Charge Pose (Action 730)
+    act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
+
+    # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
+    lines.append("\n[Begin Action 2000]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -45, -32, 48, 32")
+    lines.append("Loopstart\n2000,0, 0,0, 4")
+
+    lines.append("\n[Begin Action 2010]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -88, -56, 92, 56")
+    lines.append("Loopstart\n2010,0, 0,0, 4")
+
+    lines.append("\n[Begin Action 2030]")
+    lines.append("Loopstart\n2030,0, 0,0, 3\n2030,1, 0,0, 3\n2030,2, 0,0, 3")
 
     # Standard Hit Reactions & Knockdowns (5000..5300) matching exact finite vs hold timings from common1.cns
     finite_hits = {
@@ -388,11 +403,337 @@ def build_air(is_ssj=False):
     return "\n".join(lines) + "\n"
 
 
+def fx_sprites_for(slug):
+    pre = slug_prefix(slug)
+    return [
+        {"grp": 2000, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_small.png"), "ax": 90, "ay": 38},
+        {"grp": 2010, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_big.png"), "ax": 180, "ay": 70},
+        {"grp": 2030, "idx": 0, "path": os.path.join(SLICES, f"{pre}_aura_0.png"), "ax": 140, "ay": 380},
+        {"grp": 2030, "idx": 1, "path": os.path.join(SLICES, f"{pre}_aura_1.png"), "ax": 140, "ay": 380},
+        {"grp": 2030, "idx": 2, "path": os.path.join(SLICES, f"{pre}_aura_2.png"), "ax": 140, "ay": 380},
+    ]
+
+
+DBZ_CMD_HEADER = """
+; --- DBZ Pain Budokai / Hyper DBZ Custom Commands ---
+[Command]
+name = "hold_c"
+command = /c
+time = 1
+
+[Command]
+name = "qcf_b"
+command = ~D, DF, F, b
+time = 18
+
+[Command]
+name = "dbz_super"
+command = z
+time = 1
+
+[Command]
+name = "dbz_heavy_blast"
+command = w
+time = 1
+"""
+
+DBZ_CMD_STATES = """
+; --- DBZ Pain Priority Actions (Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+[State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
+type = ChangeState
+value = 3055
+triggerall = command = "dbz_super"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+trigger3 = (stateno = [400,440]) && movecontact
+
+[State -1, DBZ Heavy Ki Blast (QCF+Circle or L2)]
+type = ChangeState
+value = 1115
+triggerall = (command = "qcf_b" || command = "dbz_heavy_blast")
+triggerall = power >= 250
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+
+[State -1, DBZ Ki Blast (Circle / b)]
+type = ChangeState
+value = 1105
+triggerall = command = "b"
+triggerall = numprojid(2000) < 2
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+trigger3 = (stateno = [400,440]) && movecontact
+
+[State -1, DBZ Hold-R2 Ki Charge (c)]
+type = ChangeState
+value = 730
+triggerall = command = "hold_c"
+triggerall = statetype = S && ctrl
+trigger1 = power < powermax
+
+[State -1, DBZ Capcom Chain Square->Triangle]
+type = ChangeState
+value = 210
+triggerall = command = "y" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Capcom Chain Square->Launcher]
+type = ChangeState
+value = 410
+triggerall = command = "y" && command = "holddown"
+trigger1 = (stateno = 200 || stateno = 210) && movecontact
+"""
+
+DBZ_CNS_STATES = """
+;===========================================================================
+; DBZ PAIN CUSTOM STATES: Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
+;===========================================================================
+
+;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---
+[Statedef 730]
+type = S
+movetype = I
+physics = S
+anim = 730
+velset = 0,0
+ctrl = 0
+
+[State 730, PlaySnd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 3
+
+[State 730, Aura Explod]
+type = Explod
+trigger1 = time = 1 || (time > 1 && time % 9 = 0)
+anim = 2030
+ID = 7300
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 10
+scale = 1.15, 1.15
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+
+[State 730, PowerAdd]
+type = PowerAdd
+trigger1 = time >= 2
+value = 16
+
+[State 730, Shake]
+type = EnvShake
+trigger1 = time % 12 = 1
+time = 10
+ampl = -3
+freq = 75
+
+[State 730, End]
+type = ChangeState
+trigger1 = command != "hold_c"
+trigger2 = power >= powermax
+value = 0
+ctrl = 1
+
+;--- Ki Blast (Circle / b) ---
+[Statedef 1105]
+type = S
+movetype = A
+physics = S
+anim = 1100
+velset = 0,0
+ctrl = 0
+poweradd = 25
+
+[State 1105, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 2
+
+[State 1105, Projectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2000
+projanim = 2000
+projhitanim = -1
+projremanim = -1
+projscale = 1.0, 1.0
+projremove = 1
+projremovetime = 55
+velocity = 24, 0
+offset = 145, -205
+attr = S, SP
+damage = 48, 8
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 2
+sparkxy = 0, 0
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 16
+ground.velocity = -10
+air.velocity = -8, -6
+
+[State 1105, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Heavy Charged Ki Blast (QCF + Circle / L2) ---
+[Statedef 1115]
+type = S
+movetype = A
+physics = S
+anim = 1110
+velset = 0,0
+ctrl = 0
+poweradd = -250
+
+[State 1115, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1115, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 10
+ampl = -5
+
+[State 1115, Projectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2010
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 1.05, 1.05
+projremove = 1
+projremovetime = 65
+projhits = 2
+projmisstime = 4
+velocity = 28, 0
+offset = 155, -205
+attr = S, SP
+damage = 64, 12
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -7
+air.velocity = -16, -8
+fall = 1
+fall.recover = 0
+
+[State 1115, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Super Beam Finisher (R1 / z at 1000+ Power: Masenko / Galick Surge) ---
+[Statedef 3055]
+type = S
+movetype = A
+physics = S
+anim = 3050
+velset = 0,0
+ctrl = 0
+poweradd = -1000
+
+[State 3055, SuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 24
+movetime = 10
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3055, Aura]
+type = Explod
+trigger1 = time = 2
+anim = 2030
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.35, 1.35
+sprpriority = 3
+ownpal = 1
+
+[State 3055, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3055, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 22
+ampl = -9
+freq = 90
+
+[State 3055, Super Projectile]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3055
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 1.55, 1.35
+projremove = 1
+projremovetime = 70
+projhits = 5
+projmisstime = 3
+velocity = 34, 0
+offset = 170, -205
+attr = S, HP
+damage = 52, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -22, -10
+air.velocity = -20, -10
+fall = 1
+fall.recover = 0
+
+[State 3055, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+"""
+
+
 def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale, attack_power, speed_mult):
     char_dir = os.path.join(IKEMEN, "chars", slug)
     os.makedirs(char_dir, exist_ok=True)
 
-    # Build SFF v2 containing Base (grp 0), Super Saiyan (grp 100), and Portraits (9000,0 & 9000,1)
+    # Build SFF v2 containing Base (grp 0), Super Saiyan (grp 100), Portraits (9000), and Ki/Aura FX (2000/2010/2030)
     sprites = [
         {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port0.png"), "ax": 0, "ay": 0},
         {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port1.png"), "ax": 0, "ay": 0},
@@ -401,6 +742,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
         sprites.append({"grp": 0, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
     for item in manifest_ss:
         sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    sprites.extend(fx_sprites_for(slug))
 
     write_sff_v2(os.path.join(char_dir, f"{slug}.sff"), sprites)
 
@@ -408,16 +750,17 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
     shutil.copy2(os.path.join(kfm_dir, "kfm.snd"), os.path.join(char_dir, f"{slug}.snd"))
 
-    # Write clean AIR (Base actions)
+    # Write clean AIR (Base actions + FX)
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
         f.write(build_air(is_ssj=False))
 
-    # Copy and customize CMD
+    # Customize CMD: inject DBZ Pain Ki Blast, Ki Charge, Super Beam, and Chain Cancel commands
     cmd = open(os.path.join(kfm_dir, "kfm720.cmd"), "r").read()
+    cmd = cmd.replace("[Statedef -1]", DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES, 1)
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
-    # Copy and customize CNS (scale, attack, speed, name!)
+    # Customize CNS (scale, attack, speed, plus DBZ Pain Ki Charge, Ki Blast, Heavy Blast, Super Beam states)
     cns = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
     cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns, count=1)
     cns = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns, count=1)
@@ -425,6 +768,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     cns = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(9.6 * speed_mult, 1)}", cns, count=1)
     cns = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(8.4 * speed_mult, 1)}", cns, count=1)
     cns = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(19.0 * speed_mult, 1)}, 0", cns, count=1)
+    cns = cns + "\n" + DBZ_CNS_STATES
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
         f.write(cns)
 
@@ -459,20 +803,19 @@ c = 1
     with open(os.path.join(char_dir, f"{slug}.def"), "w") as f:
         f.write(def_txt)
 
-    # Also create Super Saiyan playable alternate slot (uses grp 100 SSJ sprites!)
+    # Also create Super Saiyan playable alternate slot (uses grp 100 SSJ sprites + FX!)
     ss_slug = f"{slug}_ssj"
     ss_dir = os.path.join(IKEMEN, "chars", ss_slug)
     os.makedirs(ss_dir, exist_ok=True)
-    shutil.copy2(os.path.join(char_dir, f"{slug}.sff"), os.path.join(ss_dir, f"{ss_slug}.sff"))
     shutil.copy2(os.path.join(char_dir, f"{slug}.snd"), os.path.join(ss_dir, f"{ss_slug}.snd"))
     shutil.copy2(os.path.join(char_dir, f"{slug}.cmd"), os.path.join(ss_dir, f"{ss_slug}.cmd"))
-    # Replace small/large portrait with SSJ portraits
     ss_sprites = [
         {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port0.png"), "ax": 0, "ay": 0},
         {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port1.png"), "ax": 0, "ay": 0},
     ]
     for item in manifest_ss:
         ss_sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    ss_sprites.extend(fx_sprites_for(slug))
     write_sff_v2(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_sprites)
     with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
         f.write(build_air(is_ssj=True))
@@ -484,7 +827,7 @@ c = 1
                     .replace(f"{slug}.", f"{ss_slug}.")
     with open(os.path.join(ss_dir, f"{ss_slug}.def"), "w") as f:
         f.write(ss_def)
-    print(f"Built IKEMEN GO fighter {slug} + {ss_slug}")
+    print(f"Built IKEMEN GO fighter {slug} + {ss_slug} (with Ki Blasts, Ki Charge, Super Beam)")
 
 
 def slug_prefix(slug):
@@ -589,9 +932,21 @@ def update_select_and_config():
         "ZoomActive": True,
         "ExternalShaders": [],
     })
+    # PS5 DualSense macOS GLFW Budokai/Hyper DBZ button mapping:
+    # UP=D-Pad Up(14), DOWN=D-Pad Down(16), LEFT=D-Pad Left(17), RIGHT=D-Pad Right(15) (Left Stick works natively too!)
+    # A=Cross(1) Kick, B=Circle(2) Ki Blast, C=R2(7) Hold to Charge Ki,
+    # X=Square(0) Light Chain, Y=Triangle(3) Heavy/Launch, Z=R1(5) Super Beam,
+    # START=Create(8), D=L1(4), W=L2(6) Heavy Ki Blast, MENU=Options(9) Pause!
+    if "JoystickConfig" in cfg and len(cfg["JoystickConfig"]) > 0:
+        cfg["JoystickConfig"][0]["Buttons"] = [
+            "14", "16", "17", "15",
+            "1", "2", "7",
+            "0", "3", "5",
+            "8", "4", "6", "9"
+        ]
     with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
-    print(f"Updated {cfg_path} ({len(cfg)} keys preserved)")
+    print(f"Updated {cfg_path} ({len(cfg)} keys preserved, DualSense Budokai mapping applied)")
 
 
 def main():

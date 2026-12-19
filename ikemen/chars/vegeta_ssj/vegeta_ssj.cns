@@ -3463,3 +3463,245 @@ triggerall = Time = 1
 trigger1 = stateno = 52 ;Jump land
 trigger2 = stateno = 106 ;Run-back land
 value = 40, 0
+
+
+;===========================================================================
+; DBZ PAIN CUSTOM STATES: Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
+;===========================================================================
+
+;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---
+[Statedef 730]
+type = S
+movetype = I
+physics = S
+anim = 730
+velset = 0,0
+ctrl = 0
+
+[State 730, PlaySnd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 3
+
+[State 730, Aura Explod]
+type = Explod
+trigger1 = time = 1 || (time > 1 && time % 9 = 0)
+anim = 2030
+ID = 7300
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 10
+scale = 1.15, 1.15
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+
+[State 730, PowerAdd]
+type = PowerAdd
+trigger1 = time >= 2
+value = 16
+
+[State 730, Shake]
+type = EnvShake
+trigger1 = time % 12 = 1
+time = 10
+ampl = -3
+freq = 75
+
+[State 730, End]
+type = ChangeState
+trigger1 = command != "hold_c"
+trigger2 = power >= powermax
+value = 0
+ctrl = 1
+
+;--- Ki Blast (Circle / b) ---
+[Statedef 1105]
+type = S
+movetype = A
+physics = S
+anim = 1100
+velset = 0,0
+ctrl = 0
+poweradd = 25
+
+[State 1105, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 2
+
+[State 1105, Projectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2000
+projanim = 2000
+projhitanim = -1
+projremanim = -1
+projscale = 1.0, 1.0
+projremove = 1
+projremovetime = 55
+velocity = 24, 0
+offset = 145, -205
+attr = S, SP
+damage = 48, 8
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 2
+sparkxy = 0, 0
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 14
+ground.hittime = 16
+ground.velocity = -10
+air.velocity = -8, -6
+
+[State 1105, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Heavy Charged Ki Blast (QCF + Circle / L2) ---
+[Statedef 1115]
+type = S
+movetype = A
+physics = S
+anim = 1110
+velset = 0,0
+ctrl = 0
+poweradd = -250
+
+[State 1115, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1115, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 10
+ampl = -5
+
+[State 1115, Projectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2010
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 1.05, 1.05
+projremove = 1
+projremovetime = 65
+projhits = 2
+projmisstime = 4
+velocity = 28, 0
+offset = 155, -205
+attr = S, SP
+damage = 64, 12
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -7
+air.velocity = -16, -8
+fall = 1
+fall.recover = 0
+
+[State 1115, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Super Beam Finisher (R1 / z at 1000+ Power: Masenko / Galick Surge) ---
+[Statedef 3055]
+type = S
+movetype = A
+physics = S
+anim = 3050
+velset = 0,0
+ctrl = 0
+poweradd = -1000
+
+[State 3055, SuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 24
+movetime = 10
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3055, Aura]
+type = Explod
+trigger1 = time = 2
+anim = 2030
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.35, 1.35
+sprpriority = 3
+ownpal = 1
+
+[State 3055, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3055, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 22
+ampl = -9
+freq = 90
+
+[State 3055, Super Projectile]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3055
+projanim = 2010
+projhitanim = -1
+projremanim = -1
+projscale = 1.55, 1.35
+projremove = 1
+projremovetime = 70
+projhits = 5
+projmisstime = 3
+velocity = 34, 0
+offset = 170, -205
+attr = S, HP
+damage = 52, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -22, -10
+air.velocity = -20, -10
+fall = 1
+fall.recover = 0
+
+[State 3055, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1

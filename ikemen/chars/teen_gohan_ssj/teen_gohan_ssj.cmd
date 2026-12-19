@@ -370,7 +370,76 @@ time = 1
 
 
 ; Don't remove the following line. It's required by the CMD standard.
+
+; --- DBZ Pain Budokai / Hyper DBZ Custom Commands ---
+[Command]
+name = "hold_c"
+command = /c
+time = 1
+
+[Command]
+name = "qcf_b"
+command = ~D, DF, F, b
+time = 18
+
+[Command]
+name = "dbz_super"
+command = z
+time = 1
+
+[Command]
+name = "dbz_heavy_blast"
+command = w
+time = 1
+
 [Statedef -1]
+
+; --- DBZ Pain Priority Actions (Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+[State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
+type = ChangeState
+value = 3055
+triggerall = command = "dbz_super"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+trigger3 = (stateno = [400,440]) && movecontact
+
+[State -1, DBZ Heavy Ki Blast (QCF+Circle or L2)]
+type = ChangeState
+value = 1115
+triggerall = (command = "qcf_b" || command = "dbz_heavy_blast")
+triggerall = power >= 250
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+
+[State -1, DBZ Ki Blast (Circle / b)]
+type = ChangeState
+value = 1105
+triggerall = command = "b"
+triggerall = numprojid(2000) < 2
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+trigger3 = (stateno = [400,440]) && movecontact
+
+[State -1, DBZ Hold-R2 Ki Charge (c)]
+type = ChangeState
+value = 730
+triggerall = command = "hold_c"
+triggerall = statetype = S && ctrl
+trigger1 = power < powermax
+
+[State -1, DBZ Capcom Chain Square->Triangle]
+type = ChangeState
+value = 210
+triggerall = command = "y" && command != "holddown"
+trigger1 = stateno = 200 && movecontact
+
+[State -1, DBZ Capcom Chain Square->Launcher]
+type = ChangeState
+value = 410
+triggerall = command = "y" && command = "holddown"
+trigger1 = (stateno = 200 || stateno = 210) && movecontact
+
 
 ;===========================================================================
 ;---------------------------------------------------------------------------
