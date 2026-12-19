@@ -371,83 +371,120 @@ time = 1
 
 ; Don't remove the following line. It's required by the CMD standard.
 
-; --- DBZ Pain Budokai / Hyper DBZ Custom Commands ---
+; --- DBZ Pain Budokai / Hyper DBZ Final Zero-Duplicate DualSense Commands ---
 [Command]
 name = "hold_c"
 command = /c
 time = 1
 
 [Command]
-name = "hold_d"
-command = /d
+name = "hold_w"
+command = /w
 time = 1
 
 [Command]
-name = "qcf_b"
-command = ~D, DF, F, b
-time = 18
+name = "dbz_vanish"
+command = d
+time = 1
+
+[Command]
+name = "dbz_chord_ax"
+command = a+x
+time = 3
+
+[Command]
+name = "dbz_chord_by"
+command = b+y
+time = 3
 
 [Command]
 name = "dbz_super"
 command = z
 time = 1
 
-[Command]
-name = "dbz_heavy_blast"
-command = w
-time = 1
-
 [Statedef -1]
 
-; --- DBZ Pain Priority Actions (Dedicated L1 Guard, Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
-[State -1, DBZ L1 Active Block on Incoming Attack]
+; --- DBZ Pain Zero-Duplicate Priority Actions ---
+; L1 (d): Instant Transmission / Z-Vanish Counter (burns 1 full meter bar = 1000 Power, teleports behind opponent!)
+[State -1, DBZ L1 Instant Transmission Counter]
+type = ChangeState
+value = 740
+triggerall = command = "dbz_vanish"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
+trigger4 = (stateno = [200, 240]) && movecontact
+
+; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
+[State -1, DBZ L2 Active Block on Incoming Attack]
 type = ChangeState
 value = 120
-triggerall = command = "hold_d"
+triggerall = command = "hold_w"
 triggerall = inguarddist
 trigger1 = ctrl
 trigger2 = stateno = 720
 
-[State -1, DBZ L1 Dedicated Guard Stance]
+[State -1, DBZ L2 Dedicated Guard Stance]
 type = ChangeState
 value = 720
-triggerall = command = "hold_d"
+triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-[State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
+; Cross + Square (a+x): Rush Strike Special
+[State -1, DBZ Chord Cross+Square Rush Strike]
+type = ChangeState
+value = 1000
+triggerall = command = "dbz_chord_ax"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle + Triangle (b+y): Overhead Breaker Special
+[State -1, DBZ Chord Circle+Triangle Breaker]
+type = ChangeState
+value = 1200
+triggerall = command = "dbz_chord_by"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; R1 (z): Super Beam Finisher at 1000+ Power, OR Heavy Charged Ki Blast at 250+ Power
+[State -1, DBZ Super Beam Finisher (R1 at 1000+ Power)]
 type = ChangeState
 value = 3055
 triggerall = command = "dbz_super"
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
-trigger3 = (stateno = [400,440]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Heavy Ki Blast (QCF+Circle or L2)]
+[State -1, DBZ Heavy Ki Blast (R1 under 1000 Power)]
 type = ChangeState
 value = 1115
-triggerall = (command = "qcf_b" || command = "dbz_heavy_blast")
-triggerall = power >= 250
+triggerall = command = "dbz_super"
+triggerall = power >= 250 && power < 1000
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
 
-[State -1, DBZ Ki Blast (Circle / b)]
+; Circle (b): Single Dedicated Soft Ki Blast
+[State -1, DBZ Soft Ki Blast (Circle)]
 type = ChangeState
 value = 1105
 triggerall = command = "b"
 triggerall = numprojid(2000) < 2
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
-trigger3 = (stateno = [400,440]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Hold-R2 Ki Charge (c)]
+; Hold R2 (c): Budokai Ki Charge
+[State -1, DBZ Hold-R2 Ki Charge]
 type = ChangeState
 value = 730
 triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
+; Capcom Chains: Square -> Triangle / Down+Triangle Launcher
 [State -1, DBZ Capcom Chain Square->Triangle]
 type = ChangeState
 value = 210

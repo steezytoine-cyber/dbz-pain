@@ -362,8 +362,9 @@ def build_air(is_ssj=False):
     act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
     act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
 
-    # Budokai Ki Charge Pose (Action 730)
+    # Budokai Ki Charge Pose (Action 730) & Instant Transmission / Z-Vanish Pose (Action 740)
     act(730, [(14, 6), (14, 6)], hurt_std(), loop=True)
+    act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
 
     # Energy Projectile & Charge Aura FX Animations (group 2000 / 2010 / 2030)
     lines.append("\n[Begin Action 2000]")
@@ -415,83 +416,120 @@ def fx_sprites_for(slug):
 
 
 DBZ_CMD_HEADER = """
-; --- DBZ Pain Budokai / Hyper DBZ Custom Commands ---
+; --- DBZ Pain Budokai / Hyper DBZ Final Zero-Duplicate DualSense Commands ---
 [Command]
 name = "hold_c"
 command = /c
 time = 1
 
 [Command]
-name = "hold_d"
-command = /d
+name = "hold_w"
+command = /w
 time = 1
 
 [Command]
-name = "qcf_b"
-command = ~D, DF, F, b
-time = 18
+name = "dbz_vanish"
+command = d
+time = 1
+
+[Command]
+name = "dbz_chord_ax"
+command = a+x
+time = 3
+
+[Command]
+name = "dbz_chord_by"
+command = b+y
+time = 3
 
 [Command]
 name = "dbz_super"
 command = z
 time = 1
-
-[Command]
-name = "dbz_heavy_blast"
-command = w
-time = 1
 """
 
 DBZ_CMD_STATES = """
-; --- DBZ Pain Priority Actions (Dedicated L1 Guard, Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
-[State -1, DBZ L1 Active Block on Incoming Attack]
+; --- DBZ Pain Zero-Duplicate Priority Actions ---
+; L1 (d): Instant Transmission / Z-Vanish Counter (burns 1 full meter bar = 1000 Power, teleports behind opponent!)
+[State -1, DBZ L1 Instant Transmission Counter]
+type = ChangeState
+value = 740
+triggerall = command = "dbz_vanish"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
+trigger4 = (stateno = [200, 240]) && movecontact
+
+; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
+[State -1, DBZ L2 Active Block on Incoming Attack]
 type = ChangeState
 value = 120
-triggerall = command = "hold_d"
+triggerall = command = "hold_w"
 triggerall = inguarddist
 trigger1 = ctrl
 trigger2 = stateno = 720
 
-[State -1, DBZ L1 Dedicated Guard Stance]
+[State -1, DBZ L2 Dedicated Guard Stance]
 type = ChangeState
 value = 720
-triggerall = command = "hold_d"
+triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-[State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
+; Cross + Square (a+x): Rush Strike Special
+[State -1, DBZ Chord Cross+Square Rush Strike]
+type = ChangeState
+value = 1000
+triggerall = command = "dbz_chord_ax"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; Circle + Triangle (b+y): Overhead Breaker Special
+[State -1, DBZ Chord Circle+Triangle Breaker]
+type = ChangeState
+value = 1200
+triggerall = command = "dbz_chord_by"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+
+; R1 (z): Super Beam Finisher at 1000+ Power, OR Heavy Charged Ki Blast at 250+ Power
+[State -1, DBZ Super Beam Finisher (R1 at 1000+ Power)]
 type = ChangeState
 value = 3055
 triggerall = command = "dbz_super"
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
-trigger3 = (stateno = [400,440]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Heavy Ki Blast (QCF+Circle or L2)]
+[State -1, DBZ Heavy Ki Blast (R1 under 1000 Power)]
 type = ChangeState
 value = 1115
-triggerall = (command = "qcf_b" || command = "dbz_heavy_blast")
-triggerall = power >= 250
+triggerall = command = "dbz_super"
+triggerall = power >= 250 && power < 1000
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
 
-[State -1, DBZ Ki Blast (Circle / b)]
+; Circle (b): Single Dedicated Soft Ki Blast
+[State -1, DBZ Soft Ki Blast (Circle)]
 type = ChangeState
 value = 1105
 triggerall = command = "b"
 triggerall = numprojid(2000) < 2
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200,240]) && movecontact
-trigger3 = (stateno = [400,440]) && movecontact
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
 
-[State -1, DBZ Hold-R2 Ki Charge (c)]
+; Hold R2 (c): Budokai Ki Charge
+[State -1, DBZ Hold-R2 Ki Charge]
 type = ChangeState
 value = 730
 triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
 
+; Capcom Chains: Square -> Triangle / Down+Triangle Launcher
 [State -1, DBZ Capcom Chain Square->Triangle]
 type = ChangeState
 value = 210
@@ -507,10 +545,11 @@ trigger1 = (stateno = 200 || stateno = 210) && movecontact
 
 DBZ_CNS_STATES = """
 ;===========================================================================
-; DBZ PAIN CUSTOM STATES: L1 Guard (720), Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
+; DBZ PAIN CUSTOM STATES: L2 Guard (130/131/720), Ki Charge (730), L1 Instant Transmission (740),
+;                         Soft Ki Blast (1105), Heavy Ki Blast (1115), Super Beam (3055)
 ;===========================================================================
 
-;--- Override Stand & Crouch Guard (130 / 131) so EITHER Hold-Back OR Hold-L1 keeps guarding! ---
+;--- Override Stand & Crouch Guard (130 / 131) so Hold-L2 (w) OR Hold-Back keeps guarding ---
 [Statedef 130]
 type = S
 physics = S
@@ -527,7 +566,7 @@ value = 131
 
 [State 130, StopGuard]
 type = ChangeState
-trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
 value = 140
 
 [Statedef 131]
@@ -546,10 +585,10 @@ value = 130
 
 [State 131, StopGuard]
 type = ChangeState
-trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
 value = 140
 
-;--- Hold L1 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
+;--- Hold L2 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
 [Statedef 720]
 type = S
 movetype = I
@@ -586,8 +625,69 @@ value = 120
 
 [State 720, Release]
 type = ChangeState
-trigger1 = command != "hold_d"
+trigger1 = command != "hold_w"
 value = ifelse(command = "holddown", 11, 0)
+ctrl = 1
+
+;--- L1 Instant Transmission / Z-Vanish Counter (State 740, burns 1 full meter = 1000 Power) ---
+[Statedef 740]
+type = S
+movetype = I
+physics = N
+anim = 740
+velset = 0,0
+ctrl = 0
+poweradd = -1000
+
+[State 740, Invincible]
+type = NotHitBy
+trigger1 = time < 12
+value = SCA
+
+[State 740, VanishFreeze]
+type = Pause
+trigger1 = time = 1
+time = 5
+movetime = 2
+
+[State 740, Flash]
+type = Explod
+trigger1 = time = 1 || time = 5
+anim = 2030
+pos = 0, 0
+postype = p1
+removetime = 8
+scale = 1.0, 1.0
+sprpriority = 4
+ownpal = 1
+
+[State 740, Snd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 1
+
+[State 740, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 14
+length = 6
+palbright = 40,40,80
+palcontrast = 180,180,255
+trans = add
+
+[State 740, TeleportBehind]
+type = PosAdd
+trigger1 = time = 4
+x = p2dist x + 135
+
+[State 740, FaceOpponent]
+type = Turn
+trigger1 = time = 5 && p2dist x < 0
+
+[State 740, End]
+type = ChangeState
+trigger1 = time >= 10
+value = 0
 ctrl = 1
 
 ;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---

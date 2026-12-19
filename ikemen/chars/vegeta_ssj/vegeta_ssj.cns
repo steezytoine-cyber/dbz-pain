@@ -3466,10 +3466,11 @@ value = 40, 0
 
 
 ;===========================================================================
-; DBZ PAIN CUSTOM STATES: L1 Guard (720), Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
+; DBZ PAIN CUSTOM STATES: L2 Guard (130/131/720), Ki Charge (730), L1 Instant Transmission (740),
+;                         Soft Ki Blast (1105), Heavy Ki Blast (1115), Super Beam (3055)
 ;===========================================================================
 
-;--- Override Stand & Crouch Guard (130 / 131) so EITHER Hold-Back OR Hold-L1 keeps guarding! ---
+;--- Override Stand & Crouch Guard (130 / 131) so Hold-L2 (w) OR Hold-Back keeps guarding ---
 [Statedef 130]
 type = S
 physics = S
@@ -3486,7 +3487,7 @@ value = 131
 
 [State 130, StopGuard]
 type = ChangeState
-trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
 value = 140
 
 [Statedef 131]
@@ -3505,10 +3506,10 @@ value = 130
 
 [State 131, StopGuard]
 type = ChangeState
-trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+trigger1 = (command != "holdback" && command != "hold_w") || !inguarddist
 value = 140
 
-;--- Hold L1 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
+;--- Hold L2 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
 [Statedef 720]
 type = S
 movetype = I
@@ -3545,8 +3546,69 @@ value = 120
 
 [State 720, Release]
 type = ChangeState
-trigger1 = command != "hold_d"
+trigger1 = command != "hold_w"
 value = ifelse(command = "holddown", 11, 0)
+ctrl = 1
+
+;--- L1 Instant Transmission / Z-Vanish Counter (State 740, burns 1 full meter = 1000 Power) ---
+[Statedef 740]
+type = S
+movetype = I
+physics = N
+anim = 740
+velset = 0,0
+ctrl = 0
+poweradd = -1000
+
+[State 740, Invincible]
+type = NotHitBy
+trigger1 = time < 12
+value = SCA
+
+[State 740, VanishFreeze]
+type = Pause
+trigger1 = time = 1
+time = 5
+movetime = 2
+
+[State 740, Flash]
+type = Explod
+trigger1 = time = 1 || time = 5
+anim = 2030
+pos = 0, 0
+postype = p1
+removetime = 8
+scale = 1.0, 1.0
+sprpriority = 4
+ownpal = 1
+
+[State 740, Snd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 1
+
+[State 740, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 14
+length = 6
+palbright = 40,40,80
+palcontrast = 180,180,255
+trans = add
+
+[State 740, TeleportBehind]
+type = PosAdd
+trigger1 = time = 4
+x = p2dist x + 135
+
+[State 740, FaceOpponent]
+type = Turn
+trigger1 = time = 5 && p2dist x < 0
+
+[State 740, End]
+type = ChangeState
+trigger1 = time >= 10
+value = 0
 ctrl = 1
 
 ;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---
