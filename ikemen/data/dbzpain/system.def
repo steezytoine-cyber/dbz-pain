@@ -234,14 +234,14 @@ bgclearcolor = 8,7,10
 type  = normal
 spriteno = 999, 1
 layerno = 0
-start = 0, 0
+start = -640, 0
 mask = 0
 
 [TitleBG Dark Dim]
 type  = normal
 spriteno = 100, 0
 layerno = 0
-start = 0, 0
+start = -640, 0
 tile = 1, 1
 trans = sub
 alpha = 180, 256
@@ -250,7 +250,7 @@ alpha = 180, 256
 type  = normal
 spriteno = 999, 0
 layerno = 0
-start = 640, 225
+start = 0, 215
 mask = 1
 
 
@@ -929,7 +929,7 @@ velocity = -.25,0
 ;-------------------------------------------------------------------
 ;Demo mode definition
 [Demo Mode]
-enabled = 1               ;Set to 1 to enable demo mode, 0 to disable
+enabled = 0               ;Set to 1 to enable demo mode, 0 to disable
 select.enabled = 0        ;Set to 1 to display select screen, 0 to disable
 vsscreen.enabled = 0      ;Set to 1 to display versus screen, 0 to disable
 fadein.time = 50          ;Ikemen feature

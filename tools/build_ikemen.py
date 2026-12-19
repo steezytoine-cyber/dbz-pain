@@ -362,12 +362,28 @@ def build_air(is_ssj=False):
     act(3050, [(14, 10), (11, 5), (13, 12), (13, 10), (0, 8)], hurt_std(), clsn1_on={2: "25,-280,290,-130"})
     act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
 
-    # Standard Hit Reactions & Knockdowns (5000..5300)
-    for a in [5000, 5001, 5002, 5005, 5006, 5007, 5010, 5011, 5012, 5015, 5016, 5017, 5020, 5021, 5022, 5025, 5026, 5027]:
-        act(a, [(9, 8), (9, -1)])
-    for a in [5030, 5035, 5040, 5050, 5060, 5070, 5080, 5090, 5100, 5101, 5110, 5111, 5120, 5150, 5160, 5170, 5200, 5210, 5300]:
-        pose_i = 3 if a in (5110, 5111, 5120, 5150, 5200, 5210) else 9
-        act(a, [(pose_i, 8), (pose_i, -1)])
+    # Standard Hit Reactions & Knockdowns (5000..5300) matching exact finite vs hold timings from common1.cns
+    finite_hits = {
+        5000: [(9, 4), (9, 4)], 5001: [(9, 5), (9, 5)], 5002: [(9, 5), (9, 5)],
+        5010: [(9, 5), (9, 5)], 5011: [(9, 5), (9, 5), (9, 5)], 5012: [(9, 1), (9, 5), (9, 5)],
+        5020: [(3, 5), (3, 5)], 5021: [(3, 5), (3, 5)], 5022: [(3, 5), (3, 5)],
+        5030: [(9, 5)], 5035: [(9, 4), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
+        5050: [(9, 5), (9, 5)], 5051: [(9, 3), (9, 3)], 5090: [(9, 7)],
+        5100: [(9, 3)], 5101: [(9, 4), (3, 2)], 5110: [(3, 1)],
+        5120: [(3, 5), (1, 4), (0, 4)], 5150: [(3, 1)], 5170: [(9, 3)],
+        5210: [(10, 4), (1, 4), (0, 4)], 5300: [(9, 8), (3, 8), (9, 8), (3, 8)],
+    }
+    hold_hits = {
+        5005: [(9, 4), (9, -1)], 5006: [(9, 4), (9, -1)], 5007: [(9, 5), (9, -1)],
+        5015: [(9, 2), (9, -1)], 5016: [(9, 4), (9, -1)], 5017: [(9, 2), (9, -1)],
+        5025: [(3, 2), (3, -1)], 5026: [(3, 4), (3, -1)], 5027: [(3, 4), (3, -1)],
+        5061: [(9, 5), (9, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
+        5160: [(9, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
+    }
+    for a, fr in sorted(finite_hits.items()):
+        act(a, fr, loop=(a == 5300))
+    for a, fr in sorted(hold_hits.items()):
+        act(a, fr)
 
     return "\n".join(lines) + "\n"
 
@@ -495,6 +511,7 @@ def build_screenpack():
     sys_def = sys_def.replace('name = "MUGEN1"', 'name = "DBZ PAIN"')
     sys_def = sys_def.replace("author = \"Elecbyte\"", 'author = "DBZ Pain"')
     # Replace TitleBGdef section with our gritty Rocky Wasteland + forged Chrome DBZ PAIN MSL logo!
+    # Note: In MUGEN/IKEMEN GO TitleBG, X=0 is horizontal center of the 1280px screen!
     title_block = """[TitleBGdef]
 bgclearcolor = 8,7,10
 
@@ -502,14 +519,14 @@ bgclearcolor = 8,7,10
 type  = normal
 spriteno = 999, 1
 layerno = 0
-start = 0, 0
+start = -640, 0
 mask = 0
 
 [TitleBG Dark Dim]
 type  = normal
 spriteno = 100, 0
 layerno = 0
-start = 0, 0
+start = -640, 0
 tile = 1, 1
 trans = sub
 alpha = 180, 256
@@ -518,7 +535,7 @@ alpha = 180, 256
 type  = normal
 spriteno = 999, 0
 layerno = 0
-start = 640, 225
+start = 0, 215
 mask = 1
 """
     sys_def = re.sub(
@@ -527,7 +544,14 @@ mask = 1
         sys_def,
         flags=re.S,
     )
-    # Move title menu slightly lower cleanly under our big chrome logo
+    # Disable auto-launching AI Demo Mode on Title Screen so the game never moves on its own!
+    sys_def = re.sub(
+        r"(\[Demo Mode\]\s*\n)enabled\s*=\s*\d+",
+        r"\1enabled = 0",
+        sys_def,
+        count=1,
+    )
+    # Move title menu cleanly centered under our forged chrome logo
     sys_def = re.sub(r"(?m)^menu\.pos\s*=\s*\d+,\s*\d+", "menu.pos = 640, 448", sys_def, count=1)
     with open(os.path.join(dst_dir, "system.def"), "w", encoding="utf-8") as f:
         f.write(sys_def)
@@ -550,28 +574,24 @@ def update_select_and_config():
         f.write(sel)
     print("Updated ikemen/data/select.def with DBZ Pain roster & stages")
 
-    # Pre-configure save/config.json for 1280x720, DBZ Pain screenpack, and crisp rendering
+    # Preserve existing complete 96-key save/config.json (updating only DBZ Pain settings)
     save_dir = os.path.join(IKEMEN, "save")
     os.makedirs(save_dir, exist_ok=True)
-    cfg = {
+    cfg_path = os.path.join(save_dir, "config.json")
+    cfg = json.load(open(cfg_path, "r", encoding="utf-8")) if os.path.exists(cfg_path) else {}
+    cfg.update({
         "Motif": "data/dbzpain/system.def",
         "GameWidth": 1280,
         "GameHeight": 720,
         "WindowTitle": "DBZ PAIN",
         "Fullscreen": False,
-        "VSync": 1,
         "MSAA": False,
-        "Bilinear": False,
-        "ExternalShaders": ["external/shaders/Scanline.frag"],
-        "Difficulty": 4,
-        "LifeMul": 100,
-        "RoundTime": 99,
-        "RoundsNumSingle": 2,
-        "RoundsNumTeam": 2,
-    }
-    with open(os.path.join(save_dir, "config.json"), "w", encoding="utf-8") as f:
+        "ZoomActive": True,
+        "ExternalShaders": [],
+    })
+    with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
-    print("Wrote ikemen/save/config.json")
+    print(f"Updated {cfg_path} ({len(cfg)} keys preserved)")
 
 
 def main():
