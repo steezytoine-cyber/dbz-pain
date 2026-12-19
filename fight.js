@@ -1,7 +1,7 @@
 const forms=[{version:'Cell Games Teen Gohan',start:0,path:['BASE','SUPER SAIYAN','SUPER SAIYAN 2']},{version:'Vegeta Z through Super',start:0,path:['BASE','SUPER SAIYAN','SUPER VEGETA','SUPER SAIYAN 2','SUPER SAIYAN GOD','SUPER SAIYAN BLUE','BLUE EVOLVED','ULTRA EGO']}]
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),names=['TEEN GOHAN','VEGETA'],floor=235
 const stages=[{id:'wasteland',name:'ROCKY WASTELAND'},{id:'harbor',name:'SUNSET OVERPASS'}]
-let pending={},practice=false,mode='menu',pick=0,stageId=0,crt=true,P=[],shots=[],fx=[],tiles=[],craters=[],scorches=[],debris=[],rings=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
+let pending={},practice=false,mode='menu',pick=0,stageId=0,crt=true,P=[],shots=[],fx=[],tiles=[],craters=[],scorches=[],debris=[],rings=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},stickX=0,stickY=0,mute=false,audio,paused=false
 function syncStageUi(){const el=document.getElementById?.('stageTag');if(el)el.textContent=stages[stageId].name+'  /  0'+(stageId+1)}
 function cycleStage(){stageId=(stageId+1)%stages.length;syncStageUi();sfx('select')}
 function toggleCrt(){crt=!crt;const el=document.getElementById?.('crtBtn');if(el)el.textContent=crt?'V · CRT ON':'V · CRT OFF'}
@@ -96,17 +96,23 @@ function input(){
  if(p){
  const raw=p.mapping!=='standard'
  ;(raw?['jab','evade','skill','heavy']:['evade','skill','jab','heavy']).concat(['guard','super','','','menu','go','','','up','down','left','right']).forEach((a,i)=>{if(a&&p.buttons[i]?.pressed)k[a]=true})
- if(Math.abs(p.axes[0])>.42)k[p.axes[0]>0?'right':'left']=true
- if(Math.abs(p.axes[1])>.42)k[p.axes[1]>0?'down':'up']=true
+ // DualSense left-stick hysteresis: engage at 0.50, release below 0.24 to prevent accidental hover dashes
+ const ax=p.axes[0]||0,ay=p.axes[1]||0
+ if(stickX===0){if(ax>.50)stickX=1;else if(ax<-.50)stickX=-1}
+ else if((stickX>0&&ax<.24)||(stickX<0&&ax>-.24))stickX=ax>.50?1:ax<-.50?-1:0
+ if(stickY===0){if(ay>.50)stickY=1;else if(ay<-.50)stickY=-1}
+ else if((stickY>0&&ay<.24)||(stickY<0&&ay>-.24))stickY=ay>.50?1:ay<-.50?-1:0
+ if(stickX>0)k.right=true;else if(stickX<0)k.left=true
+ if(stickY>0)k.down=true;else if(stickY<0)k.up=true
  if(Object.values(k).some(Boolean))wake()
- }
+ }else{stickX=stickY=0}
  for(let a of Object.keys(k))if(k[a]&&!old[a])k['$'+a]=true
  old=k;return k
 }
 function help(){tips.innerHTML=pick?'<i>L / ○</i> Tap shot · hold for charged pressure<br><i>O / R1</i> Full meter · transform before they interrupt<br>Powered · double tap after heavy connects':'<i>L / ○</i> Feint · counter after perfect guard<br>Then <i>□</i> chain · <i>△</i> slam · <i>×</i> escape · idle to guard<br><i>O / R1</i> Transform twice · <i>L1 + R1 / U + O</i> reverse'}
 help()
 function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];craters=[];scorches=[];debris=[];rings=[];help()}
-function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,trail:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,wounds:{head:0,torso:0,arms:0,legs:0},marks:[],dmgVer:0,ai:30,dir:0,lock:0,vx:0,chase:0,combo:0,comboTtl:0,comboDmg:0}}
+function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,trail:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,wounds:{head:0,torso:0,arms:0,legs:0},marks:[],dmgVer:0,ai:30,dir:0,lock:0,vx:0,chase:0,combo:0,comboTtl:0,comboDmg:0,wb:false,gb:false,airDone:false}}
 function addMark(q,zone,kind,heavy){
  q.wounds[zone]=Math.min(6,(q.wounds[zone]||0)+(heavy?2:1))
  q.marks.push({zone,ox:(Math.random()-.5)*1.7,oy:(Math.random()-.5)*1.6,rot:(Math.random()-.5)*1.3,kind,heavy:!!heavy,seed:(Math.random()*997)|0})
@@ -158,7 +164,7 @@ function addScorch(x,r=18){
 function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sfx('start')}
 function act(p,a,d=0){if(a!=='two')p.chain=false;Object.assign(p,{a,d,n:0,used:false,hit:false})}
 function say(p,msg,d=42){p.msg=msg;p.ttl=d}
-function burst(x,y,color,n=12,s=1){while(n--)fx.push({x,y,u:(Math.random()-.5)*8*s,v:-Math.random()*5*s,color,l:12+Math.random()*12})}
+function burst(x,y,color,n=12,s=1,dir=0,hard=false){while(n--)fx.push({x,y,u:(Math.random()-.5)*8*s+dir*2.4,v:-Math.random()*5*s,color,l:12+Math.random()*12,dir,hard})}
 function crack(p){
  let i=Math.floor(p.x/32);tiles[i]=Math.min(2,(tiles[i]||0)+1)
  addCrater(p.x,tiles[i])
@@ -167,7 +173,7 @@ function crack(p){
  addMark(p,Math.random()<.6?'legs':'torso','scuff',true)
  burst(p.x,floor,'#d9b584',24,1);fx.splice(-12);shake=4;sfx('land')
 }
-const moves={pursuit:[10,25,60,8],jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16]}
+const moves={pursuit:[10,25,60,8],jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16],ajab:[4,15,64,4],atwo:[4,17,66,5],asmash:[7,25,68,9]}
 const dist=(p,q)=>Math.abs(q.x-p.x),free=p=>['idle','walk','low','guard'].includes(p.a)
 function cpu(p,q){
  if(p.chase>0&&p.chase===8&&Math.random()<.55)return {$up:true}
@@ -224,11 +230,30 @@ function control(p,q,k){
  }
  if(['jab','two'].includes(p.a)&&k.$jab&&p.n>=4)p.chain=true
  if(p.chain&&['jab','two'].includes(p.a)&&p.n>=9){act(p,p.a==='jab'?'two':'three',p.a==='jab'?17:24);p.chain=false}
+ // Hyper DBZ / Capcom ground chain cancels on hit: jab/two -> heavy or launch; three -> launch or jump-cancel
+ if(['jab','two'].includes(p.a)&&p.hit&&p.n>=8&&!p.y){
+  if(k.$heavy){let a=k.down?'launch':'heavy';act(p,a,moves[a][1])}
+ }else if(p.a==='three'&&p.hit&&p.n>=10&&!p.y){
+  if(k.$heavy&&k.down)act(p,'launch',moves.launch[1])
+  else if(k.$up){act(p,'idle');p.v=p.ss===4?9.45:8.15;p.vx=p.f*2.6;p.tap=-99}
+ }
+ // Air Rave combo chains (after jumping or landing a pursuit kick)
+ if(p.y>0&&!p.fall){
+  if(p.a==='pursuit'&&p.hit&&p.n>=13){
+   if(k.$jab)act(p,'ajab',moves.ajab[1])
+   else if(k.$heavy)act(p,'asmash',moves.asmash[1])
+  }else if(p.a==='ajab'&&p.hit&&p.n>=7){
+   if(k.$jab)act(p,'atwo',moves.atwo[1])
+   else if(k.$heavy)act(p,'asmash',moves.asmash[1])
+  }else if(p.a==='atwo'&&p.hit&&p.n>=8){
+   if(k.$jab||k.$heavy)act(p,'asmash',moves.asmash[1])
+  }
+ }
  let dash=false
  if(k.$left||k.$right){dash=dir&&dir===p.last&&beat-p.tap<15;p.last=dir;p.tap=dash?-99:beat}
  if(p.ss&&p.id&&p.a==='heavy'&&p.hit&&dash){act(p,'dash',11);p.dir=dir}
  if(free(p)){
- p.chain=false
+ p.chain=false;p.wb=false;p.gb=false
  if(k.guard&&!p.y&&!(k.$super&&!p.id)&&!(k.$skill&&p.window&&!p.id&&p.window>0)){
  if(p.a!=='guard'&&p.lock<=0){p.parry=!p.id&&p.ss?11:7;p.lock=23}
  if(p.a!=='guard'||p.d)act(p,'guard')
@@ -241,9 +266,15 @@ function control(p,q,k){
  }else say(p,'MAX FORM')
  }else if(k.$skill&&!p.id&&p.window>0){act(p,'counter',36);p.window=0;p.x=q.x-p.f*43;p.ttl=0}
  else if(k.$evade){act(p,'evade',19);p.dir=dir||-p.f;if(k.up&&!p.y)p.v=6}
- else if(k.$jab)act(p,'jab',16)
- else if(k.$heavy){let a=k.down?'launch':'heavy';act(p,a,moves[a][1])}
- else if(k.$skill)act(p,p.id?'charge':'feint',p.id?0:15)
+ else if(k.$jab){
+  if(p.y>0&&!p.airDone){act(p,'ajab',moves.ajab[1]);p.airDone=true}
+  else if(!p.y)act(p,'jab',16)
+ }
+ else if(k.$heavy){
+  if(p.y>0&&!p.airDone){act(p,'asmash',moves.asmash[1]);p.airDone=true}
+  else if(!p.y){let a=k.down?'launch':'heavy';act(p,a,moves[a][1])}
+ }
+ else if(k.$skill&&!p.y)act(p,p.id?'charge':'feint',p.id?0:15)
  else if(dash&&!p.y){act(p,'dash',11);p.dir=dir}
  else{
  if(k.$up&&!p.y){p.v=p.ss===4?9.45:8.15;p.vx=dir*2.85;p.tap=-99}
@@ -253,13 +284,34 @@ function control(p,q,k){
  }
  }
  if(p.a==='pursuit'&&p.n<=9)p.x+=p.f*Math.min(7,Math.max(0,dist(p,q)-45))
- if((p.y||p.v)&&!p.fall&&free(p)){
+ if(['ajab','atwo','asmash'].includes(p.a)&&p.n<=4&&dist(p,q)>42)p.x+=p.f*Math.min(4.2,dist(p,q)-42)
+ if((p.y||p.v)&&!p.fall&&(free(p)||['ajab','atwo','asmash'].includes(p.a))){
   p.vx=dir?p.vx+Math.max(-.57,Math.min(.57,dir*2.85-p.vx)):p.vx*.84
   p.x+=p.vx
  }
+ if((p.y||p.v)&&p.fall&&p.vx){p.x+=p.vx;p.vx*=.95}
  if(['dash','evade'].includes(p.a)){p.x+=p.dir*(p.a==='dash'?(p.dir===p.f?7:5.6)*(1-p.n*.055):!p.id&&p.ss===2?5:3.5);if(p.n%3===0)burst(p.x,floor,'#ffdab1',3,.55)}
  if(p.a==='wind'){burst(p.x+Math.random()*50-25,floor,'#e6c36e',2);if(t%3===0)spawnDebris(p.x,floor,2,.8,true)}
- if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=p.vx=0;if(!p.fall)sfx('touchdown');else{crack(p);p.fall=false;act(p,'hurt',16)}}}
+ if(p.y||p.v){
+  const grav=['ajab','atwo'].includes(p.a)&&p.hit?.22:.45
+  p.y+=p.v;p.v-=grav
+  if(p.y<=0){
+   const impactV=p.v
+   p.y=p.v=p.vx=0;p.airDone=false
+   if(!p.fall){
+    if(['ajab','atwo','asmash'].includes(p.a))act(p,'idle')
+    sfx('touchdown')
+   }else if(impactV<=-7.2&&!p.gb){
+    // Ground bounce off brutal air spike / slam (once per combo)
+    p.gb=true;crack(p);p.y=4;p.v=6.4;p.fall=true;act(p,'hurt',30);say(p,'GROUND BOUNCE!',28)
+   }else if(k.evade){
+    // Wakeup tech roll escape on landing
+    p.fall=false;p.wb=p.gb=false;act(p,'evade',15);p.dir=dir||-p.f;addRing(p.x,floor,28,'#8be8f0',1.6);say(p,'TECH!',24);sfx('skid')
+   }else{
+    crack(p);p.fall=false;act(p,'down',16)
+   }
+  }
+ }
  if(!wasAir&&!p.y&&!p.v){
   if(was==='walk'&&p.a==='idle'&&age>=6)sfx('brake')
   if((was==='dash'||was==='evade')&&was!==p.a)sfx('skid')
@@ -292,35 +344,51 @@ function strikeDamage(p,q,base){
  return Math.max(1,Math.round(base*(100+percent)/100))
 }
 function damage(p,q,a,dmg){
- if(q.a==='evade'&&q.n<15||q.a==='feint'&&q.n<6)return
+ if((q.a==='evade'&&q.n<15)||(q.a==='feint'&&q.n<6)||(q.a==='down'&&q.n>=10))return
  if(q.a==='guard'){
- if(q.parry>0){q.window=29;q.parry=0;say(q,q.id?'PERFECT':'PERFECT  + ○',29);act(p,'stun',30);q.m=Math.min(100,q.m+25);freeze=7;sfx('perfect');burst(q.x,floor-52,'#65ffff',25)}
- else{q.x+=p.f*5;burst(q.x,floor-46,'#90dbff');sfx('block');q.m=Math.min(100,q.m+6)}
+ if(q.parry>0){q.window=29;q.parry=0;say(q,q.id?'PERFECT':'PERFECT  + ○',29);act(p,'stun',30);q.m=Math.min(100,q.m+25);freeze=7;sfx('perfect');burst(q.x,floor-52,'#65ffff',25,1,-p.f,true)}
+ else{q.x+=p.f*5;burst(q.x,floor-46,'#90dbff',10,1,-p.f,false);sfx('block');q.m=Math.min(100,q.m+6)}
  return
  }
  p.hit=true
  let counterHit=!!moves[q.a]&&!q.used&&q.n<moves[q.a][0]
- let hard=['heavy','slam','launch','big','reverse','three'].includes(a)
- let dealt=strikeDamage(p,q,dmg)
+ let hard=['heavy','slam','launch','big','reverse','three','asmash'].includes(a)
+ const inCombo=q.a==='hurt'||q.a==='stun'||q.a==='down'
+ const nextHits=inCombo?p.combo+1:1
+ const scale=nextHits<=2?1:Math.max(.45,1-(nextHits-2)*.11)
+ let dealt=Math.max(1,Math.round(strikeDamage(p,q,dmg)*scale))
  q.hp=Math.max(practice?1:0,q.hp-dealt);q.rag=Math.max(q.rag,+(q.hp<=70)+ +(q.hp<=35))
  const zone=pickHitZone(p,q,a)
  const dmgKind=(a==='big'||a==='shot')?'scorch':(hard&&(zone==='torso'||zone==='legs')?'tear':(zone==='head'?'cut':'scuff'))
  addMark(q,zone,dmgKind,hard)
  if(a==='big'){addScorch(q.x,24);spawnDebris(q.x,floor,8,.95,false)}
  if(hard&&q.y<16){addRing(q.x,floor,32,'#d4b483',1.6);spawnDebris(q.x,floor,5,.75,false)}
- if(q.a==='hurt'||q.a==='stun'){p.combo++;p.comboDmg+=dealt}else{p.combo=1;p.comboDmg=dealt}
- p.comboTtl=75
+ if(inCombo){p.combo++;p.comboDmg+=dealt}else{p.combo=1;p.comboDmg=dealt}
+ p.comboTtl=78
  for(let f of [p,q])f.m=Math.min(100,f.m+dmg*5+(f===p?8:5))
  q.chase=q.vx=0
  if((a==='launch'||a==='heavy')&&!p.y&&!q.y){
   p.chase=a==='launch'?13:8;say(p,'↑  PURSUE',p.chase)
  }else if(counterHit){say(p,'COUNTER!',34)}
- act(q,'hurt',a==='counter'?44:hard?25:14)
- q.x+=p.f*(a==='counter'?5:hard?27:3)
- if(hard){q.y=Math.max(1,q.y);q.v=a==='launch'?9:a==='slam'?-9:4;q.fall=true}
+ act(q,'hurt',a==='counter'?44:hard?26:16)
+ q.x+=p.f*(a==='counter'?5:hard?27:a==='ajab'||a==='atwo'?4:3)
+ if(a==='ajab'||a==='atwo'){
+  // Anime air-hover stall so multi-hit Air Rave strings connect cleanly
+  p.v=Math.max(p.v,2.5);q.y=Math.max(8,q.y);q.v=Math.max(q.v,3.4);q.fall=true
+ }else if(a==='asmash'){
+  p.v=Math.max(p.v,1.6);q.y=Math.max(14,q.y);q.v=-8.6;q.fall=true
+ }else if(hard){q.y=Math.max(1,q.y);q.v=a==='launch'?9:a==='slam'?-9:4;q.fall=true}
  if(a==='slam')q.y=43
  if(a==='counter')say(p,'□  /  △  /  ×',30)
- freeze=hard?6:3;shake=hard?3:0;burst(q.x,floor-q.y-43,'#fff4a8',hard?28:12);fx.splice(hard?-10:-7);sfx(hard?'heavy':'light')
+ // Corner Wall Bounce on heavy knockback into stage boundary (once per combo)
+ if(['heavy','three','pursuit','big','counter'].includes(a)&&!q.wb&&(q.x<=34||q.x>=478)){
+  q.wb=true;q.x=Math.max(30,Math.min(482,q.x))
+  q.vx=-p.f*3.6;q.y=Math.max(14,q.y);q.v=6.2;q.fall=true;act(q,'hurt',32)
+  spawnDebris(q.x,floor-q.y-36,8,1.1,false);addRing(q.x,floor,36,'#ffd88a',2.2)
+  say(q,'WALL BOUNCE!',28);sfx('land');freeze=6;shake=4
+ }
+ freeze=Math.max(freeze,hard?6:3);shake=Math.max(shake,hard?3:0)
+ burst(q.x,floor-q.y-43,'#fff4a8',hard?28:12,1,p.f,hard);fx.splice(hard?-10:-7);sfx(hard?'heavy':'light')
 }
 function tick(){
  t++;let k=input()

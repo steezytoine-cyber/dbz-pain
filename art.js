@@ -221,11 +221,12 @@ function pose(p){
  let {a,n,y}=p,m=moves[a]
  if(m){
   let d=n-m[0]
-  if(d<0)return a==='pursuit'?11:a==='slam'?12:a==='launch'?3:a==='three'?10:4
-  if(d<7)return {pursuit:7,jab:5,two:6,three:7,heavy:6,launch:12,counter:6,slam:15}[a]
-  if(d<12)return a==='slam'?15:5
+  if(d<0)return a==='pursuit'?11:a==='slam'||a==='asmash'?15:a==='launch'?3:a==='three'||a==='atwo'?10:4
+  if(d<7)return {pursuit:7,jab:5,two:6,three:7,heavy:6,launch:12,counter:6,slam:15,ajab:5,atwo:7,asmash:15}[a]
+  if(d<12)return a==='slam'||a==='asmash'?15:5
   return a==='counter'?1:0
  }
+ if(a==='down')return n<10?9:3
  if(y&&free(p))return 10
  return ({walk:[2,1,0,1][Math.floor(n/6)%4],low:3,guard:8,hurt:n<12?9:3,stun:9,wind:n<12?3:14,cast:13,charge:4,evade:n<5?3:n<14?11:1,dash:p.dir===p.f?11:8,feint:n<7?4:3,wrist:8})[a]??(n%104>79?0:1)
 }
@@ -259,9 +260,16 @@ function figure(p,n=pose(p),factor=1){
 }
 function draw(p){
  let x=p.x,y=floor-p.y,frame=pose(p)
- ellipse(x,floor,38-p.y*.12,5.5,'#140d0e99');ellipse(x,floor,25,2.6,'#0d080a99')
- c.save();c.translate(x,y+(p.a==='idle'?Math.round(Math.sin(t*.095)*1.2):0))
- if(['dash','evade'].includes(p.a)){c.save();c.translate(-14*p.dir,0);c.globalAlpha=.26;figure(p,frame);c.restore()}
+ // Capcom hitstop vibration on stunned/hurt fighter during freeze frames
+ const hitJitter=(freeze>0&&(p.a==='hurt'||p.a==='stun'))?(freeze%2?2.4:-2.4):0
+ ellipse(x,floor,Math.max(14,38-p.y*.12),5.5,'#140d0e99');ellipse(x,floor,Math.max(10,25-p.y*.08),2.6,'#0d080a99')
+ c.save();c.translate(x+hitJitter,y+(p.a==='idle'?Math.round(Math.sin(t*.095)*1.2):0))
+ if(['dash','evade','pursuit','ajab','atwo','asmash'].includes(p.a)){
+  const dx=p.a==='dash'||p.a==='evade'?-14*p.dir:-10*p.f
+  c.save();c.translate(dx,p.y>0?5:0);c.globalAlpha=.28;figure(p,frame);c.restore()
+  if(p.a==='dash'||p.a==='pursuit'){c.save();c.translate(dx*1.8,p.y>0?9:0);c.globalAlpha=.13;figure(p,frame);c.restore()}
+ }
+ if(p.a==='down'&&p.n<10){c.translate(0,10);c.rotate(-p.f*.45)}
  figure(p,frame);c.restore()
 }
 function bolt(x,y,r){
@@ -388,19 +396,27 @@ function drawDebris(){
 function sparks(){
  for(let o of fx){
   let x=o.x,y=o.y-(o.color==='#fff4a8'?24:0)
-  line(x,y,x-o.u*1.7,y-o.v*1.7,o.l>8?1.45:.65,o.color)
+  line(x,y,x-o.u*1.9,y-o.v*1.9,o.l>8?1.6:.7,o.color)
  }
  if(!freeze||!fx.length)return
- let o=fx.at(-1),x=o.x,y=o.y-24
+ let o=fx.at(-1),x=o.x,y=o.y-24,dir=o.dir||1
  if(o.color!=='#fff4a8'&&o.color!=='#65ffff')return
- if(freeze<=3&&fx.length<10){glow(x,y,16,'#e8a838');return}
- let col=o.color==='#65ffff'?ice:'#e86818'
- glow(x,y,38,col+'df')
- for(let j=0;j<20;j++){
-  let a=j*2.4,r=14+(j*19%37),u=Math.cos(a),v=Math.sin(a)
-  poly(j%2?white:col,x-v*5,y+u*5,x+r*u,y+r*v,x+v*5,y-u*5)
+ const isParry=o.color==='#65ffff',big=o.hard||freeze>=5
+ let col=isParry?ice:big?'#ff6a14':'#f0b83a'
+ // Capcom / Hyper DBZ directional impact starburst + cross-slash + shock ring
+ c.save()
+ c.strokeStyle=white;c.lineWidth=big?2.2:1.4;c.globalAlpha=.85
+ c.beginPath();c.arc(x,y,big?24+(7-freeze)*4:14+(4-freeze)*3,0,7);c.stroke()
+ glow(x,y,big?42:22,col+'e8')
+ // Directional slash blades aligned with strike angle
+ poly(white,x-dir*28,y-7,x+dir*34,y+6,x+dir*8,y+1)
+ poly(col,x-dir*22,y+12,x+dir*26,y-14,x,y)
+ for(let j=0;j<(big?18:10);j++){
+  let a=j*2.4+(dir>0?0:.5),r=(big?16:10)+(j*19%(big?36:18)),u=Math.cos(a),v=Math.sin(a)
+  poly(j%2?white:col,x-v*4,y+u*4,x+r*u,y+r*v,x+v*4,y-u*4)
  }
- ellipse(x,y,9,9,white)
+ ellipse(x,y,big?10:6,big?10:6,white)
+ c.restore()
 }
 function vintageOverlay(){
  // Subtle 90s DBZ cel-TV / Sega-era vintage color grade & edge vignette (low contrast glare)
@@ -427,7 +443,10 @@ function render(){
    for(let p of P){
     let y=Math.max(57,88-p.y)
     if(p.a==='wind')label('INTERRUPT',p.x,y,10,gold)
-    else if(p.ttl>0)label(p.msg,Math.max(65,Math.min(447,p.x)),y,11,p.msg==='COUNTER!'?gold:white)
+    else if(p.ttl>0){
+     const col=(p.msg==='COUNTER!'||p.msg==='WALL BOUNCE!'||p.msg==='GROUND BOUNCE!')?gold:p.msg==='TECH!'?ice:white
+     label(p.msg,Math.max(68,Math.min(444,p.x)),y,11,col)
+    }
    }
   }
   hud()
