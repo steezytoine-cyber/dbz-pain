@@ -422,6 +422,11 @@ command = /c
 time = 1
 
 [Command]
+name = "hold_d"
+command = /d
+time = 1
+
+[Command]
 name = "qcf_b"
 command = ~D, DF, F, b
 time = 18
@@ -438,7 +443,22 @@ time = 1
 """
 
 DBZ_CMD_STATES = """
-; --- DBZ Pain Priority Actions (Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+; --- DBZ Pain Priority Actions (Dedicated L1 Guard, Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+[State -1, DBZ L1 Active Block on Incoming Attack]
+type = ChangeState
+value = 120
+triggerall = command = "hold_d"
+triggerall = inguarddist
+trigger1 = ctrl
+trigger2 = stateno = 720
+
+[State -1, DBZ L1 Dedicated Guard Stance]
+type = ChangeState
+value = 720
+triggerall = command = "hold_d"
+triggerall = !inguarddist
+trigger1 = statetype != A && ctrl
+
 [State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
 type = ChangeState
 value = 3055
@@ -487,8 +507,88 @@ trigger1 = (stateno = 200 || stateno = 210) && movecontact
 
 DBZ_CNS_STATES = """
 ;===========================================================================
-; DBZ PAIN CUSTOM STATES: Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
+; DBZ PAIN CUSTOM STATES: L1 Guard (720), Ki Charge (730), Ki Blast (1105), Heavy Blast (1115), Super Beam (3055)
 ;===========================================================================
+
+;--- Override Stand & Crouch Guard (130 / 131) so EITHER Hold-Back OR Hold-L1 keeps guarding! ---
+[Statedef 130]
+type = S
+physics = S
+
+[State 130, Anim]
+type = ChangeAnim
+trigger1 = anim != 130
+value = 130
+
+[State 130, HiToLo]
+type = ChangeState
+trigger1 = command = "holddown"
+value = 131
+
+[State 130, StopGuard]
+type = ChangeState
+trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+value = 140
+
+[Statedef 131]
+type = C
+physics = C
+
+[State 131, Anim]
+type = ChangeAnim
+trigger1 = anim != 131
+value = 131
+
+[State 131, LoToHi]
+type = ChangeState
+trigger1 = command != "holddown"
+value = 130
+
+[State 131, StopGuard]
+type = ChangeState
+trigger1 = (command != "holdback" && command != "hold_d") || !inguarddist
+value = 140
+
+;--- Hold L1 Dedicated Guard Stance (blocks instantly via State 120 when attack approaches) ---
+[Statedef 720]
+type = S
+movetype = I
+physics = S
+velset = 0,0
+ctrl = 0
+
+[State 720, CrouchType]
+type = StateTypeSet
+trigger1 = command = "holddown"
+statetype = C
+physics = C
+
+[State 720, StandType]
+type = StateTypeSet
+trigger1 = command != "holddown"
+statetype = S
+physics = S
+
+[State 720, AnimStand]
+type = ChangeAnim
+trigger1 = command != "holddown" && anim != 130
+value = 130
+
+[State 720, AnimCrouch]
+type = ChangeAnim
+trigger1 = command = "holddown" && anim != 131
+value = 131
+
+[State 720, BlockIncoming]
+type = ChangeState
+trigger1 = inguarddist
+value = 120
+
+[State 720, Release]
+type = ChangeState
+trigger1 = command != "hold_d"
+value = ifelse(command = "holddown", 11, 0)
+ctrl = 1
 
 ;--- Hold R2 to Charge Ki (Budokai / Hyper DBZ style) ---
 [Statedef 730]

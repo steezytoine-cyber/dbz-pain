@@ -378,6 +378,11 @@ command = /c
 time = 1
 
 [Command]
+name = "hold_d"
+command = /d
+time = 1
+
+[Command]
 name = "qcf_b"
 command = ~D, DF, F, b
 time = 18
@@ -394,7 +399,22 @@ time = 1
 
 [Statedef -1]
 
-; --- DBZ Pain Priority Actions (Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+; --- DBZ Pain Priority Actions (Dedicated L1 Guard, Super Beam, Heavy Blast, Ki Blast, Hold-R2 Ki Charge) ---
+[State -1, DBZ L1 Active Block on Incoming Attack]
+type = ChangeState
+value = 120
+triggerall = command = "hold_d"
+triggerall = inguarddist
+trigger1 = ctrl
+trigger2 = stateno = 720
+
+[State -1, DBZ L1 Dedicated Guard Stance]
+type = ChangeState
+value = 720
+triggerall = command = "hold_d"
+triggerall = !inguarddist
+trigger1 = statetype != A && ctrl
+
 [State -1, DBZ Super Beam (R1 / z at 1000+ Power)]
 type = ChangeState
 value = 3055
