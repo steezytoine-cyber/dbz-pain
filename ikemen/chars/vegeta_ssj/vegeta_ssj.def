@@ -1,0 +1,26 @@
+; DBZ Pain Fighter - Vegeta
+[Info]
+name = "SSJ Vegeta"
+displayname = "SSJ Vegeta"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+pal.defaults = 1
+localcoord = 1280,720
+
+[Files]
+cmd     = vegeta_ssj.cmd
+cns     = vegeta_ssj.cns
+st      = vegeta_ssj.cns
+stcommon = common1.cns
+sprite  = vegeta_ssj.sff
+anim    = vegeta_ssj.air
+sound   = vegeta_ssj.snd
+
+[Palette Keymap]
+x = 1
+y = 1
+z = 1
+a = 1
+b = 1
+c = 1

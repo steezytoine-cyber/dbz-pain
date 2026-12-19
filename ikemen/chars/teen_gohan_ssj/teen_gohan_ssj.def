@@ -1,0 +1,26 @@
+; DBZ Pain Fighter - Teen Gohan
+[Info]
+name = "SSJ Teen Gohan"
+displayname = "SSJ Teen Gohan"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+pal.defaults = 1
+localcoord = 1280,720
+
+[Files]
+cmd     = teen_gohan_ssj.cmd
+cns     = teen_gohan_ssj.cns
+st      = teen_gohan_ssj.cns
+stcommon = common1.cns
+sprite  = teen_gohan_ssj.sff
+anim    = teen_gohan_ssj.air
+sound   = teen_gohan_ssj.snd
+
+[Palette Keymap]
+x = 1
+y = 1
+z = 1
+a = 1
+b = 1
+c = 1

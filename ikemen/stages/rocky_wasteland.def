@@ -1,0 +1,76 @@
+; DBZ Pain Stage - Rocky Wasteland
+[Info]
+name = "Rocky Wasteland"
+displayname = "Rocky Wasteland"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+
+[Camera]
+startx = 0
+starty = 0
+boundleft = -400
+boundright = 400
+boundhigh = -360
+boundlow = 0
+verticalfollow = .85
+floortension = 180
+tension = 180
+overdrawhigh = 120
+overdrawlow = 120
+cuthigh = 0
+cutlow = 0
+zoomin = 1.0
+zoomout = 0.78
+
+[PlayerInfo]
+p1startx = -260
+p1starty = 0
+p1facing = 1
+p2startx = 260
+p2starty = 0
+p2facing = -1
+p3startx = -380
+p3starty = 0
+p3facing = 1
+p4startx = 380
+p4starty = 0
+p4facing = -1
+leftbound  = -4000
+rightbound =  4000
+
+[Bound]
+screenleft = 60
+screenright = 60
+
+[StageInfo]
+zoffset = 620
+autoturn = 1
+resetBG = 1
+localcoord = 1280, 720
+xscale = 1
+yscale = 1
+
+[Shadow]
+intensity = 110
+color = 12, 8, 14
+yscale = .32
+fade.range = 0,0
+
+[Reflection]
+intensity = 0
+
+[Music]
+bgmusic =
+bgvolume = 100
+
+[BGdef]
+spr = rocky_wasteland.sff
+debugbg = 0
+
+[BG Canyon Backdrop]
+type  = normal
+spriteno = 0, 0
+start = 0, 620
+delta = 0.85, 0.85
+mask  = 0

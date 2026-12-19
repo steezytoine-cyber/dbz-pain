@@ -1,0 +1,26 @@
+; DBZ Pain Fighter - Vegeta
+[Info]
+name = "Vegeta"
+displayname = "Vegeta"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+pal.defaults = 1
+localcoord = 1280,720
+
+[Files]
+cmd     = vegeta.cmd
+cns     = vegeta.cns
+st      = vegeta.cns
+stcommon = common1.cns
+sprite  = vegeta.sff
+anim    = vegeta.air
+sound   = vegeta.snd
+
+[Palette Keymap]
+x = 1
+y = 1
+z = 1
+a = 1
+b = 1
+c = 1

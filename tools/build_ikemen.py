@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""Compile DBZ Pain PNG32 assets into native IKEMEN GO v0.99.0 SFF v2.010, AIR, DEF, CNS, and Screenpack files."""
+import json
+import os
+import re
+import shutil
+import struct
+
+ROOT = "/Users/shaquilledavis/Desktop/steezocodez/DBZ Pain"
+IKEMEN = os.path.join(ROOT, "ikemen")
+SLICES = "/tmp/ikemen_slices"
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        hdr = f.read(24)
+    return struct.unpack(">II", hdr[16:24])
+
+
+def write_sff_v2(out_path, sprites):
+    """
+    sprites: list of dicts {grp, idx, path, ax, ay}
+    Writes SFF v2.010 with raw PNG32 (fmt=12, cd=32) stored in ldata.
+    """
+    num_pal = 1
+    num_spr = len(sprites)
+    pal_off = 512
+    spr_off = pal_off + num_pal * 16
+    ldata_off = spr_off + num_spr * 28
+
+    # Dummy 256-color RGBA palette in ldata (1024 bytes)
+    ldata = bytearray(1024)
+    pal_node = struct.pack("<HHHHII", 1, 1, 256, 0, 0, 1024)
+
+    spr_nodes = bytearray()
+    for s in sprites:
+        raw_png = open(s["path"], "rb").read()
+        w, h = png_size(s["path"])
+        doff = len(ldata)
+        chunk = struct.pack("<I", w * h * 4) + raw_png
+        ldata.extend(chunk)
+        # Align to 4 bytes
+        while len(ldata) % 4:
+            ldata.append(0)
+        dlen = len(chunk)
+        spr_nodes.extend(
+            struct.pack(
+                "<HHHHhhHBBIIHH",
+                s["grp"],
+                s["idx"],
+                w,
+                h,
+                int(s["ax"]),
+                int(s["ay"]),
+                0,   # link
+                12,  # fmt = PNG32
+                32,  # color depth
+                doff,
+                dlen,
+                0,   # pal index
+                0,   # flags = 0 (ldata)
+            )
+        )
+
+    tdata_off = ldata_off + len(ldata)
+    tdata_len = 0
+
+    header = bytearray(512)
+    header[0:12] = b"ElecbyteSpr\x00"
+    header[12:16] = struct.pack("<4B", 0, 1, 0, 2)  # v2.010
+    header[24:28] = struct.pack("<4B", 0, 0, 0, 2)
+    header[36:68] = struct.pack(
+        "<8I",
+        spr_off,
+        num_spr,
+        pal_off,
+        num_pal,
+        ldata_off,
+        len(ldata),
+        tdata_off,
+        tdata_len,
+    )
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "wb") as f:
+        f.write(header)
+        f.write(pal_node)
+        f.write(spr_nodes)
+        f.write(ldata)
+    print(f"Wrote SFF v2 {out_path} ({num_spr} sprites, {os.path.getsize(out_path)//1024} KB)")
+
+
+def patch_system_sff(src_sff, dst_sff, extra_sprites):
+    """Clone stock mugen1/system.sff and append DBZ Pain PNG32 sprites (e.g. 999,0 logo & 999,1 title bg)."""
+    raw = open(src_sff, "rb").read()
+    spr_off, num_spr, pal_off, num_pal, ldata_off, ldata_len, tdata_off, tdata_len = struct.unpack("<8I", raw[36:68])
+    pal_bytes = raw[pal_off : pal_off + num_pal * 16]
+    spr_bytes = bytearray(raw[spr_off : spr_off + num_spr * 28])
+    ldata = bytearray(raw[ldata_off : ldata_off + ldata_len])
+    tdata = raw[tdata_off : tdata_off + tdata_len]
+
+    while len(ldata) % 4:
+        ldata.append(0)
+
+    for s in extra_sprites:
+        raw_png = open(s["path"], "rb").read()
+        w, h = png_size(s["path"])
+        doff = len(ldata)
+        chunk = struct.pack("<I", w * h * 4) + raw_png
+        ldata.extend(chunk)
+        while len(ldata) % 4:
+            ldata.append(0)
+        spr_bytes.extend(
+            struct.pack(
+                "<HHHHhhHBBIIHH",
+                s["grp"],
+                s["idx"],
+                w,
+                h,
+                int(s["ax"]),
+                int(s["ay"]),
+                0,
+                12,
+                32,
+                doff,
+                len(chunk),
+                0,
+                0,
+            )
+        )
+
+    new_num_spr = num_spr + len(extra_sprites)
+    new_pal_off = 512
+    new_spr_off = new_pal_off + len(pal_bytes)
+    new_ldata_off = new_spr_off + len(spr_bytes)
+    new_tdata_off = new_ldata_off + len(ldata)
+
+    header = bytearray(raw[:512])
+    header[36:68] = struct.pack(
+        "<8I",
+        new_spr_off,
+        new_num_spr,
+        new_pal_off,
+        num_pal,
+        new_ldata_off,
+        len(ldata),
+        new_tdata_off,
+        len(tdata),
+    )
+    os.makedirs(os.path.dirname(dst_sff), exist_ok=True)
+    with open(dst_sff, "wb") as f:
+        f.write(header)
+        f.write(pal_bytes)
+        f.write(spr_bytes)
+        f.write(ldata)
+        f.write(tdata)
+    print(f"Patched system SFF -> {dst_sff} ({new_num_spr} sprites)")
+
+
+def build_stages():
+    stages = [
+        ("rocky_wasteland", "Rocky Wasteland", os.path.join(SLICES, "wasteland_stage.png")),
+        ("sunset_overpass", "Sunset Overpass", os.path.join(SLICES, "harbor_stage.png")),
+    ]
+    for slug, display, img_path in stages:
+        w, h = png_size(img_path)
+        sff_path = os.path.join(IKEMEN, "stages", f"{slug}.sff")
+        # Axis: centered horizontally, anchored near bottom horizon so zoffset=620 lands cleanly on the flat plateau
+        write_sff_v2(
+            sff_path,
+            [
+                {"grp": 0, "idx": 0, "path": img_path, "ax": w // 2, "ay": int(h * 0.78)},
+            ],
+        )
+        def_content = f"""; DBZ Pain Stage - {display}
+[Info]
+name = "{display}"
+displayname = "{display}"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+
+[Camera]
+startx = 0
+starty = 0
+boundleft = -400
+boundright = 400
+boundhigh = -360
+boundlow = 0
+verticalfollow = .85
+floortension = 180
+tension = 180
+overdrawhigh = 120
+overdrawlow = 120
+cuthigh = 0
+cutlow = 0
+zoomin = 1.0
+zoomout = 0.78
+
+[PlayerInfo]
+p1startx = -260
+p1starty = 0
+p1facing = 1
+p2startx = 260
+p2starty = 0
+p2facing = -1
+p3startx = -380
+p3starty = 0
+p3facing = 1
+p4startx = 380
+p4starty = 0
+p4facing = -1
+leftbound  = -4000
+rightbound =  4000
+
+[Bound]
+screenleft = 60
+screenright = 60
+
+[StageInfo]
+zoffset = 620
+autoturn = 1
+resetBG = 1
+localcoord = 1280, 720
+xscale = 1
+yscale = 1
+
+[Shadow]
+intensity = 110
+color = 12, 8, 14
+yscale = .32
+fade.range = 0,0
+
+[Reflection]
+intensity = 0
+
+[Music]
+bgmusic =
+bgvolume = 100
+
+[BGdef]
+spr = {slug}.sff
+debugbg = 0
+
+[BG Canyon Backdrop]
+type  = normal
+spriteno = 0, 0
+start = 0, 620
+delta = 0.85, 0.85
+mask  = 0
+"""
+        def_path = os.path.join(IKEMEN, "stages", f"{slug}.def")
+        with open(def_path, "w") as f:
+            f.write(def_content)
+        print(f"Wrote Stage DEF {def_path}")
+
+
+def build_air(is_ssj=False):
+    """Build complete MUGEN/IKEMEN GO .air mapping all standard + attack + hit states to our 16 poses."""
+    g = 100 if is_ssj else 0
+
+    def hurt_std():
+        return "Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0"
+
+    def hurt_crouch():
+        return "Clsn2Default: 1\n Clsn2[0] = -64, -245, 64, 0"
+
+    def hurt_air():
+        return "Clsn2Default: 1\n Clsn2[0] = -60, -300, 60, -20"
+
+    lines = ["; DBZ Pain Animation Table (1280x720 localcoord)"]
+
+    def act(num, frames, clsn2=None, loop=False, clsn1_on=None):
+        lines.append(f"\n[Begin Action {num}]")
+        if clsn2:
+            lines.append(clsn2)
+        if loop:
+            lines.append("Loopstart")
+        for i, (idx, ticks, *extra) in enumerate(frames):
+            if clsn1_on and i in clsn1_on:
+                box = clsn1_on[i]
+                lines.append("Clsn1: 1")
+                lines.append(f" Clsn1[0] = {box}")
+            ox, oy = (extra[0], extra[1]) if len(extra) >= 2 else (0, 0)
+            lines.append(f"{g},{idx}, {ox},{oy}, {ticks}")
+
+    # Core movement & idle
+    act(0, [(0, 14), (1, 14)], hurt_std(), loop=True)             # Stand
+    act(5, [(1, 4), (0, 4)], hurt_std())                          # Stand Turn
+    act(6, [(3, 6)], hurt_crouch())                               # Crouch Turn
+    act(10, [(3, 4)], hurt_crouch())                              # Stand -> Crouch
+    act(11, [(3, 10)], hurt_crouch(), loop=True)                  # Crouching
+    act(12, [(1, 4)], hurt_std())                                 # Crouch -> Stand
+    act(20, [(2, 7), (1, 6), (0, 7), (1, 6)], hurt_std(), loop=True)  # Walk fwd
+    act(21, [(1, 7), (2, 7), (0, 7)], hurt_std(), loop=True)          # Walk back
+    act(40, [(3, 4)], hurt_crouch())                              # Jump start
+    act(41, [(10, -1)], hurt_air())                               # Jump up
+    act(42, [(10, -1)], hurt_air())                               # Jump fwd
+    act(43, [(10, -1)], hurt_air())                               # Jump back
+    act(44, [(10, -1)], hurt_air())                               # Air fall
+    act(45, [(10, -1)], hurt_air())                               # Air fall fwd
+    act(46, [(10, -1)], hurt_air())                               # Air fall back
+    act(47, [(3, 5)], hurt_crouch())                              # Jump land
+    act(100, [(11, 6), (11, 6)], hurt_std(), loop=True)           # Run / Dash fwd
+    act(105, [(8, 8), (10, 8)], hurt_air())                       # Hop back
+    act(106, [(3, 5)], hurt_crouch())                             # Hop land
+
+    # Guarding
+    for a, pose_i, h in [
+        (120, 8, hurt_std()), (121, 3, hurt_crouch()), (122, 8, hurt_air()),
+        (130, 8, hurt_std()), (131, 3, hurt_crouch()), (132, 8, hurt_air()),
+        (140, 8, hurt_std()), (141, 3, hurt_crouch()), (142, 8, hurt_air()),
+        (150, 8, hurt_std()), (151, 3, hurt_crouch()), (152, 8, hurt_air()),
+    ]:
+        act(a, [(pose_i, 6)], h)
+
+    # Lose / Win / Intro / Taunt
+    act(170, [(9, 12), (3, -1)])
+    act(180, [(14, 16), (1, -1)])
+    act(181, [(14, 18), (0, -1)])
+    act(190, [(14, 24), (0, 12)])
+    act(191, [(14, 24), (0, 12)])
+    act(192, [(14, 24), (0, 12)])
+    act(195, [(14, 26), (0, 8)], hurt_std())
+
+    # Standing Normals (200 LP, 210 MP/HP, 230 LK, 240 HK)
+    act(200, [(4, 3), (5, 5), (4, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -290, 210, -170"})
+    act(210, [(4, 5), (6, 7), (5, 5), (0, 6)], hurt_std(), clsn1_on={1: "25, -295, 245, -155"})
+    act(230, [(4, 4), (7, 6), (1, 5)], hurt_std(), clsn1_on={1: "20, -260, 225, -120"})
+    act(240, [(10, 6), (7, 8), (1, 8)], hurt_std(), clsn1_on={1: "20, -290, 250, -135"})
+
+    # Crouching Normals (400 cLP, 410 cHP Launcher!, 430 cLK, 440 cHK)
+    act(400, [(3, 3), (5, 5), (3, 4)], hurt_crouch(), clsn1_on={1: "20, -210, 200, -100"})
+    act(410, [(3, 5), (12, 8), (1, 8)], hurt_std(), clsn1_on={1: "15, -340, 205, -130"})
+    act(430, [(3, 4), (7, 6), (3, 5)], hurt_crouch(), clsn1_on={1: "20, -160, 215, -10"})
+    act(440, [(3, 6), (7, 8), (3, 8)], hurt_crouch(), clsn1_on={1: "20, -160, 240, -10"})
+
+    # Air Normals (600 jLP, 610 jHP Air Spike, 630 jLK, 640 jHK)
+    act(600, [(4, 3), (5, 6), (10, 6)], hurt_air(), clsn1_on={1: "20, -250, 210, -110"})
+    act(610, [(15, 5), (15, 8), (10, 8)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
+    act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
+    act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
+
+    # Throw (800-820)
+    act(800, [(4, 5), (6, 6), (0, 6)], hurt_std())
+    act(810, [(4, 6), (6, 8), (15, 10), (0, 8)])
+    act(820, [(9, 14), (9, 14)])
+
+    # Specials (1000-1210: Rush Palm/Kick, Ki Blast, Rising Uppercut, Overhead Smash)
+    for a in [1000, 1010, 1020, 1025, 1027]:
+        act(a, [(4, 4), (11, 5), (6, 8), (5, 6), (0, 5)], hurt_std(), clsn1_on={2: "20, -295, 255, -140"})
+    for a in [1050, 1051, 1052, 1055, 1056, 1060, 1061, 1070, 1071]:
+        act(a, [(3, 4), (12, 8), (10, 7), (7, 7), (1, 6)], hurt_std(), clsn1_on={1: "15, -340, 210, -120", 3: "20, -280, 245, -120"})
+    for a in [1100, 1110, 1120]:
+        act(a, [(4, 5), (13, 10), (13, 8), (0, 6)], hurt_std(), clsn1_on={1: "30, -270, 260, -140"})
+    for a in [1200, 1210]:
+        act(a, [(15, 7), (15, 9), (6, 6), (0, 6)], hurt_std(), clsn1_on={1: "20, -300, 245, -90"})
+
+    # Supers (3000 Triple Rush / Super Finisher, 3050 Smash Super, 3500 Power Up / Transform)
+    act(3000, [(14, 10), (11, 4), (5, 4), (6, 5), (7, 6), (12, 7), (15, 10), (0, 8)], hurt_std(),
+        clsn1_on={2: "20,-290,230,-140", 3: "20,-295,250,-140", 4: "20,-285,255,-120", 5: "15,-340,220,-120", 6: "20,-300,255,-90"})
+    act(3050, [(14, 10), (11, 5), (13, 12), (13, 10), (0, 8)], hurt_std(), clsn1_on={2: "25,-280,290,-130"})
+    act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
+
+    # Standard Hit Reactions & Knockdowns (5000..5300)
+    for a in [5000, 5001, 5002, 5005, 5006, 5007, 5010, 5011, 5012, 5015, 5016, 5017, 5020, 5021, 5022, 5025, 5026, 5027]:
+        act(a, [(9, 8), (9, -1)])
+    for a in [5030, 5035, 5040, 5050, 5060, 5070, 5080, 5090, 5100, 5101, 5110, 5111, 5120, 5150, 5160, 5170, 5200, 5210, 5300]:
+        pose_i = 3 if a in (5110, 5111, 5120, 5150, 5200, 5210) else 9
+        act(a, [(pose_i, 8), (pose_i, -1)])
+
+    return "\n".join(lines) + "\n"
+
+
+def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale, attack_power, speed_mult):
+    char_dir = os.path.join(IKEMEN, "chars", slug)
+    os.makedirs(char_dir, exist_ok=True)
+
+    # Build SFF v2 containing Base (grp 0), Super Saiyan (grp 100), and Portraits (9000,0 & 9000,1)
+    sprites = [
+        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port0.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_port1.png"), "ax": 0, "ay": 0},
+    ]
+    for item in manifest_base:
+        sprites.append({"grp": 0, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    for item in manifest_ss:
+        sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+
+    write_sff_v2(os.path.join(char_dir, f"{slug}.sff"), sprites)
+
+    # Copy battle-tested kfm720 audio & command/state skeleton, customized for DBZ Pain
+    kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
+    shutil.copy2(os.path.join(kfm_dir, "kfm.snd"), os.path.join(char_dir, f"{slug}.snd"))
+
+    # Write clean AIR (Base actions)
+    with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
+        f.write(build_air(is_ssj=False))
+
+    # Copy and customize CMD
+    cmd = open(os.path.join(kfm_dir, "kfm720.cmd"), "r").read()
+    with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
+        f.write(cmd)
+
+    # Copy and customize CNS (scale, attack, speed, name!)
+    cns = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
+    cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns, count=1)
+    cns = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns, count=1)
+    cns = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns, count=1)
+    cns = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(9.6 * speed_mult, 1)}", cns, count=1)
+    cns = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(8.4 * speed_mult, 1)}", cns, count=1)
+    cns = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(19.0 * speed_mult, 1)}, 0", cns, count=1)
+    with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
+        f.write(cns)
+
+    # Write Fighter DEF
+    def_txt = f"""; DBZ Pain Fighter - {display_name}
+[Info]
+name = "{display_name}"
+displayname = "{display_name}"
+versiondate = 12,19,2026
+mugenversion = 1.1
+author = "DBZ Pain"
+pal.defaults = 1
+localcoord = 1280,720
+
+[Files]
+cmd     = {slug}.cmd
+cns     = {slug}.cns
+st      = {slug}.cns
+stcommon = common1.cns
+sprite  = {slug}.sff
+anim    = {slug}.air
+sound   = {slug}.snd
+
+[Palette Keymap]
+x = 1
+y = 1
+z = 1
+a = 1
+b = 1
+c = 1
+"""
+    with open(os.path.join(char_dir, f"{slug}.def"), "w") as f:
+        f.write(def_txt)
+
+    # Also create Super Saiyan playable alternate slot (uses grp 100 SSJ sprites!)
+    ss_slug = f"{slug}_ssj"
+    ss_dir = os.path.join(IKEMEN, "chars", ss_slug)
+    os.makedirs(ss_dir, exist_ok=True)
+    shutil.copy2(os.path.join(char_dir, f"{slug}.sff"), os.path.join(ss_dir, f"{ss_slug}.sff"))
+    shutil.copy2(os.path.join(char_dir, f"{slug}.snd"), os.path.join(ss_dir, f"{ss_slug}.snd"))
+    shutil.copy2(os.path.join(char_dir, f"{slug}.cmd"), os.path.join(ss_dir, f"{ss_slug}.cmd"))
+    # Replace small/large portrait with SSJ portraits
+    ss_sprites = [
+        {"grp": 9000, "idx": 0, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port0.png"), "ax": 0, "ay": 0},
+        {"grp": 9000, "idx": 1, "path": os.path.join(SLICES, f"{slug_prefix(slug)}_ss_port1.png"), "ax": 0, "ay": 0},
+    ]
+    for item in manifest_ss:
+        ss_sprites.append({"grp": 100, "idx": item["idx"], "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+    write_sff_v2(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_sprites)
+    with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
+        f.write(build_air(is_ssj=True))
+    ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns, count=1)
+    with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
+        f.write(ss_cns)
+    ss_def = def_txt.replace(f'name = "{display_name}"', f'name = "SSJ {display_name}"') \
+                    .replace(f'displayname = "{display_name}"', f'displayname = "SSJ {display_name}"') \
+                    .replace(f"{slug}.", f"{ss_slug}.")
+    with open(os.path.join(ss_dir, f"{ss_slug}.def"), "w") as f:
+        f.write(ss_def)
+    print(f"Built IKEMEN GO fighter {slug} + {ss_slug}")
+
+
+def slug_prefix(slug):
+    return "gohan" if "gohan" in slug else "vegeta"
+
+
+def build_screenpack():
+    src_dir = os.path.join(IKEMEN, "data", "mugen1")
+    dst_dir = os.path.join(IKEMEN, "data", "dbzpain")
+    os.makedirs(dst_dir, exist_ok=True)
+    shutil.copy2(os.path.join(src_dir, "fight.def"), os.path.join(dst_dir, "fight.def"))
+    shutil.copy2(os.path.join(src_dir, "fight.sff"), os.path.join(dst_dir, "fight.sff"))
+
+    patch_system_sff(
+        os.path.join(src_dir, "system.sff"),
+        os.path.join(dst_dir, "system.sff"),
+        [
+            {"grp": 999, "idx": 0, "path": os.path.join(SLICES, "title_logo.png"), "ax": 340, "ay": 176},
+            {"grp": 999, "idx": 1, "path": os.path.join(SLICES, "title_bg.png"), "ax": 0, "ay": 0},
+        ],
+    )
+
+    sys_def = open(os.path.join(src_dir, "system.def"), "r", encoding="utf-8-sig").read()
+    sys_def = sys_def.replace('name = "MUGEN1"', 'name = "DBZ PAIN"')
+    sys_def = sys_def.replace("author = \"Elecbyte\"", 'author = "DBZ Pain"')
+    # Replace TitleBGdef section with our gritty Rocky Wasteland + forged Chrome DBZ PAIN MSL logo!
+    title_block = """[TitleBGdef]
+bgclearcolor = 8,7,10
+
+[TitleBG Wasteland Backdrop]
+type  = normal
+spriteno = 999, 1
+layerno = 0
+start = 0, 0
+mask = 0
+
+[TitleBG Dark Dim]
+type  = normal
+spriteno = 100, 0
+layerno = 0
+start = 0, 0
+tile = 1, 1
+trans = sub
+alpha = 180, 256
+
+[TitleBG Chrome DBZ PAIN Logo]
+type  = normal
+spriteno = 999, 0
+layerno = 0
+start = 640, 225
+mask = 1
+"""
+    sys_def = re.sub(
+        r"\[TitleBGdef\].*?(?=\n;[-]+\n\[Infobox\]|\n\[Infobox\])",
+        title_block + "\n",
+        sys_def,
+        flags=re.S,
+    )
+    # Move title menu slightly lower cleanly under our big chrome logo
+    sys_def = re.sub(r"(?m)^menu\.pos\s*=\s*\d+,\s*\d+", "menu.pos = 640, 448", sys_def, count=1)
+    with open(os.path.join(dst_dir, "system.def"), "w", encoding="utf-8") as f:
+        f.write(sys_def)
+    print(f"Wrote DBZ Pain Screenpack -> {dst_dir}/system.def")
+
+
+def update_select_and_config():
+    # Update select.def with our DBZ Pain roster and stages!
+    sel_path = os.path.join(IKEMEN, "data", "select.def")
+    sel = open(sel_path, "r", encoding="utf-8-sig").read()
+    sel = sel.replace(
+        "kfmZ, stages/kfm.def\nkfm720, stages/kfm.def, order=0",
+        "teen_gohan, stages/rocky_wasteland.def\nvegeta, stages/rocky_wasteland.def\nteen_gohan_ssj, stages/rocky_wasteland.def\nvegeta_ssj, stages/sunset_overpass.def",
+    )
+    sel = sel.replace(
+        "stages/stage1.def\nstages/kfm.def\nstages/stage0.def\nstages/stage0-720.def",
+        "stages/rocky_wasteland.def\nstages/sunset_overpass.def",
+    )
+    with open(sel_path, "w", encoding="utf-8") as f:
+        f.write(sel)
+    print("Updated ikemen/data/select.def with DBZ Pain roster & stages")
+
+    # Pre-configure save/config.json for 1280x720, DBZ Pain screenpack, and crisp rendering
+    save_dir = os.path.join(IKEMEN, "save")
+    os.makedirs(save_dir, exist_ok=True)
+    cfg = {
+        "Motif": "data/dbzpain/system.def",
+        "GameWidth": 1280,
+        "GameHeight": 720,
+        "WindowTitle": "DBZ PAIN",
+        "Fullscreen": False,
+        "VSync": 1,
+        "MSAA": 0,
+        "Bilinear": False,
+        "ExternalShaders": ["external/shaders/Scanline.frag"],
+        "Difficulty": 4,
+        "LifeMul": 100,
+        "RoundTime": 99,
+        "RoundsNumSingle": 2,
+        "RoundsNumTeam": 2,
+    }
+    with open(os.path.join(save_dir, "config.json"), "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+    print("Wrote ikemen/save/config.json")
+
+
+def main():
+    manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
+    build_stages()
+    # Sleek, tall Capcom CPS-3 proportions on 1280x720 localcoord (taller yscale vs xscale kills Funko-Pop proportions!)
+    build_fighter("teen_gohan", "Teen Gohan", manifest["gohan"], manifest["gohan_ss"], xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.08)
+    build_fighter("vegeta", "Vegeta", manifest["vegeta"], manifest["vegeta_ss"], xscale=1.46, yscale=1.66, attack_power=106, speed_mult=1.02)
+    build_screenpack()
+    update_select_and_config()
+    print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
+
+
+if __name__ == "__main__":
+    main()
