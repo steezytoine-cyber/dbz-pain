@@ -422,17 +422,31 @@ name = "dbz_transform"
 command = s
 time = 1
 
+[Command]
+name = "dbz_up_tap"
+command = U
+time = 1
+
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Tap Create/Start OR Hold R2 + Tap L1 at 1000+ Power!)
+; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
-triggerall = roundstate = 2 && statetype != A && ctrl && power >= 1000
+triggerall = roundstate = 2 && statetype != A && power >= 1000
 triggerall = var(40) < var(43)
+triggerall = (ctrl || stateno = 730 || stateno = 720)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
+trigger3 = command = "hold_z" && command = "hold_d"
+
+; EFFORTLESS DOUBLE-JUMP -> FREE 8-WAY DBZ FLIGHT (Tap Up in mid-air to float & fly anywhere around the stage!)
+[State -1, DBZ Effortless Mid-Air Flight]
+type = ChangeState
+value = 755
+trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
+trigger1 = command = "dbz_up_tap"
 
 ; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]

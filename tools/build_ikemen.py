@@ -437,7 +437,9 @@ def build_air(is_ssj=False, form_banks=None):
     lines.append("Clsn1Default: 1\n Clsn1[0] = -88, -56, 92, 56")
     lines.append("Loopstart\n2010,0, 0,0, 4")
 
-    for aid, grp in [(2030, 2030), (2040, 2040), (2041, 2041), (2042, 2042), (2043, 2043)]:
+    lines.append("\n[Begin Action 2030]\nLoopstart\n2030,0, 0,0, 3\n2030,1, 0,0, 3\n2030,2, 0,0, 3")
+    lines.append("\n[Begin Action 2040]\nLoopstart\n2040,0, 0,0, 2\n2040,1, 0,0, 2\n2040,2, 0,0, 2\n2040,3, 0,0, 2\n2040,4, 0,0, 2\n2040,5, 0,0, 2")
+    for aid, grp in [(2041, 2041), (2042, 2042), (2043, 2043)]:
         lines.append(f"\n[Begin Action {aid}]\nLoopstart\n{grp},0, 0,0, 3\n{grp},1, 0,0, 3\n{grp},2, 0,0, 3")
 
     # Hold-R1 Flush Gradient Special Palette HUD Animations (2100 base + 2101..2104 aura-lit slots)
@@ -471,9 +473,9 @@ def fx_sprites_for(slug):
     spr = [
         {"grp": 2000, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_small.png"), "ax": 90, "ay": 38},
         {"grp": 2010, "idx": 0, "path": os.path.join(SLICES, f"{pre}_ki_big.png"), "ax": 180, "ay": 70},
-        {"grp": 2030, "idx": 0, "path": os.path.join(SLICES, f"{pre}_aura_0.png"), "ax": 140, "ay": 380},
-        {"grp": 2030, "idx": 1, "path": os.path.join(SLICES, f"{pre}_aura_1.png"), "ax": 140, "ay": 380},
-        {"grp": 2030, "idx": 2, "path": os.path.join(SLICES, f"{pre}_aura_2.png"), "ax": 140, "ay": 380},
+        {"grp": 2030, "idx": 0, "path": os.path.join(SLICES, f"{pre}_aura_0.png"), "ax": 150, "ay": 390},
+        {"grp": 2030, "idx": 1, "path": os.path.join(SLICES, f"{pre}_aura_1.png"), "ax": 150, "ay": 390},
+        {"grp": 2030, "idx": 2, "path": os.path.join(SLICES, f"{pre}_aura_2.png"), "ax": 150, "ay": 390},
         {"grp": 2100, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_base.png"), "ax": 0, "ay": 0},
         {"grp": 2101, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_0.png"), "ax": 0, "ay": 0},
         {"grp": 2102, "idx": 0, "path": os.path.join(SLICES, f"{pre}_pal_1.png"), "ax": 0, "ay": 0},
@@ -496,12 +498,13 @@ def fx_sprites_for(slug):
         spr.append({"grp": 2210 + step, "idx": 0, "path": os.path.join(SLICES, f"clash_meter_{step}.png"), "ax": 0, "ay": 0})
     for tier in range(4):
         spr.append({"grp": 2250 + tier, "idx": 0, "path": os.path.join(SLICES, f"scouter_pl_{tier}.png"), "ax": 0, "ay": 0})
-    # M4 Bio-Lightning (2040), God/Blue/Ultra Ego Auras (2041..2043), and Intro/Transformation Dialogue Cards (2400..2405)
-    for f in range(3):
+    # M4 6-Frame Micro-Forked Bio-Lightning (2040), Billowing Anime Flame Auras (2041..2043), and Cutscene Cards (2400..2405)
+    for f in range(6):
         spr.append({"grp": 2040, "idx": f, "path": os.path.join(SLICES, f"fx_lightning_{f}.png"), "ax": 140, "ay": 380})
-        spr.append({"grp": 2041, "idx": f, "path": os.path.join(SLICES, f"aura_ssg_{f}.png"), "ax": 140, "ay": 380})
-        spr.append({"grp": 2042, "idx": f, "path": os.path.join(SLICES, f"aura_ssb_{f}.png"), "ax": 140, "ay": 380})
-        spr.append({"grp": 2043, "idx": f, "path": os.path.join(SLICES, f"aura_ue_{f}.png"), "ax": 140, "ay": 380})
+    for f in range(3):
+        spr.append({"grp": 2041, "idx": f, "path": os.path.join(SLICES, f"aura_ssg_{f}.png"), "ax": 150, "ay": 390})
+        spr.append({"grp": 2042, "idx": f, "path": os.path.join(SLICES, f"aura_ssb_{f}.png"), "ax": 150, "ay": 390})
+        spr.append({"grp": 2043, "idx": f, "path": os.path.join(SLICES, f"aura_ue_{f}.png"), "ax": 150, "ay": 390})
     spr.append({"grp": 2400, "idx": 0, "path": os.path.join(SLICES, f"{pre}_intro.png"), "ax": 0, "ay": 0})
     if pre == "gohan":
         for i, fn in [(2401, "gohan_tf_1.png"), (2402, "gohan_tf_2.png"), (2403, "gohan_tf_2.png"), (2404, "gohan_tf_2.png"), (2405, "gohan_tf_2.png")]:
@@ -563,18 +566,32 @@ time = 12
 name = "dbz_transform"
 command = s
 time = 1
+
+[Command]
+name = "dbz_up_tap"
+command = U
+time = 1
 """
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Tap Create/Start OR Hold R2 + Tap L1 at 1000+ Power!)
+; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
-triggerall = roundstate = 2 && statetype != A && ctrl && power >= 1000
+triggerall = roundstate = 2 && statetype != A && power >= 1000
 triggerall = var(40) < var(43)
+triggerall = (ctrl || stateno = 730 || stateno = 720)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
+trigger3 = command = "hold_z" && command = "hold_d"
+
+; EFFORTLESS DOUBLE-JUMP -> FREE 8-WAY DBZ FLIGHT (Tap Up in mid-air to float & fly anywhere around the stage!)
+[State -1, DBZ Effortless Mid-Air Flight]
+type = ChangeState
+value = 755
+trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
+trigger1 = command = "dbz_up_tap"
 
 ; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
 [State -1, DBZ Hold-L1 Counter Breaker]
@@ -821,19 +838,204 @@ trigger1 = (stateno = 600 || stateno = 630) && movecontact
 
 DBZ_CNS_STATES = """
 ;===========================================================================
-; DBZ PAIN CUSTOM STATES: L2 Guard (130/131/720), Ki Charge (730), L1 Instant Transmission (740),
-;                         Soft Ki Blast (1105), Heavy Ki Blast (1115), Super Beam (3055)
+; UNIVERSAL DBZ PAIN CORE LOCOMOTION (Form-Persistent Stand 0, Crouch 11, Walk 20,
+; Hyper DBZ Dash 100 + Dust Skid-Brake 101, Invuln Backstep 105, Guard 130/131/720!)
+; Ensures SSJ / SSJ2 / SSG / SSB / ULTRA EGO hair & sprites 100% STICK across EVERY state!
 ;===========================================================================
+[Statedef 0]
+type = S
+physics = S
+sprpriority = 0
 
-;--- Override Stand & Crouch Guard (130 / 131) so Hold-L2 (w) OR Hold-Back keeps guarding ---
+[State 0, FormStandAnim]
+type = ChangeAnim
+trigger1 = anim != (0 + var(41)) && anim != (5 + var(41))
+trigger2 = anim = (5 + var(41)) && animtime = 0
+value = 0 + var(41)
+
+[State 0, StopY]
+type = VelSet
+trigger1 = time = 0
+y = 0
+
+[State 0, StopX]
+type = VelSet
+trigger1 = abs(vel x) < 2
+trigger2 = time = 4
+x = 0
+
+[State 0, Dead]
+type = ChangeState
+trigger1 = !alive
+value = 5050
+
+[Statedef 11]
+type = C
+physics = C
+sprpriority = 0
+
+[State 11, FormCrouchAnim]
+type = ChangeAnim
+trigger1 = anim != (11 + var(41)) && anim != (6 + var(41))
+trigger2 = anim = (6 + var(41)) && animtime = 0
+value = 11 + var(41)
+
+[Statedef 20]
+type = S
+physics = S
+sprpriority = 0
+
+[State 20, VelFwd]
+type = VelSet
+trigger1 = command = "holdfwd"
+x = const(velocity.walk.fwd.x)
+
+[State 20, VelBack]
+type = VelSet
+trigger1 = command = "holdback"
+x = const(velocity.walk.back.x)
+
+[State 20, AnimFwd]
+type = ChangeAnim
+triggerall = vel x > 0
+trigger1 = anim != (20 + var(41)) && anim != (5 + var(41))
+trigger2 = anim = (5 + var(41)) && animtime = 0
+value = 20 + var(41)
+
+[State 20, AnimBack]
+type = ChangeAnim
+triggerall = vel x < 0
+trigger1 = anim != (21 + var(41)) && anim != (5 + var(41))
+trigger2 = anim = (5 + var(41)) && animtime = 0
+value = 21 + var(41)
+
+;--- HYPER DBZ HIGH-SPEED GROUND DASH (State 100) + DUST SKID-BRAKE (State 101!) ---
+[Statedef 100]
+type = S
+physics = N
+ctrl = 1
+sprpriority = 1
+
+[State 100, DashAnim]
+type = ChangeAnim
+trigger1 = anim != (100 + var(41))
+value = 100 + var(41)
+
+[State 100, DashVel]
+type = VelSet
+trigger1 = 1
+x = const(velocity.run.fwd.x)
+
+[State 100, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 18
+length = 6
+palbright = 30, 30, 60
+trans = add
+
+[State 100, DashBurstRock]
+type = Explod
+trigger1 = time = 1
+anim = 2302
+pos = -25, -6
+postype = p1
+vel = -6, -7
+accel = 0, 0.72
+removetime = 22
+sprpriority = 3
+ownpal = 1
+
+[State 100, Assert]
+type = AssertSpecial
+trigger1 = 1
+flag = NoWalk
+flag2 = NoAutoTurn
+
+[State 100, SkidBrake]
+type = ChangeState
+trigger1 = command != "holdfwd" && time >= 6
+value = 101
+ctrl = 1
+
+[Statedef 101]
+type = S
+physics = S
+ctrl = 1
+sprpriority = 0
+
+[State 101, BrakeAnim]
+type = ChangeAnim
+trigger1 = anim != (0 + var(41))
+value = 0 + var(41)
+
+[State 101, SkidFriction]
+type = VelMul
+trigger1 = 1
+x = 0.80
+
+[State 101, SkidDust]
+type = Explod
+trigger1 = time = 1
+anim = 2302
+pos = 20, -4
+postype = p1
+vel = 4, -5
+accel = 0, 0.7
+removetime = 16
+sprpriority = 3
+ownpal = 1
+
+[State 101, End]
+type = ChangeState
+trigger1 = abs(vel x) < 2.2 || time >= 11
+value = 0
+ctrl = 1
+
+;--- HYPER DBZ INVULN BACKDASH HOP (State 105) ---
+[Statedef 105]
+type = A
+physics = A
+ctrl = 0
+sprpriority = 1
+
+[State 105, BackAnim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 105 + var(41)
+
+[State 105, InvulnFrames]
+type = NotHitBy
+trigger1 = time < 7
+value = SCA
+
+[State 105, Vel]
+type = VelSet
+trigger1 = time = 0
+x = -19.5
+y = -11.5
+
+[State 105, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 12
+length = 5
+trans = add
+
+[State 105, Land]
+type = ChangeState
+trigger1 = vel y > 0 && pos y >= 0
+value = 106
+
+;--- Override Stand & Crouch Guard (130 / 131) with Form-Persistent anim + Hold-L2 ---
 [Statedef 130]
 type = S
 physics = S
 
 [State 130, Anim]
 type = ChangeAnim
-trigger1 = anim != 130
-value = 130
+trigger1 = anim != (130 + var(41))
+value = 130 + var(41)
 
 [State 130, HiToLo]
 type = ChangeState
@@ -851,8 +1053,8 @@ physics = C
 
 [State 131, Anim]
 type = ChangeAnim
-trigger1 = anim != 131
-value = 131
+trigger1 = anim != (131 + var(41))
+value = 131 + var(41)
 
 [State 131, LoToHi]
 type = ChangeState
@@ -886,13 +1088,13 @@ physics = S
 
 [State 720, AnimStand]
 type = ChangeAnim
-trigger1 = command != "holddown" && anim != 130
-value = 130
+trigger1 = command != "holddown" && anim != (130 + var(41))
+value = 130 + var(41)
 
 [State 720, AnimCrouch]
 type = ChangeAnim
-trigger1 = command = "holddown" && anim != 131
-value = 131
+trigger1 = command = "holddown" && anim != (131 + var(41))
+value = 131 + var(41)
 
 [State 720, BlockIncoming]
 type = ChangeState
@@ -1150,14 +1352,15 @@ value = 0, 3
 [State 730, Aura Explod]
 type = Explod
 trigger1 = time = 1 || (time > 1 && time % 9 = 0)
-anim = 2030
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
 ID = 7300
-pos = 0, 0
+pos = 0, 8
 postype = p1
 bindtime = -1
 removetime = 10
-scale = 1.15, 1.15
-sprpriority = 3
+scale = 1.18, 1.18
+sprpriority = -1
+trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -1499,7 +1702,7 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- 12-Hit Z-Teleport Flurry Assault (P1) ---
+;--- 35-Hit Z-Teleport Flurry Assault (P1 — launches opponent up so you can chase with Super Dash!) ---
 [Statedef 1016]
 type = S
 movetype = A
@@ -1513,10 +1716,10 @@ type = NotHitBy
 trigger1 = 1
 value = SCA
 
-[State 1016, FlurryHits]
+[State 1016, FlurryHits35]
 type = HitAdd
-trigger1 = time = 3 || time = 6 || time = 9 || time = 12 || time = 15 || time = 18 || time = 21 || time = 24 || time = 27 || time = 30 || time = 33
-value = 1
+trigger1 = time >= 2 && time <= 34 && (time % 2 = 0)
+value = 2
 
 [State 1016, FlurrySnd]
 type = PlaySnd
@@ -1525,13 +1728,14 @@ value = 5, 3
 
 [State 1016, FlurrySparks]
 type = Explod
-trigger1 = time = 3 || time = 11 || time = 19 || time = 27 || time = 33
+trigger1 = time = 3 || time = 9 || time = 15 || time = 21 || time = 27 || time = 33
 anim = 2310
-pos = 95, -200
+pos = 95, -200 + ifelse((time % 6 = 0), -30, 20)
 postype = p1
-removetime = 8
-scale = 0.72, 0.72
+removetime = 7
+scale = 0.75, 0.75
 sprpriority = 5
+trans = add
 ownpal = 1
 
 [State 1016, FlurryShake]
@@ -1552,7 +1756,7 @@ trigger1 = time >= 38
 value = 0
 ctrl = 1
 
-;--- 12-Hit Z-Teleport Flurry Victim (P2) ---
+;--- 35-Hit Z-Teleport Flurry Victim (P2 — popped high for Super Dash follow-up!) ---
 [Statedef 1017]
 type = S
 movetype = H
@@ -1574,14 +1778,14 @@ kill = 0
 [State 1017, FinisherDmg]
 type = LifeAdd
 trigger1 = time = 34
-value = -24
+value = -26
 kill = 1
 
 [State 1017, LaunchEnd]
 type = VelSet
 trigger1 = time = 34
-x = -17
-y = -9
+x = -8
+y = -18
 
 [State 1017, ExitFall]
 type = SelfState
@@ -1810,25 +2014,26 @@ removetime = 120
 ontop = 1
 ownpal = 1
 
-[State 3066, Rapid40HitCounter]
+[State 3066, Rapid400HitCounter]
 type = HitAdd
-trigger1 = time >= 4 && time <= 84 && (time % 2 = 0)
-value = 1
+trigger1 = time >= 4 && time <= 84
+value = 4
 
 [State 3066, RapidSnds]
 type = PlaySnd
-trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
+trigger1 = time >= 4 && time <= 84 && (time % 5 = 0)
 value = 5, 3
 
 [State 3066, RapidSparks]
 type = Explod
-trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
+trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
 anim = 2310
-pos = 85, -195 + ifelse((time % 12 = 0), -45, 30)
+pos = 85, -195 + ifelse((time % 8 = 0), -50, 35)
 postype = p1
 removetime = 7
-scale = 0.92, 0.92
+scale = 1.0, 1.0
 sprpriority = 5
+trans = add
 ownpal = 1
 
 [State 3066, VanishCrossLeftRight]
@@ -1901,8 +2106,8 @@ ownpal = 1
 
 [State 3066, Climax5Hits]
 type = HitAdd
-trigger1 = time = 92 || time = 96 || time = 100 || time = 104 || time = 108
-value = 1
+trigger1 = time >= 91 && time <= 116
+value = 3
 
 [State 3066, ClimaxMegaCrater]
 type = Explod
@@ -2163,13 +2368,14 @@ trans = add
 [State 750, DashAura]
 type = Explod
 trigger1 = time = 0 || time = 10
-anim = 2030
-pos = 0, 0
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 10
 postype = p1
 bindtime = -1
 removetime = 11
-scale = 1.1, 1.1
-sprpriority = 3
+scale = 1.05, 1.05
+sprpriority = -1
+trans = add
 ownpal = 1
 
 [State 750, HomingVelocity]
@@ -2265,14 +2471,18 @@ trigger1 = time >= 12 || pos y <= -380
 value = 755
 ctrl = 1
 
-;--- FREE 8-WAY DBZ FLIGHT / HOVER MODE (State 755 — Steer weightlessly through the sky!) ---
+;--- FREE 8-WAY DBZ FLIGHT / HOVER MODE (State 755 — Fast, smooth, weightless sky control!) ---
 [Statedef 755]
 type = A
 movetype = I
 physics = N
-anim = 755
 velset = 0, 0
 ctrl = 1
+
+[State 755, FlightAnim]
+type = ChangeAnim
+trigger1 = anim != (755 + var(41))
+value = 755 + var(41)
 
 [State 755, AutoFace]
 type = Turn
@@ -2280,26 +2490,27 @@ trigger1 = p2dist x < -25
 
 [State 755, FlightAura]
 type = Explod
-trigger1 = time = 0 || (time > 0 && time % 16 = 0)
-anim = 2030
-pos = 0, 15
+trigger1 = time = 0 || (time > 0 && time % 15 = 0)
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 18
 postype = p1
 bindtime = -1
 removetime = 16
 scale = 0.88, 0.88
-sprpriority = 2
+sprpriority = -1
+trans = add
 ownpal = 1
 removeongethit = 1
 
 [State 755, MoveX]
 type = VelSet
 trigger1 = 1
-x = ifelse(command = "holdfwd", 13.5, ifelse(command = "holdback", -12.0, 0))
+x = ifelse(command = "holdfwd", 17.5, ifelse(command = "holdback", -15.5, 0))
 
 [State 755, MoveY]
 type = VelSet
 trigger1 = 1
-y = ifelse(command = "holdup" && pos y > -430, -11.5, ifelse(command = "holddown", 12.5, 0))
+y = ifelse(command = "holdup" && pos y > -450, -14.5, ifelse(command = "holddown", 15.5, 0))
 
 [State 755, CeilingClamp]
 type = PosSet
@@ -2712,15 +2923,155 @@ ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
 ground.velocity = -12, 0
-air.velocity = -9.5, 19.5
+air.velocity = -6.5, 22.0
 fall = 1
 fall.recover = 0
+p2stateno = 772
 
 [State 610, End]
 type = ChangeState
 trigger1 = animtime = 0
 value = 50
 ctrl = 1
+
+;--- Circle + Triangle Overhead Breaker (State 1200: Causes WALL BOUNCE 770 for extended combos!) ---
+[Statedef 1200]
+type = S
+movetype = A
+physics = S
+juggle = 2
+velset = 8.5, 0
+ctrl = 0
+anim = 1200
+poweradd = 65
+
+[State 1200, Snd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = 0, 3
+
+[State 1200, Shake]
+type = EnvShake
+trigger1 = movehit = 1
+time = 12
+ampl = -7
+freq = 90
+ignorehitpause = 1
+
+[State 1200, HitDef]
+type = HitDef
+trigger1 = animelem = 2
+attr = S, SA
+damage = 84, 8
+animtype = Heavy
+guardflag = HA
+hitflag = MAF
+pausetime = 15, 18
+sparkno = 3
+sparkxy = -10, -210
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 24
+ground.velocity = -24, -6
+air.velocity = -24, -6
+fall = 1
+fall.recover = 0
+p2stateno = 770
+
+[State 1200, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- M4.1 WALL BOUNCE STATE (770: Slams into corner wall & rebounds high back toward you for combo extension!) ---
+[Statedef 770]
+type = A
+movetype = H
+physics = N
+velset = -24, -6
+ctrl = 0
+
+[State 770, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 5050
+
+[State 770, Grav]
+type = VelAdd
+trigger1 = time > 2
+y = 0.9
+
+[State 770, WallImpactBounce]
+type = VelSet
+trigger1 = time >= 3 && backedgebodydist <= 18
+x = 9.5
+y = -19.5
+
+[State 770, WallShake]
+type = EnvShake
+trigger1 = time >= 3 && backedgebodydist <= 18
+time = 14
+ampl = -9
+freq = 95
+
+[State 770, WallSound]
+type = PlaySnd
+trigger1 = time >= 3 && backedgebodydist <= 18
+value = 5, 4
+
+[State 770, ToFallAfterBounce]
+type = SelfState
+trigger1 = (time >= 4 && backedgebodydist <= 18 && vel x > 0) || time >= 28 || (vel y > 0 && pos y >= 0)
+value = 5050
+
+;--- M4.1 GROUND BOUNCE STATE (772: Slams into canyon floor, carves crater & pops back into air for 2nd Air Rave!) ---
+[Statedef 772]
+type = A
+movetype = H
+physics = N
+velset = -6.5, 22.0
+ctrl = 0
+
+[State 772, Anim]
+type = ChangeAnim
+trigger1 = time = 0
+value = 5050
+
+[State 772, FloorSnap]
+type = PosSet
+trigger1 = pos y >= 0
+y = 0
+
+[State 772, FloorBouncePop]
+type = VelSet
+trigger1 = pos y >= 0
+x = -2.8
+y = -21.5
+
+[State 772, FloorCrater]
+type = Explod
+trigger1 = pos y >= 0
+anim = 2300
+pos = 0, 0
+postype = p1
+removetime = 180
+sprpriority = -3
+ownpal = 1
+
+[State 772, FloorShake]
+type = EnvShake
+trigger1 = pos y >= 0
+time = 14
+ampl = -9
+freq = 95
+
+[State 772, ToFallAfterBounce]
+type = SelfState
+trigger1 = (pos y >= 0 && vel y < 0) || time >= 24
+value = 5050
 
 ;===========================================================================
 ; M3 1-BAR Z-BURST COMBO BREAKER (State 748: Break out of combos for 1000 Power!)
@@ -3401,6 +3752,12 @@ trigger1 = time = 14
 v = 41
 value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <= 2, 10000, ifelse(var(40) = 3, 20000, ifelse(var(40) = 4, 30000, 40000))))
 
+[State 3500, SwapLivePoseNow]
+type = ChangeAnim
+trigger1 = time = 14 && SelfAnimExist(3500 + var(41))
+value = 3500 + var(41)
+elem = 2
+
 [State 3500, SakugaAwakenFlash]
 type = BGPalFX
 trigger1 = time = 14
@@ -3458,12 +3815,13 @@ ownpal = 1
 type = Explod
 trigger1 = time = 14
 anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
-pos = 0, 0
+pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 28
-scale = 1.65, 1.65
-sprpriority = 4
+removetime = 30
+scale = 1.55, 1.55
+sprpriority = -1
+trans = add
 ownpal = 1
 
 [State 3500, BioLightningBurst]
@@ -3474,8 +3832,9 @@ pos = 0, 0
 postype = p1
 bindtime = -1
 removetime = 28
-scale = 1.45, 1.45
-sprpriority = 5
+scale = 1.25, 1.25
+sprpriority = 4
+trans = add
 ownpal = 1
 
 [State 3500, TransformDialogueCard]
@@ -3485,7 +3844,7 @@ anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
 postype = left
 pos = ifelse(teamside = 1, 16, 624), 592
 bindtime = -1
-removetime = 88
+removetime = 105
 ontop = 1
 ownpal = 1
 
@@ -3496,116 +3855,11 @@ value = 0
 ctrl = 1
 
 ;===========================================================================
-; ALWAYS-ACTIVE [Statedef -2]
-
-; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
-[State -2, InitMaxForm]
-type = VarSet
-trigger1 = var(43) = 0
-v = 43
-value = __MAX_FORM__
-ignorehitpause = 1
-
-[State -2, InitStartForm]
-type = VarSet
-trigger1 = var(44) = 0
-v = 40
-value = __START_FORM__
-ignorehitpause = 1
-
-[State -2, InitStartBank]
-type = VarSet
-trigger1 = var(44) = 0
-v = 41
-value = __START_BANK__
-ignorehitpause = 1
-
-[State -2, MarkFormInit]
-type = VarSet
-trigger1 = var(44) = 0
-v = 44
-value = 1
-ignorehitpause = 1
-
-; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
-[State -2, LiveTransformAnimSwap]
-type = ChangeAnim
-trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
-value = anim + var(41)
-elem = animelemno(0)
-ignorehitpause = 1
-
-; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
-[State -2, UltraEgoDamageToPower]
-type = PowerAdd
-trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
-value = 95
-ignorehitpause = 1
-
-[State -2, UltraEgoStackRage]
-type = VarAdd
-trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
-v = 42
-value = 1
-ignorehitpause = 1
-
-[State -2, FormAttackScale]
-type = AttackMulSet
-trigger1 = var(40) > 0
-value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
-ignorehitpause = 1
-
-; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
-[State -2, SSJ2ContinuousLightning]
-type = Explod
-trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
-anim = 2040
-pos = 0, 0
-postype = p1
-bindtime = -1
-removetime = 12
-scale = 1.15, 1.15
-sprpriority = 4
-ownpal = 1
-removeongethit = 1
-
-[State -2, GodBlueUltraEgoAura]
-type = Explod
-trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
-anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
-pos = 0, 12
-postype = p1
-bindtime = -1
-removetime = 16
-scale = 1.05, 1.05
-sprpriority = 2
-ownpal = 1
-removeongethit = 1
-
-; --- M4 PRE-FIGHT CHARACTER INTRO DIALOGUE BANNER ---
-[State -2, ShowIntroBanter]
-type = Explod
-trigger1 = roundstate = 1 && time = 10 && !NumExplod(2499)
-anim = 2400
-ID = 2499
-postype = left
-pos = ifelse(teamside = 1, 16, 624), 592
-bindtime = -1
-removetime = 95
-ontop = 1
-ownpal = 1
-
-[State -2, HideIntroOnFight]
-type = RemoveExplod
-trigger1 = roundstate = 2 && NumExplod(2499)
-ID = 2499
-ignorehitpause = 1:
+; ALWAYS-ACTIVE [Statedef -2]:
+;   - Universal Mid-Match Canon Form Persistence, Additive Flame Auras & Bio-Lightning
 ;   - Dual-Function L1/R1 Tap-vs-Hold Timers + Flush Special Palette HUD
-;   - 1-Bar Z-Burst Combo Breaker (L1 while being comboed!)
-;   - Dynamic Physical Heavy Clashes (Mutual Flyback 760 / Ground-Skid Crumble 761)
-;   - Cinematic Button-Mash Beam Struggle Trigger + CPU Beam Clash Awareness
-;   - Live DBZ Scouter Power-Level Readout Badge (PL: 4,200 -> OVERLOAD!!)
-;   - Systemic Ground Craters, Tumbling Rocks & Progressive Battle-Worn Aura Grit
+;   - 1-Bar Z-Burst Combo Breaker, Physical Clashes, Button-Mash Beam Struggles
+;   - Live DBZ Scouter Power-Level Readout + Systemic Ground Craters & Debris
 ;===========================================================================
 [Statedef -2]
 
@@ -3666,30 +3920,32 @@ trigger1 = var(40) > 0
 value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
 ignorehitpause = 1
 
-; --- M4 CONTINUOUS FORM AURAS (SSJ2 Bio-Lightning, SSG Crimson, SSB Cyan, Ultra Ego Hakai Flames!) ---
+; --- M4.1 REAL ADDITIVE FLOWING ANIME FLAME AURAS (BEHIND FIGHTER!) & MICRO-FORKED BIO-LIGHTNING ---
 [State -2, SSJ2ContinuousLightning]
 type = Explod
-trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 22 = 0)
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 18 = 0)
 anim = 2040
 pos = 0, 0
 postype = p1
 bindtime = -1
 removetime = 12
-scale = 1.15, 1.15
-sprpriority = 4
+scale = 1.08, 1.08
+sprpriority = 3
+trans = add
 ownpal = 1
 removeongethit = 1
 
 [State -2, GodBlueUltraEgoAura]
 type = Explod
-trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 18 = 0)
+trigger1 = roundstate = 2 && var(43) = 5 && var(40) >= 3 && (gametime % 12 = 0)
 anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, 2043))
 pos = 0, 12
 postype = p1
 bindtime = -1
-removetime = 16
-scale = 1.05, 1.05
-sprpriority = 2
+removetime = 14
+scale = 1.08, 1.08
+sprpriority = -1
+trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -4078,10 +4334,11 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
                         "ax": item["ax"], "ay": item["ay"],
                     })
         else:
-            for item in manifest_ss:
+            ss2_manifest = json.load(open(os.path.join(SLICES, "gohan_ss2_manifest.json")))
+            for item in ss2_manifest:
                 extra.append({
                     "grp": 200, "idx": item["idx"],
-                    "path": os.path.join(SLICES, f"gohan_ss2_{item['idx']:02d}.png"),
+                    "path": item["path"],
                     "ax": item["ax"], "ay": item["ay"],
                 })
         return extra
@@ -4115,15 +4372,25 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
-    # Customize CNS (Base starts at form 0, climbs full Canon Transformation Ladder mid-match!)
+    # Customize CNS: replace KFM's sluggish moon-jump physics with crisp, blazing HYPER DBZ / CPS-3 physics!
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [200, 210, 230, 410, 600, 610, 630])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 130, 131, 200, 210, 230, 410, 600, 610, 630, 1200])
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(9.6 * speed_mult, 1)}", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(8.4 * speed_mult, 1)}", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(19.0 * speed_mult, 1)}, 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(13.4 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(11.4 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(26.5 * speed_mult, 1)}, 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.neu\s*=\s*0,-[0-9.]+", "jump.neu = 0,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.back\s*=\s*-[0-9.]+,-[0-9.]+", "jump.back = -11.6,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.fwd\s*=\s*[0-9.]+,-[0-9.]+", "jump.fwd = 12.8,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^yaccel\s*=\s*[0-9.]+", "yaccel = 2.05", cns_raw, count=1)
+    # Replace KFM victory quotes with authentic DBZ Pain Gohan / Vegeta quotes!
+    if is_vegeta:
+        dbz_quotes = '[Quotes]\nvictory1 = "Know your place! You never stood a chance against the Prince of all Saiyans."\nvictory2 = "Pathetic! Even Kakarot put up more of a fight than that."\nvictory3 = "My Saiyan pride is absolute. Train a thousand years and you still won\'t touch me."\nvictory4 = "Hakai... my battle spirit only burns hotter the harder you strike!"\n'
+    else:
+        dbz_quotes = '[Quotes]\nvictory1 = "I don\'t like fighting... but I\'ll never let anyone hurt the people I love."\nvictory2 = "Dad, Piccolo—thank you for believing in my hidden power."\nvictory3 = "Once I snap, there\'s no holding back anymore!"\nvictory4 = "Let\'s train again sometime—you pushed me to a whole new level!"\n'
+    cns_raw = re.sub(r"(?ms)^\[Quotes\].*?(?=^\[ja\.Quotes\]|\Z)", dbz_quotes + "\n", cns_raw, count=1)
     cns_base = cns_raw + "\n" + DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "0").replace("__START_BANK__", "0")
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
         f.write(cns_base)
