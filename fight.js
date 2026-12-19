@@ -1,7 +1,7 @@
 const forms=[{version:'Cell Games Teen Gohan',start:0,path:['BASE','SUPER SAIYAN','SUPER SAIYAN 2']},{version:'Vegeta Z through Super',start:0,path:['BASE','SUPER SAIYAN','SUPER VEGETA','SUPER SAIYAN 2','SUPER SAIYAN GOD','SUPER SAIYAN BLUE','BLUE EVOLVED','ULTRA EGO']}]
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),names=['TEEN GOHAN','VEGETA'],floor=235
 const stages=[{id:'wasteland',name:'ROCKY WASTELAND'},{id:'harbor',name:'SUNSET OVERPASS'}]
-let pending={},practice=false,mode='menu',pick=0,stageId=0,crt=true,P=[],shots=[],fx=[],tiles=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
+let pending={},practice=false,mode='menu',pick=0,stageId=0,crt=true,P=[],shots=[],fx=[],tiles=[],craters=[],scorches=[],debris=[],rings=[],film=null,t=0,beat=0,freeze=0,shake=0,keys={},old={},mute=false,audio,paused=false
 function syncStageUi(){const el=document.getElementById?.('stageTag');if(el)el.textContent=stages[stageId].name+'  /  0'+(stageId+1)}
 function cycleStage(){stageId=(stageId+1)%stages.length;syncStageUi();sfx('select')}
 function toggleCrt(){crt=!crt;const el=document.getElementById?.('crtBtn');if(el)el.textContent=crt?'V · CRT ON':'V · CRT OFF'}
@@ -105,15 +105,67 @@ function input(){
 }
 function help(){tips.innerHTML=pick?'<i>L / ○</i> Tap shot · hold for charged pressure<br><i>O / R1</i> Full meter · transform before they interrupt<br>Powered · double tap after heavy connects':'<i>L / ○</i> Feint · counter after perfect guard<br>Then <i>□</i> chain · <i>△</i> slam · <i>×</i> escape · idle to guard<br><i>O / R1</i> Transform twice · <i>L1 + R1 / U + O</i> reverse'}
 help()
-function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];help()}
-function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,trail:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,ai:30,dir:0,lock:0,vx:0,chase:0,combo:0,comboTtl:0,comboDmg:0}}
+function menu(){pending={};mode='menu';film=null;P=[];fx=[];shots=[];tiles=[];craters=[];scorches=[];debris=[];rings=[];help()}
+function fighter(id,x,f){return {id,x,f,y:0,v:0,hp:100,trail:100,m:50,a:'idle',n:0,d:0,ss:forms[id].start,parry:0,window:0,tap:-99,msg:'',ttl:0,rag:0,wounds:{head:0,torso:0,arms:0,legs:0},marks:[],dmgVer:0,ai:30,dir:0,lock:0,vx:0,chase:0,combo:0,comboTtl:0,comboDmg:0}}
+function addMark(q,zone,kind,heavy){
+ q.wounds[zone]=Math.min(6,(q.wounds[zone]||0)+(heavy?2:1))
+ q.marks.push({zone,ox:(Math.random()-.5)*1.7,oy:(Math.random()-.5)*1.6,rot:(Math.random()-.5)*1.3,kind,heavy:!!heavy,seed:(Math.random()*997)|0})
+ if(q.marks.length>18)q.marks.shift()
+ q.dmgVer++
+}
+function pickHitZone(p,q,a){
+ if(q.y>p.y+18)return Math.random()<.72?'legs':'torso'
+ if(q.a==='low')return a==='launch'||a==='three'?'head':Math.random()<.55?'arms':'legs'
+ if(a==='launch'||a==='pursuit'||a==='reverse')return Math.random()<.68?'head':'torso'
+ if(a==='three')return Math.random()<.62?'head':'torso'
+ if(a==='jab')return Math.random()<.55?'arms':Math.random()<.65?'head':'torso'
+ if(a==='two')return Math.random()<.55?'torso':'arms'
+ if(a==='heavy'||a==='slam')return Math.random()<.65?'torso':Math.random()<.55?'head':'legs'
+ if(a==='big'||a==='shot')return Math.random()<.6?'torso':'head'
+ return 'torso'
+}
+function spawnDebris(x,y,n=8,power=1,rise=false){
+ for(let i=0;i<n;i++){
+  debris.push({
+   x:x+(Math.random()-.5)*(rise?56:22),
+   y:y-(rise?Math.random()*4:2),
+   u:rise?(Math.random()-.5)*.45:(Math.random()-.5)*5.4*power,
+   v:rise?-(.6+Math.random()*1.4):-(2.2+Math.random()*4.2*power),
+   s:2+Math.random()*3.2*(rise?.75:power),
+   r:Math.random()*6.28,
+   vr:(Math.random()-.5)*.32,
+   rise,
+   l:rise?26+Math.random()*20:32+Math.random()*24
+  })
+ }
+ if(debris.length>90)debris.splice(0,debris.length-90)
+}
+function addRing(x,y,maxR,col='#e8cfa0',w=2){
+ rings.push({x,y,r:6,maxR,col,w,l:14,maxL:14})
+}
+function addCrater(x,depth=1){
+ const near=craters.find(c=>Math.abs(c.x-x)<22)
+ if(near){near.depth=Math.min(3,near.depth+depth);near.r=Math.min(34,near.r+5)}
+ else{
+  craters.push({x:Math.max(26,Math.min(486,x)),r:15+depth*5,depth:Math.min(3,depth),seed:(Math.random()*997)|0})
+  if(craters.length>14)craters.shift()
+ }
+}
+function addScorch(x,r=18){
+ scorches.push({x:Math.max(24,Math.min(488,x)),r,seed:(Math.random()*997)|0})
+ if(scorches.length>10)scorches.shift()
+}
 function start(){menu();mode='fight';P=[fighter(pick,163,1),fighter(1-pick,349,-1)];beat=freeze=shake=0;sfx('start')}
 function act(p,a,d=0){if(a!=='two')p.chain=false;Object.assign(p,{a,d,n:0,used:false,hit:false})}
 function say(p,msg,d=42){p.msg=msg;p.ttl=d}
 function burst(x,y,color,n=12,s=1){while(n--)fx.push({x,y,u:(Math.random()-.5)*8*s,v:-Math.random()*5*s,color,l:12+Math.random()*12})}
 function crack(p){
  let i=Math.floor(p.x/32);tiles[i]=Math.min(2,(tiles[i]||0)+1)
- burst(p.x,floor,'#ffc28c',24,1);fx.splice(-12);shake=3;sfx('land')
+ addCrater(p.x,tiles[i])
+ spawnDebris(p.x,floor,12,1.15,false)
+ addRing(p.x,floor,42,'#d9b98c',2.2)
+ addMark(p,Math.random()<.6?'legs':'torso','scuff',true)
+ burst(p.x,floor,'#d9b584',24,1);fx.splice(-12);shake=4;sfx('land')
 }
 const moves={pursuit:[10,25,60,8],jab:[5,16,58,4],two:[4,17,61,4],three:[6,24,69,8],heavy:[17,39,75,14],launch:[12,35,65,9],counter:[5,36,99,8],slam:[8,34,88,16]}
 const dist=(p,q)=>Math.abs(q.x-p.x),free=p=>['idle','walk','low','guard'].includes(p.a)
@@ -206,7 +258,7 @@ function control(p,q,k){
   p.x+=p.vx
  }
  if(['dash','evade'].includes(p.a)){p.x+=p.dir*(p.a==='dash'?(p.dir===p.f?7:5.6)*(1-p.n*.055):!p.id&&p.ss===2?5:3.5);if(p.n%3===0)burst(p.x,floor,'#ffdab1',3,.55)}
- if(p.a==='wind')burst(p.x+Math.random()*50-25,floor,'#ffdf81',2)
+ if(p.a==='wind'){burst(p.x+Math.random()*50-25,floor,'#e6c36e',2);if(t%3===0)spawnDebris(p.x,floor,2,.8,true)}
  if(p.y||p.v){p.y+=p.v;p.v-=.45;if(p.y<=0){p.y=p.v=p.vx=0;if(!p.fall)sfx('touchdown');else{crack(p);p.fall=false;act(p,'hurt',16)}}}
  if(!wasAir&&!p.y&&!p.v){
   if(was==='walk'&&p.a==='idle'&&age>=6)sfx('brake')
@@ -251,6 +303,11 @@ function damage(p,q,a,dmg){
  let hard=['heavy','slam','launch','big','reverse','three'].includes(a)
  let dealt=strikeDamage(p,q,dmg)
  q.hp=Math.max(practice?1:0,q.hp-dealt);q.rag=Math.max(q.rag,+(q.hp<=70)+ +(q.hp<=35))
+ const zone=pickHitZone(p,q,a)
+ const dmgKind=(a==='big'||a==='shot')?'scorch':(hard&&(zone==='torso'||zone==='legs')?'tear':(zone==='head'?'cut':'scuff'))
+ addMark(q,zone,dmgKind,hard)
+ if(a==='big'){addScorch(q.x,24);spawnDebris(q.x,floor,8,.95,false)}
+ if(hard&&q.y<16){addRing(q.x,floor,32,'#d4b483',1.6);spawnDebris(q.x,floor,5,.75,false)}
  if(q.a==='hurt'||q.a==='stun'){p.combo++;p.comboDmg+=dealt}else{p.combo=1;p.comboDmg=dealt}
  p.comboTtl=75
  for(let f of [p,q])f.m=Math.min(100,f.m+dmg*5+(f===p?8:5))
@@ -283,10 +340,20 @@ function tick(){
  if(freeze>0){freeze--;for(let a of ['jab','heavy','evade','skill','super','up'])if(k['$'+a])pending[a]=true;return}
  for(let a in pending)k['$'+a]=true;pending={}
  fx=fx.filter(f=>{f.x+=f.u;f.y+=f.v;f.v+=.32;return --f.l>0})
+ debris=debris.filter(d=>{
+  d.x+=d.u;d.y+=d.v;d.r+=d.vr
+  if(d.rise){d.v-=.018;d.u*=.97}
+  else{
+   d.v+=.28
+   if(d.y>=floor){d.y=floor;d.v*=-.34;d.u*=.68;d.vr*=.6}
+  }
+  return --d.l>0
+ })
+ rings=rings.filter(r=>{r.r+=(r.maxR-r.r)*.26;return --r.l>0})
  if(film){
  let {p,type}=film,q=P.find(x=>x!==p)
  if(++film.n===35){
- if(type==='gold')p.ss++
+ if(type==='gold'){p.ss++;addCrater(p.x,2);addScorch(p.x,28);spawnDebris(p.x,floor,16,1.35,false);addRing(p.x,floor,68,(typeof tints!=='undefined'&&tints[p.ss])||'#e6b83a',2.8)}
  burst(p.x,floor-25,'#ffda45',60,2);sfx('reveal')
  }
  if(film.n>=88){

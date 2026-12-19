@@ -3,7 +3,7 @@ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y)
 function poly(col,...v){
  c.fillStyle=col;c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(Math.round(v[i]),Math.round(v[i+1]));c.closePath();c.fill()
 }
-const art={},sprites=new Map()
+const art={},sprites=new Map(),dmgCache=new Map()
 let scanPat=null
 function label(s,x,y,size=10,col=white,align='center',slant=true){
  c.save();c.textAlign=align;c.font=(slant?'italic ':'')+'900 '+size+'px Impact, "Arial Black", Arial, sans-serif';c.lineJoin='round';c.lineWidth=Math.max(2,size*.2);c.strokeStyle='#09080c';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y);c.restore()
@@ -66,6 +66,88 @@ function sprite(id,ss,n){
  }
  sprites.set(key,img);return img
 }
+// Pose-aware body zone maps (normalized inside cropped sprite cell) for sprite-clipped hit-zone damage
+function zoneAnchor(n,zone){
+ const z={
+  head:[.50,.28,.12,.07],
+  torso:[.50,.48,.16,.11],
+  arms:[.52,.43,.24,.10],
+  legs:[.50,.75,.21,.14]
+ }
+ if(n===3){z.head=[.54,.35,.12,.07];z.torso=[.50,.56,.16,.10];z.arms=[.55,.50,.20,.09];z.legs=[.50,.80,.22,.11]}
+ else if(n===6||n===11){z.head=[.60,.29,.12,.07];z.torso=[.53,.49,.16,.10];z.arms=[.64,.43,.22,.09];z.legs=[.44,.75,.20,.13]}
+ else if(n===7){z.head=[.36,.27,.11,.07];z.torso=[.44,.47,.14,.10];z.arms=[.39,.43,.18,.09];z.legs=[.62,.62,.24,.14]}
+ else if(n===9){z.head=[.36,.26,.11,.07];z.torso=[.48,.48,.15,.11];z.arms=[.48,.45,.22,.10];z.legs=[.55,.75,.20,.14]}
+ else if(n===10||n===12){z.head=[.47,.27,.11,.07];z.torso=[.48,.47,.15,.10];z.arms=[.52,.41,.22,.10];z.legs=[.50,.73,.20,.13]}
+ return z[zone]||z.torso
+}
+function damagedSprite(p,n){
+ const base=sprite(p.id,p.ss,n)
+ if(!p.marks||!p.marks.length)return base
+ const key=[p.id,p.ss,n,p.dmgVer].join()
+ if(dmgCache.has(key))return dmgCache.get(key)
+ if(dmgCache.size>96)dmgCache.clear()
+ const w=base.width,h=base.height
+ const can=document.createElement('canvas');can.width=w;can.height=h
+ const ctx=can.getContext('2d')
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(base,0,0)
+ // Strictly clip every bruise, scuff, cut, crack, and torn edge inside the sprite's opaque pixels
+ ctx.globalCompositeOperation='source-atop'
+ const total=(p.wounds?.head||0)+(p.wounds?.torso||0)+(p.wounds?.arms||0)+(p.wounds?.legs||0)
+ if(total>2){
+  const dust=ctx.createLinearGradient(0,h*.35,0,h)
+  dust.addColorStop(0,'rgba(36,24,22,0)')
+  dust.addColorStop(1,'rgba(38,26,20,'+Math.min(.26,total*.018)+')')
+  ctx.fillStyle=dust;ctx.fillRect(0,0,w,h)
+ }
+ for(let m of p.marks){
+  const [cx,cy,rx,ry]=zoneAnchor(n,m.zone)
+  const px=Math.round((cx+m.ox*rx)*w), py=Math.round((cy+m.oy*ry)*h)
+  const sc=m.heavy?1.25:.9
+  ctx.save();ctx.translate(px,py);ctx.rotate(m.rot)
+  if(m.kind==='scorch'){
+   const r=14*sc,g=ctx.createRadialGradient(0,0,1,0,0,r)
+   g.addColorStop(0,'rgba(14,10,12,0.68)');g.addColorStop(.55,'rgba(28,18,16,0.36)');g.addColorStop(1,'rgba(28,18,16,0)')
+   ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2)
+  }else if(m.kind==='cut'){
+   // Fine DBZ anime cheek/brow cut & dark bruise shadow
+   ctx.fillStyle='rgba(74,20,26,0.32)';ctx.beginPath();ctx.ellipse(0,0,6*sc,3.5*sc,0,0,7);ctx.fill()
+   ctx.strokeStyle='#220b10';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-5*sc,-1.2);ctx.lineTo(5*sc,1.8);ctx.stroke()
+   ctx.strokeStyle='#9e1e24';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-4.5*sc,-1.6);ctx.lineTo(4.5*sc,1.2);ctx.stroke()
+   ctx.strokeStyle='rgba(24,14,18,0.68)';ctx.lineWidth=1
+   for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(k*2.5,-3);ctx.lineTo(k*2.5+1.5,3);ctx.stroke()}
+  }else if(m.kind==='tear'){
+   if(p.id===1&&m.zone==='torso'){
+    // Cracked Saiyan battle armor: fractured dark web + chipped porcelain rim
+    ctx.fillStyle='rgba(20,16,24,0.34)';ctx.beginPath();ctx.ellipse(0,0,11*sc,7*sc,0,0,7);ctx.fill()
+    ctx.strokeStyle='#e8e2d5';ctx.lineWidth=2.2
+    ctx.beginPath();ctx.moveTo(-9*sc,-3*sc);ctx.lineTo(-1,1);ctx.lineTo(9*sc,-4*sc);ctx.moveTo(-1,1);ctx.lineTo(3*sc,8*sc);ctx.stroke()
+    ctx.strokeStyle='#15111a';ctx.lineWidth=1.4
+    ctx.beginPath();ctx.moveTo(-9*sc,-3*sc);ctx.lineTo(-1,1);ctx.lineTo(9*sc,-4*sc);ctx.moveTo(-1,1);ctx.lineTo(3*sc,8*sc);ctx.moveTo(-1,1);ctx.lineTo(-6*sc,6*sc);ctx.stroke()
+   }else{
+    // Torn purple gi / navy bodysuit exposing bruised skin + dark jagged cloth border
+    const cloth=p.id?'#141530':'#26122c'
+    ctx.fillStyle=cloth
+    ctx.beginPath();ctx.moveTo(-10*sc,-4*sc);ctx.lineTo(-2*sc,-7*sc);ctx.lineTo(9*sc,-3*sc);ctx.lineTo(11*sc,3*sc);ctx.lineTo(2*sc,7*sc);ctx.lineTo(-9*sc,4*sc);ctx.closePath();ctx.fill()
+    ctx.fillStyle='#c4835a'
+    ctx.beginPath();ctx.moveTo(-7*sc,-2*sc);ctx.lineTo(-1*sc,-4.5*sc);ctx.lineTo(6.5*sc,-1.5*sc);ctx.lineTo(7.5*sc,2*sc);ctx.lineTo(1*sc,4.5*sc);ctx.lineTo(-6.5*sc,2.5*sc);ctx.closePath();ctx.fill()
+    ctx.strokeStyle='#7a3d2b';ctx.lineWidth=1.2
+    for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(k*2.8,-2.5);ctx.lineTo(k*2.8+2,2.5);ctx.stroke()}
+   }
+  }else{
+   // Toriyama-style cross-hatch battle scuffs & dusty grime
+   ctx.fillStyle='rgba(38,24,24,0.30)';ctx.beginPath();ctx.ellipse(0,0,8*sc,4.5*sc,0,0,7);ctx.fill()
+   ctx.strokeStyle='rgba(22,14,18,0.72)';ctx.lineWidth=1.15
+   for(let k=-2;k<=2;k++){
+    const o=k*2.4
+    ctx.beginPath();ctx.moveTo(o-2,-3.2*sc);ctx.lineTo(o+2.5,3.2*sc);ctx.stroke()
+   }
+  }
+  ctx.restore()
+ }
+ dmgCache.set(key,can);return can
+}
 function stage(){
  const st=stages[stageId]?.id||'wasteland'
  c.imageSmoothingEnabled=false
@@ -85,6 +167,11 @@ function stage(){
    ellipse(x,y,1.3,.6,i%3?'#e3be7a88':'#cf8ca077')
   }
  }
+ scorches.forEach(s=>{
+  const g=c.createRadialGradient(s.x,235,2,s.x,235,s.r)
+  g.addColorStop(0,'rgba(14,10,12,0.62)');g.addColorStop(.55,'rgba(24,16,14,0.34)');g.addColorStop(1,'rgba(24,16,14,0)')
+  c.save();c.translate(s.x,235);c.scale(1,.3);c.fillStyle=g;c.beginPath();c.arc(0,0,s.r,0,7);c.fill();c.restore()
+ })
  tiles.forEach((v,i)=>{
   let x=i*32+16
   ellipse(x,235,17,5,'#1b121478')
@@ -100,6 +187,34 @@ function stage(){
     poly(st==='wasteland'?'#b59373':'#c4916b',u-4,y,u+1,y-3,u+3,y-1)
    }
   }
+ })
+ // Persistent perspective craters & radial fissures from heavy impacts and transformations
+ const rockDark=st==='wasteland'?'#5c4536':'#5b3f44', rockLight=st==='wasteland'?'#b89572':'#bf9173'
+ craters.forEach(cr=>{
+  const x=cr.x,r=cr.r,ry=r*.26
+  // Outer fracture lines radiating across ground tiles
+  for(let k=0;k<6+cr.depth*2;k++){
+   const ang=(k/(6+cr.depth*2))*6.28+(cr.seed%7)*.2,len=r*(1.15+((cr.seed+k*13)%10)*.05)
+   const mx=x+Math.cos(ang)*r*.75,my=235+Math.sin(ang)*ry*.75
+   const ex=x+Math.cos(ang)*len,ey=235+Math.sin(ang)*len*.28
+   line(x,235,mx,my,1.4,'#140e12');line(mx,my,ex,ey,.95,'#140e12cc')
+  }
+  // Recessed crater pit
+  ellipse(x,235,r,ry,'#241918c8')
+  ellipse(x,235.5,r*.72,ry*.68,'#120c0ee0')
+  // Raised jagged rock rim fragments
+  for(let k=0;k<5+cr.depth*2;k++){
+   const ang=(k*1.17+cr.seed)%(6.28),rx=x+Math.cos(ang)*r*.92,ryp=235+Math.sin(ang)*ry*.92,sz=2.4+(k%3)*1.2
+   poly(rockDark,rx-sz,ryp+1,rx+sz,ryp+1,rx+sz*.5,ryp-sz*.7,rx-sz*.6,ryp-sz*.4)
+   poly(rockLight,rx-sz*.8,ryp-.2,rx+sz*.5,ryp-sz*.7,rx+sz*.2,ryp+.2)
+  }
+ })
+ // Expanding shockwave rings along the ground plane
+ rings.forEach(rg=>{
+  const a=Math.max(0,rg.l/rg.maxL)
+  c.save();c.globalAlpha=a*.78;c.strokeStyle=rg.col;c.lineWidth=rg.w*a+.6
+  c.beginPath();c.ellipse(rg.x,rg.y,rg.r,rg.r*.24,0,0,7);c.stroke()
+  c.restore()
  })
 }
 function pose(p){
@@ -130,7 +245,7 @@ function aura(p,col,amp){
 function figure(p,n=pose(p),factor=1){
  let {id,ss}=p,col=tints[ss],meta=spriteMetrics[id]
  let s=meta.scale*factor*(ss?1.02:1)
- let [x,y]=meta.bounds[n],[u,v]=meta.anchors[n],img=sprite(id,ss,n)
+ let [x,y]=meta.bounds[n],[u,v]=meta.anchors[n],img=damagedSprite(p,n)
  c.save();c.scale(p.f,1)
  if(ss||p.a==='wind')aura(p,ss?col:gold,factor)
  c.save();c.scale(s*(id&&ss===2?1.09:1),s)
@@ -153,7 +268,7 @@ function bolt(x,y,r){
  glow(x,y,r*2.2,'#2ca8e8');ellipse(x,y,r,r*.88,'#1577cc');ellipse(x,y,r*.82,r*.74,ice);ellipse(x,y,r*.62,r*.55,white)
 }
 function portrait(p,x,y,w,h,n=1){
- let im=sprite(p.id,p.ss,n),[fx,fy,fw,fh]=spriteMetrics[p.id].face
+ let im=damagedSprite(p,n),[fx,fy,fw,fh]=spriteMetrics[p.id].face
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip()
  c.imageSmoothingEnabled=false
  c.drawImage(im,fx,fy,fw,fh,x,y,w,h)
@@ -257,6 +372,19 @@ function cinemaArt(){
  label(n<35?(rev?'READ THE STRIKE':'POWER RISING'):rev?'TURNABOUT':forms[p.id].path[p.ss],256,274,21,col)
  if(n===35)box(0,0,512,288,white)
 }
+function drawDebris(){
+ const st=stages[stageId]?.id||'wasteland'
+ const dark=st==='wasteland'?'#4e3a2d':'#4c363e', light=st==='wasteland'?'#c7a57f':'#c8997c'
+ for(let d of debris){
+  c.save();c.translate(Math.round(d.x),Math.round(d.y));c.rotate(d.r)
+  c.globalAlpha=Math.min(1,d.l/10)
+  const s=d.s
+  c.fillStyle='#120d10';c.beginPath();c.moveTo(-s-1,-s*.4);c.lineTo(s*.2,-s-1);c.lineTo(s+1,0);c.lineTo(0,s+1);c.closePath();c.fill()
+  c.fillStyle=dark;c.beginPath();c.moveTo(-s,-s*.3);c.lineTo(s*.2,-s);c.lineTo(s,0);c.lineTo(0,s);c.closePath();c.fill()
+  c.fillStyle=light;c.beginPath();c.moveTo(-s,-s*.3);c.lineTo(s*.2,-s);c.lineTo(s*.4,0);c.closePath();c.fill()
+  c.restore()
+ }
+}
 function sparks(){
  for(let o of fx){
   let x=o.x,y=o.y-(o.color==='#fff4a8'?24:0)
@@ -293,6 +421,7 @@ function render(){
   if(film)cinemaArt()
   else{
    P.slice().sort((a,b)=>Number(!!moves[a.a])-Number(!!moves[b.a])).forEach(draw)
+   drawDebris()
    for(let s of shots){let r=s.big?16:8;line(s.x,s.y-15,s.x-s.f*32,s.y-15,5,'#5cc4e8');bolt(s.x,s.y-15,r)}
    sparks()
    for(let p of P){
