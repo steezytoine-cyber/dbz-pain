@@ -430,6 +430,300 @@ func renderBigBangDome(_ frame: Int) -> [String: Any] {
     return ["path": saveBitmap(rep, "fx_bigbang_dome_\(frame).png"), "ax": 240, "ay": 395]
 }
 
+// =========================================================================
+// PHASE 3 — CINEMATIC COMBAT DIRECTOR ASSETS
+//   - 2080: Widescreen 2.39:1 Anime Cinema Letterbox Frame (sprpriority=-2, preserves protected Scouter HUD!)
+//   - 2081: Ethereal Golden-Cyan Super Saiyan Spirit of Goku (Father-Son Kamehameha!)
+//   - 2082: Colossal Father-Son Kamehameha Double-Helix Beam (Head + Full-Screen Shaft)
+//   - 2083: Final Flash Twin-Palm Golden Plasma Charge Orbs (2 crackling frames)
+//   - 2084: Colossal Planet-Buster Final Flash Golden Beam (Head + Full-Screen Shaft)
+//   - 2085: Pain Rush Climax Royal-Violet/Gold Cataclysm Beam (Shaft + Burst)
+//   - 2086/2087/2088: Chrome-Arcade Ultimate Nameplate Banners (FSK / Final Flash / Pain Rush)
+//   - 2089: Dramatic Storm Sky Lightning Arcs (1280x720 additive)
+// =========================================================================
+
+func renderCinemaLetterbox() -> [String: Any] {
+    let w = 1280, h = 720
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    // Bottom cinema bar (sleek 76px black bar with 2px metallic-gold highlight rule)
+    NSColor(calibratedRed: 0.02, green: 0.02, blue: 0.04, alpha: 0.94).setFill()
+    NSBezierPath(rect: NSRect(x: 0, y: 0, width: w, height: 74)).fill()
+    NSColor(calibratedRed: 0.96, green: 0.78, blue: 0.22, alpha: 0.85).setFill()
+    NSBezierPath(rect: NSRect(x: 0, y: 74, width: w, height: 2)).fill()
+    // Top cinema bar (soft atmospheric shadow framing behind protected Scouter HUD)
+    let topGrad = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 0.01, green: 0.01, blue: 0.03, alpha: 0.88), 0.0),
+        (NSColor(calibratedRed: 0.01, green: 0.01, blue: 0.03, alpha: 0.0), 1.0)
+    )!
+    topGrad.draw(in: NSRect(x: 0, y: h - 108, width: w, height: 108), angle: -90)
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, "fx_cinema_letterbox.png"), "ax": 0, "ay": 0]
+}
+
+func renderGokuSpirit(_ frame: Int, sourcePath: String) -> [String: Any] {
+    // Derive an authentic CPS-3 translucent celestial Super Saiyan Spirit towering behind Teen Gohan from real pixel-art anatomy!
+    let (sw, sh, src) = loadRGBA(sourcePath)
+    let scale: CGFloat = 1.44 // Towering adult Goku spirit behind Teen Gohan
+    let dw = Int(CGFloat(sw) * scale)
+    let dh = Int(CGFloat(sh) * scale)
+    let pad = 44
+    let w = dw + pad * 2
+    let h = dh + pad * 2
+
+    // Convert sprite into glowing celestial cyan-white & golden-hair ethereal spirit RGBA
+    var spirit = [UInt8](repeating: 0, count: sw * sh * 4)
+    for y in 0..<sh {
+        let ny = Double(y) / Double(max(1, sh))
+        // Ethereal bottom fade (legs dissolve into rising spirit flame below 78% height!)
+        let bottomFade = ny < 0.72 ? 1.0 : max(0.0, 1.0 - (ny - 0.72) / 0.28)
+        for x in 0..<sw {
+            let i = (y * sw + x) * 4
+            let a = Double(src[i + 3]) / 255.0
+            if a < 0.08 { continue }
+            let r = Double(src[i]) / 255.0
+            let g = Double(src[i + 1]) / 255.0
+            let b = Double(src[i + 2]) / 255.0
+            let lum = 0.299 * r + 0.587 * g + 0.114 * b
+            let isHair = (ny < 0.30 && r > 0.65 && g > 0.55 && (r - b) > 0.25)
+            // Keep crisp anime lineart contrast (dark outlines become glowing deep electric-blue contours!)
+            if isHair {
+                spirit[i]     = UInt8(min(255, Int((0.88 + 0.12 * lum) * 255)))
+                spirit[i + 1] = UInt8(min(255, Int((0.82 + 0.18 * lum) * 255)))
+                spirit[i + 2] = UInt8(min(255, Int((0.42 + 0.45 * lum) * 255)))
+            } else {
+                spirit[i]     = UInt8(min(255, Int((0.28 + 0.72 * lum) * 255)))
+                spirit[i + 1] = UInt8(min(255, Int((0.72 + 0.28 * lum) * 255)))
+                spirit[i + 2] = UInt8(min(255, Int((0.92 + 0.08 * lum) * 255)))
+            }
+            let baseAlpha = (frame == 0 ? 0.84 : 0.92) * bottomFade * a
+            spirit[i + 3] = UInt8(max(0, min(255, Int(baseAlpha * 255))))
+        }
+    }
+    let srcRep = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: sw, pixelsHigh: sh,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .deviceRGB, bytesPerRow: sw * 4, bitsPerPixel: 32
+    )!
+    let sp = srcRep.bitmapData!
+    for i in 0..<spirit.count { sp[i] = spirit[i] }
+    let srcCG = srcRep.cgImage!
+
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    let gctx = NSGraphicsContext(bitmapImageRep: rep)!
+    gctx.imageInterpolation = .high
+    NSGraphicsContext.current = gctx
+    let ctx = gctx.cgContext
+    // Radiant cyan-gold ethereal spirit aura halo behind the towering spirit
+    let halo = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 0.95, green: 0.98, blue: 1.0, alpha: 0.58), 0.0),
+        (NSColor(calibratedRed: 0.28, green: 0.84, blue: 1.0, alpha: 0.48), 0.42),
+        (NSColor(calibratedRed: 1.0, green: 0.86, blue: 0.28, alpha: 0.22), 0.74),
+        (NSColor(calibratedRed: 0.08, green: 0.40, blue: 1.0, alpha: 0.0), 1.0)
+    )!
+    halo.draw(in: NSBezierPath(ovalIn: NSRect(x: 12, y: 12, width: w - 24, height: h - 24)), relativeCenterPosition: .zero)
+    // Draw towering real-anatomy spirit silhouette
+    ctx.draw(srcCG, in: CGRect(x: pad, y: pad + (frame == 0 ? 0 : 4), width: dw, height: dh))
+    // Subtle rising celestial lightning / spirit flame streaks
+    ctx.setStrokeColor(NSColor(calibratedRed: 0.78, green: 0.97, blue: 1.0, alpha: 0.75).cgColor)
+    ctx.setLineWidth(2.6)
+    for k in 0..<5 {
+        let bx = CGFloat(pad + 28 + k * (dw / 5))
+        let dy = CGFloat(frame == 0 ? 0 : 14)
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: bx, y: CGFloat(pad) + dy))
+        p.addQuadCurve(to: CGPoint(x: bx + 8, y: CGFloat(pad + 110) + dy), control: CGPoint(x: bx - 14, y: CGFloat(pad + 55) + dy))
+        ctx.addPath(p)
+        ctx.strokePath()
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, "fx_goku_spirit_\(frame).png"), "ax": w / 2, "ay": h - pad]
+}
+
+func renderUltimateBeamHead(_ name: String, outer: (CGFloat, CGFloat, CGFloat), mid: (CGFloat, CGFloat, CGFloat), accent: (CGFloat, CGFloat, CGFloat)) -> [String: Any] {
+    let w = 400, h = 260
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let ctx = NSGraphicsContext.current!.cgContext
+    // Smooth seamless horizontal tail flow (rounded capsule so zero hard vertical seam!)
+    ctx.saveGState()
+    ctx.addPath(CGPath(roundedRect: CGRect(x: -20, y: 24, width: 325, height: 212), cornerWidth: 106, cornerHeight: 106, transform: nil))
+    ctx.clip()
+    let vg = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 0.0),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.88), 0.18),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.96), 0.34),
+        (NSColor(calibratedRed: 1, green: 1, blue: 1, alpha: 1.0), 0.50),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.96), 0.66),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.88), 0.82),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 1.0)
+    )!
+    vg.draw(in: NSRect(x: 0, y: 24, width: 305, height: 212), angle: 90)
+    ctx.restoreGState()
+    // Massive outer bloom dome
+    let g = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 1, green: 1, blue: 1, alpha: 1.0), 0.0),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.96), 0.38),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.82), 0.70),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 1.0)
+    )!
+    g.draw(in: NSBezierPath(ovalIn: NSRect(x: 92, y: 8, width: 300, height: 244)), relativeCenterPosition: NSPoint(x: 0.12, y: 0))
+    // Blinding solar-white core
+    NSColor.white.setFill()
+    NSBezierPath(ovalIn: NSRect(x: 196, y: 54, width: 158, height: 152)).fill()
+    // Crackling jagged anime lightning arcs tearing around leading edge!
+    ctx.setStrokeColor(NSColor(calibratedRed: accent.0, green: accent.1, blue: accent.2, alpha: 0.96).cgColor)
+    ctx.setLineWidth(4.0)
+    for ang in stride(from: -1.45, through: 1.45, by: 0.36) {
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: 248, y: 130))
+        p.addLine(to: CGPoint(x: 248 + cos(ang) * 72, y: 130 + sin(ang) * 68 + 12))
+        p.addLine(to: CGPoint(x: 248 + cos(ang) * 138, y: 130 + sin(ang) * 108 - 6))
+        ctx.addPath(p)
+        ctx.strokePath()
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, name), "ax": 250, "ay": 130]
+}
+
+func renderUltimateBeamShaft(_ name: String, outer: (CGFloat, CGFloat, CGFloat), mid: (CGFloat, CGFloat, CGFloat), helix: (CGFloat, CGFloat, CGFloat)) -> [String: Any] {
+    let w = 960, h = 230
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let ctx = NSGraphicsContext.current!.cgContext
+    let vg = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 0.0),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.88), 0.16),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.96), 0.32),
+        (NSColor(calibratedRed: 1, green: 1, blue: 1, alpha: 1.0), 0.50),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.96), 0.68),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.88), 0.84),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 1.0)
+    )!
+    vg.draw(in: NSRect(x: 0, y: 0, width: w, height: h), angle: 90)
+    // Swirling anime double-helix energy ribbons across full 960px shaft!
+    ctx.setStrokeColor(NSColor(calibratedRed: helix.0, green: helix.1, blue: helix.2, alpha: 0.92).cgColor)
+    ctx.setLineWidth(5.5)
+    for sign in [-1.0, 1.0] {
+        let p = CGMutablePath()
+        for xi in stride(from: 0, through: w, by: 16) {
+            let x = Double(xi)
+            let y = Double(h) * 0.5 + sign * sin(x * 0.022) * 76.0
+            if xi == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+        }
+        ctx.addPath(p)
+        ctx.strokePath()
+    }
+    // Blazing muzzle flare at x = 0
+    let mf = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 1, green: 1, blue: 1, alpha: 1.0), 0.0),
+        (NSColor(calibratedRed: mid.0, green: mid.1, blue: mid.2, alpha: 0.85), 0.50),
+        (NSColor(calibratedRed: outer.0, green: outer.1, blue: outer.2, alpha: 0.0), 1.0)
+    )!
+    mf.draw(in: NSBezierPath(ovalIn: NSRect(x: -55, y: 10, width: 170, height: 210)), relativeCenterPosition: .zero)
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, name), "ax": 0, "ay": 115]
+}
+
+func renderUltimateBanner(_ name: String, title: String, subtitle: String, accent: (CGFloat, CGFloat, CGFloat), edge: (CGFloat, CGFloat, CGFloat)) -> [String: Any] {
+    let w = 740, h = 92
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let ctx = NSGraphicsContext.current!.cgContext
+
+    // Skewed 90s/Early-2000s Capcom-style gunmetal parallelogram plate
+    let plate = CGMutablePath()
+    plate.move(to: CGPoint(x: 24, y: 10))
+    plate.addLine(to: CGPoint(x: 732, y: 10))
+    plate.addLine(to: CGPoint(x: 706, y: 82))
+    plate.addLine(to: CGPoint(x: 6, y: 82))
+    plate.closeSubpath()
+
+    ctx.saveGState()
+    ctx.addPath(plate)
+    ctx.clip()
+    let bg = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 0.05, green: 0.06, blue: 0.11, alpha: 0.96), 0.0),
+        (NSColor(calibratedRed: accent.0 * 0.35, green: accent.1 * 0.35, blue: accent.2 * 0.42, alpha: 0.94), 0.55),
+        (NSColor(calibratedRed: 0.04, green: 0.04, blue: 0.08, alpha: 0.96), 1.0)
+    )!
+    bg.draw(in: NSRect(x: 0, y: 0, width: w, height: h), angle: 0)
+    // Dynamic diagonal anime speed-slash accents
+    ctx.setFillColor(NSColor(calibratedRed: edge.0, green: edge.1, blue: edge.2, alpha: 0.32).cgColor)
+    for sx in stride(from: 42, to: 700, by: 78) {
+        let sp = CGMutablePath()
+        sp.move(to: CGPoint(x: sx, y: 10))
+        sp.addLine(to: CGPoint(x: sx + 18, y: 10))
+        sp.addLine(to: CGPoint(x: sx + 38, y: 82))
+        sp.addLine(to: CGPoint(x: sx + 20, y: 82))
+        sp.closeSubpath()
+        ctx.addPath(sp)
+        ctx.fillPath()
+    }
+    ctx.restoreGState()
+
+    // Glowing chrome border trim
+    ctx.addPath(plate)
+    ctx.setStrokeColor(NSColor(calibratedRed: edge.0, green: edge.1, blue: edge.2, alpha: 0.98).cgColor)
+    ctx.setLineWidth(3.5)
+    ctx.strokePath()
+
+    // Subtitle tag ("ULTIMATE ART")
+    let subAttrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont.boldSystemFont(ofSize: 13),
+        .foregroundColor: NSColor(calibratedRed: edge.0, green: edge.1, blue: edge.2, alpha: 0.95)
+    ]
+    NSAttributedString(string: subtitle, attributes: subAttrs).draw(at: NSPoint(x: 42, y: 60))
+
+    // Bold Impact Title with crisp black drop shadow + metallic white-tinted face
+    let shadowAttrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont(name: "Impact", size: 40) ?? NSFont.boldSystemFont(ofSize: 38),
+        .foregroundColor: NSColor.black
+    ]
+    let mainAttrs: [NSAttributedString.Key: Any] = [
+        .font: NSFont(name: "Impact", size: 40) ?? NSFont.boldSystemFont(ofSize: 38),
+        .foregroundColor: NSColor(calibratedRed: 0.98, green: 0.99, blue: 1.0, alpha: 1.0)
+    ]
+    NSAttributedString(string: title, attributes: shadowAttrs).draw(at: NSPoint(x: 45, y: 14))
+    NSAttributedString(string: title, attributes: mainAttrs).draw(at: NSPoint(x: 42, y: 17))
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, name), "ax": 0, "ay": 0]
+}
+
+func renderStormLightning() -> [String: Any] {
+    let w = 1280, h = 720
+    let rep = makeBitmap(w, h)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let ctx = NSGraphicsContext.current!.cgContext
+    let bolts: [[(CGFloat, CGFloat)]] = [
+        [(180, 720), (245, 580), (210, 480), (295, 340), (260, 210), (330, 60)],
+        [(640, 720), (595, 560), (665, 440), (610, 300), (680, 150)],
+        [(1080, 720), (1010, 560), (1055, 440), (960, 290), (1015, 140), (945, 30)]
+    ]
+    for pts in bolts {
+        let p = CGMutablePath()
+        for (idx, pt) in pts.enumerated() {
+            if idx == 0 { p.move(to: CGPoint(x: pt.0, y: pt.1)) } else { p.addLine(to: CGPoint(x: pt.0, y: pt.1)) }
+        }
+        ctx.addPath(p)
+        ctx.setStrokeColor(NSColor(calibratedRed: 0.98, green: 0.85, blue: 0.25, alpha: 0.45).cgColor)
+        ctx.setLineWidth(14.0)
+        ctx.strokePath()
+        ctx.addPath(p)
+        ctx.setStrokeColor(NSColor(calibratedRed: 1.0, green: 1.0, blue: 0.95, alpha: 0.95).cgColor)
+        ctx.setLineWidth(4.0)
+        ctx.strokePath()
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    return ["path": saveBitmap(rep, "fx_storm_lightning.png"), "ax": 0, "ay": 0]
+}
+
 var manifest: [String: Any] = [:]
 
 // Slice Gohan Masenko poses (2 frames: 0=Forehead Charge, 1=High Double-Palm Fire)
@@ -487,6 +781,24 @@ manifest["vfx_bigbang_dome_1"]  = renderBigBangDome(1)
 manifest["vfx_bigbang_dome_2"]  = renderBigBangDome(2)
 manifest["vfx_bigbang_dome_3"]  = renderBigBangDome(3)
 manifest["vfx_galick_head"]     = renderBeamHead("fx_galick_head.png", outer: (0.68, 0.12, 0.98), mid: (0.95, 0.48, 1.0), jagged: true)
+
+// Phase 3 Cinematic Combat Director Assets
+manifest["p3_cinema_letterbox"] = renderCinemaLetterbox()
+let spiritSrc = "\(outDir)/gohan_ss_masenko_1.png"
+manifest["p3_goku_spirit_0"]    = renderGokuSpirit(0, sourcePath: spiritSrc)
+manifest["p3_goku_spirit_1"]    = renderGokuSpirit(1, sourcePath: spiritSrc)
+manifest["p3_fsk_head"]         = renderUltimateBeamHead("fx_fsk_beam_head.png", outer: (0.04, 0.45, 1.0), mid: (0.35, 0.88, 1.0), accent: (1.0, 0.94, 0.42))
+manifest["p3_fsk_shaft"]        = renderUltimateBeamShaft("fx_fsk_beam_shaft.png", outer: (0.04, 0.45, 1.0), mid: (0.35, 0.88, 1.0), helix: (1.0, 0.92, 0.35))
+manifest["p3_ff_orb_0"]         = renderChargeOrb("fx_ff_orb_0.png", outer: (1.0, 0.65, 0.04), mid: (1.0, 0.95, 0.32), phase: 0.0)
+manifest["p3_ff_orb_1"]         = renderChargeOrb("fx_ff_orb_1.png", outer: (1.0, 0.65, 0.04), mid: (1.0, 0.95, 0.32), phase: 0.52)
+manifest["p3_ff_head"]          = renderUltimateBeamHead("fx_ff_beam_head.png", outer: (1.0, 0.62, 0.02), mid: (1.0, 0.92, 0.25), accent: (1.0, 1.0, 0.72))
+manifest["p3_ff_shaft"]         = renderUltimateBeamShaft("fx_ff_beam_shaft.png", outer: (1.0, 0.62, 0.02), mid: (1.0, 0.92, 0.25), helix: (1.0, 0.98, 0.65))
+manifest["p3_painrush_shaft"]   = renderUltimateBeamShaft("fx_painrush_shaft.png", outer: (0.62, 0.08, 0.96), mid: (0.94, 0.38, 1.0), helix: (1.0, 0.86, 0.25))
+manifest["p3_painrush_head"]    = renderUltimateBeamHead("fx_painrush_head.png", outer: (0.62, 0.08, 0.96), mid: (0.94, 0.38, 1.0), accent: (1.0, 0.88, 0.28))
+manifest["p3_banner_fsk"]       = renderUltimateBanner("banner_fsk.png", title: "FATHER-SON KAMEHAMEHA!!", subtitle: "TEEN GOHAN  •  CELL GAMES ULTIMATE ART", accent: (0.12, 0.62, 1.0), edge: (0.45, 0.94, 1.0))
+manifest["p3_banner_ff"]        = renderUltimateBanner("banner_finalflash.png", title: "FINAL FLASH!!", subtitle: "PRINCE VEGETA  •  PLANET-BUSTER ULTIMATE", accent: (1.0, 0.72, 0.08), edge: (1.0, 0.92, 0.32))
+manifest["p3_banner_painrush"]  = renderUltimateBanner("banner_painrush.png", title: "PAIN RUSH!!", subtitle: "PRINCE VEGETA  •  CLOSE-QUARTERS EXECUTION", accent: (0.76, 0.12, 0.98), edge: (1.0, 0.38, 0.72))
+manifest["p3_storm_lightning"]  = renderStormLightning()
 
 let jsonData = try! JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted])
 try! jsonData.write(to: URL(fileURLWithPath: "\(outDir)/phase25_manifest.json"))

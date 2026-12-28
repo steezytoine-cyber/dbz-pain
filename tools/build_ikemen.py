@@ -745,7 +745,11 @@ def build_air(is_ssj=False, form_banks=None):
         act(3052, [(16, 22), (16, 14), (10, 4)], hurt_air())
         act(1119, [(17, 11), (13, 14), (13, 6), (0, 6)], hurt_std())
         act(1121, [(17, 8), (13, 12), (10, 4)], hurt_air())
-        act(3061, [(18, 28), (13, 20), (13, 12), (0, 8)], hurt_std())
+        # Phase 3 Cinematic Ultimate Poses:
+        #   - 3060 (Gohan Father-Son Kamehameha): Power-up Spirit Call (14) -> Side-Coil Core (4) -> Full-Power Thrust (13)
+        #   - 3061 (Vegeta Final Flash): 44f Iconic Wide-Arms Outstretched Charge (18) -> Clap & Planet-Buster Release (13)
+        act(3060, [(14, 16), (4, 22), (13, 38), (0, 12)], hurt_std())
+        act(3061, [(18, 44), (13, 40), (0, 12)], hurt_std())
         act(1116, [(3, 3), (12, 6), (12, 6), (12, 6), (10, 8), (10, -1)], hurt_air(),
             clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
         lines.append(f"\n[Begin Action {off + 1016}]")
@@ -820,6 +824,26 @@ def build_air(is_ssj=False, form_banks=None):
     lines.append("\n[Begin Action 2075]\nLoopstart\n2070,0, 0,0, 2\n2070,1, 0,0, 2")
     lines.append("\n[Begin Action 2071]\n2071,0, 0,0, 4\n2071,1, 0,0, 5\n2071,2, 0,0, 6\n2071,3, 0,0, 7")
     lines.append("\n[Begin Action 2072]\nClsn1Default: 1\n Clsn1[0] = -92, -58, 95, 58\nLoopstart\n2072,0, 0,0, 4")
+    # Phase 3 Cinematic Combat Director VFX & Ultimate Cut-In Banners:
+    #   2080: Widescreen 2.39:1 Anime Cinema Letterbox | 2081: Celestial Super Saiyan Spirit of Goku
+    #   2082/2083: Colossal Father-Son Kamehameha Beam Head (Clsn1) & Full-Screen Double-Helix Shaft
+    #   2084: Final Flash Twin-Palm Golden Plasma Orbs | 2085/2086: Colossal Final Flash Beam Head (Clsn1) & Golden Shaft
+    #   2087/2088: Vegeta Pain Rush Climax Violet-Gold Cataclysm Beam Shaft & Burst Head
+    #   2090/2091/2092: Chrome-Arcade Ultimate Cut-In Banners (FSK / Final Flash / Pain Rush)
+    #   2095: Strobing Storm Sky Lightning Bolts
+    lines.append("\n[Begin Action 2080]\n2080,0, 0,0, -1")
+    lines.append("\n[Begin Action 2081]\nLoopstart\n2081,0, 0,0, 5\n2081,1, 0,0, 5")
+    lines.append("\n[Begin Action 2082]\nClsn1Default: 1\n Clsn1[0] = -145, -108, 145, 108\nLoopstart\n2082,0, 0,0, 4")
+    lines.append("\n[Begin Action 2083]\nLoopstart\n2082,1, 0,0, 4")
+    lines.append("\n[Begin Action 2084]\nLoopstart\n2083,0, 0,0, 3\n2083,1, 0,0, 3")
+    lines.append("\n[Begin Action 2085]\nClsn1Default: 1\n Clsn1[0] = -152, -116, 152, 116\nLoopstart\n2084,0, 0,0, 4")
+    lines.append("\n[Begin Action 2086]\nLoopstart\n2084,1, 0,0, 4")
+    lines.append("\n[Begin Action 2087]\nLoopstart\n2085,0, 0,0, 4")
+    lines.append("\n[Begin Action 2088]\nLoopstart\n2085,1, 0,0, 4")
+    lines.append("\n[Begin Action 2090]\n2086,0, 0,0, -1")
+    lines.append("\n[Begin Action 2091]\n2087,0, 0,0, -1")
+    lines.append("\n[Begin Action 2092]\n2088,0, 0,0, -1")
+    lines.append("\n[Begin Action 2095]\nLoopstart\n2089,0, 0,0, 3\n-1,0, 0,0, 5")
     # Legacy alias animations 2206/2207 preserved for compatibility
     lines.append("\n[Begin Action 2206]")
     lines.append("Clsn1Default: 1\n Clsn1[0] = -82, -82, 82, 82")
@@ -2902,468 +2926,7 @@ trigger1 = time >= 24
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
-;--- R1 + Cross: ULTIMATE ATTACK (2000 Power — Father-Son Kamehameha / Final Flash) ---
-[Statedef 3060]
-type = S
-movetype = A
-physics = S
-anim = 3050
-velset = 0,0
-ctrl = 0
-poweradd = -2000
-
-[State 3060, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 3060, SuperPause]
-type = SuperPause
-trigger1 = time = 2
-time = 36
-movetime = 14
-darken = 1
-p2defmul = 1
-anim = 100
-pos = 0, -210
-
-[State 3060, BudokaiEyeCutIn]
-type = Explod
-trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
-ID = 3510
-pos = 0, -225
-postype = p1
-bindtime = -1
-removetime = 32
-scale = 0.96, 0.96
-ontop = 1
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3060, PitchBlackBackdrop]
-type = BGPalFX
-trigger1 = time = 2
-time = 36
-mul = 0, 0, 0
-
-[State 3060, CosmicSpeedlines]
-type = Explod
-trigger1 = time = 2
-anim = 2340
-ID = 3511
-postype = left
-pos = 0, 0
-bindtime = -1
-removetime = 48
-sprpriority = -4
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3060, GroundRipple]
-type = Explod
-trigger1 = time = 2 || animelem = 3
-anim = 2330
-pos = 0, 4
-postype = p1
-removetime = 13
-scale = 1.4, 1.4
-sprpriority = -2
-trans = add
-ownpal = 1
-supermovetime = 999
-
-[State 3060, AuraBurst]
-type = Explod
-trigger1 = time = 2 || time = 12 || time = 22
-anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
-pos = 0, 8
-postype = p1
-bindtime = -1
-removetime = 16
-scale = 1.50, 1.50
-sprpriority = -1
-trans = add
-ownpal = 1
-supermovetime = 999
-
-[State 3060, Snd]
-type = PlaySnd
-trigger1 = animelem = 3
-value = 0, 4
-
-[State 3060, Shake]
-type = EnvShake
-trigger1 = animelem = 3
-time = 32
-ampl = -13
-freq = 95
-
-[State 3060, SakugaImpactBW]
-type = BGPalFX
-trigger1 = animelem = 3
-time = 5
-color = 0
-invertall = 1
-
-[State 3060, SakugaSilhouette]
-type = PalFX
-trigger1 = animelem = 3
-time = 5
-color = 0
-mul = 30, 30, 30
-
-[State 3060, UltimateProjectile]
-type = Projectile
-trigger1 = animelem = 3
-ProjID = 3060
-projanim = 2010
-projhitanim = -1
-projremanim = -1
-projscale = 2.05, 1.85
-projremove = 1
-projremovetime = 80
-projhits = 8
-projmisstime = 3
-velocity = 38, 0
-offset = 185, -205
-attr = S, HP
-damage = 46, 8
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 0, 10
-sparkno = 3
-sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 24
-ground.hittime = 26
-ground.velocity = -26, -12
-air.velocity = -24, -12
-fall = 1
-fall.recover = 0
-
-[State 3060, End]
-type = ChangeState
-trigger1 = animtime = 0
-value = 0
-ctrl = 1
-
-;===========================================================================
-; M3.2 CINEMATIC 45-HIT "PAIN RUSH" ULTIMATE CUTSCENE (R1+Cross at Close/Mid Range, 2000 Power!)
-;   - Darkens sky, displays Fighter Portrait Cut-In Banner, hyper-dashes in, locks target into
-;     a blistering 45-hit cross-screen Z-Vanish teleport barrage + point-blank Mega Beam Finisher!
-;===========================================================================
-[Statedef 3065]
-type = S
-movetype = A
-physics = N
-anim = 3065
-velset = 0, 0
-ctrl = 0
-poweradd = -2000
-
-[State 3065, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 3065, SuperPause]
-type = SuperPause
-trigger1 = time = 1
-time = 26
-movetime = 8
-darken = 1
-anim = 100
-pos = 0, -210
-
-[State 3065, PortraitCutIn]
-type = Explod
-trigger1 = time = 1
-anim = 2221
-ID = 3512
-postype = left
-pos = ifelse(teamside = 1, 16, 610), 475
-scale = 1.08, 1.08
-bindtime = -1
-removetime = 48
-ontop = 1
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3065, DashBurst]
-type = VelSet
-trigger1 = time = [8, 23]
-x = 38
-y = ifelse(p2dist y < -30, -10, ifelse(pos y < 0 && p2dist y > 20, 10, 0))
-
-[State 3065, FloorClamp]
-type = PosSet
-trigger1 = pos y > 0
-y = 0
-
-[State 3065, AfterImage]
-type = AfterImage
-trigger1 = time = 8
-time = 24
-length = 8
-palbright = 60, 45, 95
-trans = add
-
-[State 3065, RushSnd]
-type = PlaySnd
-trigger1 = time = 8
-value = 0, 4
-
-[State 3065, GrabHit]
-type = HitDef
-trigger1 = time = [8, 24]
-attr = S, HA
-damage = 25, 10
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 10, 14
-sparkno = 3
-sparkxy = 0, -200
-hitsound = 5, 4
-guardsound = 6, 0
-ground.velocity = -2, 0
-p1stateno = 3066
-p2stateno = 3067
-
-[State 3065, StopIfWhiff]
-type = VelMul
-trigger1 = time >= 24
-x = 0.78
-
-[State 3065, EndWhiff]
-type = ChangeState
-trigger1 = time >= 32
-value = 0
-ctrl = 1
-
-;--- 45-Hit PAIN RUSH Cutscene Assault (P1 — Teleporting across opponent + Point-Blank Ultimate Beam!) ---
-[Statedef 3066]
-type = S
-movetype = A
-physics = N
-anim = 3066
-velset = 0, 0
-ctrl = 0
-
-[State 3066, Invuln]
-type = NotHitBy
-trigger1 = 1
-value = SCA
-
-[State 3066, DarkSky]
-type = BGPalFX
-trigger1 = time % 10 = 0 && time < 125
-time = 12
-mul = 105, 95, 140
-
-[State 3066, CutInBanner]
-type = Explod
-trigger1 = time = 0
-anim = 2220
-ID = 3512
-postype = left
-pos = ifelse(teamside = 1, 16, 610), 475
-scale = 1.08, 1.08
-bindtime = -1
-removetime = 122
-ontop = 1
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3066, RapidAfterImage]
-type = AfterImage
-trigger1 = time = 0 || time = 30 || time = 60
-time = 32
-length = 9
-palbright = 55, 55, 110
-trans = add
-
-[State 3066, Rapid400HitCounter]
-type = HitAdd
-trigger1 = time >= 4 && time <= 84
-value = 4
-
-[State 3066, RapidSnds]
-type = PlaySnd
-trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
-value = 5, 3
-
-[State 3066, RapidShake]
-type = EnvShake
-trigger1 = time >= 4 && time <= 84 && (time % 6 = 0)
-time = 6
-ampl = -7
-freq = 110
-
-[State 3066, RapidSparks]
-type = Explod
-trigger1 = time >= 4 && time <= 84 && (time % 2 = 0)
-anim = 2310
-pos = ifelse((time % 4 = 0), 75, 115), -205 + ifelse((time % 6 = 0), -58, ifelse((time % 6 = 2), 10, 48))
-postype = p1
-removetime = 6
-scale = 0.85, 0.85
-sprpriority = 5
-trans = add
-ownpal = 1
-
-[State 3066, VanishCrossLeftRight]
-type = PosAdd
-trigger1 = time = 18 || time = 36 || time = 54 || time = 72
-x = p2dist x + 105
-
-[State 3066, VanishTurn]
-type = Turn
-trigger1 = (time = 19 || time = 37 || time = 55 || time = 73) && p2dist x < 0
-
-[State 3066, VanishFlash]
-type = Explod
-trigger1 = time = 18 || time = 36 || time = 54 || time = 72
-anim = 2030
-pos = 0, 0
-postype = p1
-removetime = 8
-scale = 1.15, 1.15
-sprpriority = 4
-ownpal = 1
-
-[State 3066, StepBackForClimaxBeam]
-type = PosAdd
-trigger1 = time = 88
-x = -180
-
-[State 3066, ClimaxPose]
-type = ChangeAnim
-trigger1 = time = 88
-value = 3100
-
-[State 3066, ClimaxRoar]
-type = PlaySnd
-trigger1 = time = 90
-value = 0, 4
-
-[State 3066, ClimaxShake]
-type = EnvShake
-trigger1 = time = 90
-time = 36
-ampl = -15
-freq = 95
-
-[State 3066, SakugaImpactBW]
-type = BGPalFX
-trigger1 = time = 90
-time = 6
-color = 0
-invertall = 1
-
-[State 3066, SakugaSilhouette]
-type = PalFX
-trigger1 = time = 90
-time = 6
-color = 0
-mul = 25, 25, 25
-
-[State 3066, ClimaxBeam]
-type = Explod
-trigger1 = time = 90
-anim = 2200
-pos = 115, -205
-postype = p1
-bindtime = -1
-removetime = 34
-scale = 2.0, 1.9
-sprpriority = 5
-ownpal = 1
-
-[State 3066, Climax5Hits]
-type = HitAdd
-trigger1 = time >= 91 && time <= 116
-value = 3
-
-[State 3066, ClimaxMegaCrater]
-type = Explod
-trigger1 = time = 92
-anim = 2301
-pos = 0, 0
-postype = p2
-removetime = 260
-sprpriority = -3
-ownpal = 1
-
-[State 3066, End]
-type = ChangeState
-trigger1 = time >= 126
-value = 0
-ctrl = 1
-
-;--- 45-Hit PAIN RUSH Victim State (P2) ---
-[Statedef 3067]
-type = S
-movetype = H
-physics = N
-velset = 0, 0
-ctrl = 0
-
-[State 3067, SnapFloor]
-type = PosSet
-trigger1 = time = 0
-y = 0
-
-[State 3067, FlurryAnim]
-type = ChangeAnim
-trigger1 = time < 90 && (time % 8 = 0)
-value = 5000
-
-[State 3067, FlurryShake]
-type = PosAdd
-trigger1 = time < 86 && (time % 4 = 0)
-x = ifelse((time % 8 = 0), 8, -8)
-
-[State 3067, FlurryDmg]
-type = LifeAdd
-trigger1 = time >= 4 && time <= 84 && (time % 4 = 0)
-value = -8
-kill = 0
-
-[State 3067, ClimaxBeamDmg]
-type = LifeAdd
-trigger1 = time = 94 || time = 102 || time = 110
-value = -42
-kill = 1
-
-[State 3067, ClimaxFlash]
-type = PalFX
-trigger1 = time = 92
-time = 24
-add = 180, 150, 130
-
-[State 3067, ClimaxBlastLaunch]
-type = VelSet
-trigger1 = time = 112
-x = -24
-y = -12
-
-[State 3067, ExitFall]
-type = SelfState
-trigger1 = time >= 114
-value = 5050
+; --- PHASE 3: CHARACTER-OWNED CINEMATIC ULTIMATES LIVE IN FIGHTER-SPECIFIC BLOCKS BELOW (Zero shared generic 3060/3065 placeholders!) ---
 
 ;===========================================================================
 ; M4.2 STICKY FREESTYLE MvC / FIGHTERZ NORMALS (200/205/208/230/210/215 + HOLD-TRIANGLE DIG-IN 218!)
@@ -5466,26 +5029,56 @@ v = 35
 value = 0
 ignorehitpause = 1
 
-; --- PHASE 1: GUARANTEED CINEMATIC OVERLAY CLEANUP ON INTERRUPT, KO, ROUND END, OR RESET ---
+; --- PHASE 3: CINEMATIC COMBAT DIRECTOR OWNERSHIP & GUARANTEED ZERO-LEAK CLEANUP ---
+; Automatically clears var(39) and ALL tracked cinematic Explods (3510..3515) on interrupt, whiff, block, KO, or round reset!
+[State -2, ReleaseDirectorOwnership]
+type = VarSet
+trigger1 = var(39) != 0
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+v = 39
+value = 0
+ignorehitpause = 1
+
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 
 [State -2, CleanCinematicSpeedlines]
 type = RemoveExplod
 trigger1 = NumExplod(3511)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3066)
 ID = 3511
 ignorehitpause = 1
 
 [State -2, CleanCinematicBanner]
 type = RemoveExplod
 trigger1 = NumExplod(3512)
-trigger1 = roundstate != 2 || movetype = H
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066 && stateno != 3500)
 ID = 3512
+ignorehitpause = 1
+
+[State -2, CleanCinematicLetterbox]
+type = RemoveExplod
+trigger1 = NumExplod(3513)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+ID = 3513
+ignorehitpause = 1
+
+[State -2, CleanCinematicSpiritOrbs]
+type = RemoveExplod
+trigger1 = NumExplod(3514)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3066)
+ID = 3514
+ignorehitpause = 1
+
+[State -2, CleanCinematicClimax]
+type = RemoveExplod
+trigger1 = NumExplod(3515)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3066)
+ID = 3515
 ignorehitpause = 1
 
 ; --- M4.2 LIVE PROGRESSIVE BATTLE DAMAGE TIER (var(46): 0=Fresh, 1=<=65% Scuffed/Torn, 2=<=35% Shredded/Bloodied!) ---
@@ -7540,6 +7133,350 @@ type = ChangeState
 trigger1 = animtime = 0
 value = ifelse(pos y < -30, 755, 50)
 ctrl = 1
+
+;===========================================================================
+; PHASE 3 — TEEN GOHAN CINEMATIC ULTIMATE: FATHER-SON KAMEHAMEHA!! (R1+Cross, 2000 Ki)
+;   Orchestrated by the Cinematic Combat Director (var(39)=1, Zoom camera, IDs 3510..3515):
+;   Act I:  Cell Games Storm Sky + Goku Celestial Spirit Projection (2081) + Eye Cut-In + Banner (2090)
+;   Act II: 6f Sakuga B&W Impact Frame + Colossal Double-Helix Father-Son Kamehameha (2082/2083)
+;   Act III: Clean Director release (var(39)=0, ctrl=1)
+;===========================================================================
+[Statedef 3060]
+type = S
+movetype = A
+physics = S
+anim = 3060
+velset = 0, 0
+ctrl = 0
+poweradd = -2000
+
+[State 3060, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3060, ClaimDirectorOwnership]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+ignorehitpause = 1
+
+[State 3060, IgnitionInvuln]
+type = NotHitBy
+trigger1 = time < 36
+value = SCA
+
+[State 3060, DirectorSuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 38
+movetime = 24
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3060, DirectorCameraZoom]
+type = Zoom
+trigger1 = time = [2, 38]
+scale = 1.24
+lag = 0.86
+pos = pos x, pos y - 180
+stagebound = 1
+camerabound = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 3060, DirectorLetterbox]
+type = Explod
+trigger1 = time = 2
+anim = 2080
+ID = 3513
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 84
+sprpriority = -2
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 2
+anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+ID = 3510
+pos = 0, -230
+postype = p1
+bindtime = -1
+removetime = 34
+scale = 0.96, 0.96
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, FatherSonBanner]
+type = Explod
+trigger1 = time = 2
+anim = 2090
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1, 20, 520), 618
+bindtime = -1
+removetime = 76
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, CellGamesStormSky]
+type = BGPalFX
+trigger1 = time = 2
+time = 44
+mul = 8, 16, 38
+
+[State 3060, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 2
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 72
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, StormSkyLightning]
+type = Explod
+trigger1 = time = 4
+anim = 2095
+ID = 3515
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 34
+sprpriority = -3
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+; Iconic Celestial Spirit of Goku towering behind Teen Gohan guiding the Kamehameha!
+[State 3060, GokuCelestialSpirit]
+type = Explod
+trigger1 = time = 8
+anim = 2081
+ID = 3514
+pos = -58, -12
+postype = p1
+bindtime = -1
+removetime = 68
+scale = 1.04, 1.04
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, SideCoilCoreOrb]
+type = Explod
+trigger1 = time = 14
+anim = 2075
+ID = 3514
+pos = -18, -185
+postype = p1
+bindtime = -1
+removetime = 24
+scale = 0.88, 0.88
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, ChargeAuraSurge]
+type = Explod
+trigger1 = time = 2 || time = 14 || time = 26
+anim = 2030
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.62, 1.62
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, SSJ2SpiritLightning]
+type = Explod
+trigger1 = time = 6 || time = 20 || time = 34
+anim = 2040
+pos = 0, -10
+postype = p1
+bindtime = -1
+removetime = 18
+scale = 1.24, 1.24
+sprpriority = 3
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, ChargeTremor]
+type = EnvShake
+trigger1 = time = 6
+time = 30
+ampl = -7
+freq = 92
+
+[State 3060, GroundRipple]
+type = Explod
+trigger1 = time = 4 || animelem = 3
+anim = 2330
+pos = 0, 4
+postype = p1
+removetime = 16
+scale = 1.65, 1.65
+sprpriority = -2
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, RisingBouldersL]
+type = Explod
+trigger1 = time = 10 || time = 24
+anim = 2302
+pos = -65, -8
+postype = p1
+vel = -4, -9
+accel = 0, 0.45
+removetime = 28
+sprpriority = 4
+ownpal = 1
+supermovetime = 999
+
+[State 3060, RisingBouldersR]
+type = Explod
+trigger1 = time = 14 || time = 28
+anim = 2302
+pos = 65, -8
+postype = p1
+vel = 5, -10
+accel = 0, 0.45
+removetime = 28
+sprpriority = 4
+ownpal = 1
+supermovetime = 999
+
+; === ACT II: FULL-POWER FATHER-SON KAMEHAMEHA RELEASE (animelem = 3) ===
+[State 3060, SakugaImpactBW]
+type = BGPalFX
+trigger1 = animelem = 3
+time = 6
+color = 0
+invertall = 1
+
+[State 3060, SakugaSilhouette]
+type = PalFX
+trigger1 = animelem = 3
+time = 6
+color = 0
+mul = 25, 25, 25
+
+[State 3060, ReleaseSkyGlow]
+type = BGPalFX
+trigger1 = animelemtime(3) = 6
+time = 30
+mul = 45, 95, 185
+
+[State 3060, ColossalDoubleHelixShaft]
+type = Explod
+trigger1 = animelem = 3
+anim = 2083
+ID = 3515
+pos = 122, -206
+postype = p1
+bindtime = -1
+removetime = 36
+scale = 1.32, 1.24
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3060, TrenchCrater]
+type = Explod
+trigger1 = animelem = 3
+anim = 2301
+pos = 135, 0
+postype = p1
+removetime = 240
+sprpriority = -3
+ownpal = 1
+
+[State 3060, ReleaseRoarSnd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3060, CataclysmicReleaseShake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 38
+ampl = -17
+freq = 105
+
+[State 3060, FatherSonBeamProj]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3060
+projanim = 2082
+projhitanim = 2071
+projremanim = 2320
+projscale = 1.48, 1.36
+projremove = 1
+projremovetime = 84
+projhits = 10
+projmisstime = 3
+velocity = 40, 0
+offset = 195, -206
+attr = S, HP
+damage = 42, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 11
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -28, -13.5
+air.velocity = -26, -13.5
+fall = 1
+fall.recover = 0
+
+[State 3060, ReleaseDirectorFlag]
+type = VarSet
+trigger1 = animtime = 0
+v = 39
+value = 0
+ignorehitpause = 1
+
+[State 3060, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
 """
 
 VEGETA_PHASE2_STATES = """
@@ -8362,6 +8299,772 @@ type = ChangeState
 trigger1 = animtime = 0
 value = ifelse(pos y < -30, 755, 50)
 ctrl = 1
+
+;===========================================================================
+; PHASE 3 — VEGETA MID/LONG-RANGE ULTIMATE (>320px): FINAL FLASH!! (R1+Cross, 2000 Ki)
+;   Orchestrated by the Cinematic Combat Director (var(39)=1, Zoom camera, IDs 3510..3515):
+;   Act I:  Wide-Arms Outstretched Charge (pose 18, anim 3061) + Twin Blazing Golden Palm Orbs (2084)
+;           + Storm Sky Lightning (2095) + Banner (2091) + Rising Wasteland Boulders
+;   Act II: Clap Forward (pose 13) + 6f Sakuga B&W Impact Frame + Colossal Golden Planet-Buster Beam (2085/2086)
+;   Act III: Clean Director release (var(39)=0, ctrl=1)
+;===========================================================================
+[Statedef 3060]
+type = S
+movetype = A
+physics = S
+anim = 3061
+velset = 0, 0
+ctrl = 0
+poweradd = -2000
+
+[State 3060, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3060, ClaimDirectorOwnership]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+ignorehitpause = 1
+
+[State 3060, IgnitionInvuln]
+type = NotHitBy
+trigger1 = time < 42
+value = SCA
+
+[State 3060, DirectorSuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 44
+movetime = 30
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -230
+
+[State 3060, DirectorCameraZoom]
+type = Zoom
+trigger1 = time = [2, 44]
+scale = 1.26
+lag = 0.85
+pos = pos x, pos y - 190
+stagebound = 1
+camerabound = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 3060, DirectorLetterbox]
+type = Explod
+trigger1 = time = 2
+anim = 2080
+ID = 3513
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 92
+sprpriority = -2
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 2
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -235
+postype = p1
+bindtime = -1
+removetime = 36
+scale = 0.96, 0.96
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, FinalFlashBanner]
+type = Explod
+trigger1 = time = 2
+anim = 2091
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1, 20, 520), 618
+bindtime = -1
+removetime = 84
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, FinalFlashStormSky]
+type = BGPalFX
+trigger1 = time = 2
+time = 46
+mul = 24, 18, 6
+
+[State 3060, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 2
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 80
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, StormSkyLightning]
+type = Explod
+trigger1 = time = 4
+anim = 2095
+ID = 3515
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 40
+sprpriority = -3
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+; Iconic Final Flash TWIN Golden Plasma Orbs blazing at BOTH of Vegeta's outstretched palms (pose 18)!
+[State 3060, FinalFlashLeftPalmOrb]
+type = Explod
+trigger1 = time = 4
+anim = 2084
+ID = 3514
+pos = -132, -252
+postype = p1
+bindtime = -1
+removetime = 40
+scale = 0.95, 0.95
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, FinalFlashRightPalmOrb]
+type = Explod
+trigger1 = time = 4
+anim = 2084
+ID = 3514
+pos = 132, -252
+postype = p1
+bindtime = -1
+removetime = 40
+scale = 0.95, 0.95
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3060, ChargeAuraSurge]
+type = Explod
+trigger1 = time = 2 || time = 16 || time = 30
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2043, 2030)))
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 18
+scale = 1.68, 1.68
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, ChargeBioLightning]
+type = Explod
+trigger1 = time = 6 || time = 20 || time = 34
+anim = 2040
+pos = 0, -10
+postype = p1
+bindtime = -1
+removetime = 18
+scale = 1.32, 1.32
+sprpriority = 3
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, ChargeRumble]
+type = EnvShake
+trigger1 = time = 4
+time = 38
+ampl = -9
+freq = 95
+
+[State 3060, GroundRipple]
+type = Explod
+trigger1 = time = 4 || time = 22 || animelem = 2
+anim = 2330
+pos = 0, 4
+postype = p1
+removetime = 16
+scale = 1.72, 1.72
+sprpriority = -2
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3060, RisingBouldersL]
+type = Explod
+trigger1 = time = 10 || time = 26
+anim = 2302
+pos = -75, -8
+postype = p1
+vel = -5, -10
+accel = 0, 0.42
+removetime = 30
+sprpriority = 4
+ownpal = 1
+supermovetime = 999
+
+[State 3060, RisingBouldersR]
+type = Explod
+trigger1 = time = 14 || time = 30
+anim = 2302
+pos = 75, -8
+postype = p1
+vel = 5, -11
+accel = 0, 0.42
+removetime = 30
+sprpriority = 4
+ownpal = 1
+supermovetime = 999
+
+; === ACT II: CLAP HANDS FORWARD -> COLOSSAL GOLDEN PLANET-BUSTER FINAL FLASH (animelem = 2) ===
+[State 3060, SakugaImpactBW]
+type = BGPalFX
+trigger1 = animelem = 2
+time = 6
+color = 0
+invertall = 1
+
+[State 3060, SakugaSilhouette]
+type = PalFX
+trigger1 = animelem = 2
+time = 6
+color = 0
+mul = 25, 25, 25
+
+[State 3060, GoldenHorizonFlare]
+type = BGPalFX
+trigger1 = animelemtime(2) = 6
+time = 32
+mul = 195, 145, 32
+
+[State 3060, ColossalGoldenFinalFlashShaft]
+type = Explod
+trigger1 = animelem = 2
+anim = 2086
+ID = 3515
+pos = 122, -214
+postype = p1
+bindtime = -1
+removetime = 38
+scale = 1.38, 1.34
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3060, FinalFlashCrater]
+type = Explod
+trigger1 = animelem = 2
+anim = 2301
+pos = 145, 0
+postype = p1
+removetime = 260
+sprpriority = -3
+ownpal = 1
+
+[State 3060, ReleaseRoarSnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 4
+
+[State 3060, PlanetBusterShake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 42
+ampl = -18
+freq = 108
+
+[State 3060, FinalFlashBeamProj]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 3060
+projanim = 2085
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.56, 1.44
+projremove = 1
+projremovetime = 86
+projhits = 10
+projmisstime = 3
+velocity = 42, 0
+offset = 205, -214
+attr = S, HP
+damage = 44, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -30, -14.0
+air.velocity = -28, -14.0
+fall = 1
+fall.recover = 0
+
+[State 3060, ReleaseDirectorFlag]
+type = VarSet
+trigger1 = animtime = 0
+v = 39
+value = 0
+ignorehitpause = 1
+
+[State 3060, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;===========================================================================
+; PHASE 3 — VEGETA CLOSE-RANGE ULTIMATE (<=320px): PAIN RUSH!! (R1+Cross, 2000 Ki)
+;   Hit-Confirmed Cinematic Combat Director Execution (3065 Opener -> 3066/3067 Cutscene):
+;   - Whiff/Block safely exits & releases Director ownership (var(39)=0, Explods cleaned!)
+;   - On Connect: 4-angle Z-Vanish Blitz Assault -> Sakuga B&W Impact Frame -> Point-Blank
+;     Royal-Violet & Gold Cataclysm Beam (2087) + Big Bang Sky-Dome Detonation (2071)!
+;===========================================================================
+[Statedef 3065]
+type = S
+movetype = A
+physics = N
+anim = 3065
+velset = 0, 0
+ctrl = 0
+poweradd = -2000
+
+[State 3065, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3065, ClaimDirectorOwnership]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+ignorehitpause = 1
+
+[State 3065, SuperPause]
+type = SuperPause
+trigger1 = time = 1
+time = 26
+movetime = 8
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3065, DirectorZoomOpener]
+type = Zoom
+trigger1 = time = [1, 14]
+scale = 1.20
+lag = 0.85
+pos = pos x, pos y - 180
+stagebound = 1
+camerabound = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 3065, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 1
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -230
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 0.94, 0.94
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3065, PainRushBanner]
+type = Explod
+trigger1 = time = 1
+anim = 2092
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1, 20, 520), 618
+bindtime = -1
+removetime = 38
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3065, DashBurst]
+type = VelSet
+trigger1 = time = [8, 23]
+x = 38
+y = ifelse(p2dist y < -30, -10, ifelse(pos y < 0 && p2dist y > 20, 10, 0))
+
+[State 3065, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 3065, AfterImage]
+type = AfterImage
+trigger1 = time = 8
+time = 24
+length = 8
+palbright = 85, 25, 130
+trans = add
+
+[State 3065, RushSnd]
+type = PlaySnd
+trigger1 = time = 8
+value = 0, 4
+
+[State 3065, BlitzOpenerHit]
+type = HitDef
+trigger1 = time = [8, 24]
+attr = S, HA
+damage = 28, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 10, 14
+sparkno = 3
+sparkxy = 0, -200
+hitsound = 5, 4
+guardsound = 6, 0
+ground.velocity = -2, 0
+p1stateno = 3066
+p2stateno = 3067
+
+[State 3065, StopIfWhiff]
+type = VelMul
+trigger1 = time >= 24
+x = 0.78
+
+[State 3065, ReleaseDirectorOnWhiff]
+type = VarSet
+trigger1 = time >= 32
+v = 39
+value = 0
+ignorehitpause = 1
+
+[State 3065, EndWhiff]
+type = ChangeState
+trigger1 = time >= 32
+value = 0
+ctrl = 1
+
+;--- PAIN RUSH Hit-Confirmed Cinematic Cutscene (P1 — 4-Angle Z-Vanish Blitz -> Point-Blank Violet-Gold Cataclysm!) ---
+[Statedef 3066]
+type = S
+movetype = A
+physics = N
+anim = 3066
+velset = 0, 0
+ctrl = 0
+
+[State 3066, KeepDirectorOwnership]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+ignorehitpause = 1
+
+[State 3066, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 3066, DirectorLetterbox]
+type = Explod
+trigger1 = time = 0
+anim = 2080
+ID = 3513
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 124
+sprpriority = -2
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3066, DirectorCameraTrack]
+type = Zoom
+trigger1 = time = [0, 118]
+scale = ifelse(time >= 84, 1.18, 1.24)
+lag = 0.86
+pos = (pos x + enemynear, pos x) / 2, pos y - 180
+stagebound = 1
+camerabound = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 3066, DarkStormSky]
+type = BGPalFX
+trigger1 = time % 10 = 0 && time < 88
+time = 12
+mul = 65, 28, 105
+
+[State 3066, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 0
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 120
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3066, PainRushBannerHold]
+type = Explod
+trigger1 = time = 0
+anim = 2092
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1, 20, 520), 618
+bindtime = -1
+removetime = 120
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3066, RapidAfterImage]
+type = AfterImage
+trigger1 = time = 0 || time = 30 || time = 60
+time = 32
+length = 9
+palbright = 85, 25, 130
+trans = add
+
+[State 3066, BlitzHitCounter]
+type = HitAdd
+trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
+value = 2
+
+[State 3066, RapidSnds]
+type = PlaySnd
+trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+value = 5, 3
+
+[State 3066, RapidShake]
+type = EnvShake
+trigger1 = time >= 4 && time <= 80 && (time % 6 = 0)
+time = 6
+ampl = -7
+freq = 110
+
+[State 3066, RapidSparks]
+type = Explod
+trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
+anim = 2310
+pos = ifelse((time % 4 = 0), 75, 115), -205 + ifelse((time % 6 = 0), -58, ifelse((time % 6 = 2), 10, 48))
+postype = p1
+removetime = 6
+scale = 0.88, 0.88
+sprpriority = 5
+trans = add
+ownpal = 1
+
+[State 3066, VanishCrossLeftRight]
+type = PosAdd
+trigger1 = time = 18 || time = 36 || time = 54 || time = 72
+x = p2dist x + 105
+
+[State 3066, VanishTurn]
+type = Turn
+trigger1 = (time = 19 || time = 37 || time = 55 || time = 73) && p2dist x < 0
+
+[State 3066, VanishFlash]
+type = Explod
+trigger1 = time = 18 || time = 36 || time = 54 || time = 72
+anim = ifelse(var(40) = 5, 2043, 2030)
+pos = 0, 0
+postype = p1
+removetime = 8
+scale = 1.18, 1.18
+sprpriority = 4
+trans = add
+ownpal = 1
+
+; === CLIMAX: VANISH BACK -> SAKUGA B&W IMPACT FRAME -> POINT-BLANK VIOLET-GOLD CATACLYSM + SKY-DOME! ===
+[State 3066, StepBackForClimax]
+type = PosAdd
+trigger1 = time = 84
+x = -175
+
+[State 3066, ClimaxExecutionPose]
+type = ChangeAnim
+trigger1 = time = 84
+value = 3100
+
+[State 3066, ClimaxRoar]
+type = PlaySnd
+trigger1 = time = 88
+value = 0, 4
+
+[State 3066, ClimaxShake]
+type = EnvShake
+trigger1 = time = 88
+time = 38
+ampl = -17
+freq = 105
+
+[State 3066, SakugaImpactBW]
+type = BGPalFX
+trigger1 = time = 88
+time = 6
+color = 0
+invertall = 1
+
+[State 3066, SakugaSilhouette]
+type = PalFX
+trigger1 = time = 88
+time = 6
+color = 0
+mul = 25, 25, 25
+
+[State 3066, ClimaxVioletGoldBeam]
+type = Explod
+trigger1 = time = 88
+anim = 2087
+ID = 3515
+pos = 120, -206
+postype = p1
+bindtime = -1
+removetime = 34
+scale = 1.32, 1.28
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3066, ClimaxSkyDomeDetonation]
+type = Explod
+trigger1 = time = 92
+anim = 2071
+ID = 3515
+pos = 0, 0
+postype = p2
+removetime = 22
+scale = 1.22, 1.22
+sprpriority = 6
+trans = add
+ownpal = 1
+
+[State 3066, ClimaxHitCounter]
+type = HitAdd
+trigger1 = time >= 89 && time <= 114 && (time % 2 = 0)
+value = 2
+
+[State 3066, ClimaxMegaCrater]
+type = Explod
+trigger1 = time = 92
+anim = 2301
+pos = 0, 0
+postype = p2
+removetime = 260
+sprpriority = -3
+ownpal = 1
+
+[State 3066, ReleaseDirectorFlag]
+type = VarSet
+trigger1 = time >= 126
+v = 39
+value = 0
+ignorehitpause = 1
+
+[State 3066, End]
+type = ChangeState
+trigger1 = time >= 126
+value = 0
+ctrl = 1
+
+;--- PAIN RUSH Victim State (P2 — Explicit Non-Lethal Blitz Ticks -> Lethal Climax Launch -> Floor-Safe 5050!) ---
+[Statedef 3067]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+ctrl = 0
+
+[State 3067, SnapFloor]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 3067, FlurryAnim]
+type = ChangeAnim
+trigger1 = time < 88 && (time % 8 = 0)
+value = 5000
+
+[State 3067, FlurryShake]
+type = PosAdd
+trigger1 = time < 82 && (time % 4 = 0)
+x = ifelse((time % 8 = 0), 8, -8)
+
+[State 3067, ExplicitBlitzDamage]
+type = LifeAdd
+trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+value = -9
+kill = 0
+
+[State 3067, ExplicitClimaxDamage]
+type = LifeAdd
+trigger1 = time = 92 || time = 100 || time = 108
+value = -48
+kill = 1
+
+[State 3067, ClimaxFlash]
+type = PalFX
+trigger1 = time = 90
+time = 24
+add = 185, 110, 210
+
+[State 3067, ClimaxBlastLaunch]
+type = VelSet
+trigger1 = time = 112
+x = -26
+y = -13
+
+[State 3067, ExitFall]
+type = SelfState
+trigger1 = time >= 114
+value = 5050
 """
 
 
@@ -8495,6 +9198,22 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
             (2071, 2, p25["vfx_bigbang_dome_2"]),
             (2071, 3, p25["vfx_bigbang_dome_3"]),
             (2072, 0, p25["vfx_galick_head"]),
+            # Phase 3 Cinematic Combat Director VFX & Chrome-Arcade Ultimate Banners (2080..2089)
+            (2080, 0, p25["p3_cinema_letterbox"]),
+            (2081, 0, p25["p3_goku_spirit_0"]),
+            (2081, 1, p25["p3_goku_spirit_1"]),
+            (2082, 0, p25["p3_fsk_head"]),
+            (2082, 1, p25["p3_fsk_shaft"]),
+            (2083, 0, p25["p3_ff_orb_0"]),
+            (2083, 1, p25["p3_ff_orb_1"]),
+            (2084, 0, p25["p3_ff_head"]),
+            (2084, 1, p25["p3_ff_shaft"]),
+            (2085, 0, p25["p3_painrush_shaft"]),
+            (2085, 1, p25["p3_painrush_head"]),
+            (2086, 0, p25["p3_banner_fsk"]),
+            (2087, 0, p25["p3_banner_ff"]),
+            (2088, 0, p25["p3_banner_painrush"]),
+            (2089, 0, p25["p3_storm_lightning"]),
         ]
         for grp, idx, item in vfx_list:
             entry = {"grp": grp, "idx": idx, "path": item["path"], "ax": item["ax"], "ay": item["ay"]}

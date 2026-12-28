@@ -400,6 +400,39 @@ def run_all_checks():
             errs.append(f"{slug}.cns missing IntPersistIndex = 50 or var(50) multi-round persistent damage")
     record("AT-14", "Phase 2.6c Tap-R1 off, 250-Ki Instant Transmission, L1 Tap-Hold, Xenoverse Square+X Grapple (19->20->21) & kara-cancel verified", errs)
 
+    # AT-15: Phase 3 Cinematic Combat Director (Director Ownership var(39), 3510..3515 Zero-Leak Cleanup, & Dedicated Gohan/Vegeta Ultimates)
+    errs = []
+    for slug in FIGHTERS:
+        cns = cnss[slug]
+        smap = dict(parse_cns_statedefs(cns))
+        st_m2 = smap.get("-2", "")
+        air_txt = open(os.path.join(IKEMEN, "chars", slug, f"{slug}.air"), "r").read()
+        for cname in ("ReleaseDirectorOwnership", "CleanCinematicLetterbox", "CleanCinematicSpiritOrbs", "CleanCinematicClimax"):
+            if cname not in st_m2:
+                errs.append(f"{slug}.cns [Statedef -2] missing Phase 3 Director cleanup controller '{cname}'")
+        for aid in ("2080", "2081", "2082", "2083", "2084", "2085", "2086", "2087", "2088", "2090", "2091", "2092", "2095", "3060", "3061"):
+            if f"[Begin Action {aid}]" not in air_txt:
+                errs.append(f"{slug}.air missing Phase 3 cinematic [Begin Action {aid}]")
+        st3060 = smap.get("3060", "")
+        if "ClaimDirectorOwnership" not in st3060 or "type = Zoom" not in st3060 or get_cns_poweradd(st3060) != -2000:
+            errs.append(f"{slug}.cns [Statedef 3060] missing Director ownership, Zoom camera, or exact -2000 Ki")
+        if "gohan" in slug:
+            if "GokuCelestialSpirit" not in st3060 or "FatherSonBeamProj" not in st3060 or "anim = 2081" not in st3060 or "anim = 2090" not in st3060:
+                errs.append(f"{slug} [Statedef 3060] is not dedicated Phase 3 Father-Son Kamehameha (Goku spirit 2081 / banner 2090 / beam 2082)")
+        else:
+            if "anim = 3061" not in st3060 or "FinalFlashLeftPalmOrb" not in st3060 or "FinalFlashRightPalmOrb" not in st3060 or "FinalFlashBeamProj" not in st3060 or "anim = 2091" not in st3060:
+                errs.append(f"{slug} [Statedef 3060] is not dedicated Phase 3 Wide-Arms Final Flash (anim 3061 / twin orbs 2084 / banner 2091 / golden beam 2085)")
+            st3065 = smap.get("3065", "")
+            st3066 = smap.get("3066", "")
+            st3067 = smap.get("3067", "")
+            if "ClaimDirectorOwnership" not in st3065 or "anim = 2092" not in st3065 or get_cns_poweradd(st3065) != -2000:
+                errs.append(f"{slug} [Statedef 3065] missing Phase 3 Pain Rush Director opener (banner 2092 / -2000 Ki)")
+            if "ClimaxVioletGoldBeam" not in st3066 or "ClimaxSkyDomeDetonation" not in st3066 or "DirectorCameraTrack" not in st3066:
+                errs.append(f"{slug} [Statedef 3066] missing Phase 3 Pain Rush Violet-Gold Climax / Sky-Dome / Zoom camera")
+            if "ExplicitBlitzDamage" not in st3067 or "ExplicitClimaxDamage" not in st3067 or "value = 5050" not in st3067:
+                errs.append(f"{slug} [Statedef 3067] missing explicit Pain Rush damage ticks or floor-safe 5050 exit")
+    record("AT-15", "Phase 3 Cinematic Combat Director (var(39), 3510..3515 cleanup, Father-Son Kamehameha, Wide-Arms Final Flash, & Pain Rush) verified", errs)
+
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []
     for rel, expected in PROTECTED_HUD_SHA256.items():
