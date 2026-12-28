@@ -7,6 +7,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -508,7 +509,46 @@ ARCADE_TIMINGS = {
     2351: (1, 2, 1, 2, 2),  # heavy
     2352: (1, 2, 1, 2, 2),  # guard
     2353: (2, 2, 2),        # acceleration
+    2354: (1, 1, 2, 2, 2, 2),  # wind wake
+    2355: (1, 2, 2, 2, 2, 2),  # lift
+    2356: (1, 1, 1, 2, 2, 2),  # pressure front
 }
+
+
+REACTION_POSES = range(22, 34)
+
+
+def bake_reactions():
+    """Use each existing form and damage tier as a texture for the same joint keys."""
+    with tempfile.TemporaryDirectory(prefix="pain-rig-") as tmp:
+        directory = Path(tmp)
+        rig = directory / "rig"
+        subprocess.run(["swiftc", "-O", "-module-cache-path", str(directory / "modules"),
+                        os.path.join(ROOT, "tools", "reaction_rig.swift"), "-o", str(rig)], check=True)
+        banks = {}
+        for slug in ("teen_gohan", "vegeta", "teen_gohan_ssj", "vegeta_ssj"):
+            archive = Path(IKEMEN) / "chars" / slug / (slug + ".sff")
+            raw = archive.read_bytes()
+            off, count, _, _, data = struct.unpack_from("<5I", raw, 36)
+            banks[archive] = []
+            for n in range(count):
+                g, j, w, h, x, y, _, fmt, bits, pos, size, _, flags = struct.unpack_from(
+                    "<HHHHhhHBBIIHH", raw, off + n*28)
+                if j != 9 or g >= 2000:
+                    continue
+                assert (fmt, bits, flags) == (12, 32, 0)
+                stem = f"{slug}_{g}"
+                (directory / (stem + ".png")).write_bytes(raw[data+pos+4:data+pos+size])
+                banks[archive].append((g, stem, x))
+        subprocess.run([str(rig), tmp], check=True)
+        for archive, sources in banks.items():
+            sprites = []
+            for group, stem, x in sources:
+                for index in REACTION_POSES:
+                    frame, = directory.glob(f"{stem}-{index}-*.png")
+                    axis = int(frame.stem.split("-")[-1])
+                    sprites.append(dict(grp=group, idx=index, path=frame, ax=x+84, ay=axis))
+            replace_sff_sprites(archive, sprites)
 
 
 def bake_arcade_fx():
@@ -776,7 +816,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(765, [(8, 3), (4, 4), (1, 5)], hurt_std(),
             clsn1_on={0: "-65, -330, 135, -5"})
         act(766, [(8, 2), (11, 3), (4, 2)], hurt_std())
-        act(767, [(9, 3, -7, 0), (9, 4, -12, 0), (3, 4), (1, 5)], hurt_std())
+        act(767, [(23, 3), (24, 4), (26, 4), (1, 5)], hurt_std())
         act(746, [(14, 4), (6, 6)])
         lines.append(f"\n[Begin Action {off + 748}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
@@ -842,23 +882,40 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
 
         # Standard Hit Reactions & Knockdowns (5000..5300)
         finite_hits = {
-            5000: [(9, 2, -3, 0), (9, 3, -6, 0), (9, 3, -2, 0)],
-            5001: [(9, 2, -5, 0), (9, 4, -9, -1), (9, 4, -2, 0)],
-            5002: [(9, 2, -9, -2), (9, 4, -14, -3), (9, 4, -4, 0)],
-            5010: [(9, 5), (9, 5)], 5011: [(9, 5), (9, 5), (9, 5)], 5012: [(9, 1), (9, 5), (9, 5)],
-            5020: [(3, 5), (3, 5)], 5021: [(3, 5), (3, 5)], 5022: [(3, 5), (3, 5)],
-            5030: [(9, 2, -6, -4), (9, 3)], 5035: [(9, 4, -7, -2), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
-            5050: [(9, 5), (9, 5)], 5051: [(9, 3), (9, 3)], 5090: [(9, 7)],
-            5100: [(9, 3)], 5101: [(9, 4), (3, 2)], 5110: [(3, 1)],
-            5120: [(3, 5), (1, 4), (0, 4)], 5150: [(3, 1)], 5170: [(9, 3)],
+            5000: [(22, 2), (23, 2), (22, 4)],
+            5001: [(22, 2), (23, 3), (26, 3), (22, 2)],
+            5002: [(23, 2), (27, 3), (23, 3), (22, 2)],
+            5010: [(24, 3), (26, 4), (22, 3)],
+            5011: [(24, 3), (25, 4), (26, 4), (22, 4)],
+            5012: [(24, 2), (25, 3), (24, 3), (26, 3)],
+            5020: [(3, 4), (3, 3, -6, 0), (3, 3)],
+            5021: [(3, 4), (3, 3, -8, 0), (3, 3)],
+            5022: [(3, 4), (3, 3, -12, 0), (3, 3)],
+            5030: [(27, 2), (28, 3)],
+            5035: [(28, 3), (30, 4), (29, 4)],
+            5040: [(29, 3), (10, 4), (1, 3), (0, 2)],
+            5050: [(33, 2), (30, 4), (31, 4)], 5051: [(28, 3), (30, 3)],
+            5060: [(31, 3), (32, -1)], 5090: [(28, 3), (30, 4)],
+            5100: [(32, 3)], 5101: [(31, 3), (32, 3)], 5110: [(32, 1)],
+            5120: [(32, 2), (33, 2), (3, 3), (1, 3), (0, 2)],
+            5150: [(32, 1)], 5170: [(31, 2), (32, 1)],
+            # Shake restarts the current action every tick in common1.cns.zss.
+            # Each alternate first element is a separate key through impact.
+            5130: [(23, 2), (22, 3), (26, 3)],
+            5131: [(25, 2), (24, 3), (26, 3)],
+            5132: [(27, 2), (28, 3)],
+            5133: [(28, 2), (30, 3)],
+            5134: [(29, 2), (30, 3)],
+            5135: [(26, 2), (22, 3), (24, 3)],
+            5136: [(30, 2), (31, 3), (32, -1)],
             5210: [(10, 4), (1, 4), (0, 4)], 5300: [(9, 8), (3, 8), (9, 8), (3, 8)],
         }
         hold_hits = {
-            5005: [(9, 4), (9, -1)], 5006: [(9, 4), (9, -1)], 5007: [(9, 5), (9, -1)],
-            5015: [(9, 2), (9, -1)], 5016: [(9, 4), (9, -1)], 5017: [(9, 2), (9, -1)],
+            5005: [(22, 4), (1, -1)], 5006: [(26, 4), (22, -1)], 5007: [(24, 5), (26, -1)],
+            5015: [(26, 2), (22, -1)], 5016: [(24, 4), (26, -1)], 5017: [(25, 2), (24, -1)],
             5025: [(3, 2), (3, -1)], 5026: [(3, 4), (3, -1)], 5027: [(3, 4), (3, -1)],
-            5061: [(9, 5), (9, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
-            5160: [(9, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
+            5061: [(31, 5), (32, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
+            5160: [(31, 3), (33, 4), (31, 4), (32, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
         }
         # A launched fighter must remain hittable through the shake, rise and fall.
         # Leave the dedicated knockdown, get-up and KO frames alone.
@@ -867,7 +924,9 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
                 return hurt_std()
             if 5020 <= action < 5030:
                 return hurt_crouch()
-            if 5030 <= action <= 5070 or action == 5090:
+            if action in (5130, 5131, 5135):
+                return hurt_std()
+            if 5030 <= action <= 5070 or action in (5090, 5132, 5133, 5134, 5136):
                 return hurt_air()
 
         for a, fr in sorted(finite_hits.items()):
@@ -4413,7 +4472,7 @@ ctrl = 0
 [State 772, Anim]
 type = ChangeAnim
 trigger1 = time = 0
-value = 5050
+value = 5136 + var(41)
 
 [State 772, AirSlamDownOnlyIfAirborne]
 type = VelSet
@@ -5340,6 +5399,67 @@ ctrl = 1
 ;   - Live DBZ Scouter Power-Level Readout + Systemic Ground Craters & Debris
 ;===========================================================================
 [Statedef -2]
+
+; Advance joint keys during common hit shake. Do not override hit physics,
+; stun, invulnerability, or the recovery decisions in the engine.
+[State -2, Ground recoil]
+type = ChangeAnim
+triggerall = stateno = 5000 && statetype != A
+trigger1 = time = 2 || time = 5 || time = 8
+value = var(41) + ifelse(time = 5, 5135, ifelse(gethitvar(groundtype) = 1, 5130, 5131))
+ignorehitpause = 1
+
+[State -2, Lift and tuck]
+type = ChangeAnim
+triggerall = (stateno = 5000 || stateno = 5020) && statetype = A
+trigger1 = time = 1 || time = 3 || time = 6
+value = var(41) + ifelse(stateno = 5000, ifelse(time < 3, 5132, 5133), ifelse((gethitvar(hitcount) + time / 2) % 2 = 0, 5134, 5133))
+ignorehitpause = 1
+
+[State -2, Air displaced by confirmed strikes]
+type = Explod
+triggerall = movetype = A && movehit = 1 && !numexplod(2356)
+trigger1 = stateno = 210 || stateno = 215 || stateno = 218 || stateno = 410
+trigger2 = stateno = 610 || stateno = 630 || stateno = 225
+anim = 2356
+id = 2356
+postype = p2
+pos = 0, -195
+scale = ifelse(stateno = 630, 0.71, 1), ifelse(stateno = 630, 0.71, 1)
+sprpriority = -2
+removetime = 9
+ownpal = 1
+
+[State -2, Wake behind rapid movement]
+type = Explod
+triggerall = !numexplod(2354)
+trigger1 = stateno = 100 && time = 1
+trigger2 = stateno = 755 && abs(vel x) > 9
+trigger3 = (stateno = 766 || stateno = 225) && time = 1
+trigger4 = stateno = 600 && prevstateno = 630 && time = 1
+anim = 2354
+id = 2354
+postype = p1
+pos = 0, -165
+facing = ifelse(vel x < 0, -1, 1)
+vel = ifelse(vel x < 0, 3, -3), 0
+sprpriority = -2
+removetime = 10
+ownpal = 1
+
+[State -2, Updraft at takeoff]
+type = Explod
+triggerall = !numexplod(2355)
+trigger1 = stateno = 605 && time = 1
+trigger2 = stateno = 40 && time = 1
+anim = 2355
+id = 2355
+postype = p1
+pos = 0, -166
+vel = 0, -5
+sprpriority = -2
+removetime = 11
+ownpal = 1
 
 ; --- M4 INITIALIZE MAX FORM LADDER (Gohan: 2 [SSJ->SSJ2], Vegeta: 5 [SSJ->SSJ2->SSG->SSB->ULTRA EGO]) ---
 [State -2, InitMaxForm]
@@ -6321,13 +6441,14 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
         src_groups = form_groups if is_ss_alt else ([0] + form_groups)
+        pose_indices = list(range(19 if is_vegeta else 18)) + list(REACTION_POSES)
         blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
         # Base damaged tiers (fallback to SSJ damaged banks on _ssj slot so every preset name resolves cleanly)
         for tier, grp_off in [(1, 1000), (2, 1500)]:
             dst = grp_off + (100 if is_ss_alt else 0)
             blocks.append(f"\n[RemapPreset form0_d{tier}]")
             for sg in src_groups:
-                for i in range(19 if is_vegeta else 18):
+                for i in pose_indices:
                     blocks.append(f"{sg},{i} = {dst},{i}")
         # All form slots (100..400) x Damage Tiers (d0=Fresh, d1=<=65% Torn/Scuffed, d2=<=35% Shredded/Bloodied)
         for fg in [100, 200, 300, 400]:
@@ -6336,7 +6457,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
                 for sg in src_groups:
-                    for i in range(19 if is_vegeta else 18):
+                    for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
@@ -8110,7 +8231,7 @@ ctrl = 0
 [State 1017, HitAnim]
 type = ChangeAnim
 trigger1 = time = 0 || (time = [3, 31] && (time % 4 = 3))
-value = 5000
+value = var(41) + ifelse(time = 31, 5132, ifelse(time % 8 = 3, 5012, 5002))
 
 [State 1017, BeatdownDmg]
 type = LifeAdd
@@ -9578,6 +9699,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
         src_groups = form_groups if is_ss_alt else ([0] + form_groups)
         pose_indices = list(range(22)) if is_vegeta else (list(range(18)) + [19, 20, 21])
+        pose_indices.extend(REACTION_POSES)
         blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
         for tier, grp_off in [(1, 1000), (2, 1500)]:
             dst = grp_off + (100 if is_ss_alt else 0)
@@ -9758,6 +9880,9 @@ def main():
     if "--scripts-only" in sys.argv or "--combat-only" in sys.argv:
         sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
         return
+    if "--reactions" in sys.argv:
+        bake_reactions()
+        return
     if "--arcade-fx" in sys.argv:
         bake_arcade_fx()
         return
@@ -9769,6 +9894,7 @@ def main():
     build_screenpack()
     update_select_and_config()
     bake_arcade_fx()
+    bake_reactions()
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

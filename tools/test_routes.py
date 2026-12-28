@@ -27,7 +27,7 @@ TRACE = """
             player(side)
             out:write(string.format("%d %d %d %d ", stateno(), posY(), life(), boolToInt(ctrl())))
         end
-        out:write("\\n")
+        out:write(string.format("%d\\n", anim()))
         out:close()
         if routeTick >= TICKS then os.exit() end
     end
@@ -127,6 +127,9 @@ def verify(game):
     assert states.count(600) == states.count(630) == 2 and 610 in states
     hits = [i for i in range(1, len(rows)) if rows[i][6] < rows[i-1][6]]
     assert len(hits) == 8 and rows[hits[-1]][4] == 772
+    # Defender animation advances through the hit freeze, spike, bounce and landing.
+    reactions = {row[8] for row in rows}
+    assert {5130, 5131, 5132, 5133, 5134, 5136, 5160, 5100} <= reactions, reactions
     assert all(not row[7] for row in rows[hits[0]:hits[-1]+1])
 
     # Step through a confirmed elbow, drive back in, then finish with Cannon.
@@ -135,6 +138,7 @@ def verify(game):
     assert states == [0, 200, 205, 210, 215, 225, 205, 210, 215, 1015, 1016, 0]
     contact = next(i for i, row in enumerate(rows) if row[0] == 1016)
     assert all(not row[7] for row in rows[38:contact+32])
+    assert {5002, 5012, 5132} <= {row[8] for row in rows if row[4] == 1017}
     assert rows[-1][3] == 1
 
     # A read gives control back soon enough for a real punish on the ground or in the air.

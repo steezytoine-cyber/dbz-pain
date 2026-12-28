@@ -34,6 +34,12 @@ The previous checkpoint is `5977536`. The longer Gohan pursuit and Vegeta pressu
 
 Added original pixel impacts, blue guard sparks, speed streaks and two dust planes. Both stages now scroll in perspective and follow high hits earlier to leave room for the HUD. This is a 2D stage with simulated depth. The existing character art, move wheel, controls and Scouter remain intact. A second effects bake produced identical archives.
 
+## Phase 1/2 hit reactions and airflow
+
+Built on `0046a06`. The reaction rig adds twelve poses to each existing form and damage variant, including the standalone SSJ slots. The engine now advances from impact into compression, lift, tuck, fall and recovery. The original facial expression is still present. Air trails respond to movement, takeoff and confirmed contacts.
+
+The match suite now checks the defender's animation changes during Gohan's extended string and Vegeta's Cannon. The original form artwork, wheel and HUD are unchanged. Physical controller feel, sustained frame rate and final voice direction still need review.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

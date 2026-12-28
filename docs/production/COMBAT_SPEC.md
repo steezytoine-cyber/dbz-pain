@@ -61,3 +61,11 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 - During hitstun release L2 and tap it just before the next normal lands. A three-tick deflection sends the attacker into recoil. Press Square to punish. A miss leaves the defender vulnerable. Holding L2 before the string still guards normally.
 - The deflection covers close normals, the launcher and air normals above 40 units. It excludes throws, specials, beams and cinematic sequences. Variables 15 and 16 track a fresh L2 press and a 40-tick cooldown. States 765, 766 and 767 handle the attempt, turnover and recoil.
 - Run `python3 tools/build_ikemen.py --arcade-fx` on macOS with Swift to rebuild the spark, streak and dust sprites from `tools/arcade_fx.swift`. Run `--combat-only` separately to rebuild the fighter scripts.
+
+## Reactions and displaced air
+
+Use `python3 tools/build_ikemen.py --reactions` to bake pose indices 22–33 into each fighter bank on macOS. The rig uses index 9 of each form and damage tier. It poses the neck, shoulders, pelvis and legs separately. The ground keys keep the boots planted. The air keys let them trail and rotate into a landing. The facial artwork is inherited from the supplied hit pose.
+
+The common hit states restart the current action during shake. Actions 5130–5136 supply distinct poses during those ticks without changing the engine's hit velocity or recovery decisions. Cannon alternates body and high reactions before launching. The regression harness records the defender's action alongside health and control.
+
+Effects 2354–2356 play behind the fighters on fast movement, takeoff and confirmed impact. Each has a separate ID so a long hit pause cannot stack copies. Rebuild them with `--arcade-fx` and regenerate action tables with `--combat-only`.

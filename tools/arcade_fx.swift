@@ -100,3 +100,48 @@ sprite("motes", 320, 240) { context in
         }
     }
 }
+
+// Broken pressure fronts. The underside is cooler than the sunlit lip.
+// Angular gaps leave the point of contact readable as the front expands.
+for group in 2354...2356 {
+    for frame in 0..<6 {
+        sprite("\(group)-\(frame)", 176, 144) { c in
+            let t = Double(frame) / 5
+            let size = 0.35 + 0.65 * (1 - (1-t)*(1-t))
+            c.translateBy(x:88,y:72)
+            func curl(_ x:Double,_ y:Double,_ rx:Double,_ ry:Double,_ from:Double,_ sweep:Double,_ width:Double) {
+                for layer in 0...1 {
+                    let opacity = (1-0.82*t) * (layer == 0 ? 0.42 : 0.91)
+                    c.ink(layer == 0 ? 0x6AC9FA : 0xFFFEED,alpha:opacity)
+                    for j in 0...48 {
+                        let u = Double(j <= 24 ? j : 48-j)/24
+                        let angle = from + u*sweep
+                        let lip = (j < 24 ? 1.0 : -1.0)*sin(.pi*u)*width*(1-0.72*t)*(layer == 0 ? 1.25 : 0.52)
+                        let point = CGPoint(x:x+(rx+lip)*cos(angle), y:y+(ry+lip)*sin(angle))
+                        if j == 0 { c.move(to:point) } else { c.addLine(to:point) }
+                    }
+                    c.closePath()
+                    c.fillPath()
+                }
+            }
+            if group == 2354 { // horizontal wake
+                for sign in [-1.0,1.0] {
+                    curl(-12-t*13, sign*12, 66, 25+15*t, sign*0.2, sign*(2.45-t), 2.3)
+                    curl(-26, sign*11, 56, 19+14*t, sign*0.8, sign*1.86, 0.9)
+                }
+            } else if group == 2355 { // rising helix and pressure at the boots
+                curl(0,-55+8*t, 74*size, 10*size, 0.1+t, 5.2-t*2, 2)
+                for sign in [-1.0,1.0] {
+                    curl(sign*60, 16*t, 44-15*t, 63, sign>0 ? 2.15+t : 1-t, sign*2.18, 2.7)
+                }
+            } else {
+                for k in 0...4 {
+                    let angle = Double(k)*1.2566+t*0.71
+                    let radius = (k%2 == 0 ? 67.0 : 60.0)*size
+                    curl(0,0,radius*1.13,radius,angle,1.08-t*0.65,2.3)
+                    if k%2 == 0 { curl(0,0,radius*1.24,radius*1.06,angle+0.2,0.7,1) }
+                }
+            }
+        }
+    }
+}
