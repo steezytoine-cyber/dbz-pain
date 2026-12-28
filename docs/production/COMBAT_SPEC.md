@@ -52,3 +52,12 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 - Vegeta can step in with □ → □ → △ → △ and cancel into R1+□ for 500 Ki. Seven strike contacts occur at ticks 3 through 27, four ticks apart. The blast and defender launch share tick 31.
 - Rebuild command, animation and state files with `python3 tools/build_ikemen.py --combat-only`. This mode reads the local checkout and skips sprite generation.
 - Run `python3 tools/test_routes.py` on macOS. It copies IKEMEN to a temporary folder, injects inputs via AssertInput, records both fighters in the Lua match loop and removes the copy on exit. Keep controllers neutral during tests.
+
+## Timed links and defense
+
+- For the longer air route, use □ → □ → ↓+△ → Up → □ → × → delayed □ → × → △. Let the first kick connect and press Square as the impact pause releases. A second re-entry is locked out until landing or interruption.
+- For extended pressure, use □ → □ → △ → △ → delayed □ → □ → △ → △ → R1+□. The first delayed Square steps in and reopens the chain. A third light can also lead into this step. Blocks and misses never earn a step.
+- Both links check MoveHit ticks 2 through 5. The regular face-button buffer still applies. Variables 13 and 14 track the air and ground links respectively.
+- During hitstun release L2 and tap it just before the next normal lands. A three-tick deflection sends the attacker into recoil. Press Square to punish. A miss leaves the defender vulnerable. Holding L2 before the string still guards normally.
+- The deflection covers close normals, the launcher and air normals above 40 units. It excludes throws, specials, beams and cinematic sequences. Variables 15 and 16 track a fresh L2 press and a 40-tick cooldown. States 765, 766 and 767 handle the attempt, turnover and recoil.
+- Run `python3 tools/build_ikemen.py --arcade-fx` on macOS with Swift to rebuild the spark, streak and dust sprites from `tools/arcade_fx.swift`. Run `--combat-only` separately to rebuild the fighter scripts.

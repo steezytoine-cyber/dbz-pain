@@ -29,7 +29,7 @@ TRACE = """
         end
         out:write("\\n")
         out:close()
-        if routeTick >= 145 then os.exit() end
+        if routeTick >= TICKS then os.exit() end
     end
 """
 
@@ -53,21 +53,21 @@ ignorehitpause = 1
     (game / relative).write_text(script.replace(marker, marker + "".join(controllers)))
 
 
-def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False):
+def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False, defense=(), arena=STAGE, ticks=185):
     opponent = "vegeta" if slug.startswith("teen_gohan") else "teen_gohan"
     if slug.endswith("_ssj"):
         opponent += "_ssj"
     add_inputs(game, slug, presses)
-    add_inputs(game, opponent, [("[2, 130]", "w")] if guard else [])
+    add_inputs(game, opponent, [("[2, 130]", "w")] if guard else defense)
     p1, p2 = (slug, opponent) if side == 1 else (opponent, slug)
     left = -distance // 2
     if corner:
         left = 945 - distance if side == 1 else -945
-    stage = (ENGINE / STAGE).read_text()
+    stage = (ENGINE / arena).read_text()
     for number, position in enumerate([left, left + distance], 1):
         stage = re.sub(f"p{number}startx = .*", f"p{number}startx = {position}", stage)
-    (game / STAGE).write_text(stage)
-    trace = TRACE.replace("ATTACKER", str(side)).replace("DEFENDER", str(3 - side))
+    (game / arena).write_text(stage)
+    trace = TRACE.replace("TICKS", str(ticks)).replace("ATTACKER", str(side)).replace("DEFENDER", str(3 - side))
     lua = (ENGINE / LUA).read_text()
     (game / LUA).write_text(lua.replace("function loop()", "function loop()\n" + trace))
     log = game / "Ikemen.log"
@@ -75,12 +75,12 @@ def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False
     output = game / "route.txt"
     output.write_text("")
     subprocess.run([
-        "./Ikemen_GO_MacOS", "-p1", p1, "-p2", p2, "-s", str(STAGE),
+        "./Ikemen_GO_MacOS", "-p1", p1, "-p2", p2, "-s", str(arena),
         "-p1.power", "1500", "-p2.power", "1500", "-nosound",
     ], cwd=game, timeout=45, check=True)
     assert not log.read_text().strip(), log.read_text()
     rows = [tuple(map(int, line.split())) for line in output.read_text().splitlines()]
-    assert len(rows) == 145, "Incomplete native match"
+    assert len(rows) == ticks, "Incomplete native match"
     states = [key for key, _ in groupby(row[0] for row in rows)]
     print(slug, side, "guard" if guard else "open", distance, states, flush=True)
     return rows, states
@@ -121,9 +121,43 @@ def verify(game):
         assert rows[-1][6] == (996 if guard else 1000)
 
 
+    # Late Square links once in the air. Repeating it after the second kick cannot loop.
+    chase = opening + [(32, "U"), (39, "x"), (47, "a")]
+    rows, states = play(game, "teen_gohan", chase + [(62, "x"), (70, "a"), (82, "x"), (84, "y")])
+    assert states.count(600) == states.count(630) == 2 and 610 in states
+    hits = [i for i in range(1, len(rows)) if rows[i][6] < rows[i-1][6]]
+    assert len(hits) == 8 and rows[hits[-1]][4] == 772
+    assert all(not row[7] for row in rows[hits[0]:hits[-1]+1])
+
+    # Step through a confirmed elbow, drive back in, then finish with Cannon.
+    extended = pressure[:4] + [(53, "x"), (63, "x"), (71, "y"), (85, "y"), (100, "zx")]
+    rows, states = play(game, "vegeta", extended, distance=220, arena=Path("stages/sunset_overpass.def"))
+    assert states == [0, 200, 205, 210, 215, 225, 205, 210, 215, 1015, 1016, 0]
+    contact = next(i for i, row in enumerate(rows) if row[0] == 1016)
+    assert all(not row[7] for row in rows[38:contact+32])
+    assert rows[-1][3] == 1
+
+    # A read gives control back soon enough for a real punish on the ground or in the air.
+    for slug, attack, defense, distance, life in [
+        ("vegeta", pressure[:4], [(25, "w"), (35, "x")], 220, 931),
+        ("teen_gohan", chase, [(50, "w"), (59, "x")], 240, 842),
+    ]:
+        # An air punish includes the full knockdown, lie-down timer and wake-up.
+        rows, states = play(game, slug, attack, distance=distance, defense=defense, ticks=245)
+        assert any(row[0] == 767 and row[4] == 766 for row in rows)
+        assert rows[-1][2] < 1000 and rows[-1][6] == life
+        assert rows[-1][3] == rows[-1][7] == 1
+
+    # Early, late and held L2 all lose to the third strike.
+    for timing in (22, 27, "[18, 60]"):
+        rows, states = play(game, "vegeta", pressure[:3], distance=220, defense=[(timing, "w")])
+        assert 767 not in states and rows[-1][6] == 864
+        assert any(row[4] == 765 for row in rows) == (timing == 22)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="pain-routes-") as directory:
         copy = Path(directory) / "ikemen"
         shutil.copytree(ENGINE, copy)
         verify(copy)
-    print("Seven native routes passed.")
+    print("Fourteen native routes passed.")

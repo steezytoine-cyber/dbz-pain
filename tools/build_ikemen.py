@@ -5,6 +5,8 @@ import os
 import re
 import shutil
 import struct
+import subprocess
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -186,6 +188,13 @@ def replace_sff_sprites(sff_path, replacements):
         grp, idx = struct.unpack_from("<HH", spr_bytes, off)
         if (grp, idx) in rep_map:
             r = rep_map[(grp, idx)]
+            # Re-baking identical frames must not grow the SFF on every run.
+            ax, ay, link, fmt, depth, pos, size, pal, flags = struct.unpack_from("<hhHBBIIHH", spr_bytes, off + 8)
+            if (fmt, depth, flags) == (12, 32, 0) and (ax, ay) == (r.get("ax", 0), r.get("ay", 0)):
+                with open(r["path"], "rb") as source:
+                    if ldata[pos + 4:pos + size] == source.read():
+                        handled.add((grp, idx))
+                        continue
             w, h, doff, clen = append_png_to_ldata(r)
             struct.pack_into(
                 "<HHHHhhHBBIIHH",
@@ -494,6 +503,32 @@ for i in 0..<slots.count {{
     return paths
 
 
+ARCADE_TIMINGS = {
+    2350: (1, 1, 1, 1, 2),  # light
+    2351: (1, 2, 1, 2, 2),  # heavy
+    2352: (1, 2, 1, 2, 2),  # guard
+    2353: (2, 2, 2),        # acceleration
+}
+
+
+def bake_arcade_fx():
+    """Install just the combat effects and moving stage layers in existing banks."""
+    with tempfile.TemporaryDirectory(prefix="pain-fx-") as directory:
+        subprocess.run(["/usr/bin/swift", "-module-cache-path", os.path.join(directory, "modules"),
+                        os.path.join(ROOT, "tools", "arcade_fx.swift"), directory], check=True)
+        sprites = []
+        for group, ticks in ARCADE_TIMINGS.items():
+            for index in range(len(ticks)):
+                path = os.path.join(directory, f"{group}-{index}.png")
+                w, h = png_size(path)
+                sprites.append(dict(grp=group, idx=index, path=path, ax=w // 2, ay=h // 2))
+        for slug in ("teen_gohan", "teen_gohan_ssj", "vegeta", "vegeta_ssj"):
+            replace_sff_sprites(os.path.join(IKEMEN, "chars", slug, slug + ".sff"), sprites)
+        dust = dict(grp=1, idx=0, path=os.path.join(directory, "motes.png"))
+        for stage in ("rocky_wasteland", "sunset_overpass"):
+            replace_sff_sprites(os.path.join(IKEMEN, "stages", stage + ".sff"), [dust])
+
+
 def build_stages():
     stages = [
         ("rocky_wasteland", "Rocky Wasteland", os.path.join(SLICES, "wasteland_stage.png")),
@@ -524,8 +559,8 @@ boundleft = -400
 boundright = 400
 boundhigh = -360
 boundlow = 0
-verticalfollow = .85
-floortension = 180
+verticalfollow = .94
+floortension = 78
 tension = 180
 overdrawhigh = 120
 overdrawlow = 120
@@ -580,11 +615,36 @@ spr = {slug}.sff
 debugbg = 0
 
 [BG Canyon Backdrop]
-type  = normal
+type = parallax
 spriteno = 0, 0
 start = 0, 620
-delta = 0.85, 0.85
-mask  = 0
+; Slowly pan the horizon while keeping the ground near the players at unit speed.
+delta = 0.74, 0.85
+xscale = 1, 1.45
+yscalestart = 100
+mask = 0
+
+[BG Distant Dust]
+type = normal
+spriteno = 1, 0
+start = 0, 0
+delta = 0.48, 0.60
+velocity = -0.36, -0.12
+tile = 1, 1
+mask = 1
+trans = addalpha
+alpha = 64, 256
+
+[BG Near Dust]
+type = normal
+spriteno = 1, 0
+start = 370, 160
+delta = 1.22, 1.08
+velocity = -1.15, -0.34
+tile = 1, 1
+mask = 1
+trans = addalpha
+alpha = 105, 256
 """
         def_path = os.path.join(IKEMEN, "stages", f"{slug}.def")
         with open(def_path, "w") as f:
@@ -713,6 +773,10 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append("Loopstart")
         lines.append(f"{g},8, 0,0, 5")
         lines.append(f"{g},14, 0,0, 5")
+        act(765, [(8, 3), (4, 4), (1, 5)], hurt_std(),
+            clsn1_on={0: "-65, -330, 135, -5"})
+        act(766, [(8, 2), (11, 3), (4, 2)], hurt_std())
+        act(767, [(9, 3, -7, 0), (9, 4, -12, 0), (3, 4), (1, 5)], hurt_std())
         act(746, [(14, 4), (6, 6)])
         lines.append(f"\n[Begin Action {off + 748}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
@@ -727,6 +791,8 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         if is_vegeta:
             followup = [(3, 4, -5, 0), (7, 4, 10, 0), (7, 2, 5, 0), (4, 5), (0, 7)]
         act(215, followup, hurt_std(), clsn1_on={1: "20, -295, 210, -135"})
+        act(225, [(11, 2, -6, 0), (4, 1), (6, 4, 10, 0), (4, 4), (1, 5)],
+            hurt_std(), clsn1_on={2: "10, -290, 210, -110"})
         act(218, [(3, 4), (11, 3), (6, 9), (5, 6), (0, 6)], hurt_std(), clsn1_on={2: "15, -310, 275, -125"})
         act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
         act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
@@ -776,10 +842,12 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
 
         # Standard Hit Reactions & Knockdowns (5000..5300)
         finite_hits = {
-            5000: [(9, 4), (9, 4)], 5001: [(9, 5), (9, 5)], 5002: [(9, 5), (9, 5)],
+            5000: [(9, 2, -3, 0), (9, 3, -6, 0), (9, 3, -2, 0)],
+            5001: [(9, 2, -5, 0), (9, 4, -9, -1), (9, 4, -2, 0)],
+            5002: [(9, 2, -9, -2), (9, 4, -14, -3), (9, 4, -4, 0)],
             5010: [(9, 5), (9, 5)], 5011: [(9, 5), (9, 5), (9, 5)], 5012: [(9, 1), (9, 5), (9, 5)],
             5020: [(3, 5), (3, 5)], 5021: [(3, 5), (3, 5)], 5022: [(3, 5), (3, 5)],
-            5030: [(9, 5)], 5035: [(9, 4), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
+            5030: [(9, 2, -6, -4), (9, 3)], 5035: [(9, 4, -7, -2), (9, 7)], 5040: [(10, 4), (1, 4), (0, 4)],
             5050: [(9, 5), (9, 5)], 5051: [(9, 3), (9, 3)], 5090: [(9, 7)],
             5100: [(9, 3)], 5101: [(9, 4), (3, 2)], 5110: [(3, 1)],
             5120: [(3, 5), (1, 4), (0, 4)], 5150: [(3, 1)], 5170: [(9, 3)],
@@ -882,6 +950,11 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     lines.append("\n[Begin Action 2301]\n2301,0, 0,0, -1")
     lines.append("\n[Begin Action 2302]\nLoopstart\n2302,0, 0,0, 4\n2303,0, 0,0, 4\n2304,0, 0,0, 4")
     lines.append("\n[Begin Action 2310]\n2310,0, 0,0, 10")
+    for group, ticks in ARCADE_TIMINGS.items():
+        lines.append(f"\n[Begin Action {group}]")
+        for index, duration in enumerate(ticks):
+            lines.append(f"{group},{index}, 0,0, {duration}")
+
     # M4.3 Video #13/#14 Cinematic FX: Fiery Ki Explosion (2320), Boot Dust (2325), Ground Ripple (2330), Cosmic Speedlines (2340), Budokai Eye Close-Ups (2410..2414)
     lines.append("\n[Begin Action 2320]\n2320,0, 0,0, 3\n2320,1, 0,0, 4\n2320,2, 0,0, 4")
     lines.append("\n[Begin Action 2325]\n2325,0, 0,0, 4\n2325,1, 0,0, 4\n2325,2, 0,0, 4")
@@ -1064,6 +1137,7 @@ time = 1
 name = "hold_w"
 command = /w
 time = 1
+buffer.time = 1
 
 [Command]
 name = "hold_z"
@@ -1192,6 +1266,19 @@ trigger5 = (stateno = [400, 440]) && movecontact
 trigger6 = (stateno = [600, 640]) && movecontact
 trigger7 = stateno = 740 && time >= 6
 
+; Fresh L2 in hitstun can catch the next normal. Ordinary held guard stays separate.
+[State -1, Turn the next strike]
+type = ChangeState
+value = 765
+triggerall = roundstate = 2 && alive && var(15) = 1 && var(16) = 0
+triggerall = stateno = [5000, 5050]
+triggerall = movetype = H && p2movetype = A && p2dist x = [0, 320]
+triggerall = enemynear, time = [1, 6]
+triggerall = !(enemynear, movecontact)
+trigger1 = (enemynear, stateno = [200, 230]) && statetype != A
+trigger2 = (enemynear, stateno = 410) && statetype != A
+trigger3 = ((enemynear, stateno = 600) || (enemynear, stateno = 610) || (enemynear, stateno = 630)) && statetype = A && pos y < -40
+
 ; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
 [State -1, DBZ L2 Active Block on Incoming Attack]
 type = ChangeState
@@ -1317,6 +1404,20 @@ value = 600
 triggerall = command != "hold_z" && stateno = 605 && time >= 3
 trigger1 = var(18) = 2
 
+; A late Square re-enters once per grounded string. A buffered mash takes the usual route.
+[State -1, Timed step through]
+type = ChangeState
+value = 225
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+triggerall = !var(14) && movehit = [2, 5] && p2movetype = H && p2statetype != A
+trigger1 = stateno = 208 || stateno = 215
+
+[State -1, Timed step follow-up]
+type = ChangeState
+value = 210
+triggerall = command != "hold_z" && stateno = 225 && movehit
+trigger1 = command = "y" && command != "holddown"
+
 ; HOLD TRIANGLE (hold_y >= 5 ticks on hit/block): Heavy Bone-Crunching Sticky Dig-In Finisher (State 218!)
 [State -1, DBZ Hold-Triangle Heavy Sticky Dig-In]
 type = ChangeState
@@ -1331,7 +1432,7 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || 
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movehit
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230) && movehit
 
 ; Heavy -> Heavy 2 (Triangle -> Triangle: Crushing Elbow Gut-Buster 215!)
 [State -1, DBZ Heavy->Heavy Chain]
@@ -1355,7 +1456,7 @@ type = ChangeState
 value = 205
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 225) && movecontact
 trigger2 = (stateno = 210 || stateno = 230) && movecontact
 
 ; Bidirectional Heavy-Heavy -> Light (215->208) & Dig-In -> Light (218->208) & Light 2 -> Light 3 (205->208)!
@@ -1390,6 +1491,13 @@ trigger1 = stateno = 755 && command != "hold_z" && command = "a"
 type = ChangeState
 value = 610
 trigger1 = stateno = 755 && command != "hold_z" && command = "y"
+
+; One timed re-entry on the kick before the spike.
+[State -1, Timed air link]
+type = ChangeState
+value = 600
+triggerall = command != "hold_z" && command = "x" && !var(13)
+trigger1 = stateno = 630 && movehit = [2, 5] && p2statetype = A && p2movetype = H
 
 ; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
 [State -1, DBZ Air Rave j.Square->j.Kick]
@@ -2123,6 +2231,97 @@ trigger1 = time = 4 && p2dist x < 0
 type = ChangeState
 trigger1 = time >= 8
 value = ifelse(pos y < -25, 755, 0)
+ctrl = 1
+
+; Three active ticks. Missing the read leaves a vulnerable recovery.
+[Statedef 765]
+type = U
+movetype = A
+physics = N
+anim = 765 + var(41)
+velset = 0, 0
+ctrl = 0
+
+[State 765, Lock out repeated attempts]
+type = VarSet
+trigger1 = time = 0
+v = 16
+value = 40
+
+[State 765, Redirect normal]
+type = ReversalDef
+trigger1 = time = [0, 2]
+reversal.attr = SCA, NA
+pausetime = 0, 0
+sparkno = S2352
+sparkxy = 0, -205
+hitsound = 6, 0
+p1stateno = 766
+p2stateno = 767
+
+[State 765, Recover]
+type = ChangeState
+trigger1 = time >= 11
+value = ifelse(statetype = A, 50, 0)
+ctrl = 1
+
+[Statedef 766]
+type = U
+movetype = I
+physics = N
+anim = 766 + var(41)
+velset = 0, 0
+ctrl = 0
+
+[State 766, Speed streak]
+type = Explod
+trigger1 = time = 0
+anim = 2353
+postype = p1
+pos = -100, -174
+sprpriority = -1
+removetime = 6
+removeongethit = 1
+ownpal = 1
+
+[State 766, Close for a punish]
+type = VelSet
+trigger1 = time < 5
+x = max(0, min(12, (p2dist x - 130) * 0.3))
+
+[State 766, Flash]
+type = PalFX
+trigger1 = time = 0
+time = 5
+add = 55, 170, 220
+
+[State 766, Take the turn]
+type = ChangeState
+trigger1 = time >= 5
+value = ifelse(statetype = A, 50, 0)
+ctrl = 1
+
+[Statedef 767]
+type = U
+movetype = H
+physics = N
+velset = -4, 0
+ctrl = 0
+
+[State 767, Recoil]
+type = ChangeAnim
+trigger1 = time = 0
+value = 767 + var(41)
+
+[State 767, Arrest drift]
+type = VelMul
+trigger1 = 1
+x = 0.82
+
+[State 767, Regain balance]
+type = SelfState
+trigger1 = time >= 15
+value = ifelse(statetype = A, 50, 0)
 ctrl = 1
 
 ;--- HOLD L1: Counter Breaker Stance (State 745 -> catches melee/throw via ReversalDef + deflects blasts!) ---
@@ -2999,6 +3198,7 @@ value = 0, 1
 [State 205, HapticShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 6
 ampl = -3
 freq = 100
@@ -3017,7 +3217,8 @@ guard.pausetime = 4, 4
 guard.hittime = 8
 guard.ctrltime = 8
 guard.velocity = -10
-sparkno = 1
+sparkno = S2350
+guard.sparkno = S2352
 sparkxy = -10, -205
 hitsound = 5, 1
 guardsound = 6, 0
@@ -3064,6 +3265,7 @@ value = 0, 2
 [State 208, Shake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 8
 ampl = -5
 freq = 105
@@ -3082,7 +3284,8 @@ guard.pausetime = 4, 4
 guard.hittime = 9
 guard.ctrltime = 9
 guard.velocity = -12
-sparkno = 2
+sparkno = S2350
+guard.sparkno = S2352
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
@@ -3432,6 +3635,7 @@ value = 0, 0
 [State 200, HapticShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 5
 ampl = -3
 freq = 100
@@ -3450,7 +3654,8 @@ guard.pausetime = 4, 4
 guard.hittime = 7
 guard.ctrltime = 7
 guard.velocity = -9
-sparkno = 0
+sparkno = S2350
+guard.sparkno = S2352
 sparkxy = -10, -220
 hitsound = 5, 0
 guardsound = 6, 0
@@ -3490,6 +3695,7 @@ value = 0, 1
 [State 230, HapticShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 7
 ampl = -5
 freq = 105
@@ -3508,7 +3714,8 @@ guard.pausetime = 4, 4
 guard.hittime = 8
 guard.ctrltime = 8
 guard.velocity = -10
-sparkno = 1
+sparkno = S2350
+guard.sparkno = S2352
 sparkxy = -10, -195
 hitsound = 5, 1
 guardsound = 6, 0
@@ -3548,22 +3755,10 @@ value = 0, 2
 [State 210, HeavyShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 11
 ampl = -8
 freq = 105
-ignorehitpause = 1
-
-[State 210, ImpactBurst]
-type = Explod
-trigger1 = movehit = 1
-anim = 2310
-pos = 105, -210
-postype = p1
-removetime = 7
-scale = 0.72, 0.72
-sprpriority = 5
-trans = add
-ownpal = 1
 ignorehitpause = 1
 
 [State 210, HitDef]
@@ -3579,7 +3774,8 @@ guard.pausetime = 4, 4
 guard.hittime = 10
 guard.ctrltime = 10
 guard.velocity = -13
-sparkno = 2
+sparkno = S2351
+guard.sparkno = S2352
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
@@ -3635,22 +3831,10 @@ volumescale = 72
 [State 215, HapticShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 13
 ampl = -9
 freq = 110
-ignorehitpause = 1
-
-[State 215, ImpactBurst]
-type = Explod
-trigger1 = movehit = 1
-anim = 2310
-pos = 110, -200
-postype = p1
-removetime = 8
-scale = 0.85, 0.85
-sprpriority = 5
-trans = add
-ownpal = 1
 ignorehitpause = 1
 
 [State 215, HitDef]
@@ -3666,7 +3850,8 @@ guard.pausetime = 4, 4
 guard.hittime = 9
 guard.ctrltime = 9
 guard.velocity = -18
-sparkno = 3
+sparkno = S2351
+guard.sparkno = S2352
 sparkxy = -10, -200
 hitsound = 5, 3
 guardsound = 6, 0
@@ -3715,22 +3900,10 @@ value = 0, 3
 [State 218, HapticMegaCrunch]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 16
 ampl = -11
 freq = 115
-ignorehitpause = 1
-
-[State 218, ImpactShockwave]
-type = Explod
-trigger1 = movehit = 1
-anim = 2310
-pos = 115, -205
-postype = p1
-removetime = 10
-scale = 1.15, 1.15
-sprpriority = 5
-trans = add
-ownpal = 1
 ignorehitpause = 1
 
 [State 218, DigInHitDef]
@@ -3746,7 +3919,8 @@ guard.pausetime = 4, 4
 guard.hittime = 10
 guard.ctrltime = 10
 guard.velocity = -20
-sparkno = 3
+sparkno = S2351
+guard.sparkno = S2352
 sparkxy = -10, -205
 hitsound = 5, 4
 guardsound = 6, 0
@@ -3760,6 +3934,78 @@ palfx.add = 120, 80, 40
 forcenofall = 1
 
 [State 218, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+; Timed step-through uses a short forward burst and a fresh cancel budget.
+[Statedef 225]
+type = S
+movetype = A
+physics = S
+anim = 225 + var(41)
+ctrl = 0
+velset = 0, 0
+juggle = 2
+
+[State 225, Spend link]
+type = VarSet
+trigger1 = time = 0
+v = 14
+value = 1
+
+[State 225, Speed streak]
+type = Explod
+trigger1 = time = 0
+anim = 2353
+postype = p1
+pos = -100, -174
+sprpriority = -1
+removetime = 6
+removeongethit = 1
+ownpal = 1
+
+[State 225, Reopen chain]
+type = VarSet
+trigger1 = time = 0
+v = 35
+value = 0
+
+[State 225, Drive]
+type = VelSet
+trigger1 = time < 3
+x = min(22, max(0, (p2dist x - 128) * 0.4))
+
+[State 225, Brake]
+type = VelSet
+trigger1 = time = 3
+x = 0
+
+[State 225, Contact]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 40, 0
+animtype = Medium
+guardflag = MA
+hitflag = MA
+pausetime = 6, 8
+guard.pausetime = 4, 4
+guard.hittime = 6
+guard.velocity = -15
+sparkno = S2350
+guard.sparkno = S2352
+sparkxy = -10, -205
+hitsound = 5, 1
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 10
+ground.hittime = 12
+ground.velocity = -3
+air.velocity = -4, -10
+
+[State 225, End]
 type = ChangeState
 trigger1 = animtime = 0
 value = 0
@@ -3791,6 +4037,7 @@ volumescale = 80
 [State 410, LaunchShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 12
 ampl = -7
 freq = 95
@@ -3799,10 +4046,11 @@ ignorehitpause = 1
 [State 410, LaunchCrater]
 type = Explod
 trigger1 = movehit = 1
+persistent = 0
 anim = 2300
 pos = 65, 0
 postype = p1
-removetime = 160
+removetime = 24
 sprpriority = -3
 ownpal = 1
 ignorehitpause = 1
@@ -3820,8 +4068,9 @@ guard.pausetime = 4, 4
 guard.hittime = 9
 guard.ctrltime = 9
 guard.velocity = -16
-sparkno = 3
-sparkxy = -10, -240
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -260
 hitsound = 5, 3
 guardsound = 6, 0
 ground.type = High
@@ -3881,9 +4130,26 @@ ctrl = 0
 anim = 600 + var(41)
 poweradd = 26
 
+[State 600, Speed streak]
+type = Explod
+trigger1 = time = 0 && prevstateno = 630
+anim = 2353
+postype = p1
+pos = -100, -174
+sprpriority = -1
+removetime = 6
+removeongethit = 1
+ownpal = 1
+
+[State 600, Spend air link]
+type = VarSet
+trigger1 = time = 0 && prevstateno = 630
+v = 13
+value = 1
+
 [State 600, Carry aerial momentum]
 type = VelSet
-trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
+trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 630)
 x = max(0, min(8, (p2dist x - 115) * 0.12))
 y = __AIR_LIFT__
 
@@ -3905,8 +4171,9 @@ guard.pausetime = 4, 4
 guard.hittime = 7
 guard.ctrltime = 7
 guard.velocity = -8
-sparkno = 0
-sparkxy = -10, -170
+sparkno = S2350
+guard.sparkno = S2352
+sparkxy = -15, -220
 hitsound = 5, 0
 guardsound = 6, 0
 ground.type = High
@@ -3958,7 +4225,8 @@ guard.pausetime = 4, 4
 guard.hittime = 8
 guard.ctrltime = 8
 guard.velocity = -10
-sparkno = 1
+sparkno = S2350
+guard.sparkno = S2352
 sparkxy = -10, -165
 hitsound = 5, 1
 guardsound = 6, 0
@@ -3996,6 +4264,7 @@ value = 0, 2
 [State 610, SpikeShake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 13
 ampl = -8
 freq = 95
@@ -4014,8 +4283,9 @@ guard.pausetime = 4, 4
 guard.hittime = 9
 guard.ctrltime = 9
 guard.velocity = -15
-sparkno = 3
-sparkxy = -10, -145
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = 22, -196
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
@@ -4052,6 +4322,7 @@ value = 0, 3
 [State 1200, Shake]
 type = EnvShake
 trigger1 = movehit = 1
+persistent = 0
 time = 12
 ampl = -7
 freq = 90
@@ -5144,6 +5415,31 @@ trigger1 = (stateno != 410 && stateno != 605) || command = "hold_z" || roundstat
 v = 18
 value = 0
 ignorehitpause = 1
+
+[State -2, Restore air link on landing]
+type = VarSet
+trigger1 = statetype != A || movetype = H
+v = 13
+value = 0
+
+[State -2, Restore ground link after string]
+type = VarSet
+trigger1 = stateno != [200, 230]
+v = 14
+value = 0
+
+[State -2, Fresh guard]
+type = VarSet
+trigger1 = 1
+v = 15
+value = ifelse(command = "hold_w", min(2, var(15) + 1), 0)
+ignorehitpause = 1
+
+[State -2, Deflection cooldown]
+type = VarAdd
+trigger1 = var(16) > 0
+v = 16
+value = -1
 
 [State -2, CountGroundContact]
 type = VarAdd
@@ -9462,6 +9758,9 @@ def main():
     if "--scripts-only" in sys.argv or "--combat-only" in sys.argv:
         sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
         return
+    if "--arcade-fx" in sys.argv:
+        bake_arcade_fx()
+        return
     manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
     build_stages()
     # Sleek, tall Capcom CPS-3 proportions on 1280x720 localcoord (taller yscale vs xscale kills Funko-Pop proportions!)
@@ -9469,6 +9768,7 @@ def main():
     build_fighter("vegeta", "Vegeta", manifest["vegeta"], manifest["vegeta_ss"], xscale=1.46, yscale=1.66, attack_power=106, speed_mult=1.02)
     build_screenpack()
     update_select_and_config()
+    bake_arcade_fx()
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

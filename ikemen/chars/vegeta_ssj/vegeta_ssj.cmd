@@ -108,6 +108,7 @@ time = 1
 name = "hold_w"
 command = /w
 time = 1
+buffer.time = 1
 
 [Command]
 name = "hold_z"
@@ -235,6 +236,19 @@ trigger4 = (stateno = [200, 240]) && movecontact
 trigger5 = (stateno = [400, 440]) && movecontact
 trigger6 = (stateno = [600, 640]) && movecontact
 trigger7 = stateno = 740 && time >= 6
+
+; Fresh L2 in hitstun can catch the next normal. Ordinary held guard stays separate.
+[State -1, Turn the next strike]
+type = ChangeState
+value = 765
+triggerall = roundstate = 2 && alive && var(15) = 1 && var(16) = 0
+triggerall = stateno = [5000, 5050]
+triggerall = movetype = H && p2movetype = A && p2dist x = [0, 320]
+triggerall = enemynear, time = [1, 6]
+triggerall = !(enemynear, movecontact)
+trigger1 = (enemynear, stateno = [200, 230]) && statetype != A
+trigger2 = (enemynear, stateno = 410) && statetype != A
+trigger3 = ((enemynear, stateno = 600) || (enemynear, stateno = 610) || (enemynear, stateno = 630)) && statetype = A && pos y < -40
 
 ; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
 [State -1, DBZ L2 Active Block on Incoming Attack]
@@ -460,6 +474,20 @@ value = 600
 triggerall = command != "hold_z" && stateno = 605 && time >= 3
 trigger1 = var(18) = 2
 
+; A late Square re-enters once per grounded string. A buffered mash takes the usual route.
+[State -1, Timed step through]
+type = ChangeState
+value = 225
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+triggerall = !var(14) && movehit = [2, 5] && p2movetype = H && p2statetype != A
+trigger1 = stateno = 208 || stateno = 215
+
+[State -1, Timed step follow-up]
+type = ChangeState
+value = 210
+triggerall = command != "hold_z" && stateno = 225 && movehit
+trigger1 = command = "y" && command != "holddown"
+
 ; HOLD TRIANGLE (hold_y >= 5 ticks on hit/block): Heavy Bone-Crunching Sticky Dig-In Finisher (State 218!)
 [State -1, DBZ Hold-Triangle Heavy Sticky Dig-In]
 type = ChangeState
@@ -474,7 +502,7 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || 
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movehit
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230) && movehit
 
 ; Heavy -> Heavy 2 (Triangle -> Triangle: Crushing Elbow Gut-Buster 215!)
 [State -1, DBZ Heavy->Heavy Chain]
@@ -498,7 +526,7 @@ type = ChangeState
 value = 205
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
-trigger1 = stateno = 200 && movecontact
+trigger1 = (stateno = 200 || stateno = 225) && movecontact
 trigger2 = (stateno = 210 || stateno = 230) && movecontact
 
 ; Bidirectional Heavy-Heavy -> Light (215->208) & Dig-In -> Light (218->208) & Light 2 -> Light 3 (205->208)!
@@ -533,6 +561,13 @@ trigger1 = stateno = 755 && command != "hold_z" && command = "a"
 type = ChangeState
 value = 610
 trigger1 = stateno = 755 && command != "hold_z" && command = "y"
+
+; One timed re-entry on the kick before the spike.
+[State -1, Timed air link]
+type = ChangeState
+value = 600
+triggerall = command != "hold_z" && command = "x" && !var(13)
+trigger1 = stateno = 630 && movehit = [2, 5] && p2statetype = A && p2movetype = H
 
 ; Air Rave Chains: j.Square(600) -> j.Cross(630) -> j.Triangle Ground-Slam Spike(610)!
 [State -1, DBZ Air Rave j.Square->j.Kick]

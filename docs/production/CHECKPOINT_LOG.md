@@ -28,6 +28,12 @@ Primary Branch: `main`
 
 M4.3 is available at `1ba4575` and local branch `recovery/m4.3`. This pass starts from `f63b6cb` to retain the approved wheel, controllers and Scouter. Restored reaction hurtboxes, split chase and pressure timing, and synchronized the Cannon hits. All 17 static checks and seven native scripted scenarios passed. Physical DualSense feel and frame rate still need evaluation.
 
+## Phase 1/2 timed links, counters and arena depth
+
+The previous checkpoint is `5977536`. The longer Gohan pursuit and Vegeta pressure routes each require a delayed Square on contact. L2 during hitstun can reverse an incoming normal on the ground or in the air. See `COMBAT_SPEC.md` for the route inputs and limits.
+
+Added original pixel impacts, blue guard sparks, speed streaks and two dust planes. Both stages now scroll in perspective and follow high hits earlier to leave room for the HUD. This is a 2D stage with simulated depth. The existing character art, move wheel, controls and Scouter remain intact. A second effects bake produced identical archives.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

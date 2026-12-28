@@ -13,8 +13,8 @@ boundleft = -400
 boundright = 400
 boundhigh = -360
 boundlow = 0
-verticalfollow = .85
-floortension = 180
+verticalfollow = .94
+floortension = 78
 tension = 180
 overdrawhigh = 120
 overdrawlow = 120
@@ -69,8 +69,33 @@ spr = rocky_wasteland.sff
 debugbg = 0
 
 [BG Canyon Backdrop]
-type  = normal
+type = parallax
 spriteno = 0, 0
 start = 0, 620
-delta = 0.85, 0.85
-mask  = 0
+; Slowly pan the horizon while keeping the ground near the players at unit speed.
+delta = 0.74, 0.85
+xscale = 1, 1.45
+yscalestart = 100
+mask = 0
+
+[BG Distant Dust]
+type = normal
+spriteno = 1, 0
+start = 0, 0
+delta = 0.48, 0.60
+velocity = -0.36, -0.12
+tile = 1, 1
+mask = 1
+trans = addalpha
+alpha = 64, 256
+
+[BG Near Dust]
+type = normal
+spriteno = 1, 0
+start = 370, 160
+delta = 1.22, 1.08
+velocity = -1.15, -0.34
+tile = 1, 1
+mask = 1
+trans = addalpha
+alpha = 105, 256
