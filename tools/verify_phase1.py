@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""
+DBZ Pain — Phase 0 + Phase 1 Automated Regression & Protected-Asset Verification Suite
+Checks AT-01 through AT-10, VR-01, and VR-02 across all 4 active fighters and protected HUD/config files.
+Note: Static, structural, Ki-economy, state-integrity, and SHA-256 visual-baseline checks ONLY.
+Manual DualSense gameplay tests (TEST 01-28) and live 60 FPS profiling must still be verified in-game.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IKEMEN = os.path.join(ROOT, "ikemen")
+FIGHTERS = ["teen_gohan", "teen_gohan_ssj", "vegeta", "vegeta_ssj"]
+
+# Phase 0 Locked SHA-256 Baselines for Protected Visual & Controller Files
+PROTECTED_HUD_SHA256 = {
+    "ikemen/data/dbzpain/fight.def": "980187160853e333f897e50fd02931e52da90c1f1bd6420efb51071d636898d1",
+    "ikemen/data/dbzpain/fight.sff": "6525138da5a092ed162fe3f4b651a1cb0102b498a93bffbdc4dd9d92da33de6e",
+}
+
+PROTECTED_SCREENPACK_CONFIG_SHA256 = {
+    "ikemen/data/dbzpain/system.def": "4387d7697ec14570387f1962dc2a42e9ecb19b06f7c88434ceb14901c1fb4b1b",
+    "ikemen/data/dbzpain/system.sff": "93890eec799b8d563ea0315e2e5a8774bb67c5e47aee201d450e2faef3e301f8",
+    "ikemen/save/config.json": "12b8fe016aa4284a492cfda44cc0f2c4b819b32c63f71525e958aff5c60be06e",
+}
+
+LEGACY_KFM_COMMANDS = [
+    "TripleKFPalm",
+    "SmashKFUpper",
+    "QCF_x",
+    "QCF_y",
+    "QCF_xy",
+    "QCB_x",
+    "QCB_y",
+    "QCB_xy",
+    "FF_ab",
+    "FF_a",
+    "FF_b",
+    "upper_x",
+    "upper_y",
+    "upper_xy",
+    "blocking",
+    "superjump",
+]
+
+LEGACY_KFM_STATES = ["3050", "3000", "1020", "1070", "1120", "1220", "1420"]
+
+
+def sha256_file(rel_path):
+    h = hashlib.sha256()
+    with open(os.path.join(ROOT, rel_path), "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_cmd_blocks(cmd_text):
+    """Split [Statedef -1] into individual [State -1, ...] blocks."""
+    idx = cmd_text.find("[Statedef -1]")
+    if idx == -1:
+        return []
+    body = cmd_text[idx:]
+    parts = re.split(r"(?m)^(?=\[State\s+-1\b)", body)
+    return [p for p in parts if p.startswith("[State -1")]
+
+
+def parse_cns_statedefs(cns_text):
+    """Return list of (statedef_id_str, block_text) pairs."""
+    matches = list(re.finditer(r"(?m)^\[Statedef\s+(-?\d+)\s*\]", cns_text))
+    result = []
+    for i, m in enumerate(matches):
+        start = m.start()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(cns_text)
+        result.append((m.group(1), cns_text[start:end]))
+    return result
+
+
+def get_block_value(block):
+    m = re.search(r"(?mi)^\s*value\s*=\s*(\d+)", block)
+    return m.group(1) if m else None
+
+
+def get_cns_poweradd(block):
+    m = re.search(r"(?mi)^\s*poweradd\s*=\s*(-?\d+)", block)
+    return int(m.group(1)) if m else 0
+
+
+def run_all_checks():
+    results = []
+
+    def record(test_id, title, errors):
+        ok = len(errors) == 0
+        results.append((test_id, title, ok, errors))
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {test_id}: {title}")
+        for e in errors:
+            print(f"       -> {e}")
+
+    # Load all fighter texts once
+    cmds = {}
+    cnss = {}
+    for slug in FIGHTERS:
+        cdir = os.path.join(IKEMEN, "chars", slug)
+        cmds[slug] = open(os.path.join(cdir, f"{slug}.cmd"), "r").read()
+        cnss[slug] = open(os.path.join(cdir, f"{slug}.cns"), "r").read()
+
+    # AT-01: File presence & zero duplicate [Statedef]s
+    errs = []
+    for slug in FIGHTERS:
+        cdir = os.path.join(IKEMEN, "chars", slug)
+        for ext in [".def", ".cmd", ".cns", ".air", ".sff", ".snd"]:
+            p = os.path.join(cdir, f"{slug}{ext}")
+            if not os.path.isfile(p) or os.path.getsize(p) == 0:
+                errs.append(f"{slug}{ext} missing or empty")
+        sdefs = [sid for sid, _ in parse_cns_statedefs(cnss[slug])]
+        seen = set()
+        for sid in sdefs:
+            if sid in seen:
+                errs.append(f"{slug}.cns duplicate [Statedef {sid}]")
+            seen.add(sid)
+    record("AT-01", "All 4 fighters exist with zero duplicate [Statedef] blocks", errs)
+
+    # AT-02: Zero stock KFM motion-input ghost commands or legacy special triggers
+    errs = []
+    for slug in FIGHTERS:
+        cmd = cmds[slug]
+        for ghost in LEGACY_KFM_COMMANDS:
+            if re.search(rf'name\s*=\s*"{re.escape(ghost)}"', cmd) or re.search(rf'command\s*=\s*"{re.escape(ghost)}"', cmd):
+                errs.append(f"{slug}.cmd contains legacy KFM ghost command '{ghost}'")
+        for blk in parse_cmd_blocks(cmd):
+            val = get_block_value(blk)
+            if val in LEGACY_KFM_STATES:
+                errs.append(f"{slug}.cmd routes to legacy KFM state {val}")
+            if val in ("240", "440", "640", "195"):
+                errs.append(f"{slug}.cmd still contains legacy fallback/taunt state {val}")
+    record("AT-02", "Zero stock KFM ghost commands, fallback kicks, or taunt clashes", errs)
+
+    # AT-03: Locked Ki economy across ground & air specials/ultimates
+    expected_costs = {
+        "1015": -500,   # Ground R1+Square
+        "1018": -500,   # Air R1+Square
+        "3055": -1000,  # Ground R1+Triangle
+        "3056": -1000,  # Air R1+Triangle
+        "1116": -500,   # Ground R1+Circle
+        "1118": -500,   # Air R1+Circle
+        "3060": -2000,  # Ultimate Beam R1+Cross
+        "3065": -2000,  # Ultimate Rush R1+Cross
+        "1115": -250,   # Tap R1 Ground Hard Ki Blast
+        "1117": -250,   # Tap R1 Air Hard Ki Blast
+        "3500": -1000,  # Transformation
+    }
+    errs = []
+    for slug in FIGHTERS:
+        smap = dict(parse_cns_statedefs(cnss[slug]))
+        for sid, expected_cost in expected_costs.items():
+            if sid not in smap:
+                errs.append(f"{slug}.cns missing [Statedef {sid}]")
+                continue
+            actual = get_cns_poweradd(smap[sid])
+            if actual != expected_cost:
+                errs.append(f"{slug}.cns [Statedef {sid}] poweradd={actual}, expected {expected_cost}")
+        # Verify CMD triggers enforce matching power minimums and 3056 does NOT accept command="a"
+        for blk in parse_cmd_blocks(cmds[slug]):
+            val = get_block_value(blk)
+            if val == "3056" and re.search(r'command\s*=\s*"a"', blk):
+                errs.append(f"{slug}.cmd state 3056 still triggers on Cross ('a') instead of Triangle ('y') only")
+            if val in ("1015", "1018", "1116", "1118") and "power >= 500" not in blk:
+                errs.append(f"{slug}.cmd state {val} missing 'power >= 500' gate")
+            if val in ("3055", "3056") and "power >= 1000" not in blk:
+                errs.append(f"{slug}.cmd state {val} missing 'power >= 1000' gate")
+            if val in ("3060", "3065") and "power >= 2000" not in blk:
+                errs.append(f"{slug}.cmd state {val} missing 'power >= 2000' gate")
+            if val in ("1115", "1117") and "power >= 250" not in blk:
+                errs.append(f"{slug}.cmd state {val} missing 'power >= 250' gate")
+    record("AT-03", "Locked R1 special/ultimate Ki economy verified (ground & air)", errs)
+
+    # AT-04: Strict Circle vs R1+Circle isolation
+    errs = []
+    for slug in FIGHTERS:
+        blocks = parse_cmd_blocks(cmds[slug])
+        seen_1116 = seen_1118 = seen_1105 = seen_1106 = False
+        for blk in blocks:
+            val = get_block_value(blk)
+            if val in ("1105", "1106"):
+                if val == "1105":
+                    seen_1105 = True
+                else:
+                    seen_1106 = True
+                if 'command != "hold_z"' not in blk:
+                    errs.append(f"{slug}.cmd standalone Circle state {val} missing command != \"hold_z\"")
+            if val in ("1116", "1118"):
+                if val == "1116":
+                    seen_1116 = True
+                else:
+                    seen_1118 = True
+                if 'command = "hold_z"' not in blk or 'command = "b"' not in blk:
+                    errs.append(f"{slug}.cmd R1+Circle state {val} missing hold_z + b requirement")
+        for flag, name in [(seen_1105, "1105"), (seen_1106, "1106"), (seen_1116, "1116"), (seen_1118, "1118")]:
+            if not flag:
+                errs.append(f"{slug}.cmd missing state trigger for {name}")
+    record("AT-04", "Standalone Circle strictly isolated from R1+Circle (ground & air)", errs)
+
+    # AT-05: All unmodified face-button normals guard command != "hold_z"
+    normal_states = {"200", "210", "230", "400", "410", "430", "600", "610", "630", "800"}
+    errs = []
+    for slug in FIGHTERS:
+        found = set()
+        for blk in parse_cmd_blocks(cmds[slug]):
+            val = get_block_value(blk)
+            if val in normal_states:
+                found.add(val)
+                if 'command != "hold_z"' not in blk:
+                    errs.append(f"{slug}.cmd normal state {val} lacks command != \"hold_z\" guard")
+        missing = normal_states - found
+        if missing:
+            errs.append(f"{slug}.cmd missing normal states: {sorted(missing)}")
+    record("AT-05", "All face-button normals & throw block R1 fall-through (command != hold_z)", errs)
+
+    # AT-06: LatchR1OnAnyFacePress prevents Tap-R1 leak on insufficient-Ki R1+Face
+    errs = []
+    for slug in FIGHTERS:
+        smap = dict(parse_cns_statedefs(cnss[slug]))
+        st_m2 = smap.get("-2", "")
+        if "LatchR1OnAnyFacePress" not in st_m2:
+            errs.append(f"{slug}.cns [Statedef -2] missing LatchR1OnAnyFacePress")
+        if not re.search(r'command\s*=\s*"hold_z"', st_m2) or not re.search(r'v\s*=\s*23', st_m2):
+            errs.append(f"{slug}.cns [Statedef -2] missing var(23) hold_z latch logic")
+    record("AT-06", "R1+Face release latch (var(23)=1) prevents Tap-R1 leak on low Ki", errs)
+
+    # AT-07: 5-frame input buffer + zero whiff-cancels
+    errs = []
+    for slug in FIGHTERS:
+        cmd = cmds[slug]
+        if not re.search(r"(?m)^command\.buffer\.time\s*=\s*5\b", cmd):
+            errs.append(f"{slug}.cmd command.buffer.time is not 5")
+        if re.search(r"stateno\s*=\s*200\s*&&\s*time\s*>", cmd):
+            errs.append(f"{slug}.cmd still contains stock KFM whiff-cancel (stateno = 200 && time >)")
+        if re.search(r"stateno\s*=\s*400\s*&&\s*time\s*>", cmd):
+            errs.append(f"{slug}.cmd still contains stock KFM crouch whiff-cancel")
+    record("AT-07", "5-frame command buffer active and zero stock whiff-cancels present", errs)
+
+    # AT-08: Transform release latch (var(34)), var(35) vs var(30) separation, RemapPresets complete
+    errs = []
+    for slug in FIGHTERS:
+        cns = cnss[slug]
+        cmd = cmds[slug]
+        smap = dict(parse_cns_statedefs(cns))
+        st_m2 = smap.get("-2", "")
+        st_3500 = smap.get("3500", "")
+        if "var(34) = 0" not in cmd:
+            errs.append(f"{slug}.cmd transform trigger missing var(34) = 0 latch guard")
+        if "LatchTransformHold" not in st_3500:
+            errs.append(f"{slug}.cns [Statedef 3500] missing LatchTransformHold (var(34)=1)")
+        if "ClearTransformLatchOnRelease" not in st_m2:
+            errs.append(f"{slug}.cns [Statedef -2] missing ClearTransformLatchOnRelease")
+        if "var(35) < 6" not in cmd or "ResetChainSwitch" not in st_m2:
+            errs.append(f"{slug} missing var(35) chain counter separation from var(30) CacheScouterPL")
+        if "var(30) < 6" in cmd:
+            errs.append(f"{slug}.cmd still uses colliding var(30) < 6 chain counter")
+        # Check every RemapSprite preset referenced in -2 exists as [RemapPreset <name>]
+        defined_presets = set(re.findall(r"(?m)^\[RemapPreset\s+([^\]]+)\]", cns))
+        used_presets = {p.strip('"') for p in re.findall(r"(?m)^\s*preset\s*=\s*(\S+)", st_m2)}
+        missing_presets = used_presets - defined_presets
+        if missing_presets:
+            errs.append(f"{slug}.cns missing [RemapPreset] definitions: {sorted(missing_presets)}")
+        if len(defined_presets) != 14:
+            errs.append(f"{slug}.cns expected 14 RemapPresets, found {len(defined_presets)}")
+    record("AT-08", "Transform release latch, var(30)/var(35) separation, and 14 RemapPresets valid", errs)
+
+    # AT-09: Tracked cinematic Explod IDs (3510/3511/3512), [Statedef -2] cleanup, & combo damage scaling
+    errs = []
+    for slug in FIGHTERS:
+        smap = dict(parse_cns_statedefs(cnss[slug]))
+        st_m2 = smap.get("-2", "")
+        for cname in ("CleanCinematicEye", "CleanCinematicSpeedlines", "CleanCinematicBanner"):
+            if cname not in st_m2:
+                errs.append(f"{slug}.cns [Statedef -2] missing {cname}")
+        if "FormAttackScale" not in st_m2 or "gethitvar(hitcount)" not in st_m2:
+            errs.append(f"{slug}.cns [Statedef -2] missing progressive combo damage scaling")
+        # Check every BudokaiEyeCutIn/Clash has ID = 3510
+        for sid in ("730", "3055", "3056", "3060", "3100", "3500"):
+            if "ID = 3510" not in smap.get(sid, ""):
+                errs.append(f"{slug}.cns [Statedef {sid}] missing tracked eye cut-in ID = 3510")
+    record("AT-09", "Tracked cinematic overlays (3510/3511/3512), interrupt cleanup, and combo scaling verified", errs)
+
+    # AT-10: Floor recovery & M4.3b knockdown safety preserved
+    errs = []
+    for slug in FIGHTERS:
+        cns = cnss[slug]
+        for key in ("air.gethit.groundlevel", "air.gethit.groundrecover.groundlevel", "air.gethit.trip.groundlevel", "down.bounce.groundlevel"):
+            if not re.search(rf"(?m)^{re.escape(key)}\s*=\s*0\b", cns):
+                errs.append(f"{slug}.cns {key} is not 0")
+        if "stateno != [5000, 5210]" not in cns:
+            errs.append(f"{slug}.cns GlobalFloorSafetyClamp missing stateno != [5000, 5210] guard")
+    record("AT-10", "Floor recovery safety (groundlevel=0 & knockdown state exclusion) preserved", errs)
+
+    # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
+    errs = []
+    for rel, expected in PROTECTED_HUD_SHA256.items():
+        actual = sha256_file(rel)
+        if actual != expected:
+            errs.append(f"PROTECTED HUD MODIFIED: {rel} sha256={actual} != baseline {expected}")
+    record("VR-01", "Protected Custom Scouter Health Meter & Ki Visor (fight.def/fight.sff) SHA-256 exact match", errs)
+
+    # VR-02: Protected Screenpack & Locked Controller Config SHA-256 unchanged byte-for-byte
+    errs = []
+    for rel, expected in PROTECTED_SCREENPACK_CONFIG_SHA256.items():
+        actual = sha256_file(rel)
+        if actual != expected:
+            errs.append(f"PROTECTED FILE MODIFIED: {rel} sha256={actual} != baseline {expected}")
+    # Also verify JoystickConfig[0] exact DualSense button array intact
+    cfg = json.load(open(os.path.join(IKEMEN, "save", "config.json"), "r", encoding="utf-8"))
+    expected_btns = ["-3", "-4", "-1", "-2", "1", "2", "7", "0", "3", "5", "8", "4", "6", "9"]
+    actual_btns = cfg.get("JoystickConfig", [{}])[0].get("Buttons", [])
+    if actual_btns != expected_btns:
+        errs.append(f"config.json DualSense JoystickConfig[0] changed: {actual_btns}")
+    record("VR-02", "Protected Screenpack (system.def/sff) & Locked DualSense config.json SHA-256 exact match", errs)
+
+    passed = sum(1 for _, _, ok, _ in results if ok)
+    total = len(results)
+    print(f"\nSUMMARY: {passed}/{total} Automated Static & Protected-Asset Regression Checks PASSED.")
+    return 0 if passed == total else 1
+
+
+if __name__ == "__main__":
+    sys.exit(run_all_checks())

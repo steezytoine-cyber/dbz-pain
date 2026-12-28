@@ -4374,6 +4374,7 @@ removeongethit = 1
 type = Explod
 trigger1 = time = 14
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -215
 postype = p1
 bindtime = -1
@@ -4607,6 +4608,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -220
 postype = p1
 bindtime = -1
@@ -4614,6 +4616,7 @@ removetime = 26
 scale = 0.88, 0.88
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3055, PitchBlackBackdrop]
@@ -4626,12 +4629,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 2
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 34
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3055, GroundRipple]
@@ -4839,6 +4844,71 @@ trigger1 = time >= 24
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
+;--- Mid-Air R1 + Circle Technical Energy Surge (1118 — Locked 500 Ki, separate from Tap R1 250 Ki!) ---
+[Statedef 1118]
+type = A
+movetype = A
+physics = N
+anim = 1106
+velset = -2.5, -2.0
+ctrl = 0
+poweradd = -500
+
+[State 1118, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1118, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1118, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 12
+ampl = -7
+
+[State 1118, AirSurgeProjectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2018
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.28, 1.22
+projremove = 1
+projremovetime = 65
+projhits = 3
+projmisstime = 4
+velocity = 28, ifelse(p2dist y > 40, 12, 0)
+offset = 150, -185
+attr = A, SP
+damage = 50, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -9
+air.velocity = -16, -9
+fall = 1
+fall.recover = 0
+
+[State 1118, End]
+type = ChangeState
+trigger1 = time >= 22
+value = ifelse(pos y < -35, 755, 50)
+ctrl = 1
+
 ;--- Mid-Air Z-Rush Combo Smash (1018 — High-speed afterimage air flurry -> Super Cancelable into Mid-Air Super Beam 3056!) ---
 [Statedef 1018]
 type = A
@@ -4948,6 +5018,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 1
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -220
 postype = p1
 bindtime = -1
@@ -4955,6 +5026,7 @@ removetime = 26
 scale = 0.88, 0.88
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3056, PitchBlackBackdrop]
@@ -4967,12 +5039,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 1
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 34
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3056, Aura]
@@ -5215,6 +5289,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
@@ -5222,6 +5297,7 @@ removetime = 32
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3060, PitchBlackBackdrop]
@@ -5234,12 +5310,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 2
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 48
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3060, GroundRipple]
@@ -5367,6 +5445,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 1
 anim = 2221
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -5374,6 +5453,7 @@ bindtime = -1
 removetime = 48
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3065, DashBurst]
@@ -5452,6 +5532,7 @@ mul = 105, 95, 140
 type = Explod
 trigger1 = time = 0
 anim = 2220
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -5459,6 +5540,7 @@ bindtime = -1
 removetime = 122
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3066, RapidAfterImage]
@@ -5657,7 +5739,7 @@ poweradd = 34
 [State 205, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 210
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -5718,7 +5800,7 @@ poweradd = 44
 [State 208, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 210
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -6150,7 +6232,7 @@ poweradd = 36
 [State 230, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 200 && prevstateno <= 230
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -7241,6 +7323,7 @@ ownpal = 1
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -230
 postype = p1
 bindtime = -1
@@ -7248,6 +7331,7 @@ removetime = 28
 scale = 0.85, 0.85
 ontop = 1
 ownpal = 1
+removeongethit = 1
 
 [State 3100, GroundPressureRipple]
 type = Explod
@@ -7489,6 +7573,13 @@ type = NotHitBy
 trigger1 = 1
 value = SCA
 
+[State 3500, LatchTransformHold]
+type = VarSet
+trigger1 = time = 0
+v = 34
+value = 1
+ignorehitpause = 1
+
 [State 3500, SuperFreeze]
 type = SuperPause
 trigger1 = time = 1
@@ -7502,6 +7593,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 4, 4, ifelse(var(40) = 3, 3, ifelse(var(40) = 2, 2, 1)))
+ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
@@ -7509,6 +7601,7 @@ removetime = 22
 scale = 0.94, 0.94
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3500, TransformGroundRipple]
@@ -7633,6 +7726,7 @@ ownpal = 1
 type = Explod
 trigger1 = time = 14
 anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -7686,14 +7780,14 @@ v = 44
 value = 1
 ignorehitpause = 1
 
-; --- M4.3 GLOBAL FLOOR COLLISION SAFETY GUARD (NEVER fall below stage floor on any move!) ---
+; --- M4.3B GLOBAL FLOOR SAFETY GUARD (excludes 5000..5210 knockdown/landing states so 5050->5100->5120 ALWAYS recovers cleanly at y=0!) ---
 [State -2, GlobalFloorSafetyClamp]
 type = PosSet
 trigger1 = pos y > 0 && (stateno != [5000, 5210])
 y = 0
 ignorehitpause = 1
 
-; --- M4.3 HOLD-TRIANGLE TIMER (var(33), zero conflict with Beam Mash var(27)!) & BIDIRECTIONAL CHAIN COUNTER (var(30)) ---
+; --- PHASE 1: HOLD-TRIANGLE TIMER (var(33)), TRANSFORM RELEASE LATCH (var(34)), & CHAIN COUNTER (var(35), zero conflict with Scouter var(30)!) ---
 [State -2, IncHoldY]
 type = VarAdd
 trigger1 = command = "hold_y"
@@ -7708,11 +7802,41 @@ v = 33
 value = 0
 ignorehitpause = 1
 
+[State -2, ClearTransformLatchOnRelease]
+type = VarSet
+trigger1 = var(34) > 0 && stateno != 3500
+trigger1 = command != "dbz_transform" && !(command = "hold_c" && command = "hold_d") && !(command = "hold_z" && command = "hold_d")
+v = 34
+value = 0
+ignorehitpause = 1
+
 [State -2, ResetChainSwitch]
 type = VarSet
-trigger1 = p2movetype != H && var(30) > 0
-v = 30
+trigger1 = p2movetype != H && var(35) > 0
+v = 35
 value = 0
+ignorehitpause = 1
+
+; --- PHASE 1: GUARANTEED CINEMATIC OVERLAY CLEANUP ON INTERRUPT, KO, ROUND END, OR RESET ---
+[State -2, CleanCinematicEye]
+type = RemoveExplod
+trigger1 = NumExplod(3510)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
+ID = 3510
+ignorehitpause = 1
+
+[State -2, CleanCinematicSpeedlines]
+type = RemoveExplod
+trigger1 = NumExplod(3511)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060)
+ID = 3511
+ignorehitpause = 1
+
+[State -2, CleanCinematicBanner]
+type = RemoveExplod
+trigger1 = NumExplod(3512)
+trigger1 = roundstate != 2 || movetype = H
+ID = 3512
 ignorehitpause = 1
 
 ; --- M4.2 LIVE PROGRESSIVE BATTLE DAMAGE TIER (var(46): 0=Fresh, 1=<=65% Scuffed/Torn, 2=<=35% Shredded/Bloodied!) ---
@@ -7908,10 +8032,11 @@ v = 42
 value = 1
 ignorehitpause = 1
 
+; --- PHASE 1: PROGRESSIVE COMBO DAMAGE SCALING + CANON FORM & ULTRA EGO MULTIPLIER ---
 [State -2, FormAttackScale]
 type = AttackMulSet
-trigger1 = var(40) > 0
-value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+trigger1 = 1
+value = (1.0 + (var(40) * 0.11) + (var(42) * 0.04)) * ifelse((enemynear, gethitvar(hitcount)) >= 14, 0.35, 1.0 - ((enemynear, gethitvar(hitcount)) * 0.045))
 ignorehitpause = 1
 
 ; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
@@ -8229,6 +8354,14 @@ type = VarAdd
 trigger1 = command = "hold_z"
 v = 22
 value = 1
+
+; Phase 1: Latch var(23)=1 whenever ANY face button is pressed while holding R1 (prevents insufficient-Ki attempt from firing Tap-R1 on release!)
+[State -2, LatchR1OnAnyFacePress]
+type = VarSet
+trigger1 = command = "hold_z" && (command = "x" || command = "y" || command = "a" || command = "b")
+v = 23
+value = 1
+ignorehitpause = 1
 
 ; --- Hold R1 (>= 9 ticks) Sleek Flush Special/Finisher Palette Overlay (never flickers on quick Tap-R1!) ---
 [State -2, Show R1 Palette Base]

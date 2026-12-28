@@ -536,6 +536,101 @@ def fx_sprites_for(slug):
 
 
 DBZ_CMD_HEADER = """
+[Remap]
+x = x
+y = y
+z = z
+a = a
+b = b
+c = c
+s = s
+
+[Defaults]
+; Phase 1 Standardized 60 Hz Input Buffer (5 frames)
+command.time = 15
+command.buffer.time = 5
+
+;-| Core Movement & Buttons |-----------------------------------------------
+[Command]
+name = "FF"
+command = F, F
+time = 10
+
+[Command]
+name = "BB"
+command = B, B
+time = 10
+
+[Command]
+name = "recovery"
+command = x+y
+time = 1
+
+[Command]
+name = "down_a"
+command = /$D,a
+time = 1
+
+[Command]
+name = "down_b"
+command = /$D,b
+time = 1
+
+[Command]
+name = "a"
+command = a
+time = 1
+
+[Command]
+name = "b"
+command = b
+time = 1
+
+[Command]
+name = "c"
+command = c
+time = 1
+
+[Command]
+name = "x"
+command = x
+time = 1
+
+[Command]
+name = "y"
+command = y
+time = 1
+
+[Command]
+name = "z"
+command = z
+time = 1
+
+[Command]
+name = "start"
+command = s
+time = 1
+
+[Command]
+name = "holdfwd"
+command = /$F
+time = 1
+
+[Command]
+name = "holdback"
+command = /$B
+time = 1
+
+[Command]
+name = "holdup"
+command = /$U
+time = 1
+
+[Command]
+name = "holddown"
+command = /$D
+time = 1
+
 ; --- DBZ Pain Budokai / Xenoverse / Hyper DBZ Zero-Duplicate DualSense Commands ---
 [Command]
 name = "hold_c"
@@ -600,12 +695,12 @@ time = 1
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge!)
+; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents held-button double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
 triggerall = roundstate = 2 && statetype != A && power >= 1000
-triggerall = var(40) < var(43)
+triggerall = var(40) < var(43) && var(34) = 0
 triggerall = (ctrl || stateno = 730 || stateno = 720)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
@@ -656,12 +751,12 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (GROUND + FULL SPECIAL-TO-SUPER CANCELS + MID-AIR SPECIALS/BEAMS!) ===
-; MID-AIR SUPER BEAM FINISHER (R1 + Triangle OR R1 + Cross in Air / Flight / Air Combos / Air Z-Rush, 1000+ Power — Video #13 Flow!)
+; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
+; MID-AIR R1 + Triangle (y) at 1000+ Power: Signature Beam (strictly R1+Triangle; R1+X never spends 1000 Ki!)
 [State -1, DBZ Mid-Air Super Beam Finisher]
 type = ChangeState
 value = 3056
-triggerall = command = "hold_z" && (command = "y" || command = "a")
+triggerall = command = "hold_z" && command = "y"
 triggerall = power >= 1000
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
@@ -669,7 +764,7 @@ trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 1018 && time >= 12
 trigger5 = stateno = 750 && movecontact
 
-; MID-AIR Z-RUSH COMBO SMASH (R1 + Square in Air / Flight / Air Combos, 500+ Power — cancels straight into Mid-Air Super Beam 3056!)
+; MID-AIR R1 + Square (x) at 500+ Power: Z-Rush Combo Smash (cancels straight into Mid-Air Super Beam 3056!)
 [State -1, DBZ Mid-Air Z-Rush Smash]
 type = ChangeState
 value = 1018
@@ -680,12 +775,23 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; MID-AIR DIAGONAL "EAT THIS!" KI BARRAGE (Tap R1 OR R1 + Circle in Air / Flight / Air Combos, 250+ Power — Video #13 f_09!)
+; MID-AIR R1 + Circle (b) at 500+ Power: Mid-Air Technical Energy Surge (locked 500 Ki, separate from Tap R1 250 Ki!)
+[State -1, DBZ Mid-Air R1+Circle Technical Surge]
+type = ChangeState
+value = 1118
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
 [State -1, DBZ Mid-Air Diagonal Ki Barrage]
 type = ChangeState
 value = 1117
+triggerall = var(25) = [1, 11]
 triggerall = power >= 250
-triggerall = (command = "hold_z" && command = "b") || (var(25) = [1, 11])
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
@@ -880,7 +986,7 @@ type = ChangeState
 value = 205
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 200 && movecontact
-trigger2 = (stateno = 210 || stateno = 230) && movecontact && var(30) < 6
+trigger2 = (stateno = 210 || stateno = 230) && movecontact && var(35) < 6
 
 ; Bidirectional Heavy-Heavy -> Light (215->208) & Dig-In -> Light (218->208) & Light 2 -> Light 3 (205->208)!
 [State -1, DBZ Freestyle Light 3 (L->L->L, H->H->L, Dig-In->L!)]
@@ -888,14 +994,14 @@ type = ChangeState
 value = 208
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 205 && movecontact
-trigger2 = (stateno = 215 || stateno = 218) && movecontact && var(30) < 6
+trigger2 = (stateno = 215 || stateno = 218) && movecontact && var(35) < 6
 
 ; Freestyle Kick Mixup (Any Light or Heavy -> Kick 230!)
 [State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact && var(30) < 6
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact && var(35) < 6
 
 ; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
 [State -1, DBZ Flight Light]
@@ -925,6 +1031,80 @@ type = ChangeState
 value = 610
 triggerall = statetype = A && command != "hold_z" && command = "y"
 trigger1 = (stateno = 600 || stateno = 630) && movecontact
+
+; === PHASE 1 CLEAN DBZ MOVEMENT & R1-GUARDED NORMALS (ZERO KFM GHOST MOVES / ZERO WHIFF CANCELS!) ===
+[State -1, DBZ Run Fwd]
+type = ChangeState
+value = 100
+trigger1 = command = "FF" && statetype = S && ctrl
+
+[State -1, DBZ Backdash Hop]
+type = ChangeState
+value = 105
+trigger1 = command = "BB" && statetype = S && ctrl
+
+[State -1, DBZ Close Throw]
+type = ChangeState
+value = 800
+triggerall = command != "hold_z" && command = "y" && statetype = S && ctrl && stateno != 100
+trigger1 = command = "holdfwd" && p2bodydist X < 12 && (p2statetype = S || p2statetype = C) && p2movetype != H
+trigger2 = command = "holdback" && p2bodydist X < 20 && (p2statetype = S || p2statetype = C) && p2movetype != H
+
+[State -1, DBZ Stand Light Attack]
+type = ChangeState
+value = 200
+triggerall = command != "hold_z" && command = "x" && command != "holddown"
+trigger1 = statetype = S && ctrl
+
+[State -1, DBZ Stand Heavy Attack]
+type = ChangeState
+value = 210
+triggerall = command != "hold_z" && command = "y" && command != "holddown"
+trigger1 = statetype = S && ctrl
+
+[State -1, DBZ Stand Kick]
+type = ChangeState
+value = 230
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+trigger1 = statetype = S && ctrl
+
+[State -1, DBZ Crouch Light Attack]
+type = ChangeState
+value = 400
+triggerall = command != "hold_z" && command = "x" && command = "holddown"
+trigger1 = statetype = C && ctrl
+
+[State -1, DBZ Crouch Launcher]
+type = ChangeState
+value = 410
+triggerall = command != "hold_z" && command = "y" && command = "holddown"
+trigger1 = statetype = C && ctrl
+trigger2 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, DBZ Crouch Kick]
+type = ChangeState
+value = 430
+triggerall = command != "hold_z" && command = "a" && command = "holddown"
+trigger1 = statetype = C && ctrl
+trigger2 = stateno = 400 && movecontact
+
+[State -1, DBZ Jump Light Attack]
+type = ChangeState
+value = 600
+triggerall = command != "hold_z" && command = "x"
+trigger1 = statetype = A && ctrl
+
+[State -1, DBZ Jump Heavy Spike]
+type = ChangeState
+value = 610
+triggerall = command != "hold_z" && command = "y"
+trigger1 = statetype = A && ctrl
+
+[State -1, DBZ Jump Kick]
+type = ChangeState
+value = 630
+triggerall = command != "hold_z" && command = "a"
+trigger1 = statetype = A && ctrl
 """
 
 DBZ_CNS_STATES = """
@@ -1778,6 +1958,7 @@ removeongethit = 1
 type = Explod
 trigger1 = time = 14
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -215
 postype = p1
 bindtime = -1
@@ -2011,6 +2192,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -220
 postype = p1
 bindtime = -1
@@ -2018,6 +2200,7 @@ removetime = 26
 scale = 0.88, 0.88
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3055, PitchBlackBackdrop]
@@ -2030,12 +2213,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 2
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 34
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3055, GroundRipple]
@@ -2243,6 +2428,71 @@ trigger1 = time >= 24
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
+;--- Mid-Air R1 + Circle Technical Energy Surge (1118 — Locked 500 Ki, separate from Tap R1 250 Ki!) ---
+[Statedef 1118]
+type = A
+movetype = A
+physics = N
+anim = 1106
+velset = -2.5, -2.0
+ctrl = 0
+poweradd = -500
+
+[State 1118, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1118, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1118, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 12
+ampl = -7
+
+[State 1118, AirSurgeProjectile]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 2018
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.28, 1.22
+projremove = 1
+projremovetime = 65
+projhits = 3
+projmisstime = 4
+velocity = 28, ifelse(p2dist y > 40, 12, 0)
+offset = 150, -185
+attr = A, SP
+damage = 50, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -9
+air.velocity = -16, -9
+fall = 1
+fall.recover = 0
+
+[State 1118, End]
+type = ChangeState
+trigger1 = time >= 22
+value = ifelse(pos y < -35, 755, 50)
+ctrl = 1
+
 ;--- Mid-Air Z-Rush Combo Smash (1018 — High-speed afterimage air flurry -> Super Cancelable into Mid-Air Super Beam 3056!) ---
 [Statedef 1018]
 type = A
@@ -2352,6 +2602,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 1
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -220
 postype = p1
 bindtime = -1
@@ -2359,6 +2610,7 @@ removetime = 26
 scale = 0.88, 0.88
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3056, PitchBlackBackdrop]
@@ -2371,12 +2623,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 1
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 34
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3056, Aura]
@@ -2619,6 +2873,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
@@ -2626,6 +2881,7 @@ removetime = 32
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3060, PitchBlackBackdrop]
@@ -2638,12 +2894,14 @@ mul = 0, 0, 0
 type = Explod
 trigger1 = time = 2
 anim = 2340
+ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
 removetime = 48
 sprpriority = -4
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3060, GroundRipple]
@@ -2771,6 +3029,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 1
 anim = 2221
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -2778,6 +3037,7 @@ bindtime = -1
 removetime = 48
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3065, DashBurst]
@@ -2856,6 +3116,7 @@ mul = 105, 95, 140
 type = Explod
 trigger1 = time = 0
 anim = 2220
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -2863,6 +3124,7 @@ bindtime = -1
 removetime = 122
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3066, RapidAfterImage]
@@ -3061,7 +3323,7 @@ poweradd = 34
 [State 205, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 210
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -3122,7 +3384,7 @@ poweradd = 44
 [State 208, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 210
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -3554,7 +3816,7 @@ poweradd = 36
 [State 230, ChainCount]
 type = VarAdd
 trigger1 = time = 0 && prevstateno >= 200 && prevstateno <= 230
-v = 30
+v = 35
 value = 1
 ignorehitpause = 1
 
@@ -4645,6 +4907,7 @@ ownpal = 1
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
 pos = 0, -230
 postype = p1
 bindtime = -1
@@ -4652,6 +4915,7 @@ removetime = 28
 scale = 0.85, 0.85
 ontop = 1
 ownpal = 1
+removeongethit = 1
 
 [State 3100, GroundPressureRipple]
 type = Explod
@@ -4893,6 +5157,13 @@ type = NotHitBy
 trigger1 = 1
 value = SCA
 
+[State 3500, LatchTransformHold]
+type = VarSet
+trigger1 = time = 0
+v = 34
+value = 1
+ignorehitpause = 1
+
 [State 3500, SuperFreeze]
 type = SuperPause
 trigger1 = time = 1
@@ -4906,6 +5177,7 @@ pos = 0, -210
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 4, 4, ifelse(var(40) = 3, 3, ifelse(var(40) = 2, 2, 1)))
+ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
@@ -4913,6 +5185,7 @@ removetime = 22
 scale = 0.94, 0.94
 ontop = 1
 ownpal = 1
+removeongethit = 1
 supermovetime = 999
 
 [State 3500, TransformGroundRipple]
@@ -5037,6 +5310,7 @@ ownpal = 1
 type = Explod
 trigger1 = time = 14
 anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
+ID = 3512
 postype = left
 pos = ifelse(teamside = 1, 16, 610), 475
 scale = 1.08, 1.08
@@ -5097,7 +5371,7 @@ trigger1 = pos y > 0 && (stateno != [5000, 5210])
 y = 0
 ignorehitpause = 1
 
-; --- M4.3 HOLD-TRIANGLE TIMER (var(33), zero conflict with Beam Mash var(27)!) & BIDIRECTIONAL CHAIN COUNTER (var(30)) ---
+; --- PHASE 1: HOLD-TRIANGLE TIMER (var(33)), TRANSFORM RELEASE LATCH (var(34)), & CHAIN COUNTER (var(35), zero conflict with Scouter var(30)!) ---
 [State -2, IncHoldY]
 type = VarAdd
 trigger1 = command = "hold_y"
@@ -5112,11 +5386,41 @@ v = 33
 value = 0
 ignorehitpause = 1
 
+[State -2, ClearTransformLatchOnRelease]
+type = VarSet
+trigger1 = var(34) > 0 && stateno != 3500
+trigger1 = command != "dbz_transform" && !(command = "hold_c" && command = "hold_d") && !(command = "hold_z" && command = "hold_d")
+v = 34
+value = 0
+ignorehitpause = 1
+
 [State -2, ResetChainSwitch]
 type = VarSet
-trigger1 = p2movetype != H && var(30) > 0
-v = 30
+trigger1 = p2movetype != H && var(35) > 0
+v = 35
 value = 0
+ignorehitpause = 1
+
+; --- PHASE 1: GUARANTEED CINEMATIC OVERLAY CLEANUP ON INTERRUPT, KO, ROUND END, OR RESET ---
+[State -2, CleanCinematicEye]
+type = RemoveExplod
+trigger1 = NumExplod(3510)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
+ID = 3510
+ignorehitpause = 1
+
+[State -2, CleanCinematicSpeedlines]
+type = RemoveExplod
+trigger1 = NumExplod(3511)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060)
+ID = 3511
+ignorehitpause = 1
+
+[State -2, CleanCinematicBanner]
+type = RemoveExplod
+trigger1 = NumExplod(3512)
+trigger1 = roundstate != 2 || movetype = H
+ID = 3512
 ignorehitpause = 1
 
 ; --- M4.2 LIVE PROGRESSIVE BATTLE DAMAGE TIER (var(46): 0=Fresh, 1=<=65% Scuffed/Torn, 2=<=35% Shredded/Bloodied!) ---
@@ -5312,10 +5616,11 @@ v = 42
 value = 1
 ignorehitpause = 1
 
+; --- PHASE 1: PROGRESSIVE COMBO DAMAGE SCALING + CANON FORM & ULTRA EGO MULTIPLIER ---
 [State -2, FormAttackScale]
 type = AttackMulSet
-trigger1 = var(40) > 0
-value = 1.0 + (var(40) * 0.11) + (var(42) * 0.04)
+trigger1 = 1
+value = (1.0 + (var(40) * 0.11) + (var(42) * 0.04)) * ifelse((enemynear, gethitvar(hitcount)) >= 14, 0.35, 1.0 - ((enemynear, gethitvar(hitcount)) * 0.045))
 ignorehitpause = 1
 
 ; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
@@ -5634,6 +5939,14 @@ trigger1 = command = "hold_z"
 v = 22
 value = 1
 
+; Phase 1: Latch var(23)=1 whenever ANY face button is pressed while holding R1 (prevents insufficient-Ki attempt from firing Tap-R1 on release!)
+[State -2, LatchR1OnAnyFacePress]
+type = VarSet
+trigger1 = command = "hold_z" && (command = "x" || command = "y" || command = "a" || command = "b")
+v = 23
+value = 1
+ignorehitpause = 1
+
 ; --- Hold R1 (>= 9 ticks) Sleek Flush Special/Finisher Palette Overlay (never flickers on quick Tap-R1!) ---
 [State -2, Show R1 Palette Base]
 type = Explod
@@ -5827,9 +6140,8 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
         f.write(build_air(form_banks=base_banks))
 
-    # Customize CMD
-    cmd = open(os.path.join(kfm_dir, "kfm720.cmd"), "r").read()
-    cmd = cmd.replace("[Statedef -1]", DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES, 1)
+    # Customize CMD (Phase 1 pure DBZ Pain CMD — zero KFM ghost motions, 5-frame buffer, strict hold_z isolation!)
+    cmd = "; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
@@ -6122,7 +6434,92 @@ def update_select_and_config():
     print(f"Updated {cfg_path} ({len(cfg)} keys preserved, DualSense Budokai mapping applied)")
 
 
+def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
+    """Regenerate ONLY .cmd and .cns for base + _ssj fighter slots (leaves .sff/.air/.def/.snd & HUD untouched)."""
+    char_dir = os.path.join(IKEMEN, "chars", slug)
+    ss_slug = f"{slug}_ssj"
+    ss_dir = os.path.join(IKEMEN, "chars", ss_slug)
+    os.makedirs(char_dir, exist_ok=True)
+    os.makedirs(ss_dir, exist_ok=True)
+    pre = slug_prefix(slug)
+    is_vegeta = (pre == "vegeta")
+    max_form = 5 if is_vegeta else 2
+    kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
+
+    # Pure DBZ Pain CMD (Phase 1 — zero KFM ghost motions, 5-frame buffer, strict hold_z isolation)
+    cmd = "; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES
+    with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
+        f.write(cmd)
+    with open(os.path.join(ss_dir, f"{ss_slug}.cmd"), "w") as f:
+        f.write(cmd)
+
+    # Standardized CNS built from kfm720.cns skeleton + DBZ Pain custom states
+    cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200])
+
+    def build_remap_presets(is_ss_alt):
+        form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
+        src_groups = form_groups if is_ss_alt else ([0] + form_groups)
+        blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
+        for tier, grp_off in [(1, 1000), (2, 1500)]:
+            dst = grp_off + (100 if is_ss_alt else 0)
+            blocks.append(f"\n[RemapPreset form0_d{tier}]")
+            for sg in src_groups:
+                for i in range(16):
+                    blocks.append(f"{sg},{i} = {dst},{i}")
+        for fg in [100, 200, 300, 400]:
+            actual_fg = fg if (is_vegeta or fg <= 200) else 200
+            for tier, grp_off in [(0, 0), (1, 1000), (2, 1500)]:
+                dst = grp_off + actual_fg
+                blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
+                for sg in src_groups:
+                    for i in range(16):
+                        blocks.append(f"{sg},{i} = {dst},{i}")
+        return "\n".join(blocks) + "\n"
+
+    cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(13.4 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(11.4 * speed_mult, 1)}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(26.5 * speed_mult, 1)}, 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.neu\s*=\s*0,-[0-9.]+", "jump.neu = 0,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.back\s*=\s*-[0-9.]+,-[0-9.]+", "jump.back = -11.6,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.fwd\s*=\s*[0-9.]+,-[0-9.]+", "jump.fwd = 12.8,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^yaccel\s*=\s*[0-9.]+", "yaccel = 2.05", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^air\.gethit\.groundlevel\s*=\s*\d+", "air.gethit.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^air\.gethit\.groundrecover\.groundlevel\s*=\s*\d+", "air.gethit.groundrecover.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^air\.gethit\.trip\.groundlevel\s*=\s*\d+", "air.gethit.trip.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^down\.bounce\.groundlevel\s*=\s*\d+", "down.bounce.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^down\.bounce\.offset\s*=\s*0,\s*\d+", "down.bounce.offset = 0, 0", cns_raw, count=1)
+    if is_vegeta:
+        dbz_quotes = '[Quotes]\nvictory1 = "Know your place! You never stood a chance against the Prince of all Saiyans."\nvictory2 = "Pathetic! Even Kakarot put up more of a fight than that."\nvictory3 = "My Saiyan pride is absolute. Train a thousand years and you still won\'t touch me."\nvictory4 = "Hakai... my battle spirit only burns hotter the harder you strike!"\n'
+    else:
+        dbz_quotes = '[Quotes]\nvictory1 = "I don\'t like fighting... but I\'ll never let anyone hurt the people I love."\nvictory2 = "Dad, Piccolo—thank you for believing in my hidden power."\nvictory3 = "Once I snap, there\'s no holding back anymore!"\nvictory4 = "Let\'s train again sometime—you pushed me to a whole new level!"\n'
+    cns_raw = re.sub(r"(?ms)^\[Quotes\].*?(?=^\[ja\.Quotes\]|\Z)", dbz_quotes + "\n", cns_raw, count=1)
+
+    cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "0").replace("__START_BANK__", "0")
+    with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
+        f.write(cns_base)
+
+    ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1).replace("[Quotes]", build_remap_presets(True) + "\n[Quotes]", 1) + "\n" + \
+             DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "1").replace("__START_BANK__", "10000")
+    with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
+        f.write(ss_cns)
+    print(f"Synced scripts (.cmd/.cns) for {slug} + {ss_slug} (max_form={max_form})")
+
+
+def sync_all_fighter_scripts():
+    write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.08)
+    write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=106, speed_mult=1.02)
+    print("DBZ PAIN FIGHTER SCRIPTS-ONLY SYNC COMPLETE (protected HUD, config, SFF, AIR, SND untouched).")
+
+
 def main():
+    import sys
+    if "--scripts-only" in sys.argv:
+        sync_all_fighter_scripts()
+        return
     manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
     build_stages()
     # Sleek, tall Capcom CPS-3 proportions on 1280x720 localcoord (taller yscale vs xscale kills Funko-Pop proportions!)

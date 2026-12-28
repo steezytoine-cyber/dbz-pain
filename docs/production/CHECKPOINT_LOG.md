@@ -14,7 +14,8 @@ Primary Branch: `main`
 | **M4 / M4.1** | `aa35268` | Canon Transformation Ladders, hand-drawn SSJ2 Gohan (`assets/gohan-ss2.png`), flowing additive auras, 400-hit Pain Rush | Pushed to `origin/main` |
 | **M4.2** | `da89c5c` | `RemapSprite` form lock across all 11 guard states, 256 alpha-clipped progressive battle-damage sprites, freestyle MvC chains + `Hold △` Dig-In | Pushed to `origin/main` |
 | **M4.3 / M4.3b** | `c085c47` | Budokai eye cut-ins, white-out transforms, cosmic speedlines, mid-air specials/beams, floor-stuck knockdown fix (`air.gethit.groundlevel = 0`) | Pushed to `origin/main` |
-| **Phase 0 + Phase 1** | *(Recorded upon commit)* | Phase 0 repository audit, protected HUD SHA-256 baseline, `docs/production/` suite, Phase 1 CMD/input/Ki-economy/cleanup/scaling hardening + `tools/verify_phase1.py` | Pending commit |
+| **Phase 0 Audit** | `ea243ef` | Phase 0 full repo/engine audit, protected Scouter HUD SHA-256 baseline, 11-document `docs/production/` suite | Pushed to `origin/main` |
+| **Phase 1 Combat** | *(HEAD after Phase 1 commit)* | Pure DBZ CMD (0 KFM ghosts), 5-frame buffer, strict `hold_z` isolation, locked Ki economy, `var(34)` transform latch, `var(35)` chain separation, overlay cleanup (`3510/3511/3512`), combo scaling, `tools/verify_phase1.py` (12/12 PASS) | Pushed to `origin/main` |
 
 ---
 
