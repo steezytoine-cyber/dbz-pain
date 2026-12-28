@@ -159,13 +159,13 @@ time = 1
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents held-button double-trigger!)
+; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
-triggerall = roundstate = 2 && statetype != A && power >= 1000
+triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
-triggerall = (ctrl || stateno = 730 || stateno = 720)
+triggerall = (ctrl || stateno = 730 || stateno = 731 || stateno = 720 || stateno = 755)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
 trigger3 = command = "hold_z" && command = "hold_d"
@@ -217,23 +217,24 @@ trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
 
-; VEGETA — PHASE 2 APPROVED KIT (CD-08/09):
-;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): Galick Gun | R1+Circle (500): Big Bang Attack (Sphere)
-;   R1+Cross (2000): Distance-Triggered Dual-DNA Ultimates — Close (<=320px): Pain Rush | Mid/Long (>320px): Final Flash
+; VEGETA — PHASE 2.5 APPROVED KIT (CD-08/09 — BIG BANG & GALICK GUN SWAPPED!):
+;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): BIG BANG ATTACK (Super Sphere + Cataclysmic Dome)
+;   R1+Circle (500): GALICK GUN (Side-Coil Violet Beam)  | R1+Cross (2000): Close (<=320px) Pain Rush | Mid/Long (>320px) Final Flash
 
-; MID-AIR R1 + Triangle (y) at 1000+ Power: Saiyan Saga Downward Aerial Galick Gun
-[State -1, Vegeta Mid-Air Galick Gun]
+; MID-AIR R1 + Triangle (y) at 1000+ Power: AERIAL BIG BANG ATTACK (One-Arm Palm Super Sphere + Massive Sky-Dome Detonation!)
+[State -1, Vegeta Mid-Air Big Bang Attack]
 type = ChangeState
 value = 3056
 triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
+triggerall = power >= 1000 && numprojid(3056) < 1
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 1018 && time >= 12
-trigger5 = stateno = 750 && movecontact
+trigger5 = stateno = 1118 && time >= 10
+trigger6 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Galick Gun!)
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Big Bang!)
 [State -1, Vegeta Mid-Air Spirit Breaking Rush]
 type = ChangeState
 value = 1018
@@ -244,12 +245,12 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Big Bang Attack (downward-lobbed explosive plasma sphere!)
-[State -1, Vegeta Mid-Air Big Bang Attack]
+; MID-AIR R1 + Circle (b) at 500+ Power: Saiyan Saga Downward Aerial Galick Gun!
+[State -1, Vegeta Mid-Air Galick Gun]
 type = ChangeState
 value = 1118
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500 && numprojid(1116) < 1
+triggerall = power >= 500
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
@@ -290,17 +291,18 @@ trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
 
-; R1 + Triangle (y) at 1000+ Power: GALICK GUN (Royal Violet Multi-Hit Beam — Super-Cancelable from Spirit Breaking Cannon!)
-[State -1, Vegeta R1+Triangle Galick Gun]
+; R1 + Triangle (y) at 1000+ Power: BIG BANG ATTACK (One-Arm Palm Super Sphere + Massive Screen Shake + Mushroom-Dome Detonation!)
+[State -1, Vegeta R1+Triangle Big Bang Attack]
 type = ChangeState
 value = 3055
 triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
+triggerall = power >= 1000 && numprojid(3055) < 1
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
+trigger6 = stateno = 1116 && time >= 14
 
 ; R1 + Square (x) at 500+ Power: SPIRIT BREAKING CANNON (Relentless Saiyan Rush-Down Combo + Point-Blank Gut Blast!)
 [State -1, Vegeta R1+Square Spirit Breaking Cannon]
@@ -312,12 +314,12 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; R1 + Circle (b) at 500+ Power: BIG BANG ATTACK (Palm-Charged Oversized Explosive Energy Sphere!)
-[State -1, Vegeta R1+Circle Big Bang Attack]
+; R1 + Circle (b) at 500+ Power: GALICK GUN (Iconic Saiyan Saga Side-Coil Royal Violet Beam!)
+[State -1, Vegeta R1+Circle Galick Gun]
 type = ChangeState
 value = 1116
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500 && numprojid(1116) < 1
+triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -361,13 +363,21 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; Hold R2 (c): Budokai Ki Charge
+; Hold R2 (c): Budokai Ki Charge (Ground)
 [State -1, DBZ Hold-R2 Ki Charge]
 type = ChangeState
 value = 730
 triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
+
+; Hold R2 (c) in Mid-Air or 8-Way Flight: Authentic Anime Mid-Air Hover Ki Charge!
+[State -1, DBZ Hold-R2 Mid-Air Hover Ki Charge]
+type = ChangeState
+value = 731
+triggerall = command = "hold_c" && power < powermax
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
 
 ; === M3.2 DBZ MOBILITY: SKY-DASH -> 8-WAY FLIGHT (Up+Square+Triangle), HOMING SUPER DASH (Square+Triangle), AIR DASH! ===
 ; Up + Square + Triangle (x+y): SKY-DASH INTO FREE 8-WAY DBZ FLIGHT MODE!

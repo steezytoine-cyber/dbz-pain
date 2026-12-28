@@ -158,7 +158,7 @@ def patch_system_sff(src_sff, dst_sff, extra_sprites):
 
 
 def replace_sff_sprites(sff_path, replacements):
-    """Replace specific (grp, idx) PNG32 sprites inside an existing SFF v2 file without touching any other sprites."""
+    """Upsert (replace existing OR append new) (grp, idx) PNG32 sprites inside an existing SFF v2 file without touching any other sprites."""
     raw = open(sff_path, "rb").read()
     spr_off, num_spr, pal_off, num_pal, ldata_off, ldata_len, tdata_off, tdata_len = struct.unpack("<8I", raw[36:68])
     pal_bytes = raw[pal_off : pal_off + num_pal * 16]
@@ -167,45 +167,50 @@ def replace_sff_sprites(sff_path, replacements):
     tdata = raw[tdata_off : tdata_off + tdata_len]
 
     rep_map = {(r["grp"], r["idx"]): r for r in replacements}
-    replaced = 0
+    handled = set()
     while len(ldata) % 4:
         ldata.append(0)
+
+    def append_png_to_ldata(r):
+        raw_png = open(r["path"], "rb").read()
+        w, h = png_size(r["path"])
+        doff = len(ldata)
+        chunk = struct.pack("<I", w * h * 4) + raw_png
+        ldata.extend(chunk)
+        while len(ldata) % 4:
+            ldata.append(0)
+        return w, h, doff, len(chunk)
 
     for i in range(num_spr):
         off = i * 28
         grp, idx = struct.unpack_from("<HH", spr_bytes, off)
         if (grp, idx) in rep_map:
             r = rep_map[(grp, idx)]
-            raw_png = open(r["path"], "rb").read()
-            w, h = png_size(r["path"])
-            doff = len(ldata)
-            chunk = struct.pack("<I", w * h * 4) + raw_png
-            ldata.extend(chunk)
-            while len(ldata) % 4:
-                ldata.append(0)
+            w, h, doff, clen = append_png_to_ldata(r)
             struct.pack_into(
                 "<HHHHhhHBBIIHH",
-                spr_bytes,
-                off,
-                grp,
-                idx,
-                w,
-                h,
-                int(r.get("ax", 0)),
-                int(r.get("ay", 0)),
-                0,
-                12,
-                32,
-                doff,
-                len(chunk),
-                0,
-                0,
+                spr_bytes, off, grp, idx, w, h,
+                int(r.get("ax", 0)), int(r.get("ay", 0)),
+                0, 12, 32, doff, clen, 0, 0,
             )
-            replaced += 1
+            handled.add((grp, idx))
 
-    if replaced != len(replacements):
-        raise RuntimeError(f"Expected to replace {len(replacements)} sprites in {sff_path}, replaced {replaced}")
+    added = 0
+    for r in replacements:
+        key = (r["grp"], r["idx"])
+        if key not in handled:
+            w, h, doff, clen = append_png_to_ldata(r)
+            spr_bytes.extend(
+                struct.pack(
+                    "<HHHHhhHBBIIHH",
+                    r["grp"], r["idx"], w, h,
+                    int(r.get("ax", 0)), int(r.get("ay", 0)),
+                    0, 12, 32, doff, clen, 0, 0,
+                )
+            )
+            added += 1
 
+    new_num_spr = num_spr + added
     new_pal_off = 512
     new_spr_off = new_pal_off + len(pal_bytes)
     new_ldata_off = new_spr_off + len(spr_bytes)
@@ -213,14 +218,8 @@ def replace_sff_sprites(sff_path, replacements):
     header = bytearray(raw[:512])
     header[36:68] = struct.pack(
         "<8I",
-        new_spr_off,
-        num_spr,
-        new_pal_off,
-        num_pal,
-        new_ldata_off,
-        len(ldata),
-        new_tdata_off,
-        len(tdata),
+        new_spr_off, new_num_spr, new_pal_off, num_pal,
+        new_ldata_off, len(ldata), new_tdata_off, len(tdata),
     )
     with open(sff_path, "wb") as f:
         f.write(header)
@@ -228,7 +227,7 @@ def replace_sff_sprites(sff_path, replacements):
         f.write(spr_bytes)
         f.write(ldata)
         f.write(tdata)
-    print(f"Updated {replaced} R1 palette sprites in {sff_path} ({num_spr} sprites preserved)")
+    print(f"Upserted {len(replacements)} sprites ({len(handled)} replaced, {added} added) in {sff_path} (total={new_num_spr})")
 
 
 def render_r1_palette_pngs(pre, out_dir):
@@ -241,8 +240,8 @@ def render_r1_palette_pngs(pre, out_dir):
     rows = (
         [
             ("sq", "SPIRIT BREAKING CANNON", "500"),
-            ("tri", "GALICK GUN", "1000"),
-            ("cir", "BIG BANG ATTACK", "500"),
+            ("tri", "BIG BANG ATTACK", "1000"),
+            ("cir", "GALICK GUN", "500"),
             ("x", "FINAL FLASH / PAIN RUSH", "ULT 2000"),
         ]
         if is_vegeta
@@ -610,8 +609,20 @@ def build_air(is_ssj=False, form_banks=None):
         act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
         act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
         act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
-        # Phase 2 Distinct Special Animations (1015 Masenko burst, 1116 Super Dragon Flight rising anti-air uppercut)
-        act(1015, [(14, 5), (13, 12), (13, 6), (0, 6)], hurt_std())
+        # Phase 2.5 Authentic Signature Animations:
+        #   - 1015 (Gohan Masenko): Forehead stacked-palm charge (pose 16) -> high double-palm forward thrust (pose 17)!
+        #   - 1019 (Gohan Air Masenko): Mid-air forehead charge (16) -> high double-palm thrust (17)!
+        #   - 1116 (Gohan Super Dragon Flight): Rising melee anti-air uppercut (pose 12)!
+        #   - 3051 (Vegeta Big Bang Attack): Iconic one-arm straight-out open-palm stance (pose 16)!
+        #   - 1119 (Vegeta Galick Gun): Iconic crouched Saiyan Saga side-coil charge (pose 17) -> twin-palm violet thrust (pose 13)!
+        #   - 3061 (Vegeta Final Flash wide-arms charge): Pose 18 -> thrust 13 (ready for Phase 3)!
+        act(1015, [(16, 12), (17, 16), (17, 6), (0, 6)], hurt_std())
+        act(1019, [(16, 8), (17, 12), (10, 4)], hurt_air())
+        act(3051, [(16, 26), (16, 16), (0, 6)], hurt_std())
+        act(3052, [(16, 22), (16, 14), (10, 4)], hurt_air())
+        act(1119, [(17, 11), (13, 14), (13, 6), (0, 6)], hurt_std())
+        act(1121, [(17, 8), (13, 12), (10, 4)], hurt_air())
+        act(3061, [(18, 28), (13, 20), (13, 12), (0, 8)], hurt_std())
         act(1116, [(3, 3), (12, 6), (12, 6), (12, 6), (10, 8), (10, -1)], hurt_air(),
             clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
         lines.append(f"\n[Begin Action {off + 1016}]")
@@ -671,7 +682,22 @@ def build_air(is_ssj=False, form_banks=None):
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
     lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
-    # Phase 2 Big Bang Attack Explosive Plasma Sphere Projectile (2206 w/ circular Clsn1) & Palm Charge Orb (2207)
+    # Phase 2.5 Authentic Signature VFX Animations:
+    #   2060: Golden Forehead Masenko Charge Spark Orb | 2061: Jagged Golden Masenko Beam Head | 2062: Golden Masenko Shaft
+    #   2063: Electric Cyan-Blue Kamehameha Beam Head  | 2064: Cyan-Blue Kamehameha Shaft
+    #   2070: Spinning Electric-Blue Big Bang Sphere (projectile w/ Clsn1) | 2075: Big Bang Palm Charge Orb (no hitbox)
+    #   2071: Cataclysmic Big Bang Sky-Pillar Mushroom-Dome Explosion (4 expanding frames!)
+    #   2072: Royal Violet-Magenta Galick Gun Beam Head
+    lines.append("\n[Begin Action 2060]\nLoopstart\n2060,0, 0,0, 2\n2060,1, 0,0, 2")
+    lines.append("\n[Begin Action 2061]\nClsn1Default: 1\n Clsn1[0] = -95, -58, 95, 58\nLoopstart\n2061,0, 0,0, 4")
+    lines.append("\n[Begin Action 2062]\nLoopstart\n2062,0, 0,0, 4")
+    lines.append("\n[Begin Action 2063]\nClsn1Default: 1\n Clsn1[0] = -95, -62, 98, 62\nLoopstart\n2063,0, 0,0, 4")
+    lines.append("\n[Begin Action 2064]\nLoopstart\n2064,0, 0,0, 4")
+    lines.append("\n[Begin Action 2070]\nClsn1Default: 1\n Clsn1[0] = -92, -92, 92, 92\nLoopstart\n2070,0, 0,0, 2\n2070,1, 0,0, 2")
+    lines.append("\n[Begin Action 2075]\nLoopstart\n2070,0, 0,0, 2\n2070,1, 0,0, 2")
+    lines.append("\n[Begin Action 2071]\n2071,0, 0,0, 4\n2071,1, 0,0, 5\n2071,2, 0,0, 6\n2071,3, 0,0, 7")
+    lines.append("\n[Begin Action 2072]\nClsn1Default: 1\n Clsn1[0] = -92, -58, 95, 58\nLoopstart\n2072,0, 0,0, 4")
+    # Legacy alias animations 2206/2207 preserved for compatibility
     lines.append("\n[Begin Action 2206]")
     lines.append("Clsn1Default: 1\n Clsn1[0] = -82, -82, 82, 82")
     lines.append("Loopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
@@ -919,13 +945,13 @@ time = 1
 
 DBZ_CMD_STATES = """
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents held-button double-trigger!)
+; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
-triggerall = roundstate = 2 && statetype != A && power >= 1000
+triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
-triggerall = (ctrl || stateno = 730 || stateno = 720)
+triggerall = (ctrl || stateno = 730 || stateno = 731 || stateno = 720 || stateno = 755)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
 trigger3 = command = "hold_z" && command = "hold_d"
@@ -1015,13 +1041,21 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; Hold R2 (c): Budokai Ki Charge
+; Hold R2 (c): Budokai Ki Charge (Ground)
 [State -1, DBZ Hold-R2 Ki Charge]
 type = ChangeState
 value = 730
 triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
+
+; Hold R2 (c) in Mid-Air or 8-Way Flight: Authentic Anime Mid-Air Hover Ki Charge!
+[State -1, DBZ Hold-R2 Mid-Air Hover Ki Charge]
+type = ChangeState
+value = 731
+triggerall = command = "hold_c" && power < powermax
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
 
 ; === M3.2 DBZ MOBILITY: SKY-DASH -> 8-WAY FLIGHT (Up+Square+Triangle), HOMING SUPER DASH (Square+Triangle), AIR DASH! ===
 ; Up + Square + Triangle (x+y): SKY-DASH INTO FREE 8-WAY DBZ FLIGHT MODE!
@@ -2110,6 +2144,91 @@ type = ChangeState
 trigger1 = command != "hold_c"
 trigger2 = power >= powermax
 value = 0
+ctrl = 1
+
+;--- Mid-Air / Flight Hover Ki Charge (State 731 — Hold R2 in Mid-Air or Flight to power up authentically in the sky!) ---
+[Statedef 731]
+type = A
+movetype = I
+physics = N
+anim = 730
+velset = 0, 0
+ctrl = 0
+
+[State 731, AddPower]
+type = PowerAdd
+trigger1 = 1
+value = 16
+
+[State 731, ChargeSnd]
+type = PlaySnd
+trigger1 = time = 1 || (time > 1 && time % 28 = 0)
+value = 0, 4
+
+[State 731, HoverDrift]
+type = VelSet
+trigger1 = 1
+x = 0
+y = ifelse((time % 20) < 10, -0.35, 0.35)
+
+[State 731, FloorClamp]
+type = PosSet
+trigger1 = pos y > -8
+y = -8
+
+[State 731, AuraGlow]
+type = PalFX
+trigger1 = time % 10 = 0
+time = 8
+add = 45, 55, 85
+
+[State 731, BudokaiEyeFlashCharge]
+type = Explod
+trigger1 = time = 14
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -215
+postype = p1
+bindtime = -1
+removetime = 20
+scale = 0.84, 0.84
+ontop = 1
+ownpal = 1
+removeongethit = 1
+
+[State 731, AirChargeAura]
+type = Explod
+trigger1 = time = 1 || time % 10 = 0
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 10
+postype = p1
+bindtime = -1
+removetime = 11
+scale = 1.20, 1.20
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 731, AirChargeLightning]
+type = Explod
+trigger1 = (var(40) >= 2 || power >= 1800) && (time % 14 = 2)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.12, 1.12
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 731, StopHoverCharge]
+type = ChangeState
+trigger1 = command != "hold_c"
+trigger2 = power >= powermax
+value = ifelse(pos y < -25, 755, 50)
 ctrl = 1
 
 ;--- Ki Blast (Circle / b) ---
@@ -4652,11 +4771,16 @@ value = 5050
 [Statedef 3500]
 type = S
 movetype = I
-physics = S
+physics = N
 anim = 3500
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
+
+[State 3500, SetAirTypeIfHovering]
+type = StateTypeSet
+trigger1 = time = 0 && pos y < -10
+statetype = A
 
 [State 3500, Invuln]
 type = NotHitBy
@@ -4829,7 +4953,7 @@ supermovetime = 999
 [State 3500, End]
 type = ChangeState
 trigger1 = time >= 38
-value = 0
+value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
 ;===========================================================================
@@ -4911,7 +5035,7 @@ ignorehitpause = 1
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 
@@ -5664,7 +5788,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
             dst = grp_off + (100 if is_ss_alt else 0)
             blocks.append(f"\n[RemapPreset form0_d{tier}]")
             for sg in src_groups:
-                for i in range(16):
+                for i in range(19 if is_vegeta else 18):
                     blocks.append(f"{sg},{i} = {dst},{i}")
         # All form slots (100..400) x Damage Tiers (d0=Fresh, d1=<=65% Torn/Scuffed, d2=<=35% Shredded/Bloodied)
         for fg in [100, 200, 300, 400]:
@@ -5673,7 +5797,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
                 for sg in src_groups:
-                    for i in range(16):
+                    for i in range(19 if is_vegeta else 18):
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
@@ -6046,23 +6170,24 @@ trigger1 = command = "dbz_up_tap"
 """
 
 VEGETA_CMD_R1_SPECIALS = """
-; VEGETA — PHASE 2 APPROVED KIT (CD-08/09):
-;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): Galick Gun | R1+Circle (500): Big Bang Attack (Sphere)
-;   R1+Cross (2000): Distance-Triggered Dual-DNA Ultimates — Close (<=320px): Pain Rush | Mid/Long (>320px): Final Flash
+; VEGETA — PHASE 2.5 APPROVED KIT (CD-08/09 — BIG BANG & GALICK GUN SWAPPED!):
+;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): BIG BANG ATTACK (Super Sphere + Cataclysmic Dome)
+;   R1+Circle (500): GALICK GUN (Side-Coil Violet Beam)  | R1+Cross (2000): Close (<=320px) Pain Rush | Mid/Long (>320px) Final Flash
 
-; MID-AIR R1 + Triangle (y) at 1000+ Power: Saiyan Saga Downward Aerial Galick Gun
-[State -1, Vegeta Mid-Air Galick Gun]
+; MID-AIR R1 + Triangle (y) at 1000+ Power: AERIAL BIG BANG ATTACK (One-Arm Palm Super Sphere + Massive Sky-Dome Detonation!)
+[State -1, Vegeta Mid-Air Big Bang Attack]
 type = ChangeState
 value = 3056
 triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
+triggerall = power >= 1000 && numprojid(3056) < 1
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 1018 && time >= 12
-trigger5 = stateno = 750 && movecontact
+trigger5 = stateno = 1118 && time >= 10
+trigger6 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Galick Gun!)
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Big Bang!)
 [State -1, Vegeta Mid-Air Spirit Breaking Rush]
 type = ChangeState
 value = 1018
@@ -6073,12 +6198,12 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Big Bang Attack (downward-lobbed explosive plasma sphere!)
-[State -1, Vegeta Mid-Air Big Bang Attack]
+; MID-AIR R1 + Circle (b) at 500+ Power: Saiyan Saga Downward Aerial Galick Gun!
+[State -1, Vegeta Mid-Air Galick Gun]
 type = ChangeState
 value = 1118
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500 && numprojid(1116) < 1
+triggerall = power >= 500
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
@@ -6119,17 +6244,18 @@ trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
 
-; R1 + Triangle (y) at 1000+ Power: GALICK GUN (Royal Violet Multi-Hit Beam — Super-Cancelable from Spirit Breaking Cannon!)
-[State -1, Vegeta R1+Triangle Galick Gun]
+; R1 + Triangle (y) at 1000+ Power: BIG BANG ATTACK (One-Arm Palm Super Sphere + Massive Screen Shake + Mushroom-Dome Detonation!)
+[State -1, Vegeta R1+Triangle Big Bang Attack]
 type = ChangeState
 value = 3055
 triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
+triggerall = power >= 1000 && numprojid(3055) < 1
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
+trigger6 = stateno = 1116 && time >= 14
 
 ; R1 + Square (x) at 500+ Power: SPIRIT BREAKING CANNON (Relentless Saiyan Rush-Down Combo + Point-Blank Gut Blast!)
 [State -1, Vegeta R1+Square Spirit Breaking Cannon]
@@ -6141,12 +6267,12 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; R1 + Circle (b) at 500+ Power: BIG BANG ATTACK (Palm-Charged Oversized Explosive Energy Sphere!)
-[State -1, Vegeta R1+Circle Big Bang Attack]
+; R1 + Circle (b) at 500+ Power: GALICK GUN (Iconic Saiyan Saga Side-Coil Royal Violet Beam!)
+[State -1, Vegeta R1+Circle Galick Gun]
 type = ChangeState
 value = 1116
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500 && numprojid(1116) < 1
+triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -6161,7 +6287,7 @@ GOHAN_PHASE2_STATES = """
 ;   - 1116 / 1118 (R1+Circle, 500 Ki):  SUPER DRAGON FLIGHT (Invulnerable-Startup Melee Rising Anti-Air Launcher!)
 ;===========================================================================
 
-;--- Teen Gohan R1 + Square: MASENKO (500 Ki — Fast 9f Golden Forehead Burst Beam!) ---
+;--- Teen Gohan R1 + Square: MASENKO (500 Ki — Authentic Forehead Stacked-Palm Charge -> High Golden Burst Beam!) ---
 [Statedef 1015]
 type = S
 movetype = A
@@ -6178,12 +6304,27 @@ v = 23
 value = 1
 ignorehitpause = 1
 
+; Authentic Golden Forehead Charge Spark right in front of Gohan's stacked brow palms!
+[State 1015, ForeheadChargeOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2060
+pos = 16, -280
+postype = p1
+bindtime = -1
+removetime = 11
+scale = 0.56, 0.56
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
 [State 1015, GoldenForeheadFlash]
 type = PalFX
 trigger1 = time = 1
-time = 8
+time = 11
 add = 125, 92, -25
-sinadd = 35, 25, 0, 6
+sinadd = 40, 28, 0, 6
 
 [State 1015, GroundRipple]
 type = Explod
@@ -6192,7 +6333,7 @@ anim = 2330
 pos = 18, 4
 postype = p1
 removetime = 12
-scale = 1.05, 1.05
+scale = 1.12, 1.12
 sprpriority = -2
 trans = add
 ownpal = 1
@@ -6205,19 +6346,20 @@ value = 0, 3
 [State 1015, MasenkoShake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 12
-ampl = -7
-freq = 90
+time = 14
+ampl = -8
+freq = 95
 
+; High shoulder/head-level GOLDEN-AMBER Masenko beam shaft (distinct from waist cyan Kamehameha!)
 [State 1015, MasenkoMuzzleShaft]
 type = Explod
 trigger1 = animelem = 2
-anim = 2200
-pos = 112, -210
+anim = 2062
+pos = 115, -230
 postype = p1
 bindtime = -1
-removetime = 10
-scale = 0.72, 0.76
+removetime = 12
+scale = 0.85, 0.85
 sprpriority = 4
 trans = add
 ownpal = 1
@@ -6227,16 +6369,16 @@ removeongethit = 1
 type = Projectile
 trigger1 = animelem = 2
 ProjID = 1015
-projanim = 2010
+projanim = 2061
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.38, 1.24
+projscale = 1.32, 1.22
 projremove = 1
 projremovetime = 62
 projhits = 3
 projmisstime = 3
 velocity = 37, 0
-offset = 165, -210
+offset = 168, -230
 attr = S, SP
 damage = 42, 8
 animtype = Heavy
@@ -6261,13 +6403,13 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Teen Gohan Mid-Air R1 + Square: AERIAL MASENKO (500 Ki — Fast Downward Golden Burst!) ---
+;--- Teen Gohan Mid-Air R1 + Square: AERIAL MASENKO (500 Ki — Forehead Stacked-Palm -> Downward Golden Burst!) ---
 [Statedef 1018]
 type = A
 movetype = A
 physics = N
-anim = 1106
-velset = -3.5, -2.5
+anim = 1019
+velset = -3.2, -2.2
 ctrl = 0
 poweradd = -500
 
@@ -6277,6 +6419,20 @@ trigger1 = time = 0
 v = 23
 value = 1
 ignorehitpause = 1
+
+[State 1018, ForeheadChargeOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2060
+pos = 16, -270
+postype = p1
+bindtime = -1
+removetime = 7
+scale = 0.50, 0.50
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
 
 [State 1018, GoldenFlash]
 type = PalFX
@@ -6292,23 +6448,23 @@ value = 0, 3
 [State 1018, Shake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 10
-ampl = -6
+time = 12
+ampl = -7
 
 [State 1018, AirMasenkoProj]
 type = Projectile
 trigger1 = animelem = 2
 ProjID = 1018
-projanim = 2010
+projanim = 2061
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.32, 1.18
+projscale = 1.25, 1.15
 projremove = 1
 projremovetime = 60
 projhits = 3
 projmisstime = 3
 velocity = 33, ifelse(p2dist y > 35, 14, 4)
-offset = 150, -188
+offset = 152, -218
 attr = A, SP
 damage = 38, 8
 animtype = Heavy
@@ -6328,7 +6484,7 @@ fall.recover = 0
 
 [State 1018, End]
 type = ChangeState
-trigger1 = time >= 20
+trigger1 = time >= 22
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
@@ -6693,12 +6849,12 @@ add = 30, 95, 130
 [State 3055, BeamShaftMuzzle]
 type = Explod
 trigger1 = animelem = 3
-anim = 2200
+anim = 2064
 pos = 120, -205
 postype = p1
 bindtime = -1
 removetime = 16
-scale = 1.05, 1.05
+scale = 1.08, 1.08
 sprpriority = 4
 trans = add
 ownpal = 1
@@ -6720,10 +6876,10 @@ freq = 95
 type = Projectile
 trigger1 = animelem = 3
 ProjID = 3055
-projanim = 2010
+projanim = 2063
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.72, 1.48
+projscale = 1.62, 1.42
 projremove = 1
 projremovetime = 72
 projhits = 6
@@ -6851,10 +7007,10 @@ freq = 95
 type = Projectile
 trigger1 = animelem = 3
 ProjID = 3056
-projanim = 2010
+projanim = 2063
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.68, 1.46
+projscale = 1.56, 1.38
 projremove = 1
 projremovetime = 70
 projhits = 6
@@ -7209,12 +7365,12 @@ trigger1 = time >= 24
 value = ifelse(pos y < -30, 755, 50)
 ctrl = 1
 
-;--- Vegeta R1 + Circle: BIG BANG ATTACK (500 Ki — Palm-Charged Oversized Explosive Energy Sphere!) ---
+;--- Vegeta R1 + Circle: GALICK GUN (500 Ki — Authentic Saiyan Saga Side-Coil Charge -> Royal Violet Beam!) ---
 [Statedef 1116]
 type = S
 movetype = A
 physics = S
-anim = 1110
+anim = 1119
 velset = 0, 0
 ctrl = 0
 poweradd = -500
@@ -7226,37 +7382,38 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-[State 1116, PalmChargeOrb]
-type = Explod
-trigger1 = time = 1
-anim = 2207
-pos = 118, -210
-postype = p1
-bindtime = -1
-removetime = 9
-scale = 0.62, 0.62
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
-
-[State 1116, BigBangFlash]
+[State 1116, RoyalVioletChargeSurge]
 type = PalFX
-trigger1 = animelem = 2
-time = 9
-add = 45, 95, 145
+trigger1 = time = 1
+time = 12
+add = 85, -25, 130
+sinadd = 35, 0, 45, 6
 
 [State 1116, GroundRipple]
 type = Explod
 trigger1 = animelem = 2
 anim = 2330
-pos = 25, 4
+pos = 22, 4
 postype = p1
-removetime = 13
-scale = 1.25, 1.25
+removetime = 12
+scale = 1.15, 1.15
 sprpriority = -2
 trans = add
 ownpal = 1
+
+[State 1116, VioletBeamShaftMuzzle]
+type = Explod
+trigger1 = animelem = 2
+anim = 2200
+pos = 116, -208
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 0.88, 0.88
+sprpriority = 4
+trans = add
+ownpal = 1
+removeongethit = 1
 
 [State 1116, Snd]
 type = PlaySnd
@@ -7266,40 +7423,39 @@ value = 0, 4
 [State 1116, Shake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 16
-ampl = -9
+time = 14
+ampl = -8
 freq = 90
 
-[State 1116, BigBangSphereProj]
+[State 1116, GalickGunProj]
 type = Projectile
 trigger1 = animelem = 2
 ProjID = 1116
-projanim = 2206
+projanim = 2072
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.05, 1.05
+projscale = 1.42, 1.28
 projremove = 1
-projremovetime = 78
+projremovetime = 66
 projhits = 4
-projmisstime = 4
-velocity = 20, 0
-velmul = 1.04
-offset = 148, -208
+projmisstime = 3
+velocity = 35, 0
+offset = 165, -208
 attr = S, SP
-damage = 42, 9
+damage = 42, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 14
+pausetime = 0, 10
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 24
-ground.hittime = 26
-ground.velocity = -22, -11
-air.velocity = -20, -11
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -20, -9.5
+air.velocity = -18, -9.5
 fall = 1
 fall.recover = 0
 
@@ -7309,12 +7465,12 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Vegeta Mid-Air R1 + Circle: AERIAL BIG BANG ATTACK (500 Ki — Downward Explosive Sphere!) ---
+;--- Vegeta Mid-Air R1 + Circle: SAIYAN SAGA DOWNWARD AERIAL GALICK GUN (500 Ki!) ---
 [Statedef 1118]
 type = A
 movetype = A
 physics = N
-anim = 1106
+anim = 1121
 velset = -3.0, -2.5
 ctrl = 0
 poweradd = -500
@@ -7326,19 +7482,11 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-[State 1118, PalmChargeOrb]
-type = Explod
+[State 1118, RoyalVioletSurge]
+type = PalFX
 trigger1 = time = 1
-anim = 2207
-pos = 105, -185
-postype = p1
-bindtime = -1
-removetime = 6
-scale = 0.56, 0.56
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
+time = 10
+add = 85, -25, 130
 
 [State 1118, Snd]
 type = PlaySnd
@@ -7348,38 +7496,37 @@ value = 0, 4
 [State 1118, Shake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 14
-ampl = -8
+time = 12
+ampl = -7
 
-[State 1118, AirBigBangSphereProj]
+[State 1118, AirGalickGunProj]
 type = Projectile
 trigger1 = animelem = 2
-ProjID = 1116
-projanim = 2206
+ProjID = 1118
+projanim = 2072
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.00, 1.00
+projscale = 1.35, 1.22
 projremove = 1
-projremovetime = 72
+projremovetime = 64
 projhits = 4
-projmisstime = 4
-velocity = 19, ifelse(p2dist y > 35, 11, 2)
-velmul = 1.03
-offset = 140, -185
+projmisstime = 3
+velocity = 33, ifelse(p2dist y > 25, 16, 4)
+offset = 152, -192
 attr = A, SP
-damage = 40, 8
+damage = 38, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 13
+pausetime = 0, 10
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -20, -10
-air.velocity = -18, -10
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -9
+air.velocity = -18, -9
 fall = 1
 fall.recover = 0
 
@@ -7389,12 +7536,12 @@ trigger1 = time >= 22
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
-;--- Vegeta R1 + Triangle: GALICK GUN (1000 Ki — Crushing Royal Violet Signature Beam!) ---
+;--- Vegeta R1 + Triangle: BIG BANG ATTACK (1000 Ki — SUPER TIER! One-Arm Open-Palm Stance + Massive Screen Shake + Cataclysmic Mushroom-Dome Explosion!) ---
 [Statedef 3055]
 type = S
 movetype = A
 physics = S
-anim = 3050
+anim = 3051
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -7409,23 +7556,23 @@ ignorehitpause = 1
 [State 3055, SuperPause]
 type = SuperPause
 trigger1 = time = 2
-time = 24
-movetime = 10
+time = 26
+movetime = 14
 darken = 1
 p2defmul = 1
 anim = 100
-pos = 0, -210
+pos = 135, -240
 
 [State 3055, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
 ID = 3510
-pos = 0, -220
+pos = 0, -225
 postype = p1
 bindtime = -1
-removetime = 26
-scale = 0.88, 0.88
+removetime = 28
+scale = 0.90, 0.90
 ontop = 1
 ownpal = 1
 removeongethit = 1
@@ -7434,7 +7581,7 @@ supermovetime = 999
 [State 3055, PitchBlackBackdrop]
 type = BGPalFX
 trigger1 = time = 2
-time = 26
+time = 28
 mul = 0, 0, 0
 
 [State 3055, CosmicSpeedlines]
@@ -7445,20 +7592,36 @@ ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
-removetime = 34
+removetime = 38
 sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+; Crackling electric-blue Big Bang plasma sphere condensing right at Vegeta's outstretched open palm!
+[State 3055, PalmCondenseOrb]
+type = Explod
+trigger1 = time = 2
+anim = 2075
+pos = 142, -238
+postype = p1
+bindtime = -1
+removetime = 24
+scale = 0.92, 0.92
+sprpriority = 5
+trans = add
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
 
 [State 3055, GroundRipple]
 type = Explod
-trigger1 = time = 2 || animelem = 3
+trigger1 = time = 2 || time = 26
 anim = 2330
 pos = 0, 4
 postype = p1
-removetime = 13
-scale = 1.32, 1.32
+removetime = 14
+scale = 1.48, 1.48
 sprpriority = -2
 trans = add
 ownpal = 1
@@ -7471,74 +7634,85 @@ anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 26
-scale = 1.32, 1.32
+removetime = 28
+scale = 1.38, 1.38
 sprpriority = -1
 trans = add
 ownpal = 1
 supermovetime = 999
 
-[State 3055, RoyalVioletSurge]
-type = PalFX
-trigger1 = animelem = 3
-time = 14
-add = 85, -25, 130
+[State 3055, BigBangChargeShake]
+type = EnvShake
+trigger1 = time = 4
+time = 22
+ampl = -7
+freq = 90
 
-[State 3055, VioletBeamShaftMuzzle]
-type = Explod
-trigger1 = animelem = 3
-anim = 2200
-pos = 120, -205
-postype = p1
-bindtime = -1
-removetime = 16
-scale = 1.08, 1.08
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
+[State 3055, BigBangLaunchFlash]
+type = PalFX
+trigger1 = time = 26
+time = 14
+add = 75, 135, 190
+
+[State 3055, LaunchSkyWhiteout]
+type = BGPalFX
+trigger1 = time = 26
+time = 6
+add = 110, 165, 220
 
 [State 3055, Snd]
 type = PlaySnd
-trigger1 = animelem = 3
+trigger1 = time = 26
 value = 0, 4
 
-[State 3055, Shake]
+; MASSIVE dramatic Big Bang screen shake (far heavier than Galick Gun!)
+[State 3055, CataclysmicShake]
 type = EnvShake
-trigger1 = animelem = 3
-time = 24
-ampl = -10
-freq = 95
+trigger1 = time = 26
+time = 34
+ampl = -16
+freq = 105
 
-[State 3055, GalickGunProj]
+[State 3055, BigBangCrater]
+type = Explod
+trigger1 = time = 26
+anim = 2301
+pos = 120, 0
+postype = p1
+removetime = 220
+sprpriority = -3
+ownpal = 1
+
+[State 3055, BigBangSphereProj]
 type = Projectile
-trigger1 = animelem = 3
+trigger1 = time = 26
 ProjID = 3055
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.68, 1.48
+projanim = 2070
+projhitanim = 2071
+projremanim = 2071
+projscale = 1.32, 1.32
 projremove = 1
-projremovetime = 72
+projremovetime = 82
 projhits = 6
-projmisstime = 3
-velocity = 35, 0
-offset = 175, -205
+projmisstime = 4
+velocity = 22, 0
+velmul = 1.045
+offset = 152, -236
 attr = S, HP
-damage = 50, 10
+damage = 52, 11
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 10
+pausetime = 0, 14
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -23, -10
-air.velocity = -21, -10
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -26, -13.5
+air.velocity = -24, -13.5
 fall = 1
 fall.recover = 0
 
@@ -7548,12 +7722,12 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Vegeta Mid-Air R1 + Triangle: SAIYAN SAGA DOWNWARD AERIAL GALICK GUN (1000 Ki!) ---
+;--- Vegeta Mid-Air R1 + Triangle: AERIAL BIG BANG ATTACK (1000 Ki — One-Arm Palm Super Sphere + Massive Sky-Dome Detonation!) ---
 [Statedef 3056]
 type = A
 movetype = A
 physics = N
-anim = 3050
+anim = 3052
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -7569,21 +7743,21 @@ ignorehitpause = 1
 type = SuperPause
 trigger1 = time = 1
 time = 24
-movetime = 10
+movetime = 12
 darken = 1
 anim = 100
-pos = 0, -210
+pos = 135, -235
 
 [State 3056, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 1
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
 ID = 3510
-pos = 0, -220
+pos = 0, -225
 postype = p1
 bindtime = -1
 removetime = 26
-scale = 0.88, 0.88
+scale = 0.90, 0.90
 ontop = 1
 ownpal = 1
 removeongethit = 1
@@ -7603,8 +7777,23 @@ ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
-removetime = 34
+removetime = 36
 sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, PalmCondenseOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2075
+pos = 142, -232
+postype = p1
+bindtime = -1
+removetime = 21
+scale = 0.88, 0.88
+sprpriority = 5
+trans = add
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -7617,58 +7806,53 @@ pos = 0, 8
 postype = p1
 bindtime = -1
 removetime = 26
-scale = 1.28, 1.28
+scale = 1.32, 1.32
 sprpriority = -1
 trans = add
 ownpal = 1
 supermovetime = 999
 
-[State 3056, RoyalVioletSurge]
-type = PalFX
-trigger1 = animelem = 3
-time = 14
-add = 85, -25, 130
-
 [State 3056, Snd]
 type = PlaySnd
-trigger1 = animelem = 3
+trigger1 = time = 22
 value = 0, 4
 
-[State 3056, Shake]
+[State 3056, CataclysmicAirShake]
 type = EnvShake
-trigger1 = animelem = 3
-time = 22
-ampl = -10
-freq = 95
+trigger1 = time = 22
+time = 32
+ampl = -15
+freq = 105
 
-[State 3056, AirGalickGunProj]
+[State 3056, AirBigBangSphereProj]
 type = Projectile
-trigger1 = animelem = 3
+trigger1 = time = 22
 ProjID = 3056
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.66, 1.46
+projanim = 2070
+projhitanim = 2071
+projremanim = 2071
+projscale = 1.28, 1.28
 projremove = 1
-projremovetime = 70
+projremovetime = 78
 projhits = 6
-projmisstime = 3
-velocity = 33, ifelse(p2dist y > 25, 16, 4)
-offset = 170, -200
+projmisstime = 4
+velocity = 21, ifelse(p2dist y > 35, 12, 2)
+velmul = 1.04
+offset = 148, -230
 attr = A, HP
-damage = 48, 10
+damage = 50, 10
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 10
+pausetime = 0, 14
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -22, -10
-air.velocity = -22, -10
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -24, -12.5
+air.velocity = -24, -12.5
 fall = 1
 fall.recover = 0
 
@@ -7742,7 +7926,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
             dst = grp_off + (100 if is_ss_alt else 0)
             blocks.append(f"\n[RemapPreset form0_d{tier}]")
             for sg in src_groups:
-                for i in range(16):
+                for i in range(19 if is_vegeta else 18):
                     blocks.append(f"{sg},{i} = {dst},{i}")
         for fg in [100, 200, 300, 400]:
             actual_fg = fg if (is_vegeta or fg <= 200) else 200
@@ -7750,7 +7934,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
                 for sg in src_groups:
-                    for i in range(16):
+                    for i in range(19 if is_vegeta else 18):
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
 
@@ -7784,13 +7968,79 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
         f.write(ss_cns)
 
-    # Patch ONLY the 5 R1 Special Arts Palette cards (2100..2104) in base + _ssj .sff so HUD matches approved Phase 2 move kits!
+    # Patch R1 Special Arts Palette cards (2100..2104) + Phase 2.5 Authentic Poses (16..18) & Signature VFX (2060..2072) into base + _ssj .sff!
     pal_tmp = os.path.join("/tmp", "dbz_pain_phase2_palettes")
     pal_paths = render_r1_palette_pngs(pre, pal_tmp)
-    reps = [{"grp": grp, "idx": 0, "path": p, "ax": 0, "ay": 0} for grp, p in sorted(pal_paths.items())]
-    replace_sff_sprites(os.path.join(char_dir, f"{slug}.sff"), reps)
-    replace_sff_sprites(os.path.join(ss_dir, f"{ss_slug}.sff"), reps)
-    print(f"Synced Phase 2 fighter kit (.cmd/.cns/.air + R1 palette) for {slug} + {ss_slug} (max_form={max_form})")
+    base_reps = [{"grp": grp, "idx": 0, "path": p, "ax": 0, "ay": 0} for grp, p in sorted(pal_paths.items())]
+    ss_reps = list(base_reps)
+
+    p25_manifest_path = "/tmp/dbz_pain_phase25_assets/phase25_manifest.json"
+    if os.path.exists(p25_manifest_path):
+        p25 = json.load(open(p25_manifest_path, "r"))
+        # Shared Phase 2.5 authentic VFX
+        vfx_list = [
+            (2060, 0, p25["vfx_masenko_orb_0"]),
+            (2060, 1, p25["vfx_masenko_orb_1"]),
+            (2061, 0, p25["vfx_masenko_head"]),
+            (2062, 0, p25["vfx_masenko_shaft"]),
+            (2063, 0, p25["vfx_kame_head"]),
+            (2064, 0, p25["vfx_kame_shaft"]),
+            (2070, 0, p25["vfx_bigbang_orb_0"]),
+            (2070, 1, p25["vfx_bigbang_orb_1"]),
+            (2071, 0, p25["vfx_bigbang_dome_0"]),
+            (2071, 1, p25["vfx_bigbang_dome_1"]),
+            (2071, 2, p25["vfx_bigbang_dome_2"]),
+            (2071, 3, p25["vfx_bigbang_dome_3"]),
+            (2072, 0, p25["vfx_galick_head"]),
+        ]
+        for grp, idx, item in vfx_list:
+            entry = {"grp": grp, "idx": idx, "path": item["path"], "ax": item["ax"], "ay": item["ay"]}
+            base_reps.append(entry)
+            ss_reps.append(entry)
+
+        if is_vegeta:
+            # Vegeta poses: 16=Big Bang One-Arm Palm, 17=Galick Gun Side-Coil, 18=Final Flash Wide-Arms
+            veg_groups = [
+                (0, p25["vegeta_base_special"]),
+                (100, p25["vegeta_ss_special"]),
+                (200, p25["vegeta_ssg_special"]),
+                (300, p25["vegeta_ssb_special"]),
+                (400, p25["vegeta_ue_special"]),
+            ]
+            for grp, frames in veg_groups:
+                for fi, item in enumerate(frames):
+                    base_reps.append({"grp": grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                    if grp >= 100:
+                        ss_reps.append({"grp": grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+            # Also populate damaged banks (1000+grp, 1500+grp) with indices 16..18 so RemapSprite never drops poses!
+            for grp, frames in veg_groups:
+                for off in (1000, 1500):
+                    for fi, item in enumerate(frames):
+                        base_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                        if grp >= 100:
+                            ss_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+        else:
+            # Gohan poses: 16=Masenko Forehead Stacked-Palm Charge, 17=Masenko High Double-Palm Thrust
+            goh_groups = [
+                (0, p25["gohan_base_masenko"]),
+                (100, p25["gohan_ss_masenko"]),
+                (200, p25["gohan_ss_masenko"]),
+            ]
+            for grp, frames in goh_groups:
+                for fi, item in enumerate(frames):
+                    base_reps.append({"grp": grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                    if grp >= 100:
+                        ss_reps.append({"grp": grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+            for grp, frames in goh_groups:
+                for off in (1000, 1500):
+                    for fi, item in enumerate(frames):
+                        base_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                        if grp >= 100:
+                            ss_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+
+    replace_sff_sprites(os.path.join(char_dir, f"{slug}.sff"), base_reps)
+    replace_sff_sprites(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_reps)
+    print(f"Synced Phase 2.5 fighter kit (.cmd/.cns/.air + authentic poses/VFX + R1 palette) for {slug} + {ss_slug} (max_form={max_form})")
 
 
 def sync_all_fighter_scripts():

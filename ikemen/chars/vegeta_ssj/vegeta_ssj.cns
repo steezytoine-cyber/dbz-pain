@@ -111,6 +111,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1100,13
 100,14 = 1100,14
 100,15 = 1100,15
+100,16 = 1100,16
+100,17 = 1100,17
+100,18 = 1100,18
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -127,6 +130,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1100,13
 200,14 = 1100,14
 200,15 = 1100,15
+200,16 = 1100,16
+200,17 = 1100,17
+200,18 = 1100,18
 300,0 = 1100,0
 300,1 = 1100,1
 300,2 = 1100,2
@@ -143,6 +149,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1100,13
 300,14 = 1100,14
 300,15 = 1100,15
+300,16 = 1100,16
+300,17 = 1100,17
+300,18 = 1100,18
 400,0 = 1100,0
 400,1 = 1100,1
 400,2 = 1100,2
@@ -159,6 +168,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1100,13
 400,14 = 1100,14
 400,15 = 1100,15
+400,16 = 1100,16
+400,17 = 1100,17
+400,18 = 1100,18
 
 [RemapPreset form0_d2]
 100,0 = 1600,0
@@ -177,6 +189,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1600,13
 100,14 = 1600,14
 100,15 = 1600,15
+100,16 = 1600,16
+100,17 = 1600,17
+100,18 = 1600,18
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -193,6 +208,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1600,13
 200,14 = 1600,14
 200,15 = 1600,15
+200,16 = 1600,16
+200,17 = 1600,17
+200,18 = 1600,18
 300,0 = 1600,0
 300,1 = 1600,1
 300,2 = 1600,2
@@ -209,6 +227,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1600,13
 300,14 = 1600,14
 300,15 = 1600,15
+300,16 = 1600,16
+300,17 = 1600,17
+300,18 = 1600,18
 400,0 = 1600,0
 400,1 = 1600,1
 400,2 = 1600,2
@@ -225,6 +246,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1600,13
 400,14 = 1600,14
 400,15 = 1600,15
+400,16 = 1600,16
+400,17 = 1600,17
+400,18 = 1600,18
 
 [RemapPreset form100_d0]
 100,0 = 100,0
@@ -243,6 +267,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 100,13
 100,14 = 100,14
 100,15 = 100,15
+100,16 = 100,16
+100,17 = 100,17
+100,18 = 100,18
 200,0 = 100,0
 200,1 = 100,1
 200,2 = 100,2
@@ -259,6 +286,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 100,13
 200,14 = 100,14
 200,15 = 100,15
+200,16 = 100,16
+200,17 = 100,17
+200,18 = 100,18
 300,0 = 100,0
 300,1 = 100,1
 300,2 = 100,2
@@ -275,6 +305,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 100,13
 300,14 = 100,14
 300,15 = 100,15
+300,16 = 100,16
+300,17 = 100,17
+300,18 = 100,18
 400,0 = 100,0
 400,1 = 100,1
 400,2 = 100,2
@@ -291,6 +324,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 100,13
 400,14 = 100,14
 400,15 = 100,15
+400,16 = 100,16
+400,17 = 100,17
+400,18 = 100,18
 
 [RemapPreset form100_d1]
 100,0 = 1100,0
@@ -309,6 +345,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1100,13
 100,14 = 1100,14
 100,15 = 1100,15
+100,16 = 1100,16
+100,17 = 1100,17
+100,18 = 1100,18
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -325,6 +364,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1100,13
 200,14 = 1100,14
 200,15 = 1100,15
+200,16 = 1100,16
+200,17 = 1100,17
+200,18 = 1100,18
 300,0 = 1100,0
 300,1 = 1100,1
 300,2 = 1100,2
@@ -341,6 +383,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1100,13
 300,14 = 1100,14
 300,15 = 1100,15
+300,16 = 1100,16
+300,17 = 1100,17
+300,18 = 1100,18
 400,0 = 1100,0
 400,1 = 1100,1
 400,2 = 1100,2
@@ -357,6 +402,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1100,13
 400,14 = 1100,14
 400,15 = 1100,15
+400,16 = 1100,16
+400,17 = 1100,17
+400,18 = 1100,18
 
 [RemapPreset form100_d2]
 100,0 = 1600,0
@@ -375,6 +423,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1600,13
 100,14 = 1600,14
 100,15 = 1600,15
+100,16 = 1600,16
+100,17 = 1600,17
+100,18 = 1600,18
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -391,6 +442,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1600,13
 200,14 = 1600,14
 200,15 = 1600,15
+200,16 = 1600,16
+200,17 = 1600,17
+200,18 = 1600,18
 300,0 = 1600,0
 300,1 = 1600,1
 300,2 = 1600,2
@@ -407,6 +461,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1600,13
 300,14 = 1600,14
 300,15 = 1600,15
+300,16 = 1600,16
+300,17 = 1600,17
+300,18 = 1600,18
 400,0 = 1600,0
 400,1 = 1600,1
 400,2 = 1600,2
@@ -423,6 +480,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1600,13
 400,14 = 1600,14
 400,15 = 1600,15
+400,16 = 1600,16
+400,17 = 1600,17
+400,18 = 1600,18
 
 [RemapPreset form200_d0]
 100,0 = 200,0
@@ -441,6 +501,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 200,13
 100,14 = 200,14
 100,15 = 200,15
+100,16 = 200,16
+100,17 = 200,17
+100,18 = 200,18
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -457,6 +520,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 200,13
 200,14 = 200,14
 200,15 = 200,15
+200,16 = 200,16
+200,17 = 200,17
+200,18 = 200,18
 300,0 = 200,0
 300,1 = 200,1
 300,2 = 200,2
@@ -473,6 +539,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 200,13
 300,14 = 200,14
 300,15 = 200,15
+300,16 = 200,16
+300,17 = 200,17
+300,18 = 200,18
 400,0 = 200,0
 400,1 = 200,1
 400,2 = 200,2
@@ -489,6 +558,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 200,13
 400,14 = 200,14
 400,15 = 200,15
+400,16 = 200,16
+400,17 = 200,17
+400,18 = 200,18
 
 [RemapPreset form200_d1]
 100,0 = 1200,0
@@ -507,6 +579,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1200,13
 100,14 = 1200,14
 100,15 = 1200,15
+100,16 = 1200,16
+100,17 = 1200,17
+100,18 = 1200,18
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -523,6 +598,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1200,13
 200,14 = 1200,14
 200,15 = 1200,15
+200,16 = 1200,16
+200,17 = 1200,17
+200,18 = 1200,18
 300,0 = 1200,0
 300,1 = 1200,1
 300,2 = 1200,2
@@ -539,6 +617,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1200,13
 300,14 = 1200,14
 300,15 = 1200,15
+300,16 = 1200,16
+300,17 = 1200,17
+300,18 = 1200,18
 400,0 = 1200,0
 400,1 = 1200,1
 400,2 = 1200,2
@@ -555,6 +636,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1200,13
 400,14 = 1200,14
 400,15 = 1200,15
+400,16 = 1200,16
+400,17 = 1200,17
+400,18 = 1200,18
 
 [RemapPreset form200_d2]
 100,0 = 1700,0
@@ -573,6 +657,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1700,13
 100,14 = 1700,14
 100,15 = 1700,15
+100,16 = 1700,16
+100,17 = 1700,17
+100,18 = 1700,18
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -589,6 +676,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1700,13
 200,14 = 1700,14
 200,15 = 1700,15
+200,16 = 1700,16
+200,17 = 1700,17
+200,18 = 1700,18
 300,0 = 1700,0
 300,1 = 1700,1
 300,2 = 1700,2
@@ -605,6 +695,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1700,13
 300,14 = 1700,14
 300,15 = 1700,15
+300,16 = 1700,16
+300,17 = 1700,17
+300,18 = 1700,18
 400,0 = 1700,0
 400,1 = 1700,1
 400,2 = 1700,2
@@ -621,6 +714,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1700,13
 400,14 = 1700,14
 400,15 = 1700,15
+400,16 = 1700,16
+400,17 = 1700,17
+400,18 = 1700,18
 
 [RemapPreset form300_d0]
 100,0 = 300,0
@@ -639,6 +735,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 300,13
 100,14 = 300,14
 100,15 = 300,15
+100,16 = 300,16
+100,17 = 300,17
+100,18 = 300,18
 200,0 = 300,0
 200,1 = 300,1
 200,2 = 300,2
@@ -655,6 +754,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 300,13
 200,14 = 300,14
 200,15 = 300,15
+200,16 = 300,16
+200,17 = 300,17
+200,18 = 300,18
 300,0 = 300,0
 300,1 = 300,1
 300,2 = 300,2
@@ -671,6 +773,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 300,13
 300,14 = 300,14
 300,15 = 300,15
+300,16 = 300,16
+300,17 = 300,17
+300,18 = 300,18
 400,0 = 300,0
 400,1 = 300,1
 400,2 = 300,2
@@ -687,6 +792,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 300,13
 400,14 = 300,14
 400,15 = 300,15
+400,16 = 300,16
+400,17 = 300,17
+400,18 = 300,18
 
 [RemapPreset form300_d1]
 100,0 = 1300,0
@@ -705,6 +813,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1300,13
 100,14 = 1300,14
 100,15 = 1300,15
+100,16 = 1300,16
+100,17 = 1300,17
+100,18 = 1300,18
 200,0 = 1300,0
 200,1 = 1300,1
 200,2 = 1300,2
@@ -721,6 +832,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1300,13
 200,14 = 1300,14
 200,15 = 1300,15
+200,16 = 1300,16
+200,17 = 1300,17
+200,18 = 1300,18
 300,0 = 1300,0
 300,1 = 1300,1
 300,2 = 1300,2
@@ -737,6 +851,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1300,13
 300,14 = 1300,14
 300,15 = 1300,15
+300,16 = 1300,16
+300,17 = 1300,17
+300,18 = 1300,18
 400,0 = 1300,0
 400,1 = 1300,1
 400,2 = 1300,2
@@ -753,6 +870,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1300,13
 400,14 = 1300,14
 400,15 = 1300,15
+400,16 = 1300,16
+400,17 = 1300,17
+400,18 = 1300,18
 
 [RemapPreset form300_d2]
 100,0 = 1800,0
@@ -771,6 +891,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1800,13
 100,14 = 1800,14
 100,15 = 1800,15
+100,16 = 1800,16
+100,17 = 1800,17
+100,18 = 1800,18
 200,0 = 1800,0
 200,1 = 1800,1
 200,2 = 1800,2
@@ -787,6 +910,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1800,13
 200,14 = 1800,14
 200,15 = 1800,15
+200,16 = 1800,16
+200,17 = 1800,17
+200,18 = 1800,18
 300,0 = 1800,0
 300,1 = 1800,1
 300,2 = 1800,2
@@ -803,6 +929,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1800,13
 300,14 = 1800,14
 300,15 = 1800,15
+300,16 = 1800,16
+300,17 = 1800,17
+300,18 = 1800,18
 400,0 = 1800,0
 400,1 = 1800,1
 400,2 = 1800,2
@@ -819,6 +948,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1800,13
 400,14 = 1800,14
 400,15 = 1800,15
+400,16 = 1800,16
+400,17 = 1800,17
+400,18 = 1800,18
 
 [RemapPreset form400_d0]
 100,0 = 400,0
@@ -837,6 +969,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 400,13
 100,14 = 400,14
 100,15 = 400,15
+100,16 = 400,16
+100,17 = 400,17
+100,18 = 400,18
 200,0 = 400,0
 200,1 = 400,1
 200,2 = 400,2
@@ -853,6 +988,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 400,13
 200,14 = 400,14
 200,15 = 400,15
+200,16 = 400,16
+200,17 = 400,17
+200,18 = 400,18
 300,0 = 400,0
 300,1 = 400,1
 300,2 = 400,2
@@ -869,6 +1007,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 400,13
 300,14 = 400,14
 300,15 = 400,15
+300,16 = 400,16
+300,17 = 400,17
+300,18 = 400,18
 400,0 = 400,0
 400,1 = 400,1
 400,2 = 400,2
@@ -885,6 +1026,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 400,13
 400,14 = 400,14
 400,15 = 400,15
+400,16 = 400,16
+400,17 = 400,17
+400,18 = 400,18
 
 [RemapPreset form400_d1]
 100,0 = 1400,0
@@ -903,6 +1047,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1400,13
 100,14 = 1400,14
 100,15 = 1400,15
+100,16 = 1400,16
+100,17 = 1400,17
+100,18 = 1400,18
 200,0 = 1400,0
 200,1 = 1400,1
 200,2 = 1400,2
@@ -919,6 +1066,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1400,13
 200,14 = 1400,14
 200,15 = 1400,15
+200,16 = 1400,16
+200,17 = 1400,17
+200,18 = 1400,18
 300,0 = 1400,0
 300,1 = 1400,1
 300,2 = 1400,2
@@ -935,6 +1085,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1400,13
 300,14 = 1400,14
 300,15 = 1400,15
+300,16 = 1400,16
+300,17 = 1400,17
+300,18 = 1400,18
 400,0 = 1400,0
 400,1 = 1400,1
 400,2 = 1400,2
@@ -951,6 +1104,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1400,13
 400,14 = 1400,14
 400,15 = 1400,15
+400,16 = 1400,16
+400,17 = 1400,17
+400,18 = 1400,18
 
 [RemapPreset form400_d2]
 100,0 = 1900,0
@@ -969,6 +1125,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,13 = 1900,13
 100,14 = 1900,14
 100,15 = 1900,15
+100,16 = 1900,16
+100,17 = 1900,17
+100,18 = 1900,18
 200,0 = 1900,0
 200,1 = 1900,1
 200,2 = 1900,2
@@ -985,6 +1144,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,13 = 1900,13
 200,14 = 1900,14
 200,15 = 1900,15
+200,16 = 1900,16
+200,17 = 1900,17
+200,18 = 1900,18
 300,0 = 1900,0
 300,1 = 1900,1
 300,2 = 1900,2
@@ -1001,6 +1163,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 300,13 = 1900,13
 300,14 = 1900,14
 300,15 = 1900,15
+300,16 = 1900,16
+300,17 = 1900,17
+300,18 = 1900,18
 400,0 = 1900,0
 400,1 = 1900,1
 400,2 = 1900,2
@@ -1017,6 +1182,9 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 400,13 = 1900,13
 400,14 = 1900,14
 400,15 = 1900,15
+400,16 = 1900,16
+400,17 = 1900,17
+400,18 = 1900,18
 
 [Quotes]
 victory1 = "Know your place! You never stood a chance against the Prince of all Saiyans."
@@ -4518,6 +4686,91 @@ trigger2 = power >= powermax
 value = 0
 ctrl = 1
 
+;--- Mid-Air / Flight Hover Ki Charge (State 731 — Hold R2 in Mid-Air or Flight to power up authentically in the sky!) ---
+[Statedef 731]
+type = A
+movetype = I
+physics = N
+anim = 730
+velset = 0, 0
+ctrl = 0
+
+[State 731, AddPower]
+type = PowerAdd
+trigger1 = 1
+value = 16
+
+[State 731, ChargeSnd]
+type = PlaySnd
+trigger1 = time = 1 || (time > 1 && time % 28 = 0)
+value = 0, 4
+
+[State 731, HoverDrift]
+type = VelSet
+trigger1 = 1
+x = 0
+y = ifelse((time % 20) < 10, -0.35, 0.35)
+
+[State 731, FloorClamp]
+type = PosSet
+trigger1 = pos y > -8
+y = -8
+
+[State 731, AuraGlow]
+type = PalFX
+trigger1 = time % 10 = 0
+time = 8
+add = 45, 55, 85
+
+[State 731, BudokaiEyeFlashCharge]
+type = Explod
+trigger1 = time = 14
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -215
+postype = p1
+bindtime = -1
+removetime = 20
+scale = 0.84, 0.84
+ontop = 1
+ownpal = 1
+removeongethit = 1
+
+[State 731, AirChargeAura]
+type = Explod
+trigger1 = time = 1 || time % 10 = 0
+anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
+pos = 0, 10
+postype = p1
+bindtime = -1
+removetime = 11
+scale = 1.20, 1.20
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 731, AirChargeLightning]
+type = Explod
+trigger1 = (var(40) >= 2 || power >= 1800) && (time % 14 = 2)
+anim = 2040
+pos = 0, 0
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 1.12, 1.12
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 731, StopHoverCharge]
+type = ChangeState
+trigger1 = command != "hold_c"
+trigger2 = power >= powermax
+value = ifelse(pos y < -25, 755, 50)
+ctrl = 1
+
 ;--- Ki Blast (Circle / b) ---
 [Statedef 1105]
 type = S
@@ -4951,12 +5204,12 @@ trigger1 = time >= 24
 value = ifelse(pos y < -30, 755, 50)
 ctrl = 1
 
-;--- Vegeta R1 + Circle: BIG BANG ATTACK (500 Ki — Palm-Charged Oversized Explosive Energy Sphere!) ---
+;--- Vegeta R1 + Circle: GALICK GUN (500 Ki — Authentic Saiyan Saga Side-Coil Charge -> Royal Violet Beam!) ---
 [Statedef 1116]
 type = S
 movetype = A
 physics = S
-anim = 1110
+anim = 1119
 velset = 0, 0
 ctrl = 0
 poweradd = -500
@@ -4968,37 +5221,38 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-[State 1116, PalmChargeOrb]
-type = Explod
-trigger1 = time = 1
-anim = 2207
-pos = 118, -210
-postype = p1
-bindtime = -1
-removetime = 9
-scale = 0.62, 0.62
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
-
-[State 1116, BigBangFlash]
+[State 1116, RoyalVioletChargeSurge]
 type = PalFX
-trigger1 = animelem = 2
-time = 9
-add = 45, 95, 145
+trigger1 = time = 1
+time = 12
+add = 85, -25, 130
+sinadd = 35, 0, 45, 6
 
 [State 1116, GroundRipple]
 type = Explod
 trigger1 = animelem = 2
 anim = 2330
-pos = 25, 4
+pos = 22, 4
 postype = p1
-removetime = 13
-scale = 1.25, 1.25
+removetime = 12
+scale = 1.15, 1.15
 sprpriority = -2
 trans = add
 ownpal = 1
+
+[State 1116, VioletBeamShaftMuzzle]
+type = Explod
+trigger1 = animelem = 2
+anim = 2200
+pos = 116, -208
+postype = p1
+bindtime = -1
+removetime = 12
+scale = 0.88, 0.88
+sprpriority = 4
+trans = add
+ownpal = 1
+removeongethit = 1
 
 [State 1116, Snd]
 type = PlaySnd
@@ -5008,40 +5262,39 @@ value = 0, 4
 [State 1116, Shake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 16
-ampl = -9
+time = 14
+ampl = -8
 freq = 90
 
-[State 1116, BigBangSphereProj]
+[State 1116, GalickGunProj]
 type = Projectile
 trigger1 = animelem = 2
 ProjID = 1116
-projanim = 2206
+projanim = 2072
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.05, 1.05
+projscale = 1.42, 1.28
 projremove = 1
-projremovetime = 78
+projremovetime = 66
 projhits = 4
-projmisstime = 4
-velocity = 20, 0
-velmul = 1.04
-offset = 148, -208
+projmisstime = 3
+velocity = 35, 0
+offset = 165, -208
 attr = S, SP
-damage = 42, 9
+damage = 42, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 14
+pausetime = 0, 10
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 24
-ground.hittime = 26
-ground.velocity = -22, -11
-air.velocity = -20, -11
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -20, -9.5
+air.velocity = -18, -9.5
 fall = 1
 fall.recover = 0
 
@@ -5051,12 +5304,12 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Vegeta Mid-Air R1 + Circle: AERIAL BIG BANG ATTACK (500 Ki — Downward Explosive Sphere!) ---
+;--- Vegeta Mid-Air R1 + Circle: SAIYAN SAGA DOWNWARD AERIAL GALICK GUN (500 Ki!) ---
 [Statedef 1118]
 type = A
 movetype = A
 physics = N
-anim = 1106
+anim = 1121
 velset = -3.0, -2.5
 ctrl = 0
 poweradd = -500
@@ -5068,19 +5321,11 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-[State 1118, PalmChargeOrb]
-type = Explod
+[State 1118, RoyalVioletSurge]
+type = PalFX
 trigger1 = time = 1
-anim = 2207
-pos = 105, -185
-postype = p1
-bindtime = -1
-removetime = 6
-scale = 0.56, 0.56
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
+time = 10
+add = 85, -25, 130
 
 [State 1118, Snd]
 type = PlaySnd
@@ -5090,38 +5335,37 @@ value = 0, 4
 [State 1118, Shake]
 type = EnvShake
 trigger1 = animelem = 2
-time = 14
-ampl = -8
+time = 12
+ampl = -7
 
-[State 1118, AirBigBangSphereProj]
+[State 1118, AirGalickGunProj]
 type = Projectile
 trigger1 = animelem = 2
-ProjID = 1116
-projanim = 2206
+ProjID = 1118
+projanim = 2072
 projhitanim = 2320
 projremanim = 2320
-projscale = 1.00, 1.00
+projscale = 1.35, 1.22
 projremove = 1
-projremovetime = 72
+projremovetime = 64
 projhits = 4
-projmisstime = 4
-velocity = 19, ifelse(p2dist y > 35, 11, 2)
-velmul = 1.03
-offset = 140, -185
+projmisstime = 3
+velocity = 33, ifelse(p2dist y > 25, 16, 4)
+offset = 152, -192
 attr = A, SP
-damage = 40, 8
+damage = 38, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 13
+pausetime = 0, 10
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -20, -10
-air.velocity = -18, -10
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -9
+air.velocity = -18, -9
 fall = 1
 fall.recover = 0
 
@@ -5131,12 +5375,12 @@ trigger1 = time >= 22
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
 
-;--- Vegeta R1 + Triangle: GALICK GUN (1000 Ki — Crushing Royal Violet Signature Beam!) ---
+;--- Vegeta R1 + Triangle: BIG BANG ATTACK (1000 Ki — SUPER TIER! One-Arm Open-Palm Stance + Massive Screen Shake + Cataclysmic Mushroom-Dome Explosion!) ---
 [Statedef 3055]
 type = S
 movetype = A
 physics = S
-anim = 3050
+anim = 3051
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -5151,23 +5395,23 @@ ignorehitpause = 1
 [State 3055, SuperPause]
 type = SuperPause
 trigger1 = time = 2
-time = 24
-movetime = 10
+time = 26
+movetime = 14
 darken = 1
 p2defmul = 1
 anim = 100
-pos = 0, -210
+pos = 135, -240
 
 [State 3055, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
 ID = 3510
-pos = 0, -220
+pos = 0, -225
 postype = p1
 bindtime = -1
-removetime = 26
-scale = 0.88, 0.88
+removetime = 28
+scale = 0.90, 0.90
 ontop = 1
 ownpal = 1
 removeongethit = 1
@@ -5176,7 +5420,7 @@ supermovetime = 999
 [State 3055, PitchBlackBackdrop]
 type = BGPalFX
 trigger1 = time = 2
-time = 26
+time = 28
 mul = 0, 0, 0
 
 [State 3055, CosmicSpeedlines]
@@ -5187,20 +5431,36 @@ ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
-removetime = 34
+removetime = 38
 sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+; Crackling electric-blue Big Bang plasma sphere condensing right at Vegeta's outstretched open palm!
+[State 3055, PalmCondenseOrb]
+type = Explod
+trigger1 = time = 2
+anim = 2075
+pos = 142, -238
+postype = p1
+bindtime = -1
+removetime = 24
+scale = 0.92, 0.92
+sprpriority = 5
+trans = add
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
 
 [State 3055, GroundRipple]
 type = Explod
-trigger1 = time = 2 || animelem = 3
+trigger1 = time = 2 || time = 26
 anim = 2330
 pos = 0, 4
 postype = p1
-removetime = 13
-scale = 1.32, 1.32
+removetime = 14
+scale = 1.48, 1.48
 sprpriority = -2
 trans = add
 ownpal = 1
@@ -5213,74 +5473,85 @@ anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 26
-scale = 1.32, 1.32
+removetime = 28
+scale = 1.38, 1.38
 sprpriority = -1
 trans = add
 ownpal = 1
 supermovetime = 999
 
-[State 3055, RoyalVioletSurge]
-type = PalFX
-trigger1 = animelem = 3
-time = 14
-add = 85, -25, 130
+[State 3055, BigBangChargeShake]
+type = EnvShake
+trigger1 = time = 4
+time = 22
+ampl = -7
+freq = 90
 
-[State 3055, VioletBeamShaftMuzzle]
-type = Explod
-trigger1 = animelem = 3
-anim = 2200
-pos = 120, -205
-postype = p1
-bindtime = -1
-removetime = 16
-scale = 1.08, 1.08
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
+[State 3055, BigBangLaunchFlash]
+type = PalFX
+trigger1 = time = 26
+time = 14
+add = 75, 135, 190
+
+[State 3055, LaunchSkyWhiteout]
+type = BGPalFX
+trigger1 = time = 26
+time = 6
+add = 110, 165, 220
 
 [State 3055, Snd]
 type = PlaySnd
-trigger1 = animelem = 3
+trigger1 = time = 26
 value = 0, 4
 
-[State 3055, Shake]
+; MASSIVE dramatic Big Bang screen shake (far heavier than Galick Gun!)
+[State 3055, CataclysmicShake]
 type = EnvShake
-trigger1 = animelem = 3
-time = 24
-ampl = -10
-freq = 95
+trigger1 = time = 26
+time = 34
+ampl = -16
+freq = 105
 
-[State 3055, GalickGunProj]
+[State 3055, BigBangCrater]
+type = Explod
+trigger1 = time = 26
+anim = 2301
+pos = 120, 0
+postype = p1
+removetime = 220
+sprpriority = -3
+ownpal = 1
+
+[State 3055, BigBangSphereProj]
 type = Projectile
-trigger1 = animelem = 3
+trigger1 = time = 26
 ProjID = 3055
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.68, 1.48
+projanim = 2070
+projhitanim = 2071
+projremanim = 2071
+projscale = 1.32, 1.32
 projremove = 1
-projremovetime = 72
+projremovetime = 82
 projhits = 6
-projmisstime = 3
-velocity = 35, 0
-offset = 175, -205
+projmisstime = 4
+velocity = 22, 0
+velmul = 1.045
+offset = 152, -236
 attr = S, HP
-damage = 50, 10
+damage = 52, 11
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 10
+pausetime = 0, 14
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -23, -10
-air.velocity = -21, -10
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -26, -13.5
+air.velocity = -24, -13.5
 fall = 1
 fall.recover = 0
 
@@ -5290,12 +5561,12 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- Vegeta Mid-Air R1 + Triangle: SAIYAN SAGA DOWNWARD AERIAL GALICK GUN (1000 Ki!) ---
+;--- Vegeta Mid-Air R1 + Triangle: AERIAL BIG BANG ATTACK (1000 Ki — One-Arm Palm Super Sphere + Massive Sky-Dome Detonation!) ---
 [Statedef 3056]
 type = A
 movetype = A
 physics = N
-anim = 3050
+anim = 3052
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -5311,21 +5582,21 @@ ignorehitpause = 1
 type = SuperPause
 trigger1 = time = 1
 time = 24
-movetime = 10
+movetime = 12
 darken = 1
 anim = 100
-pos = 0, -210
+pos = 135, -235
 
 [State 3056, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 1
 anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
 ID = 3510
-pos = 0, -220
+pos = 0, -225
 postype = p1
 bindtime = -1
 removetime = 26
-scale = 0.88, 0.88
+scale = 0.90, 0.90
 ontop = 1
 ownpal = 1
 removeongethit = 1
@@ -5345,8 +5616,23 @@ ID = 3511
 postype = left
 pos = 0, 0
 bindtime = -1
-removetime = 34
+removetime = 36
 sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, PalmCondenseOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2075
+pos = 142, -232
+postype = p1
+bindtime = -1
+removetime = 21
+scale = 0.88, 0.88
+sprpriority = 5
+trans = add
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -5359,58 +5645,53 @@ pos = 0, 8
 postype = p1
 bindtime = -1
 removetime = 26
-scale = 1.28, 1.28
+scale = 1.32, 1.32
 sprpriority = -1
 trans = add
 ownpal = 1
 supermovetime = 999
 
-[State 3056, RoyalVioletSurge]
-type = PalFX
-trigger1 = animelem = 3
-time = 14
-add = 85, -25, 130
-
 [State 3056, Snd]
 type = PlaySnd
-trigger1 = animelem = 3
+trigger1 = time = 22
 value = 0, 4
 
-[State 3056, Shake]
+[State 3056, CataclysmicAirShake]
 type = EnvShake
-trigger1 = animelem = 3
-time = 22
-ampl = -10
-freq = 95
+trigger1 = time = 22
+time = 32
+ampl = -15
+freq = 105
 
-[State 3056, AirGalickGunProj]
+[State 3056, AirBigBangSphereProj]
 type = Projectile
-trigger1 = animelem = 3
+trigger1 = time = 22
 ProjID = 3056
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.66, 1.46
+projanim = 2070
+projhitanim = 2071
+projremanim = 2071
+projscale = 1.28, 1.28
 projremove = 1
-projremovetime = 70
+projremovetime = 78
 projhits = 6
-projmisstime = 3
-velocity = 33, ifelse(p2dist y > 25, 16, 4)
-offset = 170, -200
+projmisstime = 4
+velocity = 21, ifelse(p2dist y > 35, 12, 2)
+velmul = 1.04
+offset = 148, -230
 attr = A, HP
-damage = 48, 10
+damage = 50, 10
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 0, 10
+pausetime = 0, 14
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -22, -10
-air.velocity = -22, -10
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -24, -12.5
+air.velocity = -24, -12.5
 fall = 1
 fall.recover = 0
 
@@ -7850,11 +8131,16 @@ value = 5050
 [Statedef 3500]
 type = S
 movetype = I
-physics = S
+physics = N
 anim = 3500
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
+
+[State 3500, SetAirTypeIfHovering]
+type = StateTypeSet
+trigger1 = time = 0 && pos y < -10
+statetype = A
 
 [State 3500, Invuln]
 type = NotHitBy
@@ -8027,7 +8313,7 @@ supermovetime = 999
 [State 3500, End]
 type = ChangeState
 trigger1 = time >= 38
-value = 0
+value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
 ;===========================================================================
@@ -8109,7 +8395,7 @@ ignorehitpause = 1
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 

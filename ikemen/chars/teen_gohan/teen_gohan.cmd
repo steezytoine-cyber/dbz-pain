@@ -159,13 +159,13 @@ time = 1
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
-; MID-MATCH CANON TRANSFORMATION (Works from Neutral, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents held-button double-trigger!)
+; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
 value = 3500
-triggerall = roundstate = 2 && statetype != A && power >= 1000
+triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
-triggerall = (ctrl || stateno = 730 || stateno = 720)
+triggerall = (ctrl || stateno = 730 || stateno = 731 || stateno = 720 || stateno = 755)
 trigger1 = command = "dbz_transform"
 trigger2 = command = "hold_c" && command = "hold_d"
 trigger3 = command = "hold_z" && command = "hold_d"
@@ -358,13 +358,21 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; Hold R2 (c): Budokai Ki Charge
+; Hold R2 (c): Budokai Ki Charge (Ground)
 [State -1, DBZ Hold-R2 Ki Charge]
 type = ChangeState
 value = 730
 triggerall = command = "hold_c"
 triggerall = statetype = S && ctrl
 trigger1 = power < powermax
+
+; Hold R2 (c) in Mid-Air or 8-Way Flight: Authentic Anime Mid-Air Hover Ki Charge!
+[State -1, DBZ Hold-R2 Mid-Air Hover Ki Charge]
+type = ChangeState
+value = 731
+triggerall = command = "hold_c" && power < powermax
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
 
 ; === M3.2 DBZ MOBILITY: SKY-DASH -> 8-WAY FLIGHT (Up+Square+Triangle), HOMING SUPER DASH (Square+Triangle), AIR DASH! ===
 ; Up + Square + Triangle (x+y): SKY-DASH INTO FREE 8-WAY DBZ FLIGHT MODE!

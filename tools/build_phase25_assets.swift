@@ -123,53 +123,73 @@ func chromaKeyAndSlice(_ path: String, count: Int, targetH: Int, tag: String, re
         }
     }
 
-    // 4. Find true horizontal sprite spans via alpha column projection (zero neighboring-sprite toe clipping!)
-    var colNonEmpty = [Bool](repeating: false, count: w)
-    for x in 0..<w {
-        for y in 0..<h {
-            if buf[(y * w + x) * 4 + 3] > 20 {
-                colNonEmpty[x] = true
-                break
-            }
-        }
-    }
-    var spans: [(Int, Int)] = []
-    var inSpan = false
-    var sStart = 0
-    for x in 0..<w {
-        if colNonEmpty[x] && !inSpan {
-            inSpan = true; sStart = x
-        } else if !colNonEmpty[x] && inSpan {
-            if x - sStart > 30 { spans.append((sStart, x - 1)) }
-            inSpan = false
-        }
-    }
-    if inSpan && (w - sStart > 30) { spans.append((sStart, w - 1)) }
-    if spans.count != count {
-        // Fallback to equal split if sprites touched
-        spans = (0..<count).map { c in (c * (w / count), c == count - 1 ? w - 1 : (c + 1) * (w / count) - 1) }
-    }
+    // 4. 2D Connected-Component Flood Fill (isolates each fighter body 100% cleanly even when outstretched arms overlap a neighbor's X-column!)
+    let total = w * h
+    var labels = [Int32](repeating: 0, count: total)
+    var compId: Int32 = 0
+    var compStats: [(id: Int32, count: Int, sumX: Int64, minX: Int, maxX: Int, minY: Int, maxY: Int)] = []
+    var queue = [Int]()
+    queue.reserveCapacity(65536)
 
-    var results: [[String: Any]] = []
-    for (c, (x0, x1)) in spans.enumerated() {
-        var minX = x1, maxX = x0, minY = h, maxY = 0
-        for y in 0..<h {
-            for x in x0...x1 {
-                if buf[(y * w + x) * 4 + 3] > 20 {
-                    if x < minX { minX = x }
-                    if x > maxX { maxX = x }
-                    if y < minY { minY = y }
-                    if y > maxY { maxY = y }
+    for startIdx in 0..<total {
+        if labels[startIdx] != 0 || buf[startIdx * 4 + 3] <= 20 { continue }
+        compId += 1
+        labels[startIdx] = compId
+        queue.removeAll(keepingCapacity: true)
+        queue.append(startIdx)
+        var head = 0
+        var cnt = 0
+        var sumX: Int64 = 0
+        var minX = w, maxX = 0, minY = h, maxY = 0
+        while head < queue.count {
+            let cur = queue[head]; head += 1
+            let cx = cur % w
+            let cy = cur / w
+            cnt += 1
+            sumX += Int64(cx)
+            if cx < minX { minX = cx }
+            if cx > maxX { maxX = cx }
+            if cy < minY { minY = cy }
+            if cy > maxY { maxY = cy }
+            // 4-connected neighbors (plus 2px bridge to absorb any thin 1px outline gaps within same sprite)
+            let dirs = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)]
+            for (dx, dy) in dirs {
+                let nx = cx + dx, ny = cy + dy
+                if nx >= 0 && nx < w && ny >= 0 && ny < h {
+                    let nIdx = ny * w + nx
+                    if labels[nIdx] == 0 && buf[nIdx * 4 + 3] > 20 {
+                        labels[nIdx] = compId
+                        queue.append(nIdx)
+                    }
                 }
             }
         }
+        if cnt > 1500 {
+            compStats.append((compId, cnt, sumX, minX, maxX, minY, maxY))
+        }
+    }
+
+    // Take top `count` largest components (the exact fighter silhouettes) and sort left-to-right
+    let mainComps = compStats.sorted { $0.count > $1.count }.prefix(count).sorted { ($0.sumX / Int64($0.count)) < ($1.sumX / Int64($1.count)) }
+
+    var results: [[String: Any]] = []
+    for (c, comp) in mainComps.enumerated() {
+        let minX = comp.minX, maxX = comp.maxX, minY = comp.minY, maxY = comp.maxY
         let cw = max(1, maxX - minX + 1)
         let ch = max(1, maxY - minY + 1)
         var crop = [UInt8](repeating: 0, count: cw * ch * 4)
         for y in 0..<ch {
-            let srcOff = ((minY + y) * w + minX) * 4
-            let dstOff = (y * cw) * 4
-            crop.replaceSubrange(dstOff..<(dstOff + cw * 4), with: buf[srcOff..<(srcOff + cw * 4)])
+            for x in 0..<cw {
+                let gIdx = (minY + y) * w + (minX + x)
+                if labels[gIdx] == comp.id {
+                    let srcOff = gIdx * 4
+                    let dstOff = (y * cw + x) * 4
+                    crop[dstOff]     = buf[srcOff]
+                    crop[dstOff + 1] = buf[srcOff + 1]
+                    crop[dstOff + 2] = buf[srcOff + 2]
+                    crop[dstOff + 3] = buf[srcOff + 3]
+                }
+            }
         }
         applyHairRecolor(minX, minY, cw, ch, &crop)
 
