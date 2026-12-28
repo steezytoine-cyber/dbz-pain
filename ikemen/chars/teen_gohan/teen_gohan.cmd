@@ -112,9 +112,19 @@ command = /z
 time = 1
 
 [Command]
+name = "d"
+command = d
+time = 1
+
+[Command]
 name = "hold_d"
 command = /d
 time = 1
+
+[Command]
+name = "dbz_grapple"
+command = a+b
+time = 4
 
 [Command]
 name = "dbz_chord_ax"
@@ -177,22 +187,33 @@ value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
 
-; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
-[State -1, DBZ Hold-L1 Counter Breaker]
+; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
+; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
+[State -1, DBZ Tap-Then-Hold L1 Close Counter Breaker]
 type = ChangeState
 value = 745
-triggerall = command = "hold_d"
-triggerall = !var(21)
-triggerall = (p2movetype = A && var(20) >= 3) || var(20) >= 8
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = p2bodydist x <= 165
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
 trigger3 = (stateno = [120, 155])
 
-; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
+; TAP-THEN-HOLD L1 (d) AT MID/FAR RANGE (> 165px): Authentic DBZ Small Ki Blast Deflection Slap!
+; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
+[State -1, DBZ Tap-Then-Hold L1 Mid/Far Ki Blast Deflect]
+type = ChangeState
+value = 749
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = p2bodydist x > 165
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
+
+; SINGLE TAP L1 (d, clean quick release confirmed after 7-frame Tap-Then-Hold check): Instant Transmission / Z-Vanish Counter (1000 Ki!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
 value = 740
-triggerall = var(24) = [1, 10]
+triggerall = var(24) = 1
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
@@ -215,7 +236,8 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
+; === HOLD R1 (hold_z) DRAGON BALL RADIAL SPECIAL WHEEL ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
+; NOTE: Tapping R1 alone intentionally triggers NOTHING (Circle already handles quick Ki Blasts!).
 
 ; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
 ;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
@@ -255,16 +277,7 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
-[State -1, DBZ Mid-Air Diagonal Ki Barrage]
-type = ChangeState
-value = 1117
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
+; NOTE: Tapping R1 in mid-air intentionally triggers NOTHING (Circle handles Air Soft Ki Blast!).
 
 ; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
 [State -1, Gohan R1+Cross Father-Son Kamehameha]
@@ -321,16 +334,12 @@ trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
 trigger1 = command = "dbz_up_tap"
 
 
-; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
-[State -1, DBZ Tap-R1 Hard Ki Blast]
+; Cross + Circle (a+b, not holding R1): Dedicated Authentic DBZ Grapple / Throw!
+[State -1, DBZ Grapple Throw (Cross+Circle)]
 type = ChangeState
-value = 1115
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-triggerall = numprojid(2010) < 1
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
+value = 800
+triggerall = command != "hold_z" && command = "dbz_grapple" && statetype = S && ctrl && stateno != 100
+trigger1 = p2bodydist X < 58 && (p2statetype = S || p2statetype = C) && p2movetype != H
 
 ; Cross + Square (a+x, not holding R1): Rush Strike
 [State -1, DBZ Chord Cross+Square Rush Strike]
@@ -518,13 +527,6 @@ trigger1 = command = "FF" && statetype = S && ctrl
 type = ChangeState
 value = 105
 trigger1 = command = "BB" && statetype = S && ctrl
-
-[State -1, DBZ Close Throw]
-type = ChangeState
-value = 800
-triggerall = command != "hold_z" && command = "y" && statetype = S && ctrl && stateno != 100
-trigger1 = command = "holdfwd" && p2bodydist X < 12 && (p2statetype = S || p2statetype = C) && p2movetype != H
-trigger2 = command = "holdback" && p2bodydist X < 20 && (p2statetype = S || p2statetype = C) && p2movetype != H
 
 [State -1, DBZ Stand Light Attack]
 type = ChangeState

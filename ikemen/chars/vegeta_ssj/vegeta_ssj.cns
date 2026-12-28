@@ -30,7 +30,7 @@ volume = 0
 ;variables repectively, meaning that none are persistent, i.e. all
 ;are reset. If you want your variables to persist between matches,
 ;you need to override state 5900 from common1.cns.
-IntPersistIndex = 60
+IntPersistIndex = 50
 FloatPersistIndex = 40
 
 [Size]
@@ -1599,214 +1599,6 @@ air.velocity = -12,-16
 ;     and remain here until the end of the throw (look at his debug
 ;     information when he is being thrown; the text changes to yellow
 ;     to mean that he is in another player's state file).
-[Statedef 800]
-type    = S
-movetype= A
-physics = S
-juggle  = 0
-velset = 0,0
-ctrl = 0
-anim = 800
-sprpriority = 2
-
-; Notes: The '-' symbol in the hitflag field means that it only affects
-;   players who are not in a hit state. This prevents KFM from combo-ing
-;   into the throw. The priority should be set to a low number, such as
-;   1 or 2, so that the throw does not take precedence over normal attacks.
-;   The type of priority must always be set to "Miss" or "Dodge" for throws,
-;   otherwise strange behavior can result.
-[State 800, 1]
-type = HitDef
-Trigger1 = Time = 0
-attr = S, NT          ;Attributes: Standing, Normal Throw
-hitflag = M-          ;Affect only ground people who are not being hit
-priority = 1, Miss    ;Throw has low priority, must be miss or dodge type.
-sparkno = -1          ;No spark
-p1sprpriority = 1     ;Draw p1's sprite in front of p2
-                      ;p2's sprite priority is set to 0 by default
-p1facing = 1
-p2facing = 1          ;Force p2 to face KFM
-p1stateno = 810       ;On success, KFM changes to state 810
-p2stateno = 820       ;If hit, p2 changes to state 820 in KFM's cns
-guard.dist = 0        ;This prevents p2 from going into a guard state if close
-fall = 1              ;Force p2 into falling down
-
-[State 800, 2]
-type = ChangeState
-Trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
-
-;---------------------------------------------------------------------------
-;Kung Fu Throw - Throwing the opponent
-; Description: In this state, KFM throws the opponent by binding him to
-;     various offsets based on his current frame of animation. For
-;     example, [State 810, Bind 1] binds the opponent to an offset of
-;     28 pixels in front of KFM. That puts him around where KFM's hand
-;     is at. Is is important to keep the opponent bound using a
-;     TargetBind controller at all times, until you let him go. This
-;     is especially important if your player has a Clsn2 box that
-;     allows him to get hit while throwing someone. Each time a player
-;     gets hit, all his bound targets will be set to a fall state. If
-;     the opponent is not bound, then he may get stuck in his thrown
-;     state when his attacker is knocked out of the throw halfway.
-; Notes: There is a TargetLifeAdd controller to decrease the opponent's
-;     life, and a TargetState controller to change his state to a
-;     falling state when KFM lets go of him.
-[Statedef 810]
-type    = S
-movetype= A
-physics = N
-anim = 810
-poweradd = 0
-
-; Here a variable, var(2), is used to remember whether or not the
-; player was holding forward at the start of the state. This variable
-; is checked later on to turn KFM around if necessary.
-[State 810, Holding fwd?]
-type = VarSet
-trigger1 = Time = 0
-var(2) = command = "holdfwd"
-
-[State 810, Grab Sound]
-type = PlaySnd
-trigger1 = AnimElem = 2
-value = 1, 1
-
-[State 810, Throw Sound]
-type = PlaySnd
-trigger1 = AnimElem = 7
-value = 800, 0
-
-[State 810, Bind 1]
-type = TargetBind
-trigger1 = AnimElemTime(2) < 0
-pos = 112, 0
-
-[State 810, Width 2-11]
-type = Width
-trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(12) < 0
-edge = 240,0
-
-[State 810, Bind 2-4]
-type = TargetBind
-trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(5) < 0
-pos = 232, 0
-
-[State 810, Bind 5]
-type = TargetBind
-trigger1 = AnimElemTime(5) >= 0 && AnimElemTime(6) < 0
-pos = 188, 0
-
-[State 810, holdfwd - Turn 6] ;If was holding fwd before, turn now
-type = Turn
-trigger1 = var(2)
-trigger1 = AnimElem = 6
-
-[State 810, holdfwd - Pos 6] ;If was holding fwd before, move a little
-type = PosAdd
-trigger1 = var(2)
-trigger1 = AnimElem = 6
-x = -148
-
-[State 810, holdfwd - Turn Target 6] ;If was holding fwd before, turn target too
-type = TargetFacing
-trigger1 = var(2)
-trigger1 = AnimElem = 6
-value = -1
-
-[State 810, Bind 6]
-type = TargetBind
-trigger1 = AnimElemTime(6) >= 0 && AnimElemTime(7) < 0
-pos = 164, -240
-
-[State 810, Bind 7]
-type = TargetBind
-trigger1 = AnimElemTime(7) >= 0 && AnimElemTime(8) < 0
-pos = 100, -300
-
-[State 810, Bind 8]
-type = TargetBind
-trigger1 = AnimElemTime(8) >= 0 && AnimElemTime(9) < 0
-pos = 60, -360
-
-[State 810, Bind 9]
-type = TargetBind
-trigger1 = AnimElemTime(9) >= 0 && AnimElemTime(10) < 0
-pos = -20, -384
-
-[State 810, Bind 10]
-type = TargetBind
-trigger1 = AnimElemTime(10) >= 0 && AnimElemTime(11) < 0
-pos = -56, -360
-
-[State 810, Bind 11]
-type = TargetBind
-trigger1 = AnimElem = 11
-pos = -200, -200
-
-[State 810, Hurt 11]
-type = TargetLifeAdd
-trigger1 = AnimElem = 11
-value = -78
-
-[State 810, Throw 11]
-type = TargetState
-trigger1 = AnimElem = 11
-value = 821
-
-[State 810, Turn 12]
-type = Turn
-trigger1 = AnimElem = 12
-
-[State 810, Pos 15]
-type = PosAdd
-trigger1 = AnimElem = 15
-x = -40
-
-[State 810, State End]
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-ctrl = 1
-
-;---------------------------------------------------------------------------
-;Thrown by Kung Fu Throw
-; (a custom gethit state)
-; Description: This is the state that the opponent changes to after being
-;     hit by KFM's throw HitDef. The important thing here is to use a
-;     ChangeAnim2 controller. The difference between ChangeAnim2 and
-;     ChangeAnim is that ChangeAnim2 changes the player's animation to
-;     an action in the AIR file of the attacker (in this case, kfm.air),
-;     whereas ChangeAnim always changes the player to an action in his
-;     own AIR file. Look at Action 820 in kfm.air for some extra
-;     comments.
-[Statedef 820]
-type    = A
-movetype= H
-physics = N
-velset = 0,0
-
-[State 820, 1]
-type = ChangeAnim2
-Trigger1 = Time = 0
-value = 820
-
-;In case attacker loses binding on player for any reason, this controller
-;guarantees that the player will never get stuck in this thrown state.
-[State 820, 2]
-type = SelfState
-trigger1 = !gethitvar(isbound)
-value = 5050
-
-;---------------------------------------------------------------------------
-;Thrown by Kung Fu Throw - thrown into the air
-; (a custom gethit state)
-; Description: This state has the opponent flying through the air and
-;     falling down onto the ground. The SelfState controller sets the
-;     opponent back using to his own state file when he his the ground.
-;     Controllers 821,2 and 821,3 allow the opponent to recover by
-;     hitting his recovery command when he is falling.
 [Statedef 821]
 type    = A
 movetype= H
@@ -4459,6 +4251,20 @@ v = 21
 value = 1
 ignorehitpause = 1
 
+[State 745, ClearTapHoldArm]
+type = VarSet
+trigger1 = time = 0
+v = 38
+value = 0
+ignorehitpause = 1
+
+[State 745, ClearTapHoldWindow]
+type = VarSet
+trigger1 = time = 0
+v = 36
+value = 0
+ignorehitpause = 1
+
 [State 745, ParryChime]
 type = PlaySnd
 trigger1 = time = 0
@@ -4486,7 +4292,7 @@ removeongethit = 1
 
 [State 745, CounterBreakerReversal]
 type = ReversalDef
-trigger1 = time = [0, 36]
+trigger1 = time = [0, 24]
 reversal.attr = SCA, AA, AT
 pausetime = 16, 22
 sparkno = 3
@@ -4495,19 +4301,234 @@ hitsound = 5, 4
 p1stateno = 746
 p2stateno = 747
 
-[State 745, BlastDeflectOverride]
+[State 745, ReleaseOrTimeout]
+type = ChangeState
+trigger1 = time >= 26
+trigger2 = time >= 12 && command != "hold_d"
+value = 0
+ctrl = 1
+
+;--- Tap-Then-Hold L1 at Mid/Far Range: DBZ SMALL KI BLAST DEFLECTION SLAP (0 Ki — swats incoming Ki Blasts away!) ---
+[Statedef 749]
+type = S
+movetype = I
+physics = S
+anim = 746
+velset = 0, 0
+ctrl = 0
+
+; Latch var(21)=1 & clear var(38) immediately so staying on L1 does NOTHING after this deflection!
+[State 749, MarkL1Used]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+ignorehitpause = 1
+
+[State 749, ClearTapHoldArm]
+type = VarSet
+trigger1 = time = 0
+v = 38
+value = 0
+ignorehitpause = 1
+
+[State 749, ClearTapHoldWindow]
+type = VarSet
+trigger1 = time = 0
+v = 36
+value = 0
+ignorehitpause = 1
+
+[State 749, DeflectSnd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 2
+
+[State 749, DeflectGlow]
+type = PalFX
+trigger1 = time = 0
+time = 12
+add = 40, 85, 130
+
+[State 749, DeflectSwatSpark]
+type = Explod
+trigger1 = time = 2
+anim = 2310
+pos = 78, -205
+postype = p1
+removetime = 8
+scale = 0.68, 0.68
+sprpriority = 5
+trans = add
+ownpal = 1
+
+; Deflects incoming Normal/Special Ki Blasts (NP, SP) cleanly into 746 Shockwave + Ki Bonus!
+[State 749, SmallKiBlastDeflect]
 type = HitOverride
-trigger1 = time = [0, 36]
-attr = SCA, AP
+trigger1 = time = [0, 20]
+attr = SCA, NP, SP
 stateno = 746
 time = 1
 
-[State 745, ReleaseOrTimeout]
+[State 749, EndDeflect]
 type = ChangeState
-trigger1 = time >= 42
-trigger2 = time >= 14 && command != "hold_d"
+trigger1 = time >= 22
 value = 0
 ctrl = 1
+
+;===========================================================================
+; PHASE 2.6 AUTHENTIC DBZ GRAPPLE / THROW SYSTEM (Cross + Circle -> 800 / 810 / 820)
+;   - Teen Gohan: Overhead Canyon Slam Toss (ground crater + boulders + EnvShake!)
+;   - Vegeta:     Saiyan Prince Neck-Lift & Point-Blank Gut Blast Toss (explosion + launch!)
+;===========================================================================
+[Statedef 800]
+type = S
+movetype = A
+physics = S
+juggle = 0
+velset = 0, 0
+ctrl = 0
+anim = 800
+
+[State 800, GrappleAttempt]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NT
+hitflag = M-
+priority = 1, Miss
+sparkno = -1
+sprpriority = 1
+p1facing = ifelse(command = "holdback", -1, 1)
+p2facing = 1
+p1stateno = 810
+p2stateno = 820
+fall = 1
+
+[State 800, EndWhiff]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;--- DBZ Grapple Execution (P1 — Gohan Canyon Slam / Vegeta Point-Blank Gut Blast!) ---
+[Statedef 810]
+type = S
+movetype = A
+physics = N
+anim = 810
+velset = 0, 0
+poweradd = 75
+
+[State 810, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 810, GrabSnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 3
+
+[State 810, HoldBind1]
+type = TargetBind
+trigger1 = time = [0, 11]
+pos = 72, -16
+
+[State 810, LiftBind2]
+type = TargetBind
+trigger1 = time = [12, 20]
+pos = ifelse(var(43) = 5, 86, 40), ifelse(var(43) = 5, -55, -140)
+
+[State 810, SlamOrBlastBind3]
+type = TargetBind
+trigger1 = time = [21, 25]
+pos = 105, ifelse(var(43) = 5, -35, 0)
+
+[State 810, ImpactSnd]
+type = PlaySnd
+trigger1 = time = 22
+value = 5, 4
+
+[State 810, ImpactShake]
+type = EnvShake
+trigger1 = time = 22
+time = 18
+ampl = -11
+freq = 95
+
+[State 810, VegetaGutBlastExplod]
+type = Explod
+trigger1 = var(43) = 5 && time = 22
+anim = 2320
+pos = 108, -195
+postype = p1
+removetime = 14
+scale = 1.45, 1.45
+sprpriority = 6
+trans = add
+ownpal = 1
+
+[State 810, VegetaBlastFlash]
+type = PalFX
+trigger1 = var(43) = 5 && time = 22
+time = 8
+add = 95, 25, 130
+
+[State 810, GohanGroundCrater]
+type = Explod
+trigger1 = var(43) != 5 && time = 22
+anim = 2300
+pos = 115, 0
+postype = p1
+removetime = 200
+sprpriority = -3
+ownpal = 1
+
+[State 810, GohanSlamRocks]
+type = Explod
+trigger1 = var(43) != 5 && time = 22
+anim = 2302
+pos = 115, -10
+postype = p1
+vel = 7, -11
+accel = 0, 0.72
+removetime = 28
+sprpriority = 4
+ownpal = 1
+
+[State 810, GrappleDamage]
+type = TargetLifeAdd
+trigger1 = time = 22
+value = ifelse(var(43) = 5, -125, -115)
+
+[State 810, EndThrow]
+type = ChangeState
+trigger1 = time >= 32
+value = 0
+ctrl = 1
+
+;--- DBZ Grapple Victim State (P2 — Clean Floor-Safe Launch!) ---
+[Statedef 820]
+type = A
+movetype = H
+physics = N
+velset = 0, 0
+
+[State 820, Anim]
+type = ChangeAnim2
+trigger1 = time = 0
+value = 820
+
+[State 820, LaunchAway]
+type = VelSet
+trigger1 = time = 26
+x = -12.5
+y = -13.5
+
+[State 820, ExitToFall]
+type = SelfState
+trigger1 = time >= 27
+value = 5050
 
 ;--- Counter Breaker Success Burst (Player 1 recovers fast in 10 frames!) ---
 [Statedef 746]
@@ -8418,7 +8439,35 @@ ignorehitpause = 1
 type = VarSet
 trigger1 = 1
 v = 46
-value = ifelse(life <= (lifemax * 35 / 100), 2, ifelse(life <= (lifemax * 65 / 100), 1, 0))
+value = ifelse(var(50) >= 2 || life <= (lifemax * 35 / 100), 2, ifelse(var(50) >= 1 || life <= (lifemax * 65 / 100), 1, 0))
+ignorehitpause = 1
+
+; Persist cumulative body/suit battle damage across Rounds 1 -> 2 -> 3 (IntPersistIndex = 50 — DBZ "Fight Until the Death" DNA!)
+[State -2, PersistMatchDamageTier]
+type = VarSet
+trigger1 = roundstate = 2 && var(46) > var(50)
+v = 50
+value = var(46)
+ignorehitpause = 1
+
+; Authentic DBZ Round 2+ "True Warrior" Rise — torn/shattered fighter shakes off dust and stands back up!
+[State -2, Round2PlusWarriorRiseDust]
+type = Explod
+trigger1 = roundno > 1 && roundstate = 1 && time = 10 && var(50) >= 1
+anim = 2325
+pos = 0, 0
+postype = p1
+removetime = 14
+scale = 1.25, 1.25
+sprpriority = 3
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Round2PlusWarriorGritPulse]
+type = PalFX
+trigger1 = roundno > 1 && roundstate = 1 && time = 10 && var(50) >= 2
+time = 10
+add = 36, -10, -10
 ignorehitpause = 1
 
 [State -2, CalcRemapKey]
@@ -8735,12 +8784,12 @@ trigger1 = stateno != 3100 && NumExplod(3115)
 ID = 3115
 ignorehitpause = 1
 
-; --- 1-BAR Z-BURST COMBO BREAKER (Press L1 while getting comboed with 1000+ Power!) ---
+; --- 1-BAR Z-BURST COMBO BREAKER (Tap L1 while getting comboed with 1000+ Power — pure passive hold does nothing!) ---
 [State -2, DBZ Z-Burst Combo Breaker]
 type = ChangeState
 value = 748
 trigger1 = !AILevel && roundstate = 2
-trigger1 = command = "hold_d" && power >= 1000
+trigger1 = command = "d" && power >= 1000
 trigger1 = movetype = H && (stateno = [5000, 5070])
 trigger1 = gethitvar(hitcount) >= 2 || stateno = 5050
 
@@ -8867,49 +8916,104 @@ time = 5
 add = 28, -12, -12
 ignorehitpause = 1
 
-; --- L1 (d) Tap-vs-Hold Tracker ---
-[State -2, Clear L1 Release]
+; --- PHASE 2.6 EXACT L1 (d) STATE MACHINE:
+;   * Pure Hold L1 -> DOES NOTHING!
+;   * Single Quick Tap L1 -> Instant Transmission / Vanish (State 740, 1000 Ki) after 7f Tap-Then-Hold check!
+;   * Tap-Then-Hold L1 -> Cancels Vanish (0 Ki!) -> Close Range (<=165px) Counter Breaker (745) | Mid/Far (>165px) Ki Deflect (749)!
+;   * Staying on L1 after triggering 745/749 -> var(21)=1 latch stays set until L1 released -> DOES NOTHING! ---
+[State -2, Clear L1 Vanish Pulse]
 type = VarSet
 trigger1 = 1
 v = 24
 value = 0
+ignorehitpause = 1
 
-[State -2, Capture L1 Release Tap]
+; Fire single-tap Vanish pulse ONLY if countdown var(37) reaches 1 without a second L1 press!
+[State -2, FireConfirmedSingleTapVanish]
 type = VarSet
-trigger1 = command != "hold_d" && var(20) > 0
+trigger1 = var(37) = 1 && command != "hold_d"
 v = 24
-value = ifelse(var(21) = 0, var(20), 0)
+value = 1
+ignorehitpause = 1
+
+[State -2, DecVanishConfirmTimer]
+type = VarAdd
+trigger1 = var(37) > 0
+v = 37
+value = -1
+ignorehitpause = 1
+
+[State -2, DecTapHoldWindow]
+type = VarAdd
+trigger1 = var(36) > 0 && command != "hold_d"
+v = 36
+value = -1
+ignorehitpause = 1
+
+; On fresh press of L1 while Tap-Then-Hold window var(36) > 0: CANCEL Vanish & ARM Tap-Then-Hold (var(38) = 1)!
+[State -2, ArmTapThenHoldOnSecondPress]
+type = VarSet
+trigger1 = command = "hold_d" && var(20) = 0 && var(36) > 0
+v = 38
+value = 1
+ignorehitpause = 1
+
+[State -2, CancelVanishOnSecondPress]
+type = VarSet
+trigger1 = command = "hold_d" && var(37) > 0
+v = 37
+value = 0
+ignorehitpause = 1
+
+; On clean quick tap release (1..10 ticks, unused, not a tap-then-hold press): open 18f Tap-Then-Hold window + 7f Vanish confirm!
+[State -2, OpenTapHoldWindowOnRelease]
+type = VarSet
+trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+v = 36
+value = 18
+ignorehitpause = 1
+
+[State -2, ArmSingleTapVanishOnRelease]
+type = VarSet
+trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+v = 37
+value = 7
+ignorehitpause = 1
+
+[State -2, ClearTapHoldArmOnRelease]
+type = VarSet
+trigger1 = command != "hold_d"
+v = 38
+value = 0
+ignorehitpause = 1
 
 [State -2, Reset L1 Hold]
 type = VarSet
 trigger1 = command != "hold_d"
 v = 20
 value = 0
+ignorehitpause = 1
 
 [State -2, Reset L1 Used]
 type = VarSet
 trigger1 = command != "hold_d"
 v = 21
 value = 0
+ignorehitpause = 1
 
 [State -2, Inc L1 Hold]
 type = VarAdd
 trigger1 = command = "hold_d"
 v = 20
 value = 1
+ignorehitpause = 1
 
-; --- R1 (z) Tap-vs-Hold Tracker ---
+; --- R1 (z) Hold-Only Special Wheel Tracker (Tapping R1 intentionally triggers NOTHING!) ---
 [State -2, Clear R1 Release]
 type = VarSet
 trigger1 = 1
 v = 25
 value = 0
-
-[State -2, Capture R1 Release Tap]
-type = VarSet
-trigger1 = command != "hold_z" && var(22) > 0
-v = 25
-value = ifelse(var(23) = 0, var(22), 0)
 
 [State -2, Reset R1 Hold]
 type = VarSet
@@ -8929,7 +9033,6 @@ trigger1 = command = "hold_z"
 v = 22
 value = 1
 
-; Phase 1: Latch var(23)=1 whenever ANY face button is pressed while holding R1 (prevents insufficient-Ki attempt from firing Tap-R1 on release!)
 [State -2, LatchR1OnAnyFacePress]
 type = VarSet
 trigger1 = command = "hold_z" && (command = "x" || command = "y" || command = "a" || command = "b")
@@ -8937,14 +9040,14 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-; --- Hold R1 (>= 9 ticks) Sleek Flush Special/Finisher Palette Overlay (never flickers on quick Tap-R1!) ---
+; --- Hold R1 (>= 5 ticks): 4-STAR DRAGON BALL RADIAL SPECIAL WHEEL (Top=△, Right=○, Bottom=×, Left=□) ---
 [State -2, Show R1 Palette Base]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && !NumExplod(2100)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
 anim = 2100
 ID = 2100
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -8953,13 +9056,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 0 Square (500+ Power)]
+[State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2101)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
 anim = 2101
 ID = 2101
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -8968,13 +9071,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 1 Triangle (1000+ Power)]
+[State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
 anim = 2102
 ID = 2102
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -8983,13 +9086,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 2 Circle (500+ Power)]
+[State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2103)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
 anim = 2103
 ID = 2103
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -8998,13 +9101,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 3 Cross ULTIMATE (2000+ Power)]
+[State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
 anim = 2104
 ID = 2104
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1

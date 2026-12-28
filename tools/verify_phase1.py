@@ -142,13 +142,11 @@ def run_all_checks():
     expected_costs = {
         "1015": -500,   # Ground R1+Square (Masenko / Spirit Breaking Cannon)
         "1018": -500,   # Air R1+Square
-        "3055": -1000,  # Ground R1+Triangle (Super Kamehameha / Galick Gun)
+        "3055": -1000,  # Ground R1+Triangle (Super Kamehameha / Big Bang Attack)
         "3056": -1000,  # Air R1+Triangle
-        "1116": -500,   # Ground R1+Circle (Super Dragon Flight / Big Bang Attack)
+        "1116": -500,   # Ground R1+Circle (Super Dragon Flight / Galick Gun)
         "1118": -500,   # Air R1+Circle
         "3060": -2000,  # Ultimate Beam R1+Cross (Father-Son Kamehameha / Final Flash)
-        "1115": -250,   # Tap R1 Ground Hard Ki Blast
-        "1117": -250,   # Tap R1 Air Hard Ki Blast
         "3500": -1000,  # Transformation
     }
     errs = []
@@ -368,6 +366,28 @@ def run_all_checks():
             if "stateno = 1116" not in st_m2 or "stateno = 1015" in st_m2:
                 errs.append(f"{slug} [Statedef -2] Beam Struggle must include Galick Gun (1116) and exclude melee Spirit Breaking Cannon (1015)")
     record("AT-13", "Character-aware Beam Struggle, Phase 2.5 AIR actions, and Mid-Air Ki Charge (731)/Transform verified", errs)
+
+    # AT-14: Phase 2.6 Tap-R1 Disabled, Exact L1 Tap/Tap-Hold State Machine, DBZ Grapple (a+b), & Multi-Round Persistent Damage
+    errs = []
+    for slug in FIGHTERS:
+        cmd = cmds[slug]
+        cns = cnss[slug]
+        smap = dict(parse_cns_statedefs(cns))
+        for blk in parse_cmd_blocks(cmd):
+            val = get_block_value(blk)
+            if val in ("1115", "1117"):
+                errs.append(f"{slug}.cmd still binds Tap-R1 quick blast state {val}")
+        if "value = 749" not in cmd or "p2bodydist x <= 165" not in cmd or "p2bodydist x > 165" not in cmd:
+            errs.append(f"{slug}.cmd missing range-aware Tap-Then-Hold L1 split (745 <=165 / 749 >165)")
+        if "var(38) = 1 && !var(21)" not in cmd or "749" not in smap:
+            errs.append(f"{slug} missing L1 Tap-Then-Hold var(38)/var(21) latch or State 749 Ki Blast Deflect")
+        if "ArmTapThenHoldOnSecondPress" not in smap.get("-2", "") or "CancelVanishOnSecondPress" not in smap.get("-2", ""):
+            errs.append(f"{slug}.cns [Statedef -2] missing Tap-Then-Hold arm / Vanish cancel logic")
+        if 'name = "dbz_grapple"' not in cmd or "800" not in smap or "810" not in smap or "820" not in smap:
+            errs.append(f"{slug} missing dedicated DBZ Grapple (dbz_grapple a+b + States 800/810/820)")
+        if not re.search(r"(?m)^IntPersistIndex\s*=\s*50\b", cns) or "PersistMatchDamageTier" not in smap.get("-2", ""):
+            errs.append(f"{slug}.cns missing IntPersistIndex = 50 or var(50) multi-round persistent damage")
+    record("AT-14", "Phase 2.6 Tap-R1 disabled, L1 Tap/Tap-Hold state machine, DBZ Grapples (Cross+Circle), and persistent multi-round damage verified", errs)
 
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []

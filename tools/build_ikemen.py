@@ -231,40 +231,42 @@ def replace_sff_sprites(sff_path, replacements):
 
 
 def render_r1_palette_pngs(pre, out_dir):
-    """Render sleek 420x148 R1 Special Arts palette cards (2100 base + 2101..2104 lit rows) using native macOS Swift/CoreGraphics."""
+    """Render 4-Star Dragon Ball Radial Special Wheel (480x248: Triangle=Top, Circle=Right, Cross=Bottom, Square=Left)."""
     import subprocess
     os.makedirs(out_dir, exist_ok=True)
     is_vegeta = (pre == "vegeta")
-    accent = (0.76, 0.46, 1.0) if is_vegeta else (0.96, 0.78, 0.23)
-    hl = (0.65, 0.36, 0.94) if is_vegeta else (0.97, 0.82, 0.32)
-    rows = (
+    accent = (0.76, 0.46, 1.0) if is_vegeta else (0.98, 0.80, 0.22)
+    hl = (0.65, 0.36, 0.94) if is_vegeta else (0.98, 0.82, 0.28)
+    # Order matches slots 2101(sq=Left), 2102(tri=Top), 2103(cir=Right), 2104(x=Bottom)
+    slots = (
         [
-            ("sq", "SPIRIT BREAKING CANNON", "500"),
-            ("tri", "BIG BANG ATTACK", "1000"),
-            ("cir", "GALICK GUN", "500"),
-            ("x", "FINAL FLASH / PAIN RUSH", "ULT 2000"),
+            ("sq",  "left",   "SPIRIT BREAKING", "CANNON",   "500"),
+            ("tri", "top",    "BIG BANG ATTACK", "",         "1000"),
+            ("cir", "right",  "GALICK GUN",      "",         "500"),
+            ("x",   "bottom", "FINAL FLASH / PAIN RUSH", "", "ULT 2000"),
         ]
         if is_vegeta
         else [
-            ("sq", "MASENKO", "500"),
-            ("tri", "SUPER KAMEHAMEHA", "1000"),
-            ("cir", "SUPER DRAGON FLIGHT", "500"),
-            ("x", "FATHER-SON KAMEHAMEHA", "ULT 2000"),
+            ("sq",  "left",   "MASENKO",         "",         "500"),
+            ("tri", "top",    "SUPER KAMEHAMEHA","",         "1000"),
+            ("cir", "right",  "SUPER DRAGON",    "FLIGHT",   "500"),
+            ("x",   "bottom", "FATHER-SON KAMEHAMEHA", "",   "ULT 2000"),
         ]
     )
-    swift_rows = ", ".join(f'("{k}", "{lbl}", "{cost}")' for k, lbl, cost in rows)
+    swift_slots = ", ".join(f'("{k}", "{pos}", "{l1}", "{l2}", "{cost}")' for k, pos, l1, l2, cost in slots)
     swift_src = f'''
 import AppKit
 import Foundation
 
-let W = 420
-let H = 148
+let W = 480
+let H = 248
+let CX: CGFloat = 240
+let CY: CGFloat = 124
 let outDir = "{out_dir}"
 let pre = "{pre}"
 let acc = NSColor(calibratedRed: {accent[0]}, green: {accent[1]}, blue: {accent[2]}, alpha: 1.0)
-let hl = NSColor(calibratedRed: {hl[0]}, green: {hl[1]}, blue: {hl[2]}, alpha: 1.0)
-let rows: [(String, String, String)] = [{swift_rows}]
-let rowYs: [CGFloat] = [108, 80, 52, 24]
+let hl  = NSColor(calibratedRed: {hl[0]}, green: {hl[1]}, blue: {hl[2]}, alpha: 1.0)
+let slots: [(String, String, String, String, String)] = [{swift_slots}]
 
 func makeBitmap() -> NSBitmapImageRep {{
     return NSBitmapImageRep(
@@ -274,37 +276,184 @@ func makeBitmap() -> NSBitmapImageRep {{
     )!
 }}
 
-func drawIcon(_ kind: String, _ cx: CGFloat, _ cy: CGFloat, _ lit: Bool) {{
-    let r: CGFloat = 11
-    let bg = lit ? NSColor(calibratedWhite: 0.09, alpha: 0.96) : NSColor(calibratedWhite: 0.14, alpha: 0.85)
-    bg.setFill()
-    NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)).fill()
-    let path = NSBezierPath()
-    path.lineWidth = 2.0
-    if kind == "sq" {{
-        (lit ? NSColor(calibratedRed: 0.91, green: 0.52, blue: 0.83, alpha: 1) : NSColor(calibratedRed: 0.60, green: 0.40, blue: 0.57, alpha: 0.85)).setStroke()
-        path.appendRect(NSRect(x: cx - 5, y: cy - 5, width: 10, height: 10))
-    }} else if kind == "tri" {{
-        (lit ? NSColor(calibratedRed: 0.28, green: 0.89, blue: 0.70, alpha: 1) : NSColor(calibratedRed: 0.28, green: 0.56, blue: 0.47, alpha: 0.85)).setStroke()
-        path.move(to: NSPoint(x: cx, y: cy + 6))
-        path.line(to: NSPoint(x: cx - 6, y: cy - 5))
-        path.line(to: NSPoint(x: cx + 6, y: cy - 5))
-        path.close()
-    }} else if kind == "cir" {{
-        (lit ? NSColor(calibratedRed: 0.95, green: 0.36, blue: 0.38, alpha: 1) : NSColor(calibratedRed: 0.58, green: 0.30, blue: 0.32, alpha: 0.85)).setStroke()
-        path.appendOval(in: NSRect(x: cx - 5.5, y: cy - 5.5, width: 11, height: 11))
-    }} else {{
-        (lit ? NSColor(calibratedRed: 0.37, green: 0.65, blue: 0.97, alpha: 1) : NSColor(calibratedRed: 0.33, green: 0.45, blue: 0.62, alpha: 0.85)).setStroke()
-        path.move(to: NSPoint(x: cx - 5, y: cy - 5)); path.line(to: NSPoint(x: cx + 5, y: cy + 5))
-        path.move(to: NSPoint(x: cx + 5, y: cy - 5)); path.line(to: NSPoint(x: cx - 5, y: cy + 5))
+func drawStar(_ cx: CGFloat, _ cy: CGFloat, _ rOuter: CGFloat, _ rInner: CGFloat) {{
+    let p = NSBezierPath()
+    for i in 0..<10 {{
+        let a = Double(i) * (Double.pi / 5.0) + Double.pi / 2.0
+        let r = (i % 2 == 0) ? rOuter : rInner
+        let pt = NSPoint(x: cx + CGFloat(cos(a)) * r, y: cy + CGFloat(sin(a)) * r)
+        if i == 0 {{ p.move(to: pt) }} else {{ p.line(to: pt) }}
     }}
-    path.stroke()
+    p.close()
+    NSColor(calibratedRed: 0.84, green: 0.12, blue: 0.08, alpha: 0.96).setFill()
+    p.fill()
+    NSColor(calibratedRed: 1.0, green: 0.48, blue: 0.20, alpha: 0.65).setStroke()
+    p.lineWidth = 0.8
+    p.stroke()
 }}
 
-func drawText(_ str: String, _ x: CGFloat, _ y: CGFloat, _ sz: CGFloat, _ col: NSColor) {{
-    let f = NSFont.boldSystemFont(ofSize: sz)
-    let attrs: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: col]
-    NSAttributedString(string: str, attributes: attrs).draw(at: NSPoint(x: x, y: y))
+func drawDragonBallCenter() {{
+    // Outer soft aura glow
+    let auraR: CGFloat = 62
+    let ag = NSGradient(colorsAndLocations:
+        (acc.withAlphaComponent(0.32), 0.0),
+        (acc.withAlphaComponent(0.14), 0.65),
+        (acc.withAlphaComponent(0.0), 1.0)
+    )!
+    ag.draw(in: NSBezierPath(ovalIn: NSRect(x: CX - auraR, y: CY - auraR, width: auraR * 2, height: auraR * 2)), relativeCenterPosition: .zero)
+
+    // Orbital wheel ring connecting the 4 diamond nodes
+    let ringR: CGFloat = 53
+    let ring = NSBezierPath(ovalIn: NSRect(x: CX - ringR, y: CY - ringR, width: ringR * 2, height: ringR * 2))
+    ring.lineWidth = 2.5
+    acc.withAlphaComponent(0.68).setStroke()
+    ring.stroke()
+
+    // Translucent crystal amber 4-Star Dragon Ball
+    let R: CGFloat = 44
+    let orb = NSBezierPath(ovalIn: NSRect(x: CX - R, y: CY - R, width: R * 2, height: R * 2))
+    let bg = NSGradient(colorsAndLocations:
+        (NSColor(calibratedRed: 1.0, green: 0.92, blue: 0.42, alpha: 0.94), 0.0),
+        (NSColor(calibratedRed: 0.99, green: 0.66, blue: 0.10, alpha: 0.94), 0.56),
+        (NSColor(calibratedRed: 0.82, green: 0.34, blue: 0.03, alpha: 0.96), 0.92),
+        (NSColor(calibratedRed: 0.55, green: 0.18, blue: 0.02, alpha: 0.98), 1.0)
+    )!
+    bg.draw(in: orb, relativeCenterPosition: NSPoint(x: -0.22, y: 0.25))
+
+    // Rim bevel
+    NSColor(calibratedRed: 1.0, green: 0.88, blue: 0.45, alpha: 0.95).setStroke()
+    orb.lineWidth = 2.0
+    orb.stroke()
+
+    // 4 Crimson Stars (authentic 4-Star Dragon Ball!)
+    drawStar(CX - 14, CY + 12, 8.2, 3.6)
+    drawStar(CX + 14, CY + 12, 8.2, 3.6)
+    drawStar(CX - 13, CY - 13, 8.2, 3.6)
+    drawStar(CX + 13, CY - 13, 8.2, 3.6)
+
+    // Upper-left glass crescent highlight
+    let gloss = NSBezierPath(ovalIn: NSRect(x: CX - 29, y: CY + 12, width: 26, height: 15))
+    NSColor(calibratedWhite: 1.0, alpha: 0.36).setFill()
+    gloss.fill()
+
+    // Crisp "R1" badge pill at top-center of Dragon Ball rim
+    let bRect = NSRect(x: CX - 15, y: CY - 9, width: 30, height: 17)
+    let bPath = NSBezierPath(roundedRect: bRect, xRadius: 8, yRadius: 8)
+    NSColor(calibratedWhite: 0.08, alpha: 0.86).setFill()
+    bPath.fill()
+    acc.withAlphaComponent(0.92).setStroke()
+    bPath.lineWidth = 1.4
+    bPath.stroke()
+    let f = NSFont.boldSystemFont(ofSize: 10.5)
+    let attrs: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: NSColor.white]
+    let str = NSAttributedString(string: "R1", attributes: attrs)
+    let sz = str.size()
+    str.draw(at: NSPoint(x: CX - sz.width / 2, y: CY - sz.height / 2 + 0.5))
+}}
+
+func drawPSIcon(_ kind: String, _ cx: CGFloat, _ cy: CGFloat, _ lit: Bool) {{
+    let r: CGFloat = 11.5
+    let bg = lit ? NSColor(calibratedWhite: 0.07, alpha: 0.98) : NSColor(calibratedWhite: 0.13, alpha: 0.88)
+    bg.setFill()
+    NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)).fill()
+    if lit {{
+        acc.withAlphaComponent(0.75).setStroke()
+        let ring = NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+        ring.lineWidth = 1.5
+        ring.stroke()
+    }}
+    let p = NSBezierPath()
+    p.lineWidth = 2.1
+    if kind == "sq" {{
+        (lit ? NSColor(calibratedRed: 0.95, green: 0.54, blue: 0.88, alpha: 1) : NSColor(calibratedRed: 0.60, green: 0.40, blue: 0.57, alpha: 0.85)).setStroke()
+        p.appendRect(NSRect(x: cx - 5, y: cy - 5, width: 10, height: 10))
+    }} else if kind == "tri" {{
+        (lit ? NSColor(calibratedRed: 0.28, green: 0.94, blue: 0.72, alpha: 1) : NSColor(calibratedRed: 0.28, green: 0.56, blue: 0.47, alpha: 0.85)).setStroke()
+        p.move(to: NSPoint(x: cx, y: cy + 6))
+        p.line(to: NSPoint(x: cx - 6, y: cy - 5))
+        p.line(to: NSPoint(x: cx + 6, y: cy - 5))
+        p.close()
+    }} else if kind == "cir" {{
+        (lit ? NSColor(calibratedRed: 0.98, green: 0.36, blue: 0.38, alpha: 1) : NSColor(calibratedRed: 0.58, green: 0.30, blue: 0.32, alpha: 0.85)).setStroke()
+        p.appendOval(in: NSRect(x: cx - 5.5, y: cy - 5.5, width: 11, height: 11))
+    }} else {{
+        (lit ? NSColor(calibratedRed: 0.38, green: 0.68, blue: 1.0, alpha: 1) : NSColor(calibratedRed: 0.33, green: 0.45, blue: 0.62, alpha: 0.85)).setStroke()
+        p.move(to: NSPoint(x: cx - 5, y: cy - 5)); p.line(to: NSPoint(x: cx + 5, y: cy + 5))
+        p.move(to: NSPoint(x: cx + 5, y: cy - 5)); p.line(to: NSPoint(x: cx - 5, y: cy + 5))
+    }}
+    p.stroke()
+}}
+
+func drawNode(_ kind: String, _ pos: String, _ l1: String, _ l2: String, _ cost: String, _ lit: Bool) {{
+    let rect: NSRect
+    if pos == "top" {{
+        rect = NSRect(x: CX - 134, y: CGFloat(H) - 46, width: 268, height: 38)
+    }} else if pos == "bottom" {{
+        rect = NSRect(x: CX - 150, y: 8, width: 300, height: 38)
+    }} else if pos == "left" {{
+        rect = NSRect(x: 4, y: CY - 26, width: 178, height: 52)
+    }} else {{
+        rect = NSRect(x: CGFloat(W) - 182, y: CY - 26, width: 178, height: 52)
+    }}
+
+    // Connector spoke from Dragon Ball rim to node
+    let spoke = NSBezierPath()
+    spoke.lineWidth = lit ? 2.8 : 1.8
+    (lit ? acc.withAlphaComponent(0.95) : acc.withAlphaComponent(0.35)).setStroke()
+    if pos == "top" {{
+        spoke.move(to: NSPoint(x: CX, y: CY + 53)); spoke.line(to: NSPoint(x: CX, y: rect.minY))
+    }} else if pos == "bottom" {{
+        spoke.move(to: NSPoint(x: CX, y: CY - 53)); spoke.line(to: NSPoint(x: CX, y: rect.maxY))
+    }} else if pos == "left" {{
+        spoke.move(to: NSPoint(x: CX - 53, y: CY)); spoke.line(to: NSPoint(x: rect.maxX, y: CY))
+    }} else {{
+        spoke.move(to: NSPoint(x: CX + 53, y: CY)); spoke.line(to: NSPoint(x: rect.minX, y: CY))
+    }}
+    spoke.stroke()
+
+    let pill = NSBezierPath(roundedRect: rect, xRadius: 11, yRadius: 11)
+    if lit {{
+        let g = NSGradient(colorsAndLocations:
+            (hl.withAlphaComponent(0.46), 0.0),
+            (NSColor(calibratedRed: 0.12, green: 0.12, blue: 0.16, alpha: 0.90), 1.0)
+        )!
+        g.draw(in: pill, angle: 90)
+        acc.withAlphaComponent(0.96).setStroke()
+        pill.lineWidth = 2.0
+        pill.stroke()
+    }} else {{
+        NSColor(calibratedRed: 0.10, green: 0.10, blue: 0.14, alpha: 0.82).setFill()
+        pill.fill()
+        NSColor(calibratedWhite: 0.45, alpha: 0.38).setStroke()
+        pill.lineWidth = 1.2
+        pill.stroke()
+    }}
+
+    let txtCol = lit ? NSColor.white : NSColor(calibratedWhite: 0.56, alpha: 0.84)
+    let costCol = lit ? acc : NSColor(calibratedWhite: 0.52, alpha: 0.78)
+    let fName = NSFont.boldSystemFont(ofSize: (pos == "left" || pos == "right") ? 11.5 : 12.5)
+    let fCost = NSFont.boldSystemFont(ofSize: 10.5)
+
+    drawPSIcon(kind, rect.minX + 18, rect.midY, lit)
+
+    if pos == "top" || pos == "bottom" {{
+        let nameStr = NSAttributedString(string: l1, attributes: [.font: fName, .foregroundColor: txtCol])
+        let costStr = NSAttributedString(string: cost, attributes: [.font: fCost, .foregroundColor: costCol])
+        nameStr.draw(at: NSPoint(x: rect.minX + 36, y: rect.midY - nameStr.size().height / 2 + 0.5))
+        costStr.draw(at: NSPoint(x: rect.maxX - costStr.size().width - 10, y: rect.midY - costStr.size().height / 2 + 0.5))
+    }} else {{
+        if l2.isEmpty {{
+            let nameStr = NSAttributedString(string: l1, attributes: [.font: fName, .foregroundColor: txtCol])
+            let costStr = NSAttributedString(string: cost + " KI", attributes: [.font: fCost, .foregroundColor: costCol])
+            nameStr.draw(at: NSPoint(x: rect.minX + 36, y: rect.midY + 1))
+            costStr.draw(at: NSPoint(x: rect.minX + 36, y: rect.midY - 15))
+        }} else {{
+            let s1 = NSAttributedString(string: l1, attributes: [.font: fName, .foregroundColor: txtCol])
+            let s2 = NSAttributedString(string: l2 + "  " + cost, attributes: [.font: fCost, .foregroundColor: costCol])
+            s1.draw(at: NSPoint(x: rect.minX + 36, y: rect.midY + 2))
+            s2.draw(at: NSPoint(x: rect.minX + 36, y: rect.midY - 14))
+        }}
+    }}
 }}
 
 func savePNG(_ rep: NSBitmapImageRep, _ name: String) {{
@@ -312,50 +461,24 @@ func savePNG(_ rep: NSBitmapImageRep, _ name: String) {{
     try! data.write(to: URL(fileURLWithPath: outDir + "/" + name))
 }}
 
-// 2100 Base card
+// 2100 Base Dragon Ball Radial Wheel (all 4 nodes dim)
 let base = makeBitmap()
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: base)
-let grad = NSGradient(colorsAndLocations:
-    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.82), 0.0),
-    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.78), 0.72),
-    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.0), 1.0)
-)!
-grad.draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: 0)
-acc.withAlphaComponent(0.95).setFill()
-NSRect(x: 0, y: 0, width: 4, height: H).fill()
-acc.withAlphaComponent(0.85).setFill()
-NSRect(x: 0, y: H - 2, width: 350, height: 2).fill()
-drawText("R1  SPECIAL ARTS", 14, CGFloat(H) - 22, 13, acc)
-for i in 0..<rows.count {{
-    let (kind, lbl, cost) = rows[i]
-    let cy = rowYs[i]
-    drawIcon(kind, 26, cy, false)
-    drawText(lbl, 46, cy - 8, 13.5, NSColor(calibratedWhite: 0.56, alpha: 0.86))
-    drawText(cost, 304, cy - 7, 11.5, NSColor(calibratedWhite: 0.58, alpha: 0.80))
+drawDragonBallCenter()
+for (kind, pos, l1, l2, cost) in slots {{
+    drawNode(kind, pos, l1, l2, cost, false)
 }}
 NSGraphicsContext.restoreGraphicsState()
 savePNG(base, "\\(pre)_pal_base.png")
 
-// 2101..2104 Lit row overlays
-for i in 0..<rows.count {{
+// 2101..2104 Individual Lit Directional Nodes when Ki threshold met!
+for i in 0..<slots.count {{
     let rep = makeBitmap()
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let (kind, lbl, cost) = rows[i]
-    let cy = rowYs[i]
-    let y0 = cy - 13
-    let rgrad = NSGradient(colorsAndLocations:
-        (hl.withAlphaComponent(0.34), 0.0),
-        (hl.withAlphaComponent(0.28), 0.68),
-        (hl.withAlphaComponent(0.0), 1.0)
-    )!
-    rgrad.draw(in: NSRect(x: 4, y: y0, width: CGFloat(W - 4), height: 26), angle: 0)
-    acc.setFill()
-    NSRect(x: 0, y: y0, width: 4, height: 26).fill()
-    drawIcon(kind, 26, cy, true)
-    drawText(lbl, 46, cy - 8, 13.5, NSColor.white)
-    drawText(cost, 304, cy - 7, 11.5, acc)
+    let (kind, pos, l1, l2, cost) = slots[i]
+    drawNode(kind, pos, l1, l2, cost, true)
     NSGraphicsContext.restoreGraphicsState()
     savePNG(rep, "\\(pre)_pal_\\(i).png")
 }}
@@ -898,9 +1021,19 @@ command = /z
 time = 1
 
 [Command]
+name = "d"
+command = d
+time = 1
+
+[Command]
 name = "hold_d"
 command = /d
 time = 1
+
+[Command]
+name = "dbz_grapple"
+command = a+b
+time = 4
 
 [Command]
 name = "dbz_chord_ax"
@@ -963,22 +1096,33 @@ value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
 
-; HOLD L1 (d) upon incoming attack (or hold >= 8 ticks): Counter Breaker Stance -> Stuns attacker wide open!
-[State -1, DBZ Hold-L1 Counter Breaker]
+; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
+; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
+[State -1, DBZ Tap-Then-Hold L1 Close Counter Breaker]
 type = ChangeState
 value = 745
-triggerall = command = "hold_d"
-triggerall = !var(21)
-triggerall = (p2movetype = A && var(20) >= 3) || var(20) >= 8
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = p2bodydist x <= 165
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
 trigger3 = (stateno = [120, 155])
 
-; TAP L1 (d, quick release <= 10 ticks): Instant Transmission / Z-Vanish Counter (burns 1 full bar = 1000 Power!)
+; TAP-THEN-HOLD L1 (d) AT MID/FAR RANGE (> 165px): Authentic DBZ Small Ki Blast Deflection Slap!
+; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
+[State -1, DBZ Tap-Then-Hold L1 Mid/Far Ki Blast Deflect]
+type = ChangeState
+value = 749
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = p2bodydist x > 165
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+trigger3 = (stateno = [120, 155])
+
+; SINGLE TAP L1 (d, clean quick release confirmed after 7-frame Tap-Then-Hold check): Instant Transmission / Z-Vanish Counter (1000 Ki!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
 value = 740
-triggerall = var(24) = [1, 10]
+triggerall = var(24) = 1
 triggerall = power >= 1000
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
@@ -1001,19 +1145,16 @@ triggerall = command = "hold_w"
 triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
-; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
+; === HOLD R1 (hold_z) DRAGON BALL RADIAL SPECIAL WHEEL ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
+; NOTE: Tapping R1 alone intentionally triggers NOTHING (Circle already handles quick Ki Blasts!).
 __CHAR_R1_SPECIALS__
 
-; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
-[State -1, DBZ Tap-R1 Hard Ki Blast]
+; Cross + Circle (a+b, not holding R1): Dedicated Authentic DBZ Grapple / Throw!
+[State -1, DBZ Grapple Throw (Cross+Circle)]
 type = ChangeState
-value = 1115
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-triggerall = numprojid(2010) < 1
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
+value = 800
+triggerall = command != "hold_z" && command = "dbz_grapple" && statetype = S && ctrl && stateno != 100
+trigger1 = p2bodydist X < 58 && (p2statetype = S || p2statetype = C) && p2movetype != H
 
 ; Cross + Square (a+x, not holding R1): Rush Strike
 [State -1, DBZ Chord Cross+Square Rush Strike]
@@ -1201,13 +1342,6 @@ trigger1 = command = "FF" && statetype = S && ctrl
 type = ChangeState
 value = 105
 trigger1 = command = "BB" && statetype = S && ctrl
-
-[State -1, DBZ Close Throw]
-type = ChangeState
-value = 800
-triggerall = command != "hold_z" && command = "y" && statetype = S && ctrl && stateno != 100
-trigger1 = command = "holdfwd" && p2bodydist X < 12 && (p2statetype = S || p2statetype = C) && p2movetype != H
-trigger2 = command = "holdback" && p2bodydist X < 20 && (p2statetype = S || p2statetype = C) && p2movetype != H
 
 [State -1, DBZ Stand Light Attack]
 type = ChangeState
@@ -1919,6 +2053,20 @@ v = 21
 value = 1
 ignorehitpause = 1
 
+[State 745, ClearTapHoldArm]
+type = VarSet
+trigger1 = time = 0
+v = 38
+value = 0
+ignorehitpause = 1
+
+[State 745, ClearTapHoldWindow]
+type = VarSet
+trigger1 = time = 0
+v = 36
+value = 0
+ignorehitpause = 1
+
 [State 745, ParryChime]
 type = PlaySnd
 trigger1 = time = 0
@@ -1946,7 +2094,7 @@ removeongethit = 1
 
 [State 745, CounterBreakerReversal]
 type = ReversalDef
-trigger1 = time = [0, 36]
+trigger1 = time = [0, 24]
 reversal.attr = SCA, AA, AT
 pausetime = 16, 22
 sparkno = 3
@@ -1955,19 +2103,234 @@ hitsound = 5, 4
 p1stateno = 746
 p2stateno = 747
 
-[State 745, BlastDeflectOverride]
+[State 745, ReleaseOrTimeout]
+type = ChangeState
+trigger1 = time >= 26
+trigger2 = time >= 12 && command != "hold_d"
+value = 0
+ctrl = 1
+
+;--- Tap-Then-Hold L1 at Mid/Far Range: DBZ SMALL KI BLAST DEFLECTION SLAP (0 Ki — swats incoming Ki Blasts away!) ---
+[Statedef 749]
+type = S
+movetype = I
+physics = S
+anim = 746
+velset = 0, 0
+ctrl = 0
+
+; Latch var(21)=1 & clear var(38) immediately so staying on L1 does NOTHING after this deflection!
+[State 749, MarkL1Used]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+ignorehitpause = 1
+
+[State 749, ClearTapHoldArm]
+type = VarSet
+trigger1 = time = 0
+v = 38
+value = 0
+ignorehitpause = 1
+
+[State 749, ClearTapHoldWindow]
+type = VarSet
+trigger1 = time = 0
+v = 36
+value = 0
+ignorehitpause = 1
+
+[State 749, DeflectSnd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 2
+
+[State 749, DeflectGlow]
+type = PalFX
+trigger1 = time = 0
+time = 12
+add = 40, 85, 130
+
+[State 749, DeflectSwatSpark]
+type = Explod
+trigger1 = time = 2
+anim = 2310
+pos = 78, -205
+postype = p1
+removetime = 8
+scale = 0.68, 0.68
+sprpriority = 5
+trans = add
+ownpal = 1
+
+; Deflects incoming Normal/Special Ki Blasts (NP, SP) cleanly into 746 Shockwave + Ki Bonus!
+[State 749, SmallKiBlastDeflect]
 type = HitOverride
-trigger1 = time = [0, 36]
-attr = SCA, AP
+trigger1 = time = [0, 20]
+attr = SCA, NP, SP
 stateno = 746
 time = 1
 
-[State 745, ReleaseOrTimeout]
+[State 749, EndDeflect]
 type = ChangeState
-trigger1 = time >= 42
-trigger2 = time >= 14 && command != "hold_d"
+trigger1 = time >= 22
 value = 0
 ctrl = 1
+
+;===========================================================================
+; PHASE 2.6 AUTHENTIC DBZ GRAPPLE / THROW SYSTEM (Cross + Circle -> 800 / 810 / 820)
+;   - Teen Gohan: Overhead Canyon Slam Toss (ground crater + boulders + EnvShake!)
+;   - Vegeta:     Saiyan Prince Neck-Lift & Point-Blank Gut Blast Toss (explosion + launch!)
+;===========================================================================
+[Statedef 800]
+type = S
+movetype = A
+physics = S
+juggle = 0
+velset = 0, 0
+ctrl = 0
+anim = 800
+
+[State 800, GrappleAttempt]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NT
+hitflag = M-
+priority = 1, Miss
+sparkno = -1
+sprpriority = 1
+p1facing = ifelse(command = "holdback", -1, 1)
+p2facing = 1
+p1stateno = 810
+p2stateno = 820
+fall = 1
+
+[State 800, EndWhiff]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;--- DBZ Grapple Execution (P1 — Gohan Canyon Slam / Vegeta Point-Blank Gut Blast!) ---
+[Statedef 810]
+type = S
+movetype = A
+physics = N
+anim = 810
+velset = 0, 0
+poweradd = 75
+
+[State 810, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 810, GrabSnd]
+type = PlaySnd
+trigger1 = time = 0
+value = 0, 3
+
+[State 810, HoldBind1]
+type = TargetBind
+trigger1 = time = [0, 11]
+pos = 72, -16
+
+[State 810, LiftBind2]
+type = TargetBind
+trigger1 = time = [12, 20]
+pos = ifelse(var(43) = 5, 86, 40), ifelse(var(43) = 5, -55, -140)
+
+[State 810, SlamOrBlastBind3]
+type = TargetBind
+trigger1 = time = [21, 25]
+pos = 105, ifelse(var(43) = 5, -35, 0)
+
+[State 810, ImpactSnd]
+type = PlaySnd
+trigger1 = time = 22
+value = 5, 4
+
+[State 810, ImpactShake]
+type = EnvShake
+trigger1 = time = 22
+time = 18
+ampl = -11
+freq = 95
+
+[State 810, VegetaGutBlastExplod]
+type = Explod
+trigger1 = var(43) = 5 && time = 22
+anim = 2320
+pos = 108, -195
+postype = p1
+removetime = 14
+scale = 1.45, 1.45
+sprpriority = 6
+trans = add
+ownpal = 1
+
+[State 810, VegetaBlastFlash]
+type = PalFX
+trigger1 = var(43) = 5 && time = 22
+time = 8
+add = 95, 25, 130
+
+[State 810, GohanGroundCrater]
+type = Explod
+trigger1 = var(43) != 5 && time = 22
+anim = 2300
+pos = 115, 0
+postype = p1
+removetime = 200
+sprpriority = -3
+ownpal = 1
+
+[State 810, GohanSlamRocks]
+type = Explod
+trigger1 = var(43) != 5 && time = 22
+anim = 2302
+pos = 115, -10
+postype = p1
+vel = 7, -11
+accel = 0, 0.72
+removetime = 28
+sprpriority = 4
+ownpal = 1
+
+[State 810, GrappleDamage]
+type = TargetLifeAdd
+trigger1 = time = 22
+value = ifelse(var(43) = 5, -125, -115)
+
+[State 810, EndThrow]
+type = ChangeState
+trigger1 = time >= 32
+value = 0
+ctrl = 1
+
+;--- DBZ Grapple Victim State (P2 — Clean Floor-Safe Launch!) ---
+[Statedef 820]
+type = A
+movetype = H
+physics = N
+velset = 0, 0
+
+[State 820, Anim]
+type = ChangeAnim2
+trigger1 = time = 0
+value = 820
+
+[State 820, LaunchAway]
+type = VelSet
+trigger1 = time = 26
+x = -12.5
+y = -13.5
+
+[State 820, ExitToFall]
+type = SelfState
+trigger1 = time >= 27
+value = 5050
 
 ;--- Counter Breaker Success Burst (Player 1 recovers fast in 10 frames!) ---
 [Statedef 746]
@@ -5058,7 +5421,35 @@ ignorehitpause = 1
 type = VarSet
 trigger1 = 1
 v = 46
-value = ifelse(life <= (lifemax * 35 / 100), 2, ifelse(life <= (lifemax * 65 / 100), 1, 0))
+value = ifelse(var(50) >= 2 || life <= (lifemax * 35 / 100), 2, ifelse(var(50) >= 1 || life <= (lifemax * 65 / 100), 1, 0))
+ignorehitpause = 1
+
+; Persist cumulative body/suit battle damage across Rounds 1 -> 2 -> 3 (IntPersistIndex = 50 — DBZ "Fight Until the Death" DNA!)
+[State -2, PersistMatchDamageTier]
+type = VarSet
+trigger1 = roundstate = 2 && var(46) > var(50)
+v = 50
+value = var(46)
+ignorehitpause = 1
+
+; Authentic DBZ Round 2+ "True Warrior" Rise — torn/shattered fighter shakes off dust and stands back up!
+[State -2, Round2PlusWarriorRiseDust]
+type = Explod
+trigger1 = roundno > 1 && roundstate = 1 && time = 10 && var(50) >= 1
+anim = 2325
+pos = 0, 0
+postype = p1
+removetime = 14
+scale = 1.25, 1.25
+sprpriority = 3
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Round2PlusWarriorGritPulse]
+type = PalFX
+trigger1 = roundno > 1 && roundstate = 1 && time = 10 && var(50) >= 2
+time = 10
+add = 36, -10, -10
 ignorehitpause = 1
 
 [State -2, CalcRemapKey]
@@ -5375,12 +5766,12 @@ trigger1 = stateno != 3100 && NumExplod(3115)
 ID = 3115
 ignorehitpause = 1
 
-; --- 1-BAR Z-BURST COMBO BREAKER (Press L1 while getting comboed with 1000+ Power!) ---
+; --- 1-BAR Z-BURST COMBO BREAKER (Tap L1 while getting comboed with 1000+ Power — pure passive hold does nothing!) ---
 [State -2, DBZ Z-Burst Combo Breaker]
 type = ChangeState
 value = 748
 trigger1 = !AILevel && roundstate = 2
-trigger1 = command = "hold_d" && power >= 1000
+trigger1 = command = "d" && power >= 1000
 trigger1 = movetype = H && (stateno = [5000, 5070])
 trigger1 = gethitvar(hitcount) >= 2 || stateno = 5050
 
@@ -5507,49 +5898,104 @@ time = 5
 add = 28, -12, -12
 ignorehitpause = 1
 
-; --- L1 (d) Tap-vs-Hold Tracker ---
-[State -2, Clear L1 Release]
+; --- PHASE 2.6 EXACT L1 (d) STATE MACHINE:
+;   * Pure Hold L1 -> DOES NOTHING!
+;   * Single Quick Tap L1 -> Instant Transmission / Vanish (State 740, 1000 Ki) after 7f Tap-Then-Hold check!
+;   * Tap-Then-Hold L1 -> Cancels Vanish (0 Ki!) -> Close Range (<=165px) Counter Breaker (745) | Mid/Far (>165px) Ki Deflect (749)!
+;   * Staying on L1 after triggering 745/749 -> var(21)=1 latch stays set until L1 released -> DOES NOTHING! ---
+[State -2, Clear L1 Vanish Pulse]
 type = VarSet
 trigger1 = 1
 v = 24
 value = 0
+ignorehitpause = 1
 
-[State -2, Capture L1 Release Tap]
+; Fire single-tap Vanish pulse ONLY if countdown var(37) reaches 1 without a second L1 press!
+[State -2, FireConfirmedSingleTapVanish]
 type = VarSet
-trigger1 = command != "hold_d" && var(20) > 0
+trigger1 = var(37) = 1 && command != "hold_d"
 v = 24
-value = ifelse(var(21) = 0, var(20), 0)
+value = 1
+ignorehitpause = 1
+
+[State -2, DecVanishConfirmTimer]
+type = VarAdd
+trigger1 = var(37) > 0
+v = 37
+value = -1
+ignorehitpause = 1
+
+[State -2, DecTapHoldWindow]
+type = VarAdd
+trigger1 = var(36) > 0 && command != "hold_d"
+v = 36
+value = -1
+ignorehitpause = 1
+
+; On fresh press of L1 while Tap-Then-Hold window var(36) > 0: CANCEL Vanish & ARM Tap-Then-Hold (var(38) = 1)!
+[State -2, ArmTapThenHoldOnSecondPress]
+type = VarSet
+trigger1 = command = "hold_d" && var(20) = 0 && var(36) > 0
+v = 38
+value = 1
+ignorehitpause = 1
+
+[State -2, CancelVanishOnSecondPress]
+type = VarSet
+trigger1 = command = "hold_d" && var(37) > 0
+v = 37
+value = 0
+ignorehitpause = 1
+
+; On clean quick tap release (1..10 ticks, unused, not a tap-then-hold press): open 18f Tap-Then-Hold window + 7f Vanish confirm!
+[State -2, OpenTapHoldWindowOnRelease]
+type = VarSet
+trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+v = 36
+value = 18
+ignorehitpause = 1
+
+[State -2, ArmSingleTapVanishOnRelease]
+type = VarSet
+trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+v = 37
+value = 7
+ignorehitpause = 1
+
+[State -2, ClearTapHoldArmOnRelease]
+type = VarSet
+trigger1 = command != "hold_d"
+v = 38
+value = 0
+ignorehitpause = 1
 
 [State -2, Reset L1 Hold]
 type = VarSet
 trigger1 = command != "hold_d"
 v = 20
 value = 0
+ignorehitpause = 1
 
 [State -2, Reset L1 Used]
 type = VarSet
 trigger1 = command != "hold_d"
 v = 21
 value = 0
+ignorehitpause = 1
 
 [State -2, Inc L1 Hold]
 type = VarAdd
 trigger1 = command = "hold_d"
 v = 20
 value = 1
+ignorehitpause = 1
 
-; --- R1 (z) Tap-vs-Hold Tracker ---
+; --- R1 (z) Hold-Only Special Wheel Tracker (Tapping R1 intentionally triggers NOTHING!) ---
 [State -2, Clear R1 Release]
 type = VarSet
 trigger1 = 1
 v = 25
 value = 0
-
-[State -2, Capture R1 Release Tap]
-type = VarSet
-trigger1 = command != "hold_z" && var(22) > 0
-v = 25
-value = ifelse(var(23) = 0, var(22), 0)
 
 [State -2, Reset R1 Hold]
 type = VarSet
@@ -5569,7 +6015,6 @@ trigger1 = command = "hold_z"
 v = 22
 value = 1
 
-; Phase 1: Latch var(23)=1 whenever ANY face button is pressed while holding R1 (prevents insufficient-Ki attempt from firing Tap-R1 on release!)
 [State -2, LatchR1OnAnyFacePress]
 type = VarSet
 trigger1 = command = "hold_z" && (command = "x" || command = "y" || command = "a" || command = "b")
@@ -5577,14 +6022,14 @@ v = 23
 value = 1
 ignorehitpause = 1
 
-; --- Hold R1 (>= 9 ticks) Sleek Flush Special/Finisher Palette Overlay (never flickers on quick Tap-R1!) ---
+; --- Hold R1 (>= 5 ticks): 4-STAR DRAGON BALL RADIAL SPECIAL WHEEL (Top=△, Right=○, Bottom=×, Left=□) ---
 [State -2, Show R1 Palette Base]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && !NumExplod(2100)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
 anim = 2100
 ID = 2100
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -5593,13 +6038,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 0 Square (500+ Power)]
+[State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2101)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
 anim = 2101
 ID = 2101
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -5608,13 +6053,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 1 Triangle (1000+ Power)]
+[State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
 anim = 2102
 ID = 2102
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -5623,13 +6068,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 2 Circle (500+ Power)]
+[State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 500 && !NumExplod(2103)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
 anim = 2103
 ID = 2103
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -5638,13 +6083,13 @@ ignorehitpause = 1
 supermovetime = 999
 pausemovetime = 999
 
-[State -2, Glow Slot 3 Cross ULTIMATE (2000+ Power)]
+[State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
-trigger1 = !AILevel && command = "hold_z" && var(22) >= 9 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
+trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
 anim = 2104
 ID = 2104
 postype = left
-pos = ifelse(teamside = 1, 24, 836), 515
+pos = ifelse(teamside = 1, 16, 784), 450
 bindtime = -1
 removetime = -1
 ontop = 1
@@ -5777,7 +6222,8 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
 
     # Customize CNS: replace KFM's sluggish moon-jump physics with crisp, blazing HYPER DBZ / CPS-3 physics!
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = re.sub(r"(?m)^IntPersistIndex\s*=\s*\d+", "IntPersistIndex = 50", cns_raw, count=1)
 
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
@@ -6103,16 +6549,7 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
-[State -1, DBZ Mid-Air Diagonal Ki Barrage]
-type = ChangeState
-value = 1117
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
+; NOTE: Tapping R1 in mid-air intentionally triggers NOTHING (Circle handles Air Soft Ki Blast!).
 
 ; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
 [State -1, Gohan R1+Cross Father-Son Kamehameha]
@@ -6209,16 +6646,7 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
-[State -1, DBZ Mid-Air Diagonal Ki Barrage]
-type = ChangeState
-value = 1117
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
+; NOTE: Tapping R1 in mid-air intentionally triggers NOTHING (Circle handles Air Soft Ki Blast!).
 
 ; R1 + Cross (a) at 2000+ Power — CLOSE RANGE (<= 320px): PAIN RUSH (CD-09 Dual-DNA Close-Range Alternate!)
 [State -1, Vegeta R1+Cross Close-Range Pain Rush]
@@ -7916,7 +8344,8 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
 
     # Standardized CNS built from kfm720.cns skeleton + character-specific Phase 2 kit
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = re.sub(r"(?m)^IntPersistIndex\s*=\s*\d+", "IntPersistIndex = 50", cns_raw, count=1)
 
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
