@@ -78,15 +78,15 @@ stand.friction = .85  ;Friction coefficient when standing
 crouch.friction = .82 ;Friction coefficient when crouching
 stand.friction.threshold = 8          ;If player's speed drops below this threshold while standing, stop his movement **MUGEN 1.0**
 crouch.friction.threshold = .2        ;If player's speed drops below this threshold while crouching, stop his movement **MUGEN 1.0**
-air.gethit.groundlevel = 100          ;Y-position at which a falling player is considered to hit the ground **MUGEN 1.0**
+air.gethit.groundlevel = 0          ;Y-position at which a falling player is considered to hit the ground **MUGEN 1.0**
 air.gethit.groundrecover.ground.threshold = -80 ;Y-position below which falling player can use the recovery command **MUGEN 1.0**
-air.gethit.groundrecover.groundlevel = 40   ;Y-position at which player in the ground recovery state touches the ground **MUGEN 1.0**
+air.gethit.groundrecover.groundlevel = 0   ;Y-position at which player in the ground recovery state touches the ground **MUGEN 1.0**
 air.gethit.airrecover.threshold = -4  ;Y-velocity above which player may use the air recovery command **MUGEN 1.0**
 air.gethit.airrecover.yaccel = 1.4    ;Vertical acceleration for player in the air recovery state **MUGEN 1.0**
-air.gethit.trip.groundlevel = 60      ;Y-position at which player in the tripped state touches the ground **MUGEN 1.0**
-down.bounce.offset = 0, 80            ;Offset for player bouncing off the ground (x, y) **MUGEN 1.0**
+air.gethit.trip.groundlevel = 0      ;Y-position at which player in the tripped state touches the ground **MUGEN 1.0**
+down.bounce.offset = 0, 0            ;Offset for player bouncing off the ground (x, y) **MUGEN 1.0**
 down.bounce.yaccel = 1.6              ;Vertical acceleration for player bouncing off the ground **MUGEN 1.0**
-down.bounce.groundlevel = 48          ;Y-position at which player bouncing off the ground touches the ground again **MUGEN 1.0**
+down.bounce.groundlevel = 0          ;Y-position at which player bouncing off the ground touches the ground again **MUGEN 1.0**
 down.friction.threshold = .2          ;If the player's speed drops below this threshold while lying down, stop his movement **MUGEN 1.0**
 
 ;Default language victory quotes **MUGEN 1.0**
@@ -7458,7 +7458,7 @@ x = 0.82
 
 [State 760, End]
 type = ChangeState
-trigger1 = time >= 26 && pos y >= 0
+trigger1 = (time >= 26 && pos y >= -4) || time >= 55
 value = 0
 ctrl = 1
 
@@ -8137,7 +8137,7 @@ ignorehitpause = 1
 ; --- M4.3 GLOBAL FLOOR COLLISION SAFETY GUARD (NEVER fall below stage floor on any move!) ---
 [State -2, GlobalFloorSafetyClamp]
 type = PosSet
-trigger1 = pos y > 0 && (stateno != [5100, 5150])
+trigger1 = pos y > 0 && (stateno != [5000, 5210])
 y = 0
 ignorehitpause = 1
 

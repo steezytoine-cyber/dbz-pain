@@ -4414,7 +4414,7 @@ x = 0.82
 
 [State 760, End]
 type = ChangeState
-trigger1 = time >= 26 && pos y >= 0
+trigger1 = (time >= 26 && pos y >= -4) || time >= 55
 value = 0
 ctrl = 1
 
@@ -5090,10 +5090,10 @@ v = 44
 value = 1
 ignorehitpause = 1
 
-; --- M4.3 GLOBAL FLOOR COLLISION SAFETY GUARD (NEVER fall below stage floor on any move!) ---
+; --- M4.3B GLOBAL FLOOR SAFETY GUARD (excludes 5000..5210 knockdown/landing states so 5050->5100->5120 ALWAYS recovers cleanly at y=0!) ---
 [State -2, GlobalFloorSafetyClamp]
 type = PosSet
-trigger1 = pos y > 0 && (stateno != [5100, 5150])
+trigger1 = pos y > 0 && (stateno != [5000, 5210])
 y = 0
 ignorehitpause = 1
 
@@ -5868,6 +5868,12 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     cns_raw = re.sub(r"(?m)^jump\.back\s*=\s*-[0-9.]+,-[0-9.]+", "jump.back = -11.6,-29.0", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^jump\.fwd\s*=\s*[0-9.]+,-[0-9.]+", "jump.fwd = 12.8,-29.0", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yaccel\s*=\s*[0-9.]+", "yaccel = 2.05", cns_raw, count=1)
+    # Fix kfm720's underground groundlevel offsets (100/40/60/48 -> 0) so fighters NEVER sink below the stage floor or freeze in State 5050!
+    cns_raw = re.sub(r"(?m)^air\.gethit\.groundlevel\s*=\s*\d+", "air.gethit.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^air\.gethit\.groundrecover\.groundlevel\s*=\s*\d+", "air.gethit.groundrecover.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^air\.gethit\.trip\.groundlevel\s*=\s*\d+", "air.gethit.trip.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^down\.bounce\.groundlevel\s*=\s*\d+", "down.bounce.groundlevel = 0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^down\.bounce\.offset\s*=\s*0,\s*\d+", "down.bounce.offset = 0, 0", cns_raw, count=1)
     # Replace KFM victory quotes with authentic DBZ Pain Gohan / Vegeta quotes!
     if is_vegeta:
         dbz_quotes = '[Quotes]\nvictory1 = "Know your place! You never stood a chance against the Prince of all Saiyans."\nvictory2 = "Pathetic! Even Kakarot put up more of a fight than that."\nvictory3 = "My Saiyan pride is absolute. Train a thousand years and you still won\'t touch me."\nvictory4 = "Hakai... my battle spirit only burns hotter the harder you strike!"\n'
