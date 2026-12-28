@@ -1,4 +1,4 @@
-; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)
+; DBZ Pain Standardized Command Table — Teen Gohan (Phase 2 — Masenko / Super Kamehameha / Super Dragon Flight / Father-Son Kamehameha)
 
 [Remap]
 x = x
@@ -216,8 +216,12 @@ triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
-; MID-AIR R1 + Triangle (y) at 1000+ Power: Signature Beam (strictly R1+Triangle; R1+X never spends 1000 Ki!)
-[State -1, DBZ Mid-Air Super Beam Finisher]
+
+; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
+;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
+
+; MID-AIR R1 + Triangle (y) at 1000+ Power: Aerial Super Kamehameha (cancelable from Air Normals, Air Masenko, & Super Dragon Flight!)
+[State -1, Gohan Mid-Air Super Kamehameha]
 type = ChangeState
 value = 3056
 triggerall = command = "hold_z" && command = "y"
@@ -225,11 +229,12 @@ triggerall = power >= 1000
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 1018 && time >= 12
-trigger5 = stateno = 750 && movecontact
+trigger4 = stateno = 1018 && time >= 10
+trigger5 = (stateno = 1116 || stateno = 1118) && movehit
+trigger6 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Square (x) at 500+ Power: Z-Rush Combo Smash (cancels straight into Mid-Air Super Beam 3056!)
-[State -1, DBZ Mid-Air Z-Rush Smash]
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Masenko (fast downward-angled golden burst beam)
+[State -1, Gohan Mid-Air Masenko]
 type = ChangeState
 value = 1018
 triggerall = command = "hold_z" && command = "x"
@@ -239,8 +244,8 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Circle (b) at 500+ Power: Mid-Air Technical Energy Surge (locked 500 Ki, separate from Tap R1 250 Ki!)
-[State -1, DBZ Mid-Air R1+Circle Technical Surge]
+; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Super Dragon Flight (rising melee juggle uppercut)
+[State -1, Gohan Mid-Air Super Dragon Flight]
 type = ChangeState
 value = 1118
 triggerall = command = "hold_z" && command = "b"
@@ -261,32 +266,20 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 400-HIT CINEMATIC DBZ PAIN RUSH (3065); Long Range -> ULTIMATE BEAM (3060)!
-; TRUE SPECIAL-TO-SUPER CANCEL: Cancel out of Rush Strike (1000), Z-Rush (1015/1016), Wall Bounce (1200) & Super Dash (750)!
-[State -1, DBZ R1+Cross 400-HIT PAIN RUSH ULTIMATE]
-type = ChangeState
-value = 3065
-triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x <= 460
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
-
-[State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
+; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
+[State -1, Gohan R1+Cross Father-Son Kamehameha]
 type = ChangeState
 value = 3060
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x > 460
+triggerall = power >= 2000
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
+trigger5 = stateno = 1015 && time >= 12
 
-; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun) — SUPER CANCELABLE FROM ANY SPECIAL!
-[State -1, DBZ R1+Triangle Signature Beam]
+; R1 + Triangle (y) at 1000+ Power: SUPER KAMEHAMEHA (Super-cancelable from Normals, Chord Specials, & Masenko!)
+[State -1, Gohan R1+Triangle Super Kamehameha]
 type = ChangeState
 value = 3055
 triggerall = command = "hold_z" && command = "y"
@@ -295,10 +288,10 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
+trigger5 = stateno = 1015 && time >= 12
 
-; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
-[State -1, DBZ R1+Square Rush Special]
+; R1 + Square (x) at 500+ Power: MASENKO (Fast golden forehead burst beam!)
+[State -1, Gohan R1+Square Masenko]
 type = ChangeState
 value = 1015
 triggerall = command = "hold_z" && command = "x"
@@ -306,17 +299,27 @@ triggerall = power >= 500
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 
-; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
-[State -1, DBZ R1+Circle Energy Surge]
+; R1 + Circle (b) at 500+ Power: SUPER DRAGON FLIGHT (Invulnerable-startup Melee Rising Anti-Air Launcher!)
+[State -1, Gohan R1+Circle Super Dragon Flight]
 type = ChangeState
 value = 1116
 triggerall = command = "hold_z" && command = "b"
 triggerall = power >= 500
 trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger2 = stateno = 720
+trigger3 = (stateno = [200, 240]) && movecontact
+trigger4 = (stateno = [400, 440]) && movecontact
+trigger5 = (stateno = 1000 || stateno = 1200) && movecontact
+
+; Super Dragon Flight Hit -> Seamless Flight Cancel (Tap Up after rising anti-air connects!)
+[State -1, Gohan Super Dragon Flight -> Flight Cancel]
+type = ChangeState
+value = 755
+trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
+trigger1 = command = "dbz_up_tap"
+
 
 ; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
 [State -1, DBZ Tap-R1 Hard Ki Blast]
@@ -381,6 +384,7 @@ trigger1 = ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [200, 240]) && movecontact
 trigger4 = stateno = 410 && movehit
+trigger5 = (stateno = 1116 || stateno = 1118) && movehit
 
 ; Mid-Air Forward & Back Air Dash (Double-Tap F,F / B,B in mid-air!)
 [State -1, DBZ Air Dash Forward]

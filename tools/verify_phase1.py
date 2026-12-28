@@ -140,14 +140,13 @@ def run_all_checks():
 
     # AT-03: Locked Ki economy across ground & air specials/ultimates
     expected_costs = {
-        "1015": -500,   # Ground R1+Square
+        "1015": -500,   # Ground R1+Square (Masenko / Spirit Breaking Cannon)
         "1018": -500,   # Air R1+Square
-        "3055": -1000,  # Ground R1+Triangle
+        "3055": -1000,  # Ground R1+Triangle (Super Kamehameha / Galick Gun)
         "3056": -1000,  # Air R1+Triangle
-        "1116": -500,   # Ground R1+Circle
+        "1116": -500,   # Ground R1+Circle (Super Dragon Flight / Big Bang Attack)
         "1118": -500,   # Air R1+Circle
-        "3060": -2000,  # Ultimate Beam R1+Cross
-        "3065": -2000,  # Ultimate Rush R1+Cross
+        "3060": -2000,  # Ultimate Beam R1+Cross (Father-Son Kamehameha / Final Flash)
         "1115": -250,   # Tap R1 Ground Hard Ki Blast
         "1117": -250,   # Tap R1 Air Hard Ki Blast
         "3500": -1000,  # Transformation
@@ -155,7 +154,10 @@ def run_all_checks():
     errs = []
     for slug in FIGHTERS:
         smap = dict(parse_cns_statedefs(cnss[slug]))
-        for sid, expected_cost in expected_costs.items():
+        slug_costs = dict(expected_costs)
+        if "vegeta" in slug:
+            slug_costs["3065"] = -2000  # Vegeta close-range Pain Rush alternate
+        for sid, expected_cost in slug_costs.items():
             if sid not in smap:
                 errs.append(f"{slug}.cns missing [Statedef {sid}]")
                 continue
@@ -309,6 +311,58 @@ def run_all_checks():
                     if cname not in defined_cmds:
                         errs.append(f"{slug}.{label}:{lineno} references undefined command '{cname}'")
     record("AT-11", "Zero undefined command references across all fighter CMD and CNS files", errs)
+
+    # AT-12: Phase 2 Fighter Identity Split (Teen Gohan vs. Vegeta distinct kits, cancels, & Ult DNA)
+    errs = []
+    if cmds["teen_gohan"] == cmds["vegeta"]:
+        errs.append("teen_gohan.cmd and vegeta.cmd are still identical")
+    for slug in ("teen_gohan", "teen_gohan_ssj"):
+        smap = dict(parse_cns_statedefs(cnss[slug]))
+        st1015 = smap.get("1015", "")
+        st1116 = smap.get("1116", "")
+        st3055 = smap.get("3055", "")
+        if "type = Projectile" not in st1015 or "ProjID = 1015" not in st1015:
+            errs.append(f"{slug} state 1015 is not Masenko beam projectile")
+        if "type = Projectile" in st1116 or "NotHitBy" not in st1116 or "type = HitDef" not in st1116:
+            errs.append(f"{slug} state 1116 is not melee invulnerable-startup Super Dragon Flight")
+        if "SuperKamehamehaProj" not in st3055:
+            errs.append(f"{slug} state 3055 is not Super Kamehameha")
+        if any(get_block_value(b) == "3065" for b in parse_cmd_blocks(cmds[slug])):
+            errs.append(f"{slug}.cmd should route R1+Cross to 3060 (Father-Son Kamehameha) at all ranges, not 3065")
+    for slug in ("vegeta", "vegeta_ssj"):
+        smap = dict(parse_cns_statedefs(cnss[slug]))
+        st1015 = smap.get("1015", "")
+        st1116 = smap.get("1116", "")
+        st3055 = smap.get("3055", "")
+        if "type = Projectile" in st1015 or "p1stateno = 1016" not in st1015 or "PointBlankGutCannonExplosion" not in smap.get("1016", ""):
+            errs.append(f"{slug} states 1015/1016 are not Spirit Breaking Cannon rushdown combo")
+        if "projanim = 2206" not in st1116 or "BigBangSphereProj" not in st1116:
+            errs.append(f"{slug} state 1116 is not Big Bang Attack plasma sphere (anim 2206)")
+        if "GalickGunProj" not in st3055:
+            errs.append(f"{slug} state 3055 is not Galick Gun")
+        if "p2bodydist x <= 320" not in cmds[slug] or "p2bodydist x > 320" not in cmds[slug]:
+            errs.append(f"{slug}.cmd missing distance-triggered dual-DNA Ultimate split (<=320 Pain Rush / >320 Final Flash)")
+    record("AT-12", "Phase 2 Gohan vs. Vegeta identity split verified (Masenko/Kamehameha/Dragon Flight vs. Spirit Breaking/Galick/Big Bang/Dual-DNA Ult)", errs)
+
+    # AT-13: Character-aware Beam Struggle rules, AIR actions (1015/1116/2206/2207), & zero unresolved placeholders
+    errs = []
+    for slug in FIGHTERS:
+        cdir = os.path.join(IKEMEN, "chars", slug)
+        air_txt = open(os.path.join(cdir, f"{slug}.air"), "r").read()
+        for aid in ("1015", "1116", "2206", "2207"):
+            if f"[Begin Action {aid}]" not in air_txt:
+                errs.append(f"{slug}.air missing [Begin Action {aid}]")
+        for label, txt in (("cmd", cmds[slug]), ("cns", cnss[slug])):
+            if "__CHAR_" in txt or "__MAX_FORM__" in txt or "__BEAM_CLASH" in txt:
+                errs.append(f"{slug}.{label} has unresolved template placeholder")
+        st_m2 = dict(parse_cns_statedefs(cnss[slug])).get("-2", "")
+        if "gohan" in slug:
+            if "stateno = 1015" not in st_m2 or "stateno = 1116" in st_m2:
+                errs.append(f"{slug} [Statedef -2] Beam Struggle must include Masenko (1015) and exclude melee Super Dragon Flight (1116)")
+        else:
+            if "stateno = 1116" not in st_m2 or "stateno = 1015" in st_m2:
+                errs.append(f"{slug} [Statedef -2] Beam Struggle must include Big Bang Attack (1116) and exclude melee Spirit Breaking Cannon (1015)")
+    record("AT-13", "Character-aware Beam Struggle rules, Phase 2 AIR actions, and clean template resolution verified", errs)
 
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []

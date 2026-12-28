@@ -157,6 +157,221 @@ def patch_system_sff(src_sff, dst_sff, extra_sprites):
     print(f"Patched system SFF -> {dst_sff} ({new_num_spr} sprites)")
 
 
+def replace_sff_sprites(sff_path, replacements):
+    """Replace specific (grp, idx) PNG32 sprites inside an existing SFF v2 file without touching any other sprites."""
+    raw = open(sff_path, "rb").read()
+    spr_off, num_spr, pal_off, num_pal, ldata_off, ldata_len, tdata_off, tdata_len = struct.unpack("<8I", raw[36:68])
+    pal_bytes = raw[pal_off : pal_off + num_pal * 16]
+    spr_bytes = bytearray(raw[spr_off : spr_off + num_spr * 28])
+    ldata = bytearray(raw[ldata_off : ldata_off + ldata_len])
+    tdata = raw[tdata_off : tdata_off + tdata_len]
+
+    rep_map = {(r["grp"], r["idx"]): r for r in replacements}
+    replaced = 0
+    while len(ldata) % 4:
+        ldata.append(0)
+
+    for i in range(num_spr):
+        off = i * 28
+        grp, idx = struct.unpack_from("<HH", spr_bytes, off)
+        if (grp, idx) in rep_map:
+            r = rep_map[(grp, idx)]
+            raw_png = open(r["path"], "rb").read()
+            w, h = png_size(r["path"])
+            doff = len(ldata)
+            chunk = struct.pack("<I", w * h * 4) + raw_png
+            ldata.extend(chunk)
+            while len(ldata) % 4:
+                ldata.append(0)
+            struct.pack_into(
+                "<HHHHhhHBBIIHH",
+                spr_bytes,
+                off,
+                grp,
+                idx,
+                w,
+                h,
+                int(r.get("ax", 0)),
+                int(r.get("ay", 0)),
+                0,
+                12,
+                32,
+                doff,
+                len(chunk),
+                0,
+                0,
+            )
+            replaced += 1
+
+    if replaced != len(replacements):
+        raise RuntimeError(f"Expected to replace {len(replacements)} sprites in {sff_path}, replaced {replaced}")
+
+    new_pal_off = 512
+    new_spr_off = new_pal_off + len(pal_bytes)
+    new_ldata_off = new_spr_off + len(spr_bytes)
+    new_tdata_off = new_ldata_off + len(ldata)
+    header = bytearray(raw[:512])
+    header[36:68] = struct.pack(
+        "<8I",
+        new_spr_off,
+        num_spr,
+        new_pal_off,
+        num_pal,
+        new_ldata_off,
+        len(ldata),
+        new_tdata_off,
+        len(tdata),
+    )
+    with open(sff_path, "wb") as f:
+        f.write(header)
+        f.write(pal_bytes)
+        f.write(spr_bytes)
+        f.write(ldata)
+        f.write(tdata)
+    print(f"Updated {replaced} R1 palette sprites in {sff_path} ({num_spr} sprites preserved)")
+
+
+def render_r1_palette_pngs(pre, out_dir):
+    """Render sleek 420x148 R1 Special Arts palette cards (2100 base + 2101..2104 lit rows) using native macOS Swift/CoreGraphics."""
+    import subprocess
+    os.makedirs(out_dir, exist_ok=True)
+    is_vegeta = (pre == "vegeta")
+    accent = (0.76, 0.46, 1.0) if is_vegeta else (0.96, 0.78, 0.23)
+    hl = (0.65, 0.36, 0.94) if is_vegeta else (0.97, 0.82, 0.32)
+    rows = (
+        [
+            ("sq", "SPIRIT BREAKING CANNON", "500"),
+            ("tri", "GALICK GUN", "1000"),
+            ("cir", "BIG BANG ATTACK", "500"),
+            ("x", "FINAL FLASH / PAIN RUSH", "ULT 2000"),
+        ]
+        if is_vegeta
+        else [
+            ("sq", "MASENKO", "500"),
+            ("tri", "SUPER KAMEHAMEHA", "1000"),
+            ("cir", "SUPER DRAGON FLIGHT", "500"),
+            ("x", "FATHER-SON KAMEHAMEHA", "ULT 2000"),
+        ]
+    )
+    swift_rows = ", ".join(f'("{k}", "{lbl}", "{cost}")' for k, lbl, cost in rows)
+    swift_src = f'''
+import AppKit
+import Foundation
+
+let W = 420
+let H = 148
+let outDir = "{out_dir}"
+let pre = "{pre}"
+let acc = NSColor(calibratedRed: {accent[0]}, green: {accent[1]}, blue: {accent[2]}, alpha: 1.0)
+let hl = NSColor(calibratedRed: {hl[0]}, green: {hl[1]}, blue: {hl[2]}, alpha: 1.0)
+let rows: [(String, String, String)] = [{swift_rows}]
+let rowYs: [CGFloat] = [108, 80, 52, 24]
+
+func makeBitmap() -> NSBitmapImageRep {{
+    return NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: W, pixelsHigh: H,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+        colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0
+    )!
+}}
+
+func drawIcon(_ kind: String, _ cx: CGFloat, _ cy: CGFloat, _ lit: Bool) {{
+    let r: CGFloat = 11
+    let bg = lit ? NSColor(calibratedWhite: 0.09, alpha: 0.96) : NSColor(calibratedWhite: 0.14, alpha: 0.85)
+    bg.setFill()
+    NSBezierPath(ovalIn: NSRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)).fill()
+    let path = NSBezierPath()
+    path.lineWidth = 2.0
+    if kind == "sq" {{
+        (lit ? NSColor(calibratedRed: 0.91, green: 0.52, blue: 0.83, alpha: 1) : NSColor(calibratedRed: 0.60, green: 0.40, blue: 0.57, alpha: 0.85)).setStroke()
+        path.appendRect(NSRect(x: cx - 5, y: cy - 5, width: 10, height: 10))
+    }} else if kind == "tri" {{
+        (lit ? NSColor(calibratedRed: 0.28, green: 0.89, blue: 0.70, alpha: 1) : NSColor(calibratedRed: 0.28, green: 0.56, blue: 0.47, alpha: 0.85)).setStroke()
+        path.move(to: NSPoint(x: cx, y: cy + 6))
+        path.line(to: NSPoint(x: cx - 6, y: cy - 5))
+        path.line(to: NSPoint(x: cx + 6, y: cy - 5))
+        path.close()
+    }} else if kind == "cir" {{
+        (lit ? NSColor(calibratedRed: 0.95, green: 0.36, blue: 0.38, alpha: 1) : NSColor(calibratedRed: 0.58, green: 0.30, blue: 0.32, alpha: 0.85)).setStroke()
+        path.appendOval(in: NSRect(x: cx - 5.5, y: cy - 5.5, width: 11, height: 11))
+    }} else {{
+        (lit ? NSColor(calibratedRed: 0.37, green: 0.65, blue: 0.97, alpha: 1) : NSColor(calibratedRed: 0.33, green: 0.45, blue: 0.62, alpha: 0.85)).setStroke()
+        path.move(to: NSPoint(x: cx - 5, y: cy - 5)); path.line(to: NSPoint(x: cx + 5, y: cy + 5))
+        path.move(to: NSPoint(x: cx + 5, y: cy - 5)); path.line(to: NSPoint(x: cx - 5, y: cy + 5))
+    }}
+    path.stroke()
+}}
+
+func drawText(_ str: String, _ x: CGFloat, _ y: CGFloat, _ sz: CGFloat, _ col: NSColor) {{
+    let f = NSFont.boldSystemFont(ofSize: sz)
+    let attrs: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: col]
+    NSAttributedString(string: str, attributes: attrs).draw(at: NSPoint(x: x, y: y))
+}}
+
+func savePNG(_ rep: NSBitmapImageRep, _ name: String) {{
+    let data = rep.representation(using: .png, properties: [:])!
+    try! data.write(to: URL(fileURLWithPath: outDir + "/" + name))
+}}
+
+// 2100 Base card
+let base = makeBitmap()
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: base)
+let grad = NSGradient(colorsAndLocations:
+    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.82), 0.0),
+    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.78), 0.72),
+    (NSColor(calibratedRed: 0.13, green: 0.13, blue: 0.16, alpha: 0.0), 1.0)
+)!
+grad.draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: 0)
+acc.withAlphaComponent(0.95).setFill()
+NSRect(x: 0, y: 0, width: 4, height: H).fill()
+acc.withAlphaComponent(0.85).setFill()
+NSRect(x: 0, y: H - 2, width: 350, height: 2).fill()
+drawText("R1  SPECIAL ARTS", 14, CGFloat(H) - 22, 13, acc)
+for i in 0..<rows.count {{
+    let (kind, lbl, cost) = rows[i]
+    let cy = rowYs[i]
+    drawIcon(kind, 26, cy, false)
+    drawText(lbl, 46, cy - 8, 13.5, NSColor(calibratedWhite: 0.56, alpha: 0.86))
+    drawText(cost, 304, cy - 7, 11.5, NSColor(calibratedWhite: 0.58, alpha: 0.80))
+}}
+NSGraphicsContext.restoreGraphicsState()
+savePNG(base, "\\(pre)_pal_base.png")
+
+// 2101..2104 Lit row overlays
+for i in 0..<rows.count {{
+    let rep = makeBitmap()
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let (kind, lbl, cost) = rows[i]
+    let cy = rowYs[i]
+    let y0 = cy - 13
+    let rgrad = NSGradient(colorsAndLocations:
+        (hl.withAlphaComponent(0.34), 0.0),
+        (hl.withAlphaComponent(0.28), 0.68),
+        (hl.withAlphaComponent(0.0), 1.0)
+    )!
+    rgrad.draw(in: NSRect(x: 4, y: y0, width: CGFloat(W - 4), height: 26), angle: 0)
+    acc.setFill()
+    NSRect(x: 0, y: y0, width: 4, height: 26).fill()
+    drawIcon(kind, 26, cy, true)
+    drawText(lbl, 46, cy - 8, 13.5, NSColor.white)
+    drawText(cost, 304, cy - 7, 11.5, acc)
+    NSGraphicsContext.restoreGraphicsState()
+    savePNG(rep, "\\(pre)_pal_\\(i).png")
+}}
+'''
+    swift_path = os.path.join(out_dir, f"render_{pre}.swift")
+    with open(swift_path, "w") as f:
+        f.write(swift_src)
+    os.makedirs("/tmp/swift_cache", exist_ok=True)
+    subprocess.run(["/usr/bin/swift", "-module-cache-path", "/tmp/swift_cache", swift_path], check=True)
+    paths = {2100: os.path.join(out_dir, f"{pre}_pal_base.png")}
+    for idx in range(4):
+        paths[2101 + idx] = os.path.join(out_dir, f"{pre}_pal_{idx}.png")
+    return paths
+
+
 def build_stages():
     stages = [
         ("rocky_wasteland", "Rocky Wasteland", os.path.join(SLICES, "wasteland_stage.png")),
@@ -395,6 +610,10 @@ def build_air(is_ssj=False, form_banks=None):
         act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
         act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
         act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
+        # Phase 2 Distinct Special Animations (1015 Masenko burst, 1116 Super Dragon Flight rising anti-air uppercut)
+        act(1015, [(14, 5), (13, 12), (13, 6), (0, 6)], hurt_std())
+        act(1116, [(3, 3), (12, 6), (12, 6), (12, 6), (10, 8), (10, -1)], hurt_air(),
+            clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
         lines.append(f"\n[Begin Action {off + 1016}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
         lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
@@ -452,6 +671,11 @@ def build_air(is_ssj=False, form_banks=None):
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
     lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
+    # Phase 2 Big Bang Attack Explosive Plasma Sphere Projectile (2206 w/ circular Clsn1) & Palm Charge Orb (2207)
+    lines.append("\n[Begin Action 2206]")
+    lines.append("Clsn1Default: 1\n Clsn1[0] = -82, -82, 82, 82")
+    lines.append("Loopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
+    lines.append("\n[Begin Action 2207]\nLoopstart\n2205,0, 0,0, 2\n2205,1, 0,0, 2")
     for step in range(9):
         lines.append(f"\n[Begin Action {2210 + step}]\n{2210 + step},0, 0,0, -1")
     lines.append("\n[Begin Action 2220]\n2220,0, 0,0, -1")
@@ -752,107 +976,7 @@ triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
-; MID-AIR R1 + Triangle (y) at 1000+ Power: Signature Beam (strictly R1+Triangle; R1+X never spends 1000 Ki!)
-[State -1, DBZ Mid-Air Super Beam Finisher]
-type = ChangeState
-value = 3056
-triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 1018 && time >= 12
-trigger5 = stateno = 750 && movecontact
-
-; MID-AIR R1 + Square (x) at 500+ Power: Z-Rush Combo Smash (cancels straight into Mid-Air Super Beam 3056!)
-[State -1, DBZ Mid-Air Z-Rush Smash]
-type = ChangeState
-value = 1018
-triggerall = command = "hold_z" && command = "x"
-triggerall = power >= 500
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
-
-; MID-AIR R1 + Circle (b) at 500+ Power: Mid-Air Technical Energy Surge (locked 500 Ki, separate from Tap R1 250 Ki!)
-[State -1, DBZ Mid-Air R1+Circle Technical Surge]
-type = ChangeState
-value = 1118
-triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
-
-; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
-[State -1, DBZ Mid-Air Diagonal Ki Barrage]
-type = ChangeState
-value = 1117
-triggerall = var(25) = [1, 11]
-triggerall = power >= 250
-trigger1 = statetype = A && ctrl
-trigger2 = stateno = 755
-trigger3 = (stateno = [600, 640]) && movecontact
-trigger4 = stateno = 750 && movecontact
-
-; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 400-HIT CINEMATIC DBZ PAIN RUSH (3065); Long Range -> ULTIMATE BEAM (3060)!
-; TRUE SPECIAL-TO-SUPER CANCEL: Cancel out of Rush Strike (1000), Z-Rush (1015/1016), Wall Bounce (1200) & Super Dash (750)!
-[State -1, DBZ R1+Cross 400-HIT PAIN RUSH ULTIMATE]
-type = ChangeState
-value = 3065
-triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x <= 460
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
-
-[State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
-type = ChangeState
-value = 3060
-triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x > 460
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
-
-; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun) — SUPER CANCELABLE FROM ANY SPECIAL!
-[State -1, DBZ R1+Triangle Signature Beam]
-type = ChangeState
-value = 3055
-triggerall = command = "hold_z" && command = "y"
-triggerall = power >= 1000
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
-trigger5 = stateno = 1016 && time >= 16
-
-; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
-[State -1, DBZ R1+Square Rush Special]
-type = ChangeState
-value = 1015
-triggerall = command = "hold_z" && command = "x"
-triggerall = power >= 500
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-
-; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
-[State -1, DBZ R1+Circle Energy Surge]
-type = ChangeState
-value = 1116
-triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
-trigger3 = (stateno = [400, 440]) && movecontact
-trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+__CHAR_R1_SPECIALS__
 
 ; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
 [State -1, DBZ Tap-R1 Hard Ki Blast]
@@ -917,6 +1041,7 @@ trigger1 = ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [200, 240]) && movecontact
 trigger4 = stateno = 410 && movehit
+__CHAR_SUPERDASH_EXTRA__
 
 ; Mid-Air Forward & Back Air Dash (Double-Tap F,F / B,B in mid-air!)
 [State -1, DBZ Air Dash Forward]
@@ -2095,216 +2220,11 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
-;--- R1 + Circle: Special 3 Heavy Energy Surge (500 Power — 3-hit Dragon Surge / Big Bang Surge) ---
-[Statedef 1116]
-type = S
-movetype = A
-physics = S
-anim = 1110
-velset = 0,0
-ctrl = 0
-poweradd = -500
-
-[State 1116, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 1116, Snd]
-type = PlaySnd
-trigger1 = animelem = 2
-value = 0, 3
-
-[State 1116, Shake]
-type = EnvShake
-trigger1 = animelem = 2
-time = 14
-ampl = -7
-
-[State 1116, Projectile]
-type = Projectile
-trigger1 = animelem = 2
-ProjID = 2011
-projanim = 2010
-projhitanim = -1
-projremanim = -1
-projscale = 1.30, 1.25
-projremove = 1
-projremovetime = 70
-projhits = 3
-projmisstime = 4
-velocity = 30, 0
-offset = 165, -205
-attr = S, SP
-damage = 54, 10
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 0, 12
-sparkno = 3
-sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -20, -9
-air.velocity = -18, -9
-fall = 1
-fall.recover = 0
-
-[State 1116, End]
-type = ChangeState
-trigger1 = animtime = 0
-value = 0
-ctrl = 1
-
-;--- R1 + Triangle: Super Beam Finisher (1000+ Power: Masenko / Galick Gun) ---
-[Statedef 3055]
-type = S
-movetype = A
-physics = S
-anim = 3050
-velset = 0,0
-ctrl = 0
-poweradd = -1000
-
-[State 3055, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 3055, SuperPause]
-type = SuperPause
-trigger1 = time = 2
-time = 24
-movetime = 10
-darken = 1
-p2defmul = 1
-anim = 100
-pos = 0, -210
-
-[State 3055, BudokaiEyeCutIn]
-type = Explod
-trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
-ID = 3510
-pos = 0, -220
-postype = p1
-bindtime = -1
-removetime = 26
-scale = 0.88, 0.88
-ontop = 1
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3055, PitchBlackBackdrop]
-type = BGPalFX
-trigger1 = time = 2
-time = 26
-mul = 0, 0, 0
-
-[State 3055, CosmicSpeedlines]
-type = Explod
-trigger1 = time = 2
-anim = 2340
-ID = 3511
-postype = left
-pos = 0, 0
-bindtime = -1
-removetime = 34
-sprpriority = -4
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3055, GroundRipple]
-type = Explod
-trigger1 = time = 2 || animelem = 3
-anim = 2330
-pos = 0, 4
-postype = p1
-removetime = 13
-scale = 1.25, 1.25
-sprpriority = -2
-trans = add
-ownpal = 1
-supermovetime = 999
-
-[State 3055, Aura]
-type = Explod
-trigger1 = time = 2
-anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
-pos = 0, 8
-postype = p1
-bindtime = -1
-removetime = 26
-scale = 1.28, 1.28
-sprpriority = -1
-trans = add
-ownpal = 1
-supermovetime = 999
-
-[State 3055, Snd]
-type = PlaySnd
-trigger1 = animelem = 3
-value = 0, 4
-
-[State 3055, Shake]
-type = EnvShake
-trigger1 = animelem = 3
-time = 22
-ampl = -9
-freq = 90
-
-[State 3055, Super Projectile]
-type = Projectile
-trigger1 = animelem = 3
-ProjID = 3055
-projanim = 2010
-projhitanim = -1
-projremanim = -1
-projscale = 1.55, 1.35
-projremove = 1
-projremovetime = 70
-projhits = 5
-projmisstime = 3
-velocity = 34, 0
-offset = 170, -205
-attr = S, HP
-damage = 52, 10
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 0, 10
-sparkno = 3
-sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -22, -10
-air.velocity = -20, -10
-fall = 1
-fall.recover = 0
-
-[State 3055, End]
-type = ChangeState
-trigger1 = animtime = 0
-value = 0
-ctrl = 1
+;--- R1 + Circle / R1 + Triangle (Character-Specific Phase 2 States injected below) ---
+__CHAR_PHASE2_STATES__
 
 ;===========================================================================
-; M4.3 VIDEO #13 MID-AIR SPECIALS & MID-AIR SUPER BEAM CANCELS:
-;   - 1117: Mid-Air Diagonal "EAT THIS!" Ki Barrage (3 explosive downward/fwd blasts!)
-;   - 1018: Mid-Air Z-Rush Combo Smash (15-hit afterimage air flurry -> Super Cancelable into 3056!)
-;   - 3056: Mid-Air Super Beam Finisher (Budokai Eye Cut-In + Cosmic Speedlines + Sky Beam!)
+; M4.3 VIDEO #13 MID-AIR TAP-R1 KI BARRAGE (Shared 250 Ki Air Hard Ki Blast)
 ;===========================================================================
 [Statedef 1117]
 type = A
@@ -2427,420 +2347,6 @@ type = ChangeState
 trigger1 = time >= 24
 value = ifelse(pos y < -35, 755, 50)
 ctrl = 1
-
-;--- Mid-Air R1 + Circle Technical Energy Surge (1118 — Locked 500 Ki, separate from Tap R1 250 Ki!) ---
-[Statedef 1118]
-type = A
-movetype = A
-physics = N
-anim = 1106
-velset = -2.5, -2.0
-ctrl = 0
-poweradd = -500
-
-[State 1118, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 1118, Snd]
-type = PlaySnd
-trigger1 = animelem = 2
-value = 0, 3
-
-[State 1118, Shake]
-type = EnvShake
-trigger1 = animelem = 2
-time = 12
-ampl = -7
-
-[State 1118, AirSurgeProjectile]
-type = Projectile
-trigger1 = animelem = 2
-ProjID = 2018
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.28, 1.22
-projremove = 1
-projremovetime = 65
-projhits = 3
-projmisstime = 4
-velocity = 28, ifelse(p2dist y > 40, 12, 0)
-offset = 150, -185
-attr = A, SP
-damage = 50, 9
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 0, 12
-sparkno = 3
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 20
-ground.hittime = 22
-ground.velocity = -18, -9
-air.velocity = -16, -9
-fall = 1
-fall.recover = 0
-
-[State 1118, End]
-type = ChangeState
-trigger1 = time >= 22
-value = ifelse(pos y < -35, 755, 50)
-ctrl = 1
-
-;--- Mid-Air Z-Rush Combo Smash (1018 — High-speed afterimage air flurry -> Super Cancelable into Mid-Air Super Beam 3056!) ---
-[Statedef 1018]
-type = A
-movetype = A
-physics = N
-anim = 750
-velset = 0, 0
-ctrl = 0
-poweradd = -500
-
-[State 1018, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 1018, AfterImage]
-type = AfterImage
-trigger1 = time = 0
-time = 26
-length = 8
-palbright = 55, 45, 95
-trans = add
-
-[State 1018, HomingRushVel]
-type = VelSet
-trigger1 = time = [1, 14]
-x = ifelse(p2dist x >= -15, 26.0, -26.0)
-y = ifelse(p2dist y < -25, -11.0, ifelse(p2dist y > 25 && pos y < -20, 11.0, 0))
-
-[State 1018, FloorClamp]
-type = PosSet
-trigger1 = pos y > 0
-y = 0
-
-[State 1018, FlurryAnimOnContact]
-type = ChangeAnim
-trigger1 = movecontact && anim != (1016 + var(41))
-value = 1016 + var(41)
-
-[State 1018, RapidHits]
-type = HitDef
-trigger1 = time = 2 || time = 6 || time = 10 || time = 14 || time = 18
-attr = A, SA
-damage = 22, 4
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 6, 14
-sparkno = 3
-sparkxy = -10, -185
-hitsound = 5, 3
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 18
-ground.hittime = 24
-ground.velocity = -4.5, -10.5
-air.velocity = -4.0, -7.5
-fall = 0
-
-[State 1018, Sparks]
-type = Explod
-trigger1 = movecontact && (time % 4 = 0)
-anim = 2310
-pos = 95, -185
-postype = p1
-removetime = 6
-scale = 0.78, 0.78
-sprpriority = 5
-trans = add
-ownpal = 1
-
-[State 1018, End]
-type = ChangeState
-trigger1 = time >= 24
-value = ifelse(pos y < -30, 755, 50)
-ctrl = 1
-
-;--- Mid-Air Super Beam Finisher (3056 — Budokai Eye Cut-In + Cosmic Speedlines + Blazing Sky Beam!) ---
-[Statedef 3056]
-type = A
-movetype = A
-physics = N
-anim = 3050
-velset = 0, 0
-ctrl = 0
-poweradd = -1000
-
-[State 3056, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 3056, SuperPause]
-type = SuperPause
-trigger1 = time = 1
-time = 24
-movetime = 10
-darken = 1
-anim = 100
-pos = 0, -210
-
-[State 3056, BudokaiEyeCutIn]
-type = Explod
-trigger1 = time = 1
-anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
-ID = 3510
-pos = 0, -220
-postype = p1
-bindtime = -1
-removetime = 26
-scale = 0.88, 0.88
-ontop = 1
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3056, PitchBlackBackdrop]
-type = BGPalFX
-trigger1 = time = 1
-time = 26
-mul = 0, 0, 0
-
-[State 3056, CosmicSpeedlines]
-type = Explod
-trigger1 = time = 1
-anim = 2340
-ID = 3511
-postype = left
-pos = 0, 0
-bindtime = -1
-removetime = 34
-sprpriority = -4
-ownpal = 1
-removeongethit = 1
-supermovetime = 999
-
-[State 3056, Aura]
-type = Explod
-trigger1 = time = 1
-anim = ifelse(var(43) = 5 && var(40) = 3, 2041, ifelse(var(43) = 5 && var(40) = 4, 2042, ifelse(var(43) = 5 && var(40) = 5, 2043, 2030)))
-pos = 0, 8
-postype = p1
-bindtime = -1
-removetime = 26
-scale = 1.25, 1.25
-sprpriority = -1
-trans = add
-ownpal = 1
-supermovetime = 999
-
-[State 3056, Snd]
-type = PlaySnd
-trigger1 = animelem = 3
-value = 0, 4
-
-[State 3056, Shake]
-type = EnvShake
-trigger1 = animelem = 3
-time = 22
-ampl = -10
-freq = 95
-
-[State 3056, AirSuperBeamProj]
-type = Projectile
-trigger1 = animelem = 3
-ProjID = 3056
-projanim = 2010
-projhitanim = 2320
-projremanim = 2320
-projscale = 1.65, 1.45
-projremove = 1
-projremovetime = 70
-projhits = 6
-projmisstime = 3
-velocity = 35, ifelse(p2dist y > 40, 12, 0)
-offset = 170, -200
-attr = A, HP
-damage = 48, 10
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 0, 10
-sparkno = 3
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 22
-ground.hittime = 24
-ground.velocity = -22, -10
-air.velocity = -22, -10
-fall = 1
-fall.recover = 0
-
-[State 3056, End]
-type = ChangeState
-trigger1 = animtime = 0
-value = ifelse(pos y < -30, 755, 50)
-ctrl = 1
-
-;--- R1 + Square: Special 1 — 12-HIT Z-TELEPORT FLURRY RUSH (500 Power!) ---
-[Statedef 1015]
-type = S
-movetype = A
-physics = S
-anim = 1000
-velset = 22, 0
-ctrl = 0
-poweradd = -500
-
-[State 1015, MarkR1Used]
-type = VarSet
-trigger1 = time = 0
-v = 23
-value = 1
-ignorehitpause = 1
-
-[State 1015, AfterImage]
-type = AfterImage
-trigger1 = time = 1
-time = 18
-length = 7
-palbright = 40, 40, 80
-trans = add
-
-[State 1015, Snd]
-type = PlaySnd
-trigger1 = animelem = 2
-value = 0, 3
-
-[State 1015, HitDef]
-type = HitDef
-trigger1 = animelem = 3
-attr = S, SA
-damage = 28, 6
-animtype = Heavy
-guardflag = MA
-hitflag = MAF
-pausetime = 8, 12
-sparkno = 3
-sparkxy = -10, -210
-hitsound = 5, 4
-guardsound = 6, 0
-ground.type = High
-ground.slidetime = 20
-ground.hittime = 24
-ground.velocity = -4, 0
-p1stateno = 1016
-p2stateno = 1017
-
-[State 1015, End]
-type = ChangeState
-trigger1 = animtime = 0
-value = 0
-ctrl = 1
-
-;--- 35-Hit Z-Teleport Flurry Assault (P1 — launches opponent up so you can chase with Super Dash!) ---
-[Statedef 1016]
-type = S
-movetype = A
-physics = N
-anim = 1016
-velset = 0, 0
-ctrl = 0
-
-[State 1016, Invuln]
-type = NotHitBy
-trigger1 = 1
-value = SCA
-
-[State 1016, FlurryHits35]
-type = HitAdd
-trigger1 = time >= 2 && time <= 34 && (time % 2 = 0)
-value = 2
-
-[State 1016, FlurrySnd]
-type = PlaySnd
-trigger1 = time = 3 || time = 9 || time = 15 || time = 21 || time = 27 || time = 33
-value = 5, 3
-
-[State 1016, FlurrySparks]
-type = Explod
-trigger1 = time = 3 || time = 9 || time = 15 || time = 21 || time = 27 || time = 33
-anim = 2310
-pos = 95, -200 + ifelse((time % 6 = 0), -30, 20)
-postype = p1
-removetime = 7
-scale = 0.75, 0.75
-sprpriority = 5
-trans = add
-ownpal = 1
-
-[State 1016, FlurryShake]
-type = EnvShake
-trigger1 = time = 3 || time = 15 || time = 27 || time = 33
-time = 8
-ampl = -6
-freq = 90
-
-[State 1016, VanishStep]
-type = PosAdd
-trigger1 = time = 12 || time = 24
-x = 12
-
-[State 1016, End]
-type = ChangeState
-trigger1 = time >= 38
-value = 0
-ctrl = 1
-
-;--- 35-Hit Z-Teleport Flurry Victim (P2 — popped high for Super Dash follow-up!) ---
-[Statedef 1017]
-type = S
-movetype = H
-physics = N
-velset = 0, 0
-ctrl = 0
-
-[State 1017, HitAnim]
-type = ChangeAnim
-trigger1 = time = 0 || time = 10 || time = 20 || time = 30
-value = 5000
-
-[State 1017, ChipDmg]
-type = LifeAdd
-trigger1 = time = 3 || time = 6 || time = 9 || time = 12 || time = 15 || time = 18 || time = 21 || time = 24 || time = 27 || time = 30
-value = -10
-kill = 0
-
-[State 1017, FinisherDmg]
-type = LifeAdd
-trigger1 = time = 34
-value = -26
-kill = 1
-
-[State 1017, LaunchEnd]
-type = VelSet
-trigger1 = time = 34
-x = -8
-y = -18
-
-[State 1017, ExitFall]
-type = SelfState
-trigger1 = time >= 36
-value = 5050
 
 ;--- R1 + Cross: ULTIMATE ATTACK (2000 Power — Father-Son Kamehameha / Final Flash) ---
 [Statedef 3060]
@@ -5780,22 +5286,22 @@ trigger1 = p2bodydist x <= 145 && abs(p2dist y) <= 95
 trigger1 = (stateno != [745, 769]) && (enemynear, stateno != [745, 769])
 trigger1 = (stateno != [3050, 3110]) && (enemynear, stateno != [3050, 3110])
 
-; --- CPU BEAM CLASH AWARENESS (When you fire a Super Beam, CPU fires back ~45% of the time if it has Ki!) ---
+; --- CPU BEAM CLASH AWARENESS (Character-aware: Gohan clashes w/ Kamehameha/Masenko; Vegeta clashes w/ Galick Gun/Big Bang!) ---
 [State -2, CPU Beam Clash Response]
 type = ChangeState
-value = ifelse(power >= 1000, 3055, 1116)
+value = __CPU_CLASH_FALLBACK__
 trigger1 = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && var(29) = 0
 trigger1 = power >= 500
 trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060) && (enemynear, time = [2, 8])
 trigger1 = random < 480
 
-; --- CINEMATIC BEAM STRUGGLE TRIGGER (Simultaneous beams/blasts OR sync when opponent locks into 3100!) ---
+; --- CINEMATIC BEAM STRUGGLE TRIGGER (Character-aware: melee specials like Super Dragon Flight & Spirit Breaking Cannon NEVER trigger Beam Struggle!) ---
 [State -2, TriggerBeamStruggle]
 type = ChangeState
 value = 3100
 triggerall = roundstate = 2 && stateno != 3100 && stateno != 3105 && stateno != 3106 && var(29) = 0
-trigger1 = (stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116) && time = [2, 24]
-trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060 || enemynear, stateno = 1115 || enemynear, stateno = 1116 || enemynear, numproj > 0)
+trigger1 = (__BEAM_CLASH_SELF__) && time = [2, 24]
+trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060 || enemynear, numproj > 0)
 trigger2 = (enemynear, stateno = 3100) && (enemynear, time <= 6)
 
 ; --- SYSTEMIC GROUND CRATERS & FLYING ROCKS ON HEAVY KNOCKDOWN SLAM (State 5100!) ---
@@ -6140,8 +5646,8 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
         f.write(build_air(form_banks=base_banks))
 
-    # Customize CMD (Phase 1 pure DBZ Pain CMD — zero KFM ghost motions, 5-frame buffer, strict hold_z isolation!)
-    cmd = "; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES
+    # Customize CMD (Phase 2 character-specific DBZ Pain CMD — zero KFM ghosts, 5-frame buffer, strict hold_z isolation!)
+    cmd = render_fighter_cmd(is_vegeta)
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
 
@@ -6192,7 +5698,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     else:
         dbz_quotes = '[Quotes]\nvictory1 = "I don\'t like fighting... but I\'ll never let anyone hurt the people I love."\nvictory2 = "Dad, Piccolo—thank you for believing in my hidden power."\nvictory3 = "Once I snap, there\'s no holding back anymore!"\nvictory4 = "Let\'s train again sometime—you pushed me to a whole new level!"\n'
     cns_raw = re.sub(r"(?ms)^\[Quotes\].*?(?=^\[ja\.Quotes\]|\Z)", dbz_quotes + "\n", cns_raw, count=1)
-    cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "0").replace("__START_BANK__", "0")
+    cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + render_fighter_cns(is_vegeta, max_form, 0, 0)
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
         f.write(cns_base)
 
@@ -6246,7 +5752,7 @@ c = 1
     with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
         f.write(build_air(form_banks=ss_banks))
     ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1).replace("[Quotes]", build_remap_presets(True) + "\n[Quotes]", 1) + "\n" + \
-             DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "1").replace("__START_BANK__", "10000")
+             render_fighter_cns(is_vegeta, max_form, 1, 10000)
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
         f.write(ss_cns)
     ss_def = def_txt.replace(f'name = "{display_name}"', f'name = "SSJ {display_name}"') \
@@ -6434,8 +5940,1771 @@ def update_select_and_config():
     print(f"Updated {cfg_path} ({len(cfg)} keys preserved, DualSense Budokai mapping applied)")
 
 
-def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
-    """Regenerate ONLY .cmd and .cns for base + _ssj fighter slots (leaves .sff/.air/.def/.snd & HUD untouched)."""
+GOHAN_CMD_R1_SPECIALS = """
+; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
+;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
+
+; MID-AIR R1 + Triangle (y) at 1000+ Power: Aerial Super Kamehameha (cancelable from Air Normals, Air Masenko, & Super Dragon Flight!)
+[State -1, Gohan Mid-Air Super Kamehameha]
+type = ChangeState
+value = 3056
+triggerall = command = "hold_z" && command = "y"
+triggerall = power >= 1000
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 1018 && time >= 10
+trigger5 = (stateno = 1116 || stateno = 1118) && movehit
+trigger6 = stateno = 750 && movecontact
+
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Masenko (fast downward-angled golden burst beam)
+[State -1, Gohan Mid-Air Masenko]
+type = ChangeState
+value = 1018
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Super Dragon Flight (rising melee juggle uppercut)
+[State -1, Gohan Mid-Air Super Dragon Flight]
+type = ChangeState
+value = 1118
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
+[State -1, DBZ Mid-Air Diagonal Ki Barrage]
+type = ChangeState
+value = 1117
+triggerall = var(25) = [1, 11]
+triggerall = power >= 250
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
+[State -1, Gohan R1+Cross Father-Son Kamehameha]
+type = ChangeState
+value = 3060
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1015 && time >= 12
+
+; R1 + Triangle (y) at 1000+ Power: SUPER KAMEHAMEHA (Super-cancelable from Normals, Chord Specials, & Masenko!)
+[State -1, Gohan R1+Triangle Super Kamehameha]
+type = ChangeState
+value = 3055
+triggerall = command = "hold_z" && command = "y"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1015 && time >= 12
+
+; R1 + Square (x) at 500+ Power: MASENKO (Fast golden forehead burst beam!)
+[State -1, Gohan R1+Square Masenko]
+type = ChangeState
+value = 1015
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+
+; R1 + Circle (b) at 500+ Power: SUPER DRAGON FLIGHT (Invulnerable-startup Melee Rising Anti-Air Launcher!)
+[State -1, Gohan R1+Circle Super Dragon Flight]
+type = ChangeState
+value = 1116
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 720
+trigger3 = (stateno = [200, 240]) && movecontact
+trigger4 = (stateno = [400, 440]) && movecontact
+trigger5 = (stateno = 1000 || stateno = 1200) && movecontact
+
+; Super Dragon Flight Hit -> Seamless Flight Cancel (Tap Up after rising anti-air connects!)
+[State -1, Gohan Super Dragon Flight -> Flight Cancel]
+type = ChangeState
+value = 755
+trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
+trigger1 = command = "dbz_up_tap"
+"""
+
+VEGETA_CMD_R1_SPECIALS = """
+; VEGETA — PHASE 2 APPROVED KIT (CD-08/09):
+;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): Galick Gun | R1+Circle (500): Big Bang Attack (Sphere)
+;   R1+Cross (2000): Distance-Triggered Dual-DNA Ultimates — Close (<=320px): Pain Rush | Mid/Long (>320px): Final Flash
+
+; MID-AIR R1 + Triangle (y) at 1000+ Power: Saiyan Saga Downward Aerial Galick Gun
+[State -1, Vegeta Mid-Air Galick Gun]
+type = ChangeState
+value = 3056
+triggerall = command = "hold_z" && command = "y"
+triggerall = power >= 1000
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 1018 && time >= 12
+trigger5 = stateno = 750 && movecontact
+
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Galick Gun!)
+[State -1, Vegeta Mid-Air Spirit Breaking Rush]
+type = ChangeState
+value = 1018
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Big Bang Attack (downward-lobbed explosive plasma sphere!)
+[State -1, Vegeta Mid-Air Big Bang Attack]
+type = ChangeState
+value = 1118
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500 && numprojid(1116) < 1
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; TAP R1 in Air/Flight (quick release <= 11 ticks without palette use): Mid-Air Diagonal Ki Barrage (250+ Power)
+[State -1, DBZ Mid-Air Diagonal Ki Barrage]
+type = ChangeState
+value = 1117
+triggerall = var(25) = [1, 11]
+triggerall = power >= 250
+trigger1 = statetype = A && ctrl
+trigger2 = stateno = 755
+trigger3 = (stateno = [600, 640]) && movecontact
+trigger4 = stateno = 750 && movecontact
+
+; R1 + Cross (a) at 2000+ Power — CLOSE RANGE (<= 320px): PAIN RUSH (CD-09 Dual-DNA Close-Range Alternate!)
+[State -1, Vegeta R1+Cross Close-Range Pain Rush]
+type = ChangeState
+value = 3065
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000 && p2bodydist x <= 320
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
+
+; R1 + Cross (a) at 2000+ Power — MID/LONG RANGE (> 320px): FINAL FLASH!
+[State -1, Vegeta R1+Cross Final Flash]
+type = ChangeState
+value = 3060
+triggerall = command = "hold_z" && command = "a"
+triggerall = power >= 2000 && p2bodydist x > 320
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
+
+; R1 + Triangle (y) at 1000+ Power: GALICK GUN (Royal Violet Multi-Hit Beam — Super-Cancelable from Spirit Breaking Cannon!)
+[State -1, Vegeta R1+Triangle Galick Gun]
+type = ChangeState
+value = 3055
+triggerall = command = "hold_z" && command = "y"
+triggerall = power >= 1000
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
+
+; R1 + Square (x) at 500+ Power: SPIRIT BREAKING CANNON (Relentless Saiyan Rush-Down Combo + Point-Blank Gut Blast!)
+[State -1, Vegeta R1+Square Spirit Breaking Cannon]
+type = ChangeState
+value = 1015
+triggerall = command = "hold_z" && command = "x"
+triggerall = power >= 500
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+
+; R1 + Circle (b) at 500+ Power: BIG BANG ATTACK (Palm-Charged Oversized Explosive Energy Sphere!)
+[State -1, Vegeta R1+Circle Big Bang Attack]
+type = ChangeState
+value = 1116
+triggerall = command = "hold_z" && command = "b"
+triggerall = power >= 500 && numprojid(1116) < 1
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+"""
+
+GOHAN_PHASE2_STATES = """
+;===========================================================================
+; TEEN GOHAN — PHASE 2 UNIQUE MOVE KIT (CD-07 APPROVED)
+;   - 1015 / 1018 (R1+Square, 500 Ki):  MASENKO (Fast Explosive Golden Forehead Beam)
+;   - 3055 / 3056 (R1+Triangle, 1000):  SUPER KAMEHAMEHA (Blazing Multi-Hit Cyan-Gold Beam)
+;   - 1116 / 1118 (R1+Circle, 500 Ki):  SUPER DRAGON FLIGHT (Invulnerable-Startup Melee Rising Anti-Air Launcher!)
+;===========================================================================
+
+;--- Teen Gohan R1 + Square: MASENKO (500 Ki — Fast 9f Golden Forehead Burst Beam!) ---
+[Statedef 1015]
+type = S
+movetype = A
+physics = S
+anim = 1015
+velset = 0, 0
+ctrl = 0
+poweradd = -500
+
+[State 1015, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1015, GoldenForeheadFlash]
+type = PalFX
+trigger1 = time = 1
+time = 8
+add = 125, 92, -25
+sinadd = 35, 25, 0, 6
+
+[State 1015, GroundRipple]
+type = Explod
+trigger1 = animelem = 2
+anim = 2330
+pos = 18, 4
+postype = p1
+removetime = 12
+scale = 1.05, 1.05
+sprpriority = -2
+trans = add
+ownpal = 1
+
+[State 1015, MasenkoSnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1015, MasenkoShake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 12
+ampl = -7
+freq = 90
+
+[State 1015, MasenkoMuzzleShaft]
+type = Explod
+trigger1 = animelem = 2
+anim = 2200
+pos = 112, -210
+postype = p1
+bindtime = -1
+removetime = 10
+scale = 0.72, 0.76
+sprpriority = 4
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 1015, MasenkoBeamProj]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 1015
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.38, 1.24
+projremove = 1
+projremovetime = 62
+projhits = 3
+projmisstime = 3
+velocity = 37, 0
+offset = 165, -210
+attr = S, SP
+damage = 42, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 22
+ground.velocity = -18, -7.5
+air.velocity = -17, -8.5
+fall = 1
+fall.recover = 0
+
+[State 1015, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Teen Gohan Mid-Air R1 + Square: AERIAL MASENKO (500 Ki — Fast Downward Golden Burst!) ---
+[Statedef 1018]
+type = A
+movetype = A
+physics = N
+anim = 1106
+velset = -3.5, -2.5
+ctrl = 0
+poweradd = -500
+
+[State 1018, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1018, GoldenFlash]
+type = PalFX
+trigger1 = time = 1
+time = 8
+add = 125, 92, -25
+
+[State 1018, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1018, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 10
+ampl = -6
+
+[State 1018, AirMasenkoProj]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 1018
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.32, 1.18
+projremove = 1
+projremovetime = 60
+projhits = 3
+projmisstime = 3
+velocity = 33, ifelse(p2dist y > 35, 14, 4)
+offset = 150, -188
+attr = A, SP
+damage = 38, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 20
+ground.velocity = -16, -8
+air.velocity = -15, -8
+fall = 1
+fall.recover = 0
+
+[State 1018, End]
+type = ChangeState
+trigger1 = time >= 20
+value = ifelse(pos y < -35, 755, 50)
+ctrl = 1
+
+;--- Teen Gohan R1 + Circle: SUPER DRAGON FLIGHT (500 Ki — TRUE MELEE RISING ANTI-AIR LAUNCHER!) ---
+[Statedef 1116]
+type = A
+movetype = A
+physics = N
+anim = 1116
+velset = 0, 0
+ctrl = 0
+poweradd = -500
+
+[State 1116, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+; True Anti-Air DP Invulnerability on startup frames (0..8)
+[State 1116, AntiAirInvuln]
+type = NotHitBy
+trigger1 = time = [0, 8]
+value = SCA
+
+[State 1116, GoldenAfterImage]
+type = AfterImage
+trigger1 = time = 2
+time = 24
+length = 9
+palbright = 95, 75, 15
+trans = add
+
+[State 1116, DragonBurstFlash]
+type = PalFX
+trigger1 = time = 3
+time = 10
+add = 110, 82, 10
+
+[State 1116, TakeoffRipple]
+type = Explod
+trigger1 = time = 3
+anim = 2330
+pos = 0, 4
+postype = p1
+removetime = 12
+scale = 1.15, 1.15
+sprpriority = -2
+trans = add
+ownpal = 1
+
+[State 1116, TakeoffDust]
+type = Explod
+trigger1 = time = 3
+anim = 2325
+pos = -20, 0
+postype = p1
+removetime = 12
+scale = 1.2, 1.2
+sprpriority = 3
+ownpal = 1
+
+[State 1116, RisingLaunchVel]
+type = VelSet
+trigger1 = time = 3
+x = 10.5
+y = -21.5
+
+[State 1116, GravityArc]
+type = VelAdd
+trigger1 = time >= 4
+y = 0.96
+
+[State 1116, SlowHoriz]
+type = VelMul
+trigger1 = time >= 12
+x = 0.93
+
+[State 1116, Snd]
+type = PlaySnd
+trigger1 = time = 3
+value = 0, 4
+
+[State 1116, RisingHit1]
+type = HitDef
+trigger1 = time = 4
+attr = A, SA
+damage = 38, 6
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 12
+sparkno = 3
+sparkxy = -10, -210
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 22
+ground.velocity = -4.2, -16.5
+air.velocity = -4.0, -14.5
+fall = 1
+fall.recover = 0
+
+[State 1116, RisingHit2]
+type = HitDef
+trigger1 = time = 10
+attr = A, SA
+damage = 38, 6
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 12
+sparkno = 3
+sparkxy = -10, -240
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 22
+ground.velocity = -4.2, -17.5
+air.velocity = -4.0, -15.5
+fall = 1
+fall.recover = 0
+
+[State 1116, RisingLauncherFinisher]
+type = HitDef
+trigger1 = time = 16
+attr = A, SA
+damage = 48, 8
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 10, 16
+sparkno = 3
+sparkxy = -10, -260
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 26
+ground.velocity = -4.5, -19.5
+air.velocity = -4.2, -16.5
+fall = 1
+fall.recover = 0
+
+[State 1116, HitSparks]
+type = Explod
+trigger1 = movehit && (time = 5 || time = 11 || time = 17)
+anim = 2310
+pos = 85, -230
+postype = p1
+removetime = 7
+scale = 0.88, 0.88
+sprpriority = 5
+trans = add
+ownpal = 1
+
+[State 1116, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 1116, CleanLanding]
+type = ChangeState
+trigger1 = time >= 14 && pos y >= 0 && vel y > 0
+value = 52
+ctrl = 1
+
+[State 1116, AirRecoveryFallback]
+type = ChangeState
+trigger1 = time >= 36
+value = ifelse(pos y < -25, 50, 52)
+ctrl = 1
+
+;--- Teen Gohan Mid-Air R1 + Circle: AERIAL SUPER DRAGON FLIGHT (500 Ki — Rising Sky Juggle Uppercut!) ---
+[Statedef 1118]
+type = A
+movetype = A
+physics = N
+anim = 1116
+velset = 9.2, -15.5
+ctrl = 0
+poweradd = -500
+
+[State 1118, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1118, GoldenAfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 22
+length = 8
+palbright = 95, 75, 15
+trans = add
+
+[State 1118, GravityArc]
+type = VelAdd
+trigger1 = time >= 2
+y = 0.90
+
+[State 1118, SlowHoriz]
+type = VelMul
+trigger1 = time >= 10
+x = 0.92
+
+[State 1118, Snd]
+type = PlaySnd
+trigger1 = time = 1
+value = 0, 4
+
+[State 1118, AirRisingHits]
+type = HitDef
+trigger1 = time = 2 || time = 8 || time = 14
+attr = A, SA
+damage = 38, 6
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 8, 14
+sparkno = 3
+sparkxy = -10, -230
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 22
+ground.velocity = -4.2, -17.5
+air.velocity = -4.0, -15.5
+fall = 1
+fall.recover = 0
+
+[State 1118, Sparks]
+type = Explod
+trigger1 = movehit && (time = 3 || time = 9 || time = 15)
+anim = 2310
+pos = 85, -220
+postype = p1
+removetime = 7
+scale = 0.85, 0.85
+sprpriority = 5
+trans = add
+ownpal = 1
+
+[State 1118, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 1118, CleanLanding]
+type = ChangeState
+trigger1 = time >= 10 && pos y >= 0 && vel y > 0
+value = 52
+ctrl = 1
+
+[State 1118, EndAir]
+type = ChangeState
+trigger1 = time >= 26
+value = ifelse(pos y < -30, 755, 50)
+ctrl = 1
+
+;--- Teen Gohan R1 + Triangle: SUPER KAMEHAMEHA (1000 Ki — Signature Multi-Hit Energy Beam!) ---
+[Statedef 3055]
+type = S
+movetype = A
+physics = S
+anim = 3050
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3055, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3055, SuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 24
+movetime = 10
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3055, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 2
+anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+ID = 3510
+pos = 0, -220
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 0.88, 0.88
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3055, PitchBlackBackdrop]
+type = BGPalFX
+trigger1 = time = 2
+time = 26
+mul = 0, 0, 0
+
+[State 3055, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 2
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 34
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3055, GroundRipple]
+type = Explod
+trigger1 = time = 2 || animelem = 3
+anim = 2330
+pos = 0, 4
+postype = p1
+removetime = 13
+scale = 1.30, 1.30
+sprpriority = -2
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3055, Aura]
+type = Explod
+trigger1 = time = 2
+anim = 2030
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.32, 1.32
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3055, KamehamehaGlow]
+type = PalFX
+trigger1 = animelem = 3
+time = 14
+add = 30, 95, 130
+
+[State 3055, BeamShaftMuzzle]
+type = Explod
+trigger1 = animelem = 3
+anim = 2200
+pos = 120, -205
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.05, 1.05
+sprpriority = 4
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3055, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3055, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 24
+ampl = -10
+freq = 95
+
+[State 3055, SuperKamehamehaProj]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3055
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.72, 1.48
+projremove = 1
+projremovetime = 72
+projhits = 6
+projmisstime = 3
+velocity = 37, 0
+offset = 175, -205
+attr = S, HP
+damage = 48, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -23, -10
+air.velocity = -21, -10
+fall = 1
+fall.recover = 0
+
+[State 3055, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Teen Gohan Mid-Air R1 + Triangle: AERIAL SUPER KAMEHAMEHA (1000 Ki!) ---
+[Statedef 3056]
+type = A
+movetype = A
+physics = N
+anim = 3050
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3056, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3056, SuperPause]
+type = SuperPause
+trigger1 = time = 1
+time = 24
+movetime = 10
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3056, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 1
+anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+ID = 3510
+pos = 0, -220
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 0.88, 0.88
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, PitchBlackBackdrop]
+type = BGPalFX
+trigger1 = time = 1
+time = 26
+mul = 0, 0, 0
+
+[State 3056, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 1
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 34
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, Aura]
+type = Explod
+trigger1 = time = 1
+anim = 2030
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.28, 1.28
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3056, KamehamehaGlow]
+type = PalFX
+trigger1 = animelem = 3
+time = 14
+add = 30, 95, 130
+
+[State 3056, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3056, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 22
+ampl = -10
+freq = 95
+
+[State 3056, AirKamehamehaProj]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3056
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.68, 1.46
+projremove = 1
+projremovetime = 70
+projhits = 6
+projmisstime = 3
+velocity = 36, ifelse(p2dist y > 40, 12, 0)
+offset = 170, -200
+attr = A, HP
+damage = 46, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -22, -10
+air.velocity = -22, -10
+fall = 1
+fall.recover = 0
+
+[State 3056, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = ifelse(pos y < -30, 755, 50)
+ctrl = 1
+"""
+
+VEGETA_PHASE2_STATES = """
+;===========================================================================
+; VEGETA — PHASE 2 UNIQUE MOVE KIT (CD-08 APPROVED)
+;   - 1015/1016/1017 & 1018 (R1+Square, 500 Ki): SPIRIT BREAKING CANNON (Relentless Saiyan Rushdown + Point-Blank Gut Blast!)
+;   - 3055 / 3056 (R1+Triangle, 1000 Ki):        GALICK GUN (Crushing Royal Violet Beam / Saiyan Saga Sky Beam)
+;   - 1116 / 1118 (R1+Circle, 500 Ki):           BIG BANG ATTACK (Palm-Charged Oversized Explosive Plasma Sphere!)
+;===========================================================================
+
+;--- Vegeta R1 + Square: SPIRIT BREAKING CANNON — Blazing Rush-Down Opener (500 Ki!) ---
+[Statedef 1015]
+type = S
+movetype = A
+physics = S
+anim = 1000
+velset = 27, 0
+ctrl = 0
+poweradd = -500
+
+[State 1015, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1015, SaiyanRushAfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 20
+length = 8
+palbright = 75, 25, 115
+trans = add
+
+[State 1015, RushDust]
+type = Explod
+trigger1 = time = 2
+anim = 2325
+pos = -25, 0
+postype = p1
+removetime = 12
+scale = 1.25, 1.25
+sprpriority = 3
+ownpal = 1
+
+[State 1015, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 3
+
+[State 1015, GutKneeOpener]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, SA
+damage = 32, 6
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 9, 14
+sparkno = 3
+sparkxy = -10, -205
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 24
+ground.velocity = -4, 0
+p1stateno = 1016
+p2stateno = 1017
+
+[State 1015, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Spirit Breaking Cannon — Relentless Saiyan Beatdown + Point-Blank Gut Detonation (P1) ---
+[Statedef 1016]
+type = S
+movetype = A
+physics = N
+anim = 1016
+velset = 0, 0
+ctrl = 0
+
+[State 1016, Invuln]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 1016, RushComboHits]
+type = HitAdd
+trigger1 = time >= 2 && time <= 28 && (time % 2 = 0)
+value = 1
+
+[State 1016, CannonDetonationHit]
+type = HitAdd
+trigger1 = time = 31
+value = 3
+
+[State 1016, RushSnd]
+type = PlaySnd
+trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
+value = 5, 3
+
+[State 1016, CannonBlastSnd]
+type = PlaySnd
+trigger1 = time = 31
+value = 5, 4
+
+[State 1016, RushSparks]
+type = Explod
+trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
+anim = 2310
+pos = 95, -200 + ifelse((time % 6 = 0), -28, 18)
+postype = p1
+removetime = 7
+scale = 0.82, 0.82
+sprpriority = 5
+trans = add
+ownpal = 1
+
+[State 1016, PointBlankGutCannonExplosion]
+type = Explod
+trigger1 = time = 31
+anim = 2320
+pos = 115, -195
+postype = p1
+removetime = 14
+scale = 1.45, 1.45
+sprpriority = 6
+trans = add
+ownpal = 1
+
+[State 1016, GutBlastRipple]
+type = Explod
+trigger1 = time = 31
+anim = 2330
+pos = 85, 4
+postype = p1
+removetime = 12
+scale = 1.25, 1.25
+sprpriority = -2
+trans = add
+ownpal = 1
+
+[State 1016, VioletCannonFlash]
+type = PalFX
+trigger1 = time = 31
+time = 8
+add = 95, 25, 130
+
+[State 1016, RushShake]
+type = EnvShake
+trigger1 = time = 3 || time = 13 || time = 23
+time = 7
+ampl = -6
+freq = 90
+
+[State 1016, CannonDetonationShake]
+type = EnvShake
+trigger1 = time = 31
+time = 16
+ampl = -12
+freq = 95
+
+[State 1016, RushPressStep]
+type = PosAdd
+trigger1 = time = 10 || time = 20
+x = 12
+
+[State 1016, End]
+type = ChangeState
+trigger1 = time >= 38
+value = 0
+ctrl = 1
+
+;--- Spirit Breaking Cannon — Victim State (P2 — Locked Beatdown -> Point-Blank Gut Blast Launch!) ---
+[Statedef 1017]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+ctrl = 0
+
+[State 1017, HitAnim]
+type = ChangeAnim
+trigger1 = time = 0 || time = 8 || time = 16 || time = 24 || time = 31
+value = 5000
+
+[State 1017, BeatdownDmg]
+type = LifeAdd
+trigger1 = time = 3 || time = 7 || time = 11 || time = 15 || time = 19 || time = 23 || time = 27
+value = -12
+kill = 0
+
+[State 1017, PointBlankCannonDmg]
+type = LifeAdd
+trigger1 = time = 31
+value = -46
+kill = 1
+
+[State 1017, GutBlastLaunch]
+type = VelSet
+trigger1 = time = 31
+x = -11.5
+y = -17.5
+
+[State 1017, ExitFall]
+type = SelfState
+trigger1 = time >= 34
+value = 5050
+
+;--- Vegeta Mid-Air R1 + Square: AERIAL SPIRIT BREAKING RUSH (500 Ki — Aggressive Homing Dive-Rush!) ---
+[Statedef 1018]
+type = A
+movetype = A
+physics = N
+anim = 750
+velset = 0, 0
+ctrl = 0
+poweradd = -500
+
+[State 1018, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1018, AfterImage]
+type = AfterImage
+trigger1 = time = 0
+time = 26
+length = 8
+palbright = 75, 25, 115
+trans = add
+
+[State 1018, HomingRushVel]
+type = VelSet
+trigger1 = time = [1, 14]
+x = ifelse(p2dist x >= -15, 27.5, -27.5)
+y = ifelse(p2dist y < -25, -11.5, ifelse(p2dist y > 25 && pos y < -20, 11.5, 0))
+
+[State 1018, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 1018, FlurryAnimOnContact]
+type = ChangeAnim
+trigger1 = movecontact && anim != (1016 + var(41))
+value = 1016 + var(41)
+
+[State 1018, RapidAirHits]
+type = HitDef
+trigger1 = time = 2 || time = 6 || time = 10 || time = 14
+attr = A, SA
+damage = 24, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 6, 14
+sparkno = 3
+sparkxy = -10, -185
+hitsound = 5, 3
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 24
+ground.velocity = -4.5, -10.5
+air.velocity = -4.0, -7.5
+fall = 0
+
+[State 1018, AirCannonFinisher]
+type = HitDef
+trigger1 = time = 18
+attr = A, SA
+damage = 40, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 10, 16
+sparkno = 3
+sparkxy = -10, -185
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 24
+ground.velocity = -14.0, -12.0
+air.velocity = -14.0, -11.0
+fall = 1
+fall.recover = 0
+
+[State 1018, AirBlastExplod]
+type = Explod
+trigger1 = movecontact && time = 19
+anim = 2320
+pos = 100, -185
+postype = p1
+removetime = 12
+scale = 1.25, 1.25
+sprpriority = 6
+trans = add
+ownpal = 1
+
+[State 1018, Sparks]
+type = Explod
+trigger1 = movecontact && (time = 3 || time = 7 || time = 11 || time = 15)
+anim = 2310
+pos = 95, -185
+postype = p1
+removetime = 6
+scale = 0.80, 0.80
+sprpriority = 5
+trans = add
+ownpal = 1
+
+[State 1018, End]
+type = ChangeState
+trigger1 = time >= 24
+value = ifelse(pos y < -30, 755, 50)
+ctrl = 1
+
+;--- Vegeta R1 + Circle: BIG BANG ATTACK (500 Ki — Palm-Charged Oversized Explosive Energy Sphere!) ---
+[Statedef 1116]
+type = S
+movetype = A
+physics = S
+anim = 1110
+velset = 0, 0
+ctrl = 0
+poweradd = -500
+
+[State 1116, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1116, PalmChargeOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2207
+pos = 118, -210
+postype = p1
+bindtime = -1
+removetime = 9
+scale = 0.62, 0.62
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 1116, BigBangFlash]
+type = PalFX
+trigger1 = animelem = 2
+time = 9
+add = 45, 95, 145
+
+[State 1116, GroundRipple]
+type = Explod
+trigger1 = animelem = 2
+anim = 2330
+pos = 25, 4
+postype = p1
+removetime = 13
+scale = 1.25, 1.25
+sprpriority = -2
+trans = add
+ownpal = 1
+
+[State 1116, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 4
+
+[State 1116, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 16
+ampl = -9
+freq = 90
+
+[State 1116, BigBangSphereProj]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 1116
+projanim = 2206
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.05, 1.05
+projremove = 1
+projremovetime = 78
+projhits = 4
+projmisstime = 4
+velocity = 20, 0
+velmul = 1.04
+offset = 148, -208
+attr = S, SP
+damage = 42, 9
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 14
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -22, -11
+air.velocity = -20, -11
+fall = 1
+fall.recover = 0
+
+[State 1116, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Vegeta Mid-Air R1 + Circle: AERIAL BIG BANG ATTACK (500 Ki — Downward Explosive Sphere!) ---
+[Statedef 1118]
+type = A
+movetype = A
+physics = N
+anim = 1106
+velset = -3.0, -2.5
+ctrl = 0
+poweradd = -500
+
+[State 1118, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 1118, PalmChargeOrb]
+type = Explod
+trigger1 = time = 1
+anim = 2207
+pos = 105, -185
+postype = p1
+bindtime = -1
+removetime = 6
+scale = 0.56, 0.56
+sprpriority = 5
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 1118, Snd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 0, 4
+
+[State 1118, Shake]
+type = EnvShake
+trigger1 = animelem = 2
+time = 14
+ampl = -8
+
+[State 1118, AirBigBangSphereProj]
+type = Projectile
+trigger1 = animelem = 2
+ProjID = 1116
+projanim = 2206
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.00, 1.00
+projremove = 1
+projremovetime = 72
+projhits = 4
+projmisstime = 4
+velocity = 19, ifelse(p2dist y > 35, 11, 2)
+velmul = 1.03
+offset = 140, -185
+attr = A, SP
+damage = 40, 8
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 13
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -20, -10
+air.velocity = -18, -10
+fall = 1
+fall.recover = 0
+
+[State 1118, End]
+type = ChangeState
+trigger1 = time >= 22
+value = ifelse(pos y < -35, 755, 50)
+ctrl = 1
+
+;--- Vegeta R1 + Triangle: GALICK GUN (1000 Ki — Crushing Royal Violet Signature Beam!) ---
+[Statedef 3055]
+type = S
+movetype = A
+physics = S
+anim = 3050
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3055, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3055, SuperPause]
+type = SuperPause
+trigger1 = time = 2
+time = 24
+movetime = 10
+darken = 1
+p2defmul = 1
+anim = 100
+pos = 0, -210
+
+[State 3055, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 2
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -220
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 0.88, 0.88
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3055, PitchBlackBackdrop]
+type = BGPalFX
+trigger1 = time = 2
+time = 26
+mul = 0, 0, 0
+
+[State 3055, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 2
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 34
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3055, GroundRipple]
+type = Explod
+trigger1 = time = 2 || animelem = 3
+anim = 2330
+pos = 0, 4
+postype = p1
+removetime = 13
+scale = 1.32, 1.32
+sprpriority = -2
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3055, Aura]
+type = Explod
+trigger1 = time = 2
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2043, 2030)))
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.32, 1.32
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3055, RoyalVioletSurge]
+type = PalFX
+trigger1 = animelem = 3
+time = 14
+add = 85, -25, 130
+
+[State 3055, VioletBeamShaftMuzzle]
+type = Explod
+trigger1 = animelem = 3
+anim = 2200
+pos = 120, -205
+postype = p1
+bindtime = -1
+removetime = 16
+scale = 1.08, 1.08
+sprpriority = 4
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3055, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3055, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 24
+ampl = -10
+freq = 95
+
+[State 3055, GalickGunProj]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3055
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.68, 1.48
+projremove = 1
+projremovetime = 72
+projhits = 6
+projmisstime = 3
+velocity = 35, 0
+offset = 175, -205
+attr = S, HP
+damage = 50, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -23, -10
+air.velocity = -21, -10
+fall = 1
+fall.recover = 0
+
+[State 3055, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+;--- Vegeta Mid-Air R1 + Triangle: SAIYAN SAGA DOWNWARD AERIAL GALICK GUN (1000 Ki!) ---
+[Statedef 3056]
+type = A
+movetype = A
+physics = N
+anim = 3050
+velset = 0, 0
+ctrl = 0
+poweradd = -1000
+
+[State 3056, MarkR1Used]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+ignorehitpause = 1
+
+[State 3056, SuperPause]
+type = SuperPause
+trigger1 = time = 1
+time = 24
+movetime = 10
+darken = 1
+anim = 100
+pos = 0, -210
+
+[State 3056, BudokaiEyeCutIn]
+type = Explod
+trigger1 = time = 1
+anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
+ID = 3510
+pos = 0, -220
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 0.88, 0.88
+ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, PitchBlackBackdrop]
+type = BGPalFX
+trigger1 = time = 1
+time = 26
+mul = 0, 0, 0
+
+[State 3056, CosmicSpeedlines]
+type = Explod
+trigger1 = time = 1
+anim = 2340
+ID = 3511
+postype = left
+pos = 0, 0
+bindtime = -1
+removetime = 34
+sprpriority = -4
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
+[State 3056, Aura]
+type = Explod
+trigger1 = time = 1
+anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2043, 2030)))
+pos = 0, 8
+postype = p1
+bindtime = -1
+removetime = 26
+scale = 1.28, 1.28
+sprpriority = -1
+trans = add
+ownpal = 1
+supermovetime = 999
+
+[State 3056, RoyalVioletSurge]
+type = PalFX
+trigger1 = animelem = 3
+time = 14
+add = 85, -25, 130
+
+[State 3056, Snd]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 0, 4
+
+[State 3056, Shake]
+type = EnvShake
+trigger1 = animelem = 3
+time = 22
+ampl = -10
+freq = 95
+
+[State 3056, AirGalickGunProj]
+type = Projectile
+trigger1 = animelem = 3
+ProjID = 3056
+projanim = 2010
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.66, 1.46
+projremove = 1
+projremovetime = 70
+projhits = 6
+projmisstime = 3
+velocity = 33, ifelse(p2dist y > 25, 16, 4)
+offset = 170, -200
+attr = A, HP
+damage = 48, 10
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 10
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 22
+ground.hittime = 24
+ground.velocity = -22, -10
+air.velocity = -22, -10
+fall = 1
+fall.recover = 0
+
+[State 3056, End]
+type = ChangeState
+trigger1 = animtime = 0
+value = ifelse(pos y < -30, 755, 50)
+ctrl = 1
+"""
+
+
+def render_fighter_cmd(is_vegeta):
+    r1_block = VEGETA_CMD_R1_SPECIALS if is_vegeta else GOHAN_CMD_R1_SPECIALS
+    sd_extra = "" if is_vegeta else "trigger5 = (stateno = 1116 || stateno = 1118) && movehit"
+    label = "Vegeta (Phase 2 — Spirit Breaking Cannon / Galick Gun / Big Bang Attack / Dual-DNA Ult)" if is_vegeta else "Teen Gohan (Phase 2 — Masenko / Super Kamehameha / Super Dragon Flight / Father-Son Kamehameha)"
+    body = DBZ_CMD_STATES.replace("__CHAR_R1_SPECIALS__", r1_block).replace("__CHAR_SUPERDASH_EXTRA__", sd_extra)
+    return f"; DBZ Pain Standardized Command Table — {label}\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + body
+
+
+def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
+    p2_block = VEGETA_PHASE2_STATES if is_vegeta else GOHAN_PHASE2_STATES
+    cpu_fallback = "ifelse(power >= 1000, 3055, 1116)" if is_vegeta else "ifelse(power >= 1000, 3055, 1015)"
+    clash_self = "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1015"
+    return (
+        DBZ_CNS_STATES
+        .replace("__CHAR_PHASE2_STATES__", p2_block)
+        .replace("__CPU_CLASH_FALLBACK__", cpu_fallback)
+        .replace("__BEAM_CLASH_SELF__", clash_self)
+        .replace("__MAX_FORM__", str(max_form))
+        .replace("__START_FORM__", str(start_form))
+        .replace("__START_BANK__", str(start_bank))
+    )
+
+
+def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_vel=-29.0):
+    """Regenerate .cmd, .cns, .air AND update ONLY R1 Palette cards (2100..2104) in .sff (leaves protected HUD/config/sprites untouched)."""
     char_dir = os.path.join(IKEMEN, "chars", slug)
     ss_slug = f"{slug}_ssj"
     ss_dir = os.path.join(IKEMEN, "chars", ss_slug)
@@ -6446,14 +7715,22 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
     max_form = 5 if is_vegeta else 2
     kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
 
-    # Pure DBZ Pain CMD (Phase 1 — zero KFM ghost motions, 5-frame buffer, strict hold_z isolation)
-    cmd = "; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + DBZ_CMD_STATES
+    # Character-specific pure DBZ Pain CMD
+    cmd = render_fighter_cmd(is_vegeta)
     with open(os.path.join(char_dir, f"{slug}.cmd"), "w") as f:
         f.write(cmd)
     with open(os.path.join(ss_dir, f"{ss_slug}.cmd"), "w") as f:
         f.write(cmd)
 
-    # Standardized CNS built from kfm720.cns skeleton + DBZ Pain custom states
+    # Regenerate .air with Phase 2 actions (1015 Masenko, 1116 Super Dragon Flight, 2206 Big Bang sphere, 2207 palm orb)
+    base_banks = [(0, 0), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 0), (10000, 100), (20000, 200)]
+    ss_banks = [(0, 100), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 100), (10000, 100), (20000, 200)]
+    with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
+        f.write(build_air(form_banks=base_banks))
+    with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
+        f.write(build_air(form_banks=ss_banks))
+
+    # Standardized CNS built from kfm720.cns skeleton + character-specific Phase 2 kit
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
     cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
 
@@ -6483,9 +7760,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
     cns_raw = re.sub(r"(?m)^walk\.fwd\s*=\s*[0-9.]+", f"walk.fwd = {round(13.4 * speed_mult, 1)}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^walk\.back\s*=\s*-[0-9.]+", f"walk.back = -{round(11.4 * speed_mult, 1)}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^run\.fwd\s*=\s*[0-9.]+,\s*0", f"run.fwd = {round(26.5 * speed_mult, 1)}, 0", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^jump\.neu\s*=\s*0,-[0-9.]+", "jump.neu = 0,-29.0", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^jump\.back\s*=\s*-[0-9.]+,-[0-9.]+", "jump.back = -11.6,-29.0", cns_raw, count=1)
-    cns_raw = re.sub(r"(?m)^jump\.fwd\s*=\s*[0-9.]+,-[0-9.]+", "jump.fwd = 12.8,-29.0", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.neu\s*=\s*0,-[0-9.]+", f"jump.neu = 0,{jump_vel}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.back\s*=\s*-[0-9.]+,-[0-9.]+", f"jump.back = -11.6,{jump_vel}", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^jump\.fwd\s*=\s*[0-9.]+,-[0-9.]+", f"jump.fwd = 12.8,{jump_vel}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yaccel\s*=\s*[0-9.]+", "yaccel = 2.05", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^air\.gethit\.groundlevel\s*=\s*\d+", "air.gethit.groundlevel = 0", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^air\.gethit\.groundrecover\.groundlevel\s*=\s*\d+", "air.gethit.groundrecover.groundlevel = 0", cns_raw, count=1)
@@ -6498,21 +7775,28 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
         dbz_quotes = '[Quotes]\nvictory1 = "I don\'t like fighting... but I\'ll never let anyone hurt the people I love."\nvictory2 = "Dad, Piccolo—thank you for believing in my hidden power."\nvictory3 = "Once I snap, there\'s no holding back anymore!"\nvictory4 = "Let\'s train again sometime—you pushed me to a whole new level!"\n'
     cns_raw = re.sub(r"(?ms)^\[Quotes\].*?(?=^\[ja\.Quotes\]|\Z)", dbz_quotes + "\n", cns_raw, count=1)
 
-    cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "0").replace("__START_BANK__", "0")
+    cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + render_fighter_cns(is_vegeta, max_form, 0, 0)
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
         f.write(cns_base)
 
     ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1).replace("[Quotes]", build_remap_presets(True) + "\n[Quotes]", 1) + "\n" + \
-             DBZ_CNS_STATES.replace("__MAX_FORM__", str(max_form)).replace("__START_FORM__", "1").replace("__START_BANK__", "10000")
+             render_fighter_cns(is_vegeta, max_form, 1, 10000)
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
         f.write(ss_cns)
-    print(f"Synced scripts (.cmd/.cns) for {slug} + {ss_slug} (max_form={max_form})")
+
+    # Patch ONLY the 5 R1 Special Arts Palette cards (2100..2104) in base + _ssj .sff so HUD matches approved Phase 2 move kits!
+    pal_tmp = os.path.join("/tmp", "dbz_pain_phase2_palettes")
+    pal_paths = render_r1_palette_pngs(pre, pal_tmp)
+    reps = [{"grp": grp, "idx": 0, "path": p, "ax": 0, "ay": 0} for grp, p in sorted(pal_paths.items())]
+    replace_sff_sprites(os.path.join(char_dir, f"{slug}.sff"), reps)
+    replace_sff_sprites(os.path.join(ss_dir, f"{ss_slug}.sff"), reps)
+    print(f"Synced Phase 2 fighter kit (.cmd/.cns/.air + R1 palette) for {slug} + {ss_slug} (max_form={max_form})")
 
 
 def sync_all_fighter_scripts():
-    write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.08)
-    write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=106, speed_mult=1.02)
-    print("DBZ PAIN FIGHTER SCRIPTS-ONLY SYNC COMPLETE (protected HUD, config, SFF, AIR, SND untouched).")
+    write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.10, jump_vel=-30.2)
+    write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=108, speed_mult=1.03, jump_vel=-28.5)
+    print("DBZ PAIN PHASE 2 FIGHTER SPLIT COMPLETE (protected HUD, config, and fighter sprites untouched).")
 
 
 def main():

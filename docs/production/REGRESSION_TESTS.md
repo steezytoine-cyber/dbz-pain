@@ -6,7 +6,7 @@ Tests are strictly separated into **Automated Static/Integrity Verification** (`
 
 ## Automated Static & Asset Regression Suite (`tools/verify_phase1.py`)
 
-Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **13/13 PASSED** (+ 8-file CMD/CNS syntax & balanced-parentheses check PASSED)
+Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **15/15 PASSED** (+ 8-file CMD/CNS syntax check PASSED + Live IKEMEN GO Lv.8 `-maxpowermode` Base & SSJ AI Match Smoke Tests PASSED with zero `Ikemen.log` errors)
 
 | Test ID | Section 20 Scenario | Verification Method | Status |
 | :--- | :--- | :--- | :--- |
@@ -21,6 +21,9 @@ Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **13/13 PASSED*
 | **AT-09** | Cinematic overlays (`3510, 3511, 3512`) have explicit IDs, `[Statedef -2]` interrupt/round-end cleanup, and progressive combo scaling | `verify_phase1.py` | **PASSED (Automated)** |
 | **AT-10** | Floor recovery integrity (`air.gethit.groundlevel = 0`, `down.bounce.groundlevel = 0`, `stateno != [5000, 5210]`) | `verify_phase1.py` | **PASSED (Automated)** |
 | **AT-11** | Zero undefined `command = "..."` references across all fighter `.cmd` and `.cns` files (stripped dead KFM `1300..1351` blocking states) | `verify_phase1.py` | **PASSED (Automated)** |
+| **AT-12** | **Phase 2 Fighter Identity Split:** Gohan (`Masenko`, `Super Kamehameha`, melee anti-air `Super Dragon Flight`, all-range `Father-Son Kamehameha`) vs. Vegeta (`Spirit Breaking Cannon` rushdown, `Galick Gun`, `Big Bang Attack` sphere `2206`, distance-triggered `Pain Rush`/`Final Flash`) | `verify_phase1.py` | **PASSED (Automated)** |
+| **AT-13** | Character-aware Beam Struggle rules (melee specials excluded), Phase 2 `.air` actions (`1015, 1116, 2206, 2207`), zero unresolved placeholders | `verify_phase1.py` | **PASSED (Automated)** |
+| **RT-01** | **Live IKEMEN GO Max-Power Match Smoke Tests** (`teen_gohan` vs `vegeta` on `rocky_wasteland` + `teen_gohan_ssj` vs `vegeta_ssj` on `sunset_overpass`, AI Lv.8, `-maxpowermode`) | `Ikemen_GO_MacOS` | **PASSED (Live Engine)** |
 | **VR-01** | **Protected Custom Scouter Health Meter & Ki Visor** (`fight.def`, `fight.sff` SHA-256 unchanged byte-for-byte) | `verify_phase1.py` | **PASSED (SHA-256 Verified)** |
 | **VR-02** | **Protected Screenpack & Locked Controller Config** (`system.def`, `system.sff`, `config.json` SHA-256 unchanged + DualSense array exact) | `verify_phase1.py` | **PASSED (SHA-256 Verified)** |
 

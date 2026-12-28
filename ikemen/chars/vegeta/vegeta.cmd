@@ -1,4 +1,4 @@
-; DBZ Pain Standardized Command Table (Phase 1 — Zero KFM Ghost Inputs)
+; DBZ Pain Standardized Command Table — Vegeta (Phase 2 — Spirit Breaking Cannon / Galick Gun / Big Bang Attack / Dual-DNA Ult)
 
 [Remap]
 x = x
@@ -216,8 +216,13 @@ triggerall = !inguarddist
 trigger1 = statetype != A && ctrl
 
 ; === HOLD R1 (hold_z) SPECIAL & FINISHER PALETTE ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
-; MID-AIR R1 + Triangle (y) at 1000+ Power: Signature Beam (strictly R1+Triangle; R1+X never spends 1000 Ki!)
-[State -1, DBZ Mid-Air Super Beam Finisher]
+
+; VEGETA — PHASE 2 APPROVED KIT (CD-08/09):
+;   R1+Square (500): Spirit Breaking Cannon (Rush Combo) | R1+Triangle (1000): Galick Gun | R1+Circle (500): Big Bang Attack (Sphere)
+;   R1+Cross (2000): Distance-Triggered Dual-DNA Ultimates — Close (<=320px): Pain Rush | Mid/Long (>320px): Final Flash
+
+; MID-AIR R1 + Triangle (y) at 1000+ Power: Saiyan Saga Downward Aerial Galick Gun
+[State -1, Vegeta Mid-Air Galick Gun]
 type = ChangeState
 value = 3056
 triggerall = command = "hold_z" && command = "y"
@@ -228,8 +233,8 @@ trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 1018 && time >= 12
 trigger5 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Square (x) at 500+ Power: Z-Rush Combo Smash (cancels straight into Mid-Air Super Beam 3056!)
-[State -1, DBZ Mid-Air Z-Rush Smash]
+; MID-AIR R1 + Square (x) at 500+ Power: Aerial Spirit Breaking Rush (homing dive-rush -> cancelable into Air Galick Gun!)
+[State -1, Vegeta Mid-Air Spirit Breaking Rush]
 type = ChangeState
 value = 1018
 triggerall = command = "hold_z" && command = "x"
@@ -239,12 +244,12 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; MID-AIR R1 + Circle (b) at 500+ Power: Mid-Air Technical Energy Surge (locked 500 Ki, separate from Tap R1 250 Ki!)
-[State -1, DBZ Mid-Air R1+Circle Technical Surge]
+; MID-AIR R1 + Circle (b) at 500+ Power: Aerial Big Bang Attack (downward-lobbed explosive plasma sphere!)
+[State -1, Vegeta Mid-Air Big Bang Attack]
 type = ChangeState
 value = 1118
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500
+triggerall = power >= 500 && numprojid(1116) < 1
 trigger1 = statetype = A && ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
@@ -261,32 +266,32 @@ trigger2 = stateno = 755
 trigger3 = (stateno = [600, 640]) && movecontact
 trigger4 = stateno = 750 && movecontact
 
-; R1 + Cross (a) at 2000+ Power: Close/Mid Range -> 400-HIT CINEMATIC DBZ PAIN RUSH (3065); Long Range -> ULTIMATE BEAM (3060)!
-; TRUE SPECIAL-TO-SUPER CANCEL: Cancel out of Rush Strike (1000), Z-Rush (1015/1016), Wall Bounce (1200) & Super Dash (750)!
-[State -1, DBZ R1+Cross 400-HIT PAIN RUSH ULTIMATE]
+; R1 + Cross (a) at 2000+ Power — CLOSE RANGE (<= 320px): PAIN RUSH (CD-09 Dual-DNA Close-Range Alternate!)
+[State -1, Vegeta R1+Cross Close-Range Pain Rush]
 type = ChangeState
 value = 3065
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x <= 460
+triggerall = power >= 2000 && p2bodydist x <= 320
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
 
-[State -1, DBZ R1+Cross ULTIMATE BEAM (Long Range)]
+; R1 + Cross (a) at 2000+ Power — MID/LONG RANGE (> 320px): FINAL FLASH!
+[State -1, Vegeta R1+Cross Final Flash]
 type = ChangeState
 value = 3060
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && p2bodydist x > 460
+triggerall = power >= 2000 && p2bodydist x > 320
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
 
-; R1 + Triangle (y) at 1000+ Power: Special 2 Signature Beam (Masenko / Galick Gun) — SUPER CANCELABLE FROM ANY SPECIAL!
-[State -1, DBZ R1+Triangle Signature Beam]
+; R1 + Triangle (y) at 1000+ Power: GALICK GUN (Royal Violet Multi-Hit Beam — Super-Cancelable from Spirit Breaking Cannon!)
+[State -1, Vegeta R1+Triangle Galick Gun]
 type = ChangeState
 value = 3055
 triggerall = command = "hold_z" && command = "y"
@@ -297,8 +302,8 @@ trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 trigger5 = stateno = 1016 && time >= 16
 
-; R1 + Square (x) at 500+ Power: Special 1 Rush Strike (Z-Rush / Saiyan Rush)
-[State -1, DBZ R1+Square Rush Special]
+; R1 + Square (x) at 500+ Power: SPIRIT BREAKING CANNON (Relentless Saiyan Rush-Down Combo + Point-Blank Gut Blast!)
+[State -1, Vegeta R1+Square Spirit Breaking Cannon]
 type = ChangeState
 value = 1015
 triggerall = command = "hold_z" && command = "x"
@@ -307,16 +312,17 @@ trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 
-; R1 + Circle (b) at 500+ Power: Special 3 Heavy Energy Surge (Dragon Surge / Big Bang Surge)
-[State -1, DBZ R1+Circle Energy Surge]
+; R1 + Circle (b) at 500+ Power: BIG BANG ATTACK (Palm-Charged Oversized Explosive Energy Sphere!)
+[State -1, Vegeta R1+Circle Big Bang Attack]
 type = ChangeState
 value = 1116
 triggerall = command = "hold_z" && command = "b"
-triggerall = power >= 500
+triggerall = power >= 500 && numprojid(1116) < 1
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+
 
 ; TAP R1 (z, quick release <= 11 ticks without using palette): Hard Ki Blast (250+ Power)
 [State -1, DBZ Tap-R1 Hard Ki Blast]
@@ -381,6 +387,7 @@ trigger1 = ctrl
 trigger2 = stateno = 755
 trigger3 = (stateno = [200, 240]) && movecontact
 trigger4 = stateno = 410 && movehit
+
 
 ; Mid-Air Forward & Back Air Dash (Double-Tap F,F / B,B in mid-air!)
 [State -1, DBZ Air Dash Forward]
