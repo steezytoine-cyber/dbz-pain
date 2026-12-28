@@ -1,4 +1,4 @@
-# DBZ Pain — Codex (Astra 6.3) Handoff Package
+# DBZ Pain — Multi-Agent Handoff Package (Codex Astra 6.3 / Claude Opus 5.5)
 
 - **Repository:** `https://github.com/steezytoine-cyber/dbz-pain.git` (`origin` branch `main`)
 - **Workspace Root (macOS):** `/Users/shaquilledavis/Desktop/steezocodez/DBZ Pain`
