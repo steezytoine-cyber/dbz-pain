@@ -6,7 +6,7 @@ Tests are strictly separated into **Automated Static/Integrity Verification** (`
 
 ## Automated Static & Asset Regression Suite (`tools/verify_phase1.py`)
 
-Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **12/12 PASSED** (+ 8-file CMD/CNS syntax & balanced-parentheses check PASSED)
+Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **13/13 PASSED** (+ 8-file CMD/CNS syntax & balanced-parentheses check PASSED)
 
 | Test ID | Section 20 Scenario | Verification Method | Status |
 | :--- | :--- | :--- | :--- |
@@ -20,6 +20,7 @@ Last Executed: 2026-12-28 (`python3 tools/verify_phase1.py`) — **12/12 PASSED*
 | **AT-08** | Transformation (`State 3500`) has `var(34)` held-button release latch, `var(35)` separated from `var(30)`, & all 14 `RemapPreset` blocks resolve | `verify_phase1.py` | **PASSED (Automated)** |
 | **AT-09** | Cinematic overlays (`3510, 3511, 3512`) have explicit IDs, `[Statedef -2]` interrupt/round-end cleanup, and progressive combo scaling | `verify_phase1.py` | **PASSED (Automated)** |
 | **AT-10** | Floor recovery integrity (`air.gethit.groundlevel = 0`, `down.bounce.groundlevel = 0`, `stateno != [5000, 5210]`) | `verify_phase1.py` | **PASSED (Automated)** |
+| **AT-11** | Zero undefined `command = "..."` references across all fighter `.cmd` and `.cns` files (stripped dead KFM `1300..1351` blocking states) | `verify_phase1.py` | **PASSED (Automated)** |
 | **VR-01** | **Protected Custom Scouter Health Meter & Ki Visor** (`fight.def`, `fight.sff` SHA-256 unchanged byte-for-byte) | `verify_phase1.py` | **PASSED (SHA-256 Verified)** |
 | **VR-02** | **Protected Screenpack & Locked Controller Config** (`system.def`, `system.sff`, `config.json` SHA-256 unchanged + DualSense array exact) | `verify_phase1.py` | **PASSED (SHA-256 Verified)** |
 

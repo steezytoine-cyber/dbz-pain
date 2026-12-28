@@ -297,6 +297,19 @@ def run_all_checks():
             errs.append(f"{slug}.cns GlobalFloorSafetyClamp missing stateno != [5000, 5210] guard")
     record("AT-10", "Floor recovery safety (groundlevel=0 & knockdown state exclusion) preserved", errs)
 
+    # AT-11: Every command="..." reference in CMD and CNS exists in that fighter's [Command] table
+    errs = []
+    for slug in FIGHTERS:
+        defined_cmds = set(re.findall(r'(?mi)^\s*name\s*=\s*"([^"]+)"', cmds[slug]))
+        for label, txt in (("cmd", cmds[slug]), ("cns", cnss[slug])):
+            for lineno, line in enumerate(txt.splitlines(), 1):
+                code = line.split(";", 1)[0]
+                for m in re.finditer(r'command\s*!?=\s*"([^"]+)"', code, re.I):
+                    cname = m.group(1)
+                    if cname not in defined_cmds:
+                        errs.append(f"{slug}.{label}:{lineno} references undefined command '{cname}'")
+    record("AT-11", "Zero undefined command references across all fighter CMD and CNS files", errs)
+
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []
     for rel, expected in PROTECTED_HUD_SHA256.items():

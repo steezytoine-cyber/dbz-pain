@@ -6147,7 +6147,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
 
     # Customize CNS: replace KFM's sluggish moon-jump physics with crisp, blazing HYPER DBZ / CPS-3 physics!
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
 
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
@@ -6455,7 +6455,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult):
 
     # Standardized CNS built from kfm720.cns skeleton + DBZ Pain custom states
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
 
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
