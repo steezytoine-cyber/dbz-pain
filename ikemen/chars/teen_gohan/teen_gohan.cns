@@ -3866,7 +3866,7 @@ trigger1 = command != "hold_w"
 value = ifelse(command = "holddown", 11, 0)
 ctrl = 1
 
-;--- L1 Instant Transmission / Z-Vanish Counter (State 740, burns 1 full meter = 1000 Power) ---
+;--- L1 Instant Transmission / Z-Vanish Counter (State 740 — 250 Ki, Works Ground/Air/Flight & Chains Smoothly!) ---
 [Statedef 740]
 type = S
 movetype = I
@@ -3874,28 +3874,34 @@ physics = N
 anim = 740
 velset = 0,0
 ctrl = 0
-poweradd = -1000
+poweradd = -250
+
+[State 740, AirTypeIfAir]
+type = StateTypeSet
+trigger1 = time = 0 && pos y < -10
+statetype = A
 
 [State 740, Invincible]
 type = NotHitBy
-trigger1 = time < 12
+trigger1 = time < 10
 value = SCA
 
 [State 740, VanishFreeze]
 type = Pause
 trigger1 = time = 1
-time = 5
-movetime = 2
+time = 3
+movetime = 1
 
 [State 740, Flash]
 type = Explod
-trigger1 = time = 1 || time = 5
+trigger1 = time = 1 || time = 4
 anim = 2030
 pos = 0, 0
 postype = p1
 removetime = 8
 scale = 1.0, 1.0
 sprpriority = 4
+trans = add
 ownpal = 1
 
 [State 740, Snd]
@@ -3912,19 +3918,29 @@ palbright = 40,40,80
 palcontrast = 180,180,255
 trans = add
 
-[State 740, TeleportBehind]
+[State 740, TeleportBehindX]
 type = PosAdd
-trigger1 = time = 4
+trigger1 = time = 3
 x = p2dist x + 135
+
+[State 740, TeleportTrackY]
+type = PosAdd
+trigger1 = time = 3 && p2dist y < -35
+y = p2dist y + 10
+
+[State 740, FloorClamp]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
 
 [State 740, FaceOpponent]
 type = Turn
-trigger1 = time = 5 && p2dist x < 0
+trigger1 = time = 4 && p2dist x < 0
 
 [State 740, End]
 type = ChangeState
-trigger1 = time >= 10
-value = 0
+trigger1 = time >= 8
+value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
 ;--- HOLD L1: Counter Breaker Stance (State 745 -> catches melee/throw via ReversalDef + deflects blasts!) ---
@@ -4078,16 +4094,21 @@ type = S
 movetype = A
 physics = S
 juggle = 0
-velset = 0, 0
+velset = 8.5, 0
 ctrl = 0
 anim = 800
+
+[State 800, GrabStepBrake]
+type = VelSet
+trigger1 = time = 4
+x = 0
 
 [State 800, GrappleAttempt]
 type = HitDef
 trigger1 = Time = 0
 attr = S, NT
 hitflag = M-
-priority = 1, Miss
+priority = 2, Miss
 sparkno = -1
 sprpriority = 1
 p1facing = ifelse(command = "holdback", -1, 1)
@@ -8597,19 +8618,20 @@ v = 37
 value = 0
 ignorehitpause = 1
 
-; On clean quick tap release (1..10 ticks, unused, not a tap-then-hold press): open 18f Tap-Then-Hold window + 7f Vanish confirm!
+; On clean quick tap release (1..14 ticks, unused): EVEN IF var(38)=1 (rapid double-tap!), fire Vanish cleanly!
+; Only HOLDING the second press (>= 6 ticks while var(38)=1) enters Counter Break (745) or Ki Deflect (749)!
 [State -2, OpenTapHoldWindowOnRelease]
 type = VarSet
-trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+trigger1 = command != "hold_d" && var(20) = [1, 14] && var(21) = 0
 v = 36
 value = 18
 ignorehitpause = 1
 
 [State -2, ArmSingleTapVanishOnRelease]
 type = VarSet
-trigger1 = command != "hold_d" && var(20) = [1, 10] && var(21) = 0 && var(38) = 0
+trigger1 = command != "hold_d" && var(20) = [1, 14] && var(21) = 0
 v = 37
-value = 7
+value = 4
 ignorehitpause = 1
 
 [State -2, ClearTapHoldArmOnRelease]

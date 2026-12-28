@@ -383,11 +383,17 @@ def run_all_checks():
             errs.append(f"{slug} missing L1 Tap-Then-Hold var(38)/var(21) latch or State 749 Ki Blast Deflect")
         if "ArmTapThenHoldOnSecondPress" not in smap.get("-2", "") or "CancelVanishOnSecondPress" not in smap.get("-2", ""):
             errs.append(f"{slug}.cns [Statedef -2] missing Tap-Then-Hold arm / Vanish cancel logic")
-        if 'name = "dbz_grapple"' not in cmd or "800" not in smap or "810" not in smap or "820" not in smap:
-            errs.append(f"{slug} missing dedicated DBZ Grapple (dbz_grapple a+b + States 800/810/820)")
+        if 'name = "dbz_grapple"' not in cmd or "command = a+x" not in cmd or "800" not in smap or "810" not in smap or "820" not in smap:
+            errs.append(f"{slug} missing dedicated Square+Cross DBZ Grapple (dbz_grapple a+x + States 800/810/820)")
+        air_txt = open(os.path.join(IKEMEN, "chars", slug, f"{slug}.air"), "r").read()
+        m800 = re.search(r"\[Begin Action 800\].*?(?=\[Begin Action |\Z)", air_txt, re.S)
+        if not m800 or "Clsn1" not in m800.group(0):
+            errs.append(f"{slug}.air [Begin Action 800] missing Clsn1 grab hitbox")
+        if get_cns_poweradd(smap.get("740", "")) != -250:
+            errs.append(f"{slug}.cns State 740 Instant Transmission poweradd must be -250")
         if not re.search(r"(?m)^IntPersistIndex\s*=\s*50\b", cns) or "PersistMatchDamageTier" not in smap.get("-2", ""):
             errs.append(f"{slug}.cns missing IntPersistIndex = 50 or var(50) multi-round persistent damage")
-    record("AT-14", "Phase 2.6 Tap-R1 disabled, L1 Tap/Tap-Hold state machine, DBZ Grapples (Cross+Circle), and persistent multi-round damage verified", errs)
+    record("AT-14", "Phase 2.6b Tap-R1 off, 250-Ki chainable Instant Transmission, L1 Tap-Hold, Square+X Grapple Clsn1, & persistent damage verified", errs)
 
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []

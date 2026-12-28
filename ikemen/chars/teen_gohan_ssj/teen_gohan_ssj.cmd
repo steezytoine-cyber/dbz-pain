@@ -123,18 +123,13 @@ time = 1
 
 [Command]
 name = "dbz_grapple"
-command = a+b
-time = 4
-
-[Command]
-name = "dbz_chord_ax"
 command = a+x
-time = 3
+time = 6
 
 [Command]
 name = "dbz_chord_by"
 command = b+y
-time = 3
+time = 4
 
 [Command]
 name = "dbz_superdash"
@@ -188,11 +183,12 @@ trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 
 trigger1 = command = "dbz_up_tap"
 
 ; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
+; Requires genuine Hold (>= 6 ticks on second press) so rapid double-taps chain Instant Transmission cleanly!
 ; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
 [State -1, DBZ Tap-Then-Hold L1 Close Counter Breaker]
 type = ChangeState
 value = 745
-triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 6
 triggerall = p2bodydist x <= 165
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
@@ -203,22 +199,25 @@ trigger3 = (stateno = [120, 155])
 [State -1, DBZ Tap-Then-Hold L1 Mid/Far Ki Blast Deflect]
 type = ChangeState
 value = 749
-triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 3
+triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 6
 triggerall = p2bodydist x > 165
 trigger1 = statetype != A && ctrl
 trigger2 = stateno = 720
 trigger3 = (stateno = [120, 155])
 
-; SINGLE TAP L1 (d, clean quick release confirmed after 7-frame Tap-Then-Hold check): Instant Transmission / Z-Vanish Counter (1000 Ki!)
+; SINGLE / RAPID TAP L1 (d): Effortless Instant Transmission / Z-Vanish Counter (250 Ki — chainable Ground, Air, Flight, Dash, Guard & Normals!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
 value = 740
 triggerall = var(24) = 1
-triggerall = power >= 1000
-trigger1 = statetype != A && ctrl
-trigger2 = stateno = 720
+triggerall = power >= 250
+trigger1 = ctrl
+trigger2 = stateno = 720 || stateno = 755 || stateno = 100
 trigger3 = (stateno = [120, 155])
 trigger4 = (stateno = [200, 240]) && movecontact
+trigger5 = (stateno = [400, 440]) && movecontact
+trigger6 = (stateno = [600, 640]) && movecontact
+trigger7 = stateno = 740 && time >= 6
 
 ; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
 [State -1, DBZ L2 Active Block on Incoming Attack]
@@ -334,20 +333,13 @@ trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
 trigger1 = command = "dbz_up_tap"
 
 
-; Cross + Circle (a+b, not holding R1): Dedicated Authentic DBZ Grapple / Throw!
-[State -1, DBZ Grapple Throw (Cross+Circle)]
+; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw! (Always attempts grab with snappy step-in!)
+[State -1, DBZ Grapple Throw (Square+Cross)]
 type = ChangeState
 value = 800
-triggerall = command != "hold_z" && command = "dbz_grapple" && statetype = S && ctrl && stateno != 100
-trigger1 = p2bodydist X < 58 && (p2statetype = S || p2statetype = C) && p2movetype != H
-
-; Cross + Square (a+x, not holding R1): Rush Strike
-[State -1, DBZ Chord Cross+Square Rush Strike]
-type = ChangeState
-value = 1000
-triggerall = command != "hold_z" && command = "dbz_chord_ax"
-trigger1 = statetype != A && ctrl
-trigger2 = (stateno = [200, 240]) && movecontact
+triggerall = command != "hold_z" && command = "dbz_grapple" && statetype != A
+trigger1 = ctrl
+trigger2 = stateno = 100
 
 ; Circle + Triangle (b+y, not holding R1): Overhead Breaker
 [State -1, DBZ Chord Circle+Triangle Breaker]
