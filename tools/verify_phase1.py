@@ -383,17 +383,22 @@ def run_all_checks():
             errs.append(f"{slug} missing L1 Tap-Then-Hold var(38)/var(21) latch or State 749 Ki Blast Deflect")
         if "ArmTapThenHoldOnSecondPress" not in smap.get("-2", "") or "CancelVanishOnSecondPress" not in smap.get("-2", ""):
             errs.append(f"{slug}.cns [Statedef -2] missing Tap-Then-Hold arm / Vanish cancel logic")
-        if 'name = "dbz_grapple"' not in cmd or "command = a+x" not in cmd or "800" not in smap or "810" not in smap or "820" not in smap:
-            errs.append(f"{slug} missing dedicated Square+Cross DBZ Grapple (dbz_grapple a+x + States 800/810/820)")
+        if 'name = "dbz_grapple"' not in cmd or "command = a+x" not in cmd or 'name = "hold_x"' not in cmd or 'name = "hold_a"' not in cmd or "800" not in smap or "810" not in smap or "820" not in smap:
+            errs.append(f"{slug} missing dedicated Square+Cross DBZ Grapple (dbz_grapple a+x, hold_x/hold_a kara-cancel + States 800/810/820)")
+        if 'command = "hold_x" && command = "a"' not in cmd or 'command = "hold_a" && command = "x"' not in cmd:
+            errs.append(f"{slug}.cmd missing 5-frame Square+Cross grapple kara-cancel triggers")
         air_txt = open(os.path.join(IKEMEN, "chars", slug, f"{slug}.air"), "r").read()
         m800 = re.search(r"\[Begin Action 800\].*?(?=\[Begin Action |\Z)", air_txt, re.S)
-        if not m800 or "Clsn1" not in m800.group(0):
-            errs.append(f"{slug}.air [Begin Action 800] missing Clsn1 grab hitbox")
+        m810 = re.search(r"\[Begin Action 810\].*?(?=\[Begin Action |\Z)", air_txt, re.S)
+        if not m800 or "Clsn1" not in m800.group(0) or ",19," not in m800.group(0):
+            errs.append(f"{slug}.air [Begin Action 800] missing Clsn1 grab hitbox or hands-reaching-out pose 19")
+        if not m810 or ",19," not in m810.group(0) or ",20," not in m810.group(0) or ",21," not in m810.group(0) or ",15," in m810.group(0):
+            errs.append(f"{slug}.air [Begin Action 810] must use Xenoverse poses 19->20->21 with zero pose 15 ape smash")
         if get_cns_poweradd(smap.get("740", "")) != -250:
             errs.append(f"{slug}.cns State 740 Instant Transmission poweradd must be -250")
         if not re.search(r"(?m)^IntPersistIndex\s*=\s*50\b", cns) or "PersistMatchDamageTier" not in smap.get("-2", ""):
             errs.append(f"{slug}.cns missing IntPersistIndex = 50 or var(50) multi-round persistent damage")
-    record("AT-14", "Phase 2.6b Tap-R1 off, 250-Ki chainable Instant Transmission, L1 Tap-Hold, Square+X Grapple Clsn1, & persistent damage verified", errs)
+    record("AT-14", "Phase 2.6c Tap-R1 off, 250-Ki Instant Transmission, L1 Tap-Hold, Xenoverse Square+X Grapple (19->20->21) & kara-cancel verified", errs)
 
     # VR-01: Protected Custom Scouter Health Meter & Ki Visor SHA-256 unchanged byte-for-byte
     errs = []

@@ -122,9 +122,19 @@ command = /d
 time = 1
 
 [Command]
+name = "hold_x"
+command = /x
+time = 1
+
+[Command]
+name = "hold_a"
+command = /a
+time = 1
+
+[Command]
 name = "dbz_grapple"
 command = a+x
-time = 6
+time = 8
 
 [Command]
 name = "dbz_chord_by"
@@ -338,13 +348,16 @@ trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
 
 
-; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw! (Always attempts grab with snappy step-in!)
+; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw!
+; Triggers at ANY distance (including 5-frame kara-cancel out of Square/Cross normal startup so staggered human thumb presses NEVER drop!).
+; Enemy out of close-grab reach -> fighter visibly reaches out empty-handed & recovers open to punish!
 [State -1, DBZ Grapple Throw (Square+Cross)]
 type = ChangeState
 value = 800
-triggerall = command != "hold_z" && command = "dbz_grapple" && statetype != A
-trigger1 = ctrl
-trigger2 = stateno = 100
+triggerall = command != "hold_z" && statetype != A
+trigger1 = command = "dbz_grapple" && (ctrl || stateno = 100)
+trigger2 = (stateno = 200 || stateno = 400) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_x" && command = "a"))
+trigger3 = (stateno = 230 || stateno = 430) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
 
 ; Circle + Triangle (b+y, not holding R1): Overhead Breaker
 [State -1, DBZ Chord Circle+Triangle Breaker]

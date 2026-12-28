@@ -680,10 +680,10 @@ def build_air(is_ssj=False, form_banks=None):
         act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
         act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
 
-        # Throw / DBZ Grapple (800 active Clsn1 grab box -> 810 slam/blast -> 820 victim!)
-        act(800, [(4, 4), (6, 7), (0, 6)], hurt_std(), clsn1_on={0: "-10, -295, 165, -20", 1: "-10, -295, 175, -20"})
-        act(810, [(4, 6), (6, 8), (15, 10), (0, 8)])
-        act(820, [(9, 14), (9, 14)])
+        # Throw / DBZ Grapple (800 unmistakable hands-reaching-out grab [19] + punishable whiff -> 810 Xenoverse character finish [19->20->21] -> 820 victim!)
+        act(800, [(4, 4), (19, 7), (19, 14), (4, 10)], hurt_std(), clsn1_on={1: "-10, -295, 138, -20"})
+        act(810, [(19, 8), (20, 12), (21, 14), (0, 6)])
+        act(820, [(9, 10), (9, 12), (9, 12)])
 
         # Specials (1000-1210)
         for a in [1000, 1010, 1020, 1025, 1027]:
@@ -1031,9 +1031,19 @@ command = /d
 time = 1
 
 [Command]
+name = "hold_x"
+command = /x
+time = 1
+
+[Command]
+name = "hold_a"
+command = /a
+time = 1
+
+[Command]
 name = "dbz_grapple"
 command = a+x
-time = 6
+time = 8
 
 [Command]
 name = "dbz_chord_by"
@@ -1148,13 +1158,16 @@ trigger1 = statetype != A && ctrl
 ; NOTE: Tapping R1 alone intentionally triggers NOTHING (Circle already handles quick Ki Blasts!).
 __CHAR_R1_SPECIALS__
 
-; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw! (Always attempts grab with snappy step-in!)
+; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw!
+; Triggers at ANY distance (including 5-frame kara-cancel out of Square/Cross normal startup so staggered human thumb presses NEVER drop!).
+; Enemy out of close-grab reach -> fighter visibly reaches out empty-handed & recovers open to punish!
 [State -1, DBZ Grapple Throw (Square+Cross)]
 type = ChangeState
 value = 800
-triggerall = command != "hold_z" && command = "dbz_grapple" && statetype != A
-trigger1 = ctrl
-trigger2 = stateno = 100
+triggerall = command != "hold_z" && statetype != A
+trigger1 = command = "dbz_grapple" && (ctrl || stateno = 100)
+trigger2 = (stateno = 200 || stateno = 400) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_x" && command = "a"))
+trigger3 = (stateno = 230 || stateno = 430) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
 
 ; Circle + Triangle (b+y, not holding R1): Overhead Breaker
 [State -1, DBZ Chord Circle+Triangle Breaker]
@@ -2187,22 +2200,29 @@ value = 0
 ctrl = 1
 
 ;===========================================================================
-; PHASE 2.6 AUTHENTIC DBZ GRAPPLE / THROW SYSTEM (Cross + Circle -> 800 / 810 / 820)
-;   - Teen Gohan: Overhead Canyon Slam Toss (ground crater + boulders + EnvShake!)
-;   - Vegeta:     Saiyan Prince Neck-Lift & Point-Blank Gut Blast Toss (explosion + launch!)
+; PHASE 2.6c AUTHENTIC XENOVERSE DBZ GRAPPLE / THROW SYSTEM (Square + Cross -> 800 / 810 / 820)
+;   - Universal State 800: Clear hands-reaching-out grapple lunge [pose 19] at ANY distance;
+;     close-grab active window (frames 4..10) + punishable 24-frame whiff recovery if enemy is out of range!
+;   - Teen Gohan (810):    Xenoverse Collar Clinch -> Gut Knee Strike [pose 20] -> Explosive Two-Handed Hurl [pose 21]!
+;   - Vegeta (810):        Xenoverse Saiyan Prince One-Handed Collar Chokehold Lift [pose 20] -> Point-Blank Gut Blast [pose 21]!
 ;===========================================================================
 [Statedef 800]
 type = S
 movetype = A
 physics = S
 juggle = 0
-velset = 8.5, 0
+velset = 7.5, 0
 ctrl = 0
 anim = 800
 
+[State 800, GrabWhooshSnd]
+type = PlaySnd
+trigger1 = time = 3
+value = 0, 1
+
 [State 800, GrabStepBrake]
 type = VelSet
-trigger1 = time = 4
+trigger1 = time = 5
 x = 0
 
 [State 800, GrappleAttempt]
@@ -2225,104 +2245,143 @@ trigger1 = AnimTime = 0
 value = 0
 ctrl = 1
 
-;--- DBZ Grapple Execution (P1 — Gohan Canyon Slam / Vegeta Point-Blank Gut Blast!) ---
+;--- DBZ Xenoverse Grapple Execution (P1 — Gohan Clinch Knee -> Hurl / Vegeta Collar Lift -> Point-Blank Gut Blast!) ---
 [Statedef 810]
 type = S
 movetype = A
 physics = N
 anim = 810
 velset = 0, 0
-poweradd = 75
+poweradd = 80
 
 [State 810, Invuln]
 type = NotHitBy
 trigger1 = 1
 value = SCA
 
-[State 810, GrabSnd]
+[State 810, GrabLatchSnd]
 type = PlaySnd
 trigger1 = time = 0
 value = 0, 3
 
-[State 810, HoldBind1]
+; Phase 1 (time 0..7): Hands visibly latched onto opponent's collar/shoulders [pose 19]
+[State 810, ClinchBind1]
 type = TargetBind
-trigger1 = time = [0, 11]
-pos = 72, -16
+trigger1 = time = [0, 7]
+pos = 82, -10
 
-[State 810, LiftBind2]
+; Phase 2 (time 8..19): Gohan close-range rising Knee Strike [pose 20] / Vegeta Collar Chokehold Lift [pose 20]
+[State 810, SignatureSetupBind2]
 type = TargetBind
-trigger1 = time = [12, 20]
-pos = ifelse(var(43) = 5, 86, 40), ifelse(var(43) = 5, -55, -140)
+trigger1 = time = [8, 19]
+pos = ifelse(var(43) = 5, 92, 76), ifelse(var(43) = 5, -56, -24)
 
-[State 810, SlamOrBlastBind3]
-type = TargetBind
-trigger1 = time = [21, 25]
-pos = 105, ifelse(var(43) = 5, -35, 0)
-
-[State 810, ImpactSnd]
+; Gohan Xenoverse Knee Strike hit feedback at time = 10
+[State 810, GohanKneeHitSnd]
 type = PlaySnd
-trigger1 = time = 22
+trigger1 = var(43) != 5 && time = 10
+value = 5, 2
+
+[State 810, GohanKneeShake]
+type = EnvShake
+trigger1 = var(43) != 5 && time = 10
+time = 8
+ampl = -7
+freq = 90
+
+[State 810, GohanKneeDmg]
+type = TargetLifeAdd
+trigger1 = var(43) != 5 && time = 10
+value = -40
+kill = 0
+
+; Vegeta Chokehold Ki-Charge Spark in free hand at time = 10
+[State 810, VegetaChargeSpark]
+type = Explod
+trigger1 = var(43) = 5 && time = 10
+anim = 2070
+pos = -42, -145
+postype = p1
+removetime = 10
+scale = 0.34, 0.34
+sprpriority = 5
+trans = add
+ownpal = 1
+
+; Phase 3 (time 20..22): Release/Detonation contact bind [pose 21]
+[State 810, ReleaseBind3]
+type = TargetBind
+trigger1 = time = [20, 22]
+pos = ifelse(var(43) = 5, 108, 112), ifelse(var(43) = 5, -36, -54)
+
+[State 810, FinishImpactSnd]
+type = PlaySnd
+trigger1 = time = 21
 value = 5, 4
 
-[State 810, ImpactShake]
+[State 810, FinishImpactShake]
 type = EnvShake
-trigger1 = time = 22
+trigger1 = time = 21
 time = 18
-ampl = -11
-freq = 95
+ampl = -12
+freq = 98
 
+; Vegeta Xenoverse Point-Blank Open-Palm Gut Blast Explosion!
 [State 810, VegetaGutBlastExplod]
 type = Explod
-trigger1 = var(43) = 5 && time = 22
+trigger1 = var(43) = 5 && time = 21
 anim = 2320
-pos = 108, -195
+pos = 112, -195
 postype = p1
-removetime = 14
-scale = 1.45, 1.45
+removetime = 15
+scale = 1.50, 1.50
 sprpriority = 6
 trans = add
 ownpal = 1
 
 [State 810, VegetaBlastFlash]
 type = PalFX
-trigger1 = var(43) = 5 && time = 22
+trigger1 = var(43) = 5 && time = 21
 time = 8
 add = 95, 25, 130
 
-[State 810, GohanGroundCrater]
+; Gohan Xenoverse Explosive Two-Handed Hurl Shockwave & Dust Burst!
+[State 810, GohanHurlBurst]
 type = Explod
-trigger1 = var(43) != 5 && time = 22
-anim = 2300
-pos = 115, 0
+trigger1 = var(43) != 5 && time = 21
+anim = 2320
+pos = 104, -185
 postype = p1
-removetime = 200
-sprpriority = -3
+removetime = 10
+scale = 0.85, 0.85
+sprpriority = 5
+trans = add
 ownpal = 1
 
-[State 810, GohanSlamRocks]
+[State 810, GohanHurlRocks]
 type = Explod
-trigger1 = var(43) != 5 && time = 22
+trigger1 = var(43) != 5 && time = 21
 anim = 2302
-pos = 115, -10
+pos = 95, -10
 postype = p1
-vel = 7, -11
+vel = 8, -10
 accel = 0, 0.72
-removetime = 28
+removetime = 24
 sprpriority = 4
 ownpal = 1
 
-[State 810, GrappleDamage]
+[State 810, GrappleFinishDamage]
 type = TargetLifeAdd
-trigger1 = time = 22
-value = ifelse(var(43) = 5, -125, -115)
+trigger1 = time = 21
+value = ifelse(var(43) = 5, -125, -80)
 
 [State 810, EndThrow]
 type = ChangeState
-trigger1 = time >= 32
+trigger1 = time >= 40
 value = 0
 ctrl = 1
 
-;--- DBZ Grapple Victim State (P2 — Clean Floor-Safe Launch!) ---
+;--- DBZ Grapple Victim State (P2 — Clean Floor-Safe Xenoverse Launch!) ---
 [Statedef 820]
 type = A
 movetype = H
@@ -2336,13 +2395,13 @@ value = 820
 
 [State 820, LaunchAway]
 type = VelSet
-trigger1 = time = 26
-x = -12.5
-y = -13.5
+trigger1 = time = 23
+x = -15.5
+y = -11.5
 
 [State 820, ExitToFall]
 type = SelfState
-trigger1 = time >= 27
+trigger1 = time >= 24
 value = 5050
 
 ;--- Counter Breaker Success Burst (Player 1 recovers fast in 10 frames!) ---
@@ -8364,12 +8423,13 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
         src_groups = form_groups if is_ss_alt else ([0] + form_groups)
+        pose_indices = list(range(22)) if is_vegeta else (list(range(18)) + [19, 20, 21])
         blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
         for tier, grp_off in [(1, 1000), (2, 1500)]:
             dst = grp_off + (100 if is_ss_alt else 0)
             blocks.append(f"\n[RemapPreset form0_d{tier}]")
             for sg in src_groups:
-                for i in range(19 if is_vegeta else 18):
+                for i in pose_indices:
                     blocks.append(f"{sg},{i} = {dst},{i}")
         for fg in [100, 200, 300, 400]:
             actual_fg = fg if (is_vegeta or fg <= 200) else 200
@@ -8377,7 +8437,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
                 for sg in src_groups:
-                    for i in range(19 if is_vegeta else 18):
+                    for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
 
@@ -8462,6 +8522,21 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                         base_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
                         if grp >= 100:
                             ss_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+            # Phase 2.6c Vegeta Xenoverse Grapple poses: 19=Hands-Reaching-Out Grab, 20=Collar Chokehold Lift, 21=Point-Blank Gut Blast
+            if "vegeta_ss_grapple" in p25:
+                veg_grapple_groups = [
+                    (0, p25["vegeta_base_grapple"]),
+                    (100, p25["vegeta_ss_grapple"]),
+                    (200, p25["vegeta_ssg_grapple"]),
+                    (300, p25["vegeta_ssb_grapple"]),
+                    (400, p25["vegeta_ue_grapple"]),
+                ]
+                for grp, frames in veg_grapple_groups:
+                    for off in (0, 1000, 1500):
+                        for fi, item in enumerate(frames):
+                            base_reps.append({"grp": off + grp, "idx": 19 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                            if grp >= 100:
+                                ss_reps.append({"grp": off + grp, "idx": 19 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
         else:
             # Gohan poses: 16=Masenko Forehead Stacked-Palm Charge, 17=Masenko High Double-Palm Thrust
             goh_groups = [
@@ -8480,6 +8555,19 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                         base_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
                         if grp >= 100:
                             ss_reps.append({"grp": off + grp, "idx": 16 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+            # Phase 2.6c Gohan Xenoverse Grapple poses: 19=Hands-Reaching-Out Grab, 20=Clinch Rising Knee, 21=Two-Handed Hurl
+            if "gohan_base_grapple" in p25 and "gohan_ss_grapple" in p25:
+                goh_grapple_groups = [
+                    (0, p25["gohan_base_grapple"]),
+                    (100, p25["gohan_ss_grapple"]),
+                    (200, p25["gohan_ss_grapple"]),
+                ]
+                for grp, frames in goh_grapple_groups:
+                    for off in (0, 1000, 1500):
+                        for fi, item in enumerate(frames):
+                            base_reps.append({"grp": off + grp, "idx": 19 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
+                            if grp >= 100:
+                                ss_reps.append({"grp": off + grp, "idx": 19 + fi, "path": item["path"], "ax": item["ax"], "ay": item["ay"]})
 
     replace_sff_sprites(os.path.join(char_dir, f"{slug}.sff"), base_reps)
     replace_sff_sprites(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_reps)

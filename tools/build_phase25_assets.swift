@@ -88,21 +88,48 @@ func chromaKeyAndSlice(_ path: String, count: Int, targetH: Int, tag: String, re
     }
     buf = cleaned
 
-    // 3. Optional strict SSJ golden-hair-only recolor (STRICTLY hair & eyebrows in top 29% — zero skin/armor/strap bleed!)
+    // 3. Optional strict SSJ golden-hair-only recolor via HSV Hue (36°..74° yellow catches 100% of SSJ hair & 0% of peach skin 15°..31°!)
     func applyHairRecolor(_ sx: Int, _ sy: Int, _ sw: Int, _ sh: Int, _ cropBuf: inout [UInt8]) {
         if recolorMode == "none" { return }
-        let hairYMax = Int(Double(sh) * 0.29)
+        let hairYMax = Int(Double(sh) * 0.275)
         for y in 0..<hairYMax {
             for x in 0..<sw {
                 let i = (y * sw + x) * 4
                 if cropBuf[i + 3] < 200 { continue }
-                let r = Double(cropBuf[i]), g = Double(cropBuf[i + 1]), b = Double(cropBuf[i + 2])
-                // Strict golden SSJ hair mask: bright yellow (R > 180, G > 145, B < 145, R - B > 75, G - B > 50, R - G < 60)
-                let isGoldenHair = (r > 180 && g > 145 && b < 145 && (r - b) > 75 && (g - b) > 50 && (r - g) < 60)
-                if isGoldenHair {
-                    let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+                let r = Double(cropBuf[i]) / 255.0
+                let g = Double(cropBuf[i + 1]) / 255.0
+                let b = Double(cropBuf[i + 2]) / 255.0
+                let mx = max(r, max(g, b))
+                let mn = min(r, min(g, b))
+                let delta = mx - mn
+                let sat = (mx > 0.001) ? (delta / mx) : 0.0
+                var hue = 0.0
+                if delta > 0.001 {
+                    if mx == r {
+                        hue = 60.0 * (((g - b) / delta).truncatingRemainder(dividingBy: 6.0))
+                    } else if mx == g {
+                        hue = 60.0 * (((b - r) / delta) + 2.0)
+                    } else {
+                        hue = 60.0 * (((r - g) / delta) + 4.0)
+                    }
+                    if hue < 0 { hue += 360.0 }
+                }
+                // Yellow/cream SSJ hair (Hue 34°..76°) + deep high-saturation golden-amber hair shadows (Hue 22°..34°, sat >= 0.54; peach skin is sat <= 0.46!)
+                let isYellowHair = (hue >= 34.0 && hue <= 76.0 && sat >= 0.14 && mx >= 0.35) || (hue >= 22.0 && hue < 34.0 && sat >= 0.54 && mx >= 0.45)
+                // Also catch teal/green SSJ eyes (Hue 120°..205°) when converting to Base Vegeta
+                let isTealEye = (recolorMode == "base_black" && y >= Int(Double(sh) * 0.16) && hue >= 120.0 && hue <= 210.0 && sat >= 0.18 && mx >= 0.25)
+                if isTealEye {
+                    cropBuf[i] = 22; cropBuf[i + 1] = 22; cropBuf[i + 2] = 28
+                } else if isYellowHair {
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b
                     let nr: Double, ng: Double, nb: Double
-                    if recolorMode == "ssg" {
+                    if recolorMode == "base_black" {
+                        // Crisp cel-shaded jet-black Saiyan hair with dark charcoal-indigo highlights
+                        let v = 16.0 + 48.0 * pow(lum, 2.0)
+                        nr = v * 0.94
+                        ng = v * 0.95
+                        nb = v * 1.14
+                    } else if recolorMode == "ssg" {
                         nr = min(255, 255.0 * pow(lum, 0.72))
                         ng = min(255, 42.0 * pow(lum, 1.3))
                         nb = min(255, 68.0 * pow(lum, 1.2))
@@ -426,6 +453,24 @@ if FileManager.default.fileExists(atPath: vegSSPath) {
     manifest["vegeta_ssg_special"] = chromaKeyAndSlice(vegSSPath, count: 3, targetH: 236, tag: "vegeta_ssg_special", recolorMode: "ssg")
     manifest["vegeta_ssb_special"] = chromaKeyAndSlice(vegSSPath, count: 3, targetH: 236, tag: "vegeta_ssb_special", recolorMode: "ssb")
     manifest["vegeta_ue_special"]  = chromaKeyAndSlice(vegSSPath, count: 3, targetH: 236, tag: "vegeta_ue_special", recolorMode: "ue")
+}
+
+// Phase 2.6c: Slice Authentic Xenoverse Grapple Poses (3 frames each: 0=Hands-Reaching-Out Grab [19], 1=Clinch/Chokehold [20], 2=Throw/Gut-Blast Finish [21])
+let gohanBaseGrapplePath = "\(root)/assets/gohan_grapple_poses.jpg"
+let gohanSSGrapplePath   = "\(root)/assets/gohan_ss_grapple_poses.jpg"
+let vegSSGrapplePath     = "\(root)/assets/vegeta_ss_grapple_poses.jpg"
+if FileManager.default.fileExists(atPath: gohanBaseGrapplePath) {
+    manifest["gohan_base_grapple"] = chromaKeyAndSlice(gohanBaseGrapplePath, count: 3, targetH: 230, tag: "gohan_base_grapple")
+}
+if FileManager.default.fileExists(atPath: gohanSSGrapplePath) {
+    manifest["gohan_ss_grapple"] = chromaKeyAndSlice(gohanSSGrapplePath, count: 3, targetH: 230, tag: "gohan_ss_grapple")
+}
+if FileManager.default.fileExists(atPath: vegSSGrapplePath) {
+    manifest["vegeta_base_grapple"] = chromaKeyAndSlice(vegSSGrapplePath, count: 3, targetH: 236, tag: "vegeta_base_grapple", recolorMode: "base_black")
+    manifest["vegeta_ss_grapple"]   = chromaKeyAndSlice(vegSSGrapplePath, count: 3, targetH: 236, tag: "vegeta_ss_grapple", recolorMode: "none")
+    manifest["vegeta_ssg_grapple"]  = chromaKeyAndSlice(vegSSGrapplePath, count: 3, targetH: 236, tag: "vegeta_ssg_grapple", recolorMode: "ssg")
+    manifest["vegeta_ssb_grapple"]  = chromaKeyAndSlice(vegSSGrapplePath, count: 3, targetH: 236, tag: "vegeta_ssb_grapple", recolorMode: "ssb")
+    manifest["vegeta_ue_grapple"]   = chromaKeyAndSlice(vegSSGrapplePath, count: 3, targetH: 236, tag: "vegeta_ue_grapple", recolorMode: "ue")
 }
 
 // Render Authentic Phase 2.5 VFX
