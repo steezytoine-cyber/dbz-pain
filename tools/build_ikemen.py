@@ -6,7 +6,7 @@ import re
 import shutil
 import struct
 
-ROOT = "/Users/shaquilledavis/Desktop/steezocodez/DBZ Pain"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
 SLICES = "/tmp/ikemen_slices"
 
@@ -592,7 +592,7 @@ mask  = 0
         print(f"Wrote Stage DEF {def_path}")
 
 
-def build_air(is_ssj=False, form_banks=None):
+def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     """Build complete MUGEN/IKEMEN GO .air mapping all standard + attack + hit states across Base + all Canon Transformation banks!"""
     if form_banks is None:
         form_banks = [(0, 100 if is_ssj else 0)]
@@ -670,13 +670,16 @@ def build_air(is_ssj=False, form_banks=None):
 
         # Crouching Normals (400 cLP, 410 cHP Launcher!, 430 cLK, 440 cHK)
         act(400, [(3, 3), (5, 5), (3, 4)], hurt_crouch(), clsn1_on={1: "20, -210, 200, -100"})
-        act(410, [(3, 5), (12, 8), (1, 8)], hurt_std(), clsn1_on={1: "15, -340, 205, -130"})
+        launcher = [(3, 5), (12, 6), (10, 4), (1, 6)] if is_vegeta else [
+            (3, 4, -4, 0), (12, 4, 8, -5), (12, 2, 10, -12), (10, 4), (3, 3), (1, 3)
+        ]
+        act(410, launcher, hurt_std(), clsn1_on={1: "10, -340, 196, -105"})
         act(430, [(3, 4), (7, 6), (3, 5)], hurt_crouch(), clsn1_on={1: "20, -160, 215, -10"})
         act(440, [(3, 6), (7, 8), (3, 8)], hurt_crouch(), clsn1_on={1: "20, -160, 240, -10"})
 
         # Air Normals (600 jLP, 610 jHP Air Spike, 630 jLK, 640 jHK)
         act(600, [(4, 3), (5, 6), (10, 6)], hurt_air(), clsn1_on={1: "20, -250, 210, -110"})
-        act(610, [(15, 5), (15, 8), (10, 8)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
+        act(610, [(15, 5, -4, -6), (6, 4, 9, 12), (6, 3, 12, 18), (10, 5)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
         act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
         act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
 
@@ -714,13 +717,16 @@ def build_air(is_ssj=False, form_banks=None):
         lines.append(f"\n[Begin Action {off + 748}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
         lines.append(f"{g},14, 0,0, 6\n{g},14, 0,0, 10\n{g},0, 0,0, 6")
-        act(605, [(10, 6), (11, 8), (10, -1)], hurt_air())
+        act(605, [(12, 2), (10, 4), (11, 4), (10, -1)], hurt_air())
         act(760, [(9, 10), (9, 10), (3, 6)])
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
         act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
         act(208, [(11, 3), (7, 6), (6, 4), (0, 5)], hurt_std(), clsn1_on={1: "20, -295, 250, -140"})
-        act(215, [(4, 3), (15, 6), (6, 5), (0, 5)], hurt_std(), clsn1_on={1: "20, -305, 255, -135"})
+        followup = [(4, 3), (15, 6), (6, 5), (0, 5)]
+        if is_vegeta:
+            followup = [(3, 4, -5, 0), (7, 4, 10, 0), (7, 2, 5, 0), (4, 5), (0, 7)]
+        act(215, followup, hurt_std(), clsn1_on={1: "20, -295, 210, -135"})
         act(218, [(3, 4), (11, 3), (6, 9), (5, 6), (0, 6)], hurt_std(), clsn1_on={2: "15, -310, 275, -125"})
         act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
         act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
@@ -752,6 +758,13 @@ def build_air(is_ssj=False, form_banks=None):
         act(3061, [(18, 44), (13, 40), (0, 12)], hurt_std())
         act(1116, [(3, 3), (12, 6), (12, 6), (12, 6), (10, 8), (10, -1)], hurt_air(),
             clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
+        # The grounded Cannon runs on its own timeline. The aerial rush uses 1016.
+        if is_vegeta:
+            act(1026, [
+                (4, 3), (5, 3, 5, 0), (4, 1), (6, 3, 7, 0), (3, 1),
+                (7, 3), (4, 1), (5, 3), (4, 1), (6, 3), (10, 1),
+                (12, 3), (4, 1), (5, 2), (4, 2), (16, 5), (1, 3)
+            ])
         lines.append(f"\n[Begin Action {off + 1016}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
         lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
@@ -779,10 +792,20 @@ def build_air(is_ssj=False, form_banks=None):
             5061: [(9, 5), (9, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
             5160: [(9, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
         }
+        # A launched fighter must remain hittable through the shake, rise and fall.
+        # Leave the dedicated knockdown, get-up and KO frames alone.
+        def reaction_box(action):
+            if 5000 <= action < 5020:
+                return hurt_std()
+            if 5020 <= action < 5030:
+                return hurt_crouch()
+            if 5030 <= action <= 5070 or action == 5090:
+                return hurt_air()
+
         for a, fr in sorted(finite_hits.items()):
-            act(a, fr, loop=(a == 5300))
+            act(a, fr, reaction_box(a), loop=(a == 5300))
         for a, fr in sorted(hold_hits.items()):
-            act(a, fr)
+            act(a, fr, reaction_box(a))
 
     for off, grp in form_banks:
         emit_pose_bank(off, grp)
@@ -943,7 +966,7 @@ c = c
 s = s
 
 [Defaults]
-; Phase 1 Standardized 60 Hz Input Buffer (5 frames)
+; Five ticks by default. Shorter face-button windows prevent reusing a tap after hitstop.
 command.time = 15
 command.buffer.time = 5
 
@@ -977,6 +1000,7 @@ time = 1
 name = "a"
 command = a
 time = 1
+buffer.time = 2
 
 [Command]
 name = "b"
@@ -992,11 +1016,13 @@ time = 1
 name = "x"
 command = x
 time = 1
+buffer.time = 2
 
 [Command]
 name = "y"
 command = y
 time = 1
+buffer.time = 2
 
 [Command]
 name = "z"
@@ -1058,11 +1084,13 @@ time = 1
 name = "hold_x"
 command = /x
 time = 1
+buffer.time = 1
 
 [Command]
 name = "hold_a"
 command = /a
 time = 1
+buffer.time = 1
 
 [Command]
 name = "dbz_grapple"
@@ -1103,6 +1131,7 @@ time = 1
 name = "hold_y"
 command = /y
 time = 1
+buffer.time = 1
 """
 
 DBZ_CMD_STATES = """
@@ -1124,6 +1153,7 @@ type = ChangeState
 value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
+trigger1 = stateno != 605 || time >= 8
 
 ; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
 ; Requires genuine Hold (>= 6 ticks on second press) so rapid double-taps chain Instant Transmission cleanly!
@@ -1276,14 +1306,22 @@ trigger3 = (stateno = [600, 640]) && movecontact
 [State -1, DBZ Air Rave Super-Jump Chase after Launcher]
 type = ChangeState
 value = 605
-triggerall = stateno = 410 && movehit
-trigger1 = command = "holdup"
-trigger2 = command != "hold_z" && (command = "y" || command = "x")
+triggerall = stateno = 410 && movehit && command != "hold_z"
+trigger1 = command = "holdup" || command = "y" || command = "x"
+trigger2 = var(18) > 0
+
+; A confirmed Square during the launch carries into the first airborne light.
+[State -1, Chase punch]
+type = ChangeState
+value = 600
+triggerall = command != "hold_z" && stateno = 605 && time >= 3
+trigger1 = var(18) = 2
 
 ; HOLD TRIANGLE (hold_y >= 5 ticks on hit/block): Heavy Bone-Crunching Sticky Dig-In Finisher (State 218!)
 [State -1, DBZ Hold-Triangle Heavy Sticky Dig-In]
 type = ChangeState
 value = 218
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
@@ -1293,12 +1331,13 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || 
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movehit
 
 ; Heavy -> Heavy 2 (Triangle -> Triangle: Crushing Elbow Gut-Buster 215!)
 [State -1, DBZ Heavy->Heavy Chain]
 type = ChangeState
 value = 215
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = stateno = 210 && movecontact
 
@@ -1306,6 +1345,7 @@ trigger1 = stateno = 210 && movecontact
 [State -1, DBZ Sticky Chain -> Heavy]
 type = ChangeState
 value = 210
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) && movecontact
 
@@ -1313,24 +1353,27 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) &&
 [State -1, DBZ Freestyle Light 2 (L->L, H->L, K->L!)]
 type = ChangeState
 value = 205
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 200 && movecontact
-trigger2 = (stateno = 210 || stateno = 230) && movecontact && var(35) < 6
+trigger2 = (stateno = 210 || stateno = 230) && movecontact
 
 ; Bidirectional Heavy-Heavy -> Light (215->208) & Dig-In -> Light (218->208) & Light 2 -> Light 3 (205->208)!
 [State -1, DBZ Freestyle Light 3 (L->L->L, H->H->L, Dig-In->L!)]
 type = ChangeState
 value = 208
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 205 && movecontact
-trigger2 = (stateno = 215 || stateno = 218) && movecontact && var(35) < 6
+trigger2 = (stateno = 215 || stateno = 218) && movecontact
 
 ; Freestyle Kick Mixup (Any Light or Heavy -> Kick 230!)
 [State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact && var(35) < 6
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact
 
 ; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
 [State -1, DBZ Flight Light]
@@ -2940,20 +2983,13 @@ physics = S
 juggle = 1
 velset = 0, 0
 ctrl = 0
-anim = 205
+anim = 205 + var(41)
 poweradd = 34
-
-[State 205, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 210
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 205, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 10.5, 4.5)
+x = ifelse(p2bodydist x > 22, __STEP_205__, 3.0)
 
 [State 205, Snd]
 type = PlaySnd
@@ -2976,14 +3012,18 @@ damage = 36, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
-pausetime = 9, 12
+pausetime = 5, 6
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -205
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 16
-ground.hittime = 23
+ground.hittime = 12
 ground.velocity = -2.8
 air.velocity = -3.8, -11.5
 forcenofall = 1
@@ -3001,15 +3041,8 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 208
+anim = 208 + var(41)
 poweradd = 44
-
-[State 208, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 210
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 208, MagnetStep]
 type = VelSet
@@ -3044,14 +3077,18 @@ damage = 48, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 11, 15
+pausetime = 7, 9
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -12
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 18
-ground.hittime = 26
+ground.hittime = 14
 ground.velocity = -3.8
 air.velocity = -4.8, -12.5
 forcenofall = 1
@@ -3379,13 +3416,13 @@ physics = S
 juggle = 1
 velset = 0, 0
 ctrl = 0
-anim = 200
+anim = 200 + var(41)
 poweradd = 28
 
 [State 200, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 8.5, 3.5)
+x = ifelse(p2bodydist x > 22, __STEP_200__, 3.0)
 
 [State 200, Snd]
 type = PlaySnd
@@ -3408,14 +3445,18 @@ damage = 30, 0
 animtype = Light
 guardflag = MA
 hitflag = MAF
-pausetime = 7, 10
+pausetime = 4, 5
+guard.pausetime = 4, 4
+guard.hittime = 7
+guard.ctrltime = 7
+guard.velocity = -9
 sparkno = 0
 sparkxy = -10, -220
 hitsound = 5, 0
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 14
-ground.hittime = 20
+ground.hittime = 12
 ground.velocity = -2.4
 air.velocity = -3.8, -10.5
 forcenofall = 1
@@ -3433,15 +3474,8 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 230
+anim = 230 + var(41)
 poweradd = 36
-
-[State 230, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 200 && prevstateno <= 230
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 230, MagnetStep]
 type = VelSet
@@ -3469,14 +3503,18 @@ damage = 44, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
-pausetime = 10, 13
+pausetime = 6, 7
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -195
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 16
-ground.hittime = 24
+ground.hittime = 12
 ground.velocity = -3.4
 air.velocity = -4.5, -11.5
 forcenofall = 1
@@ -3494,13 +3532,13 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 210
+anim = 210 + var(41)
 poweradd = 58
 
 [State 210, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 11.5, 5.0)
+x = ifelse(p2bodydist x > 22, __STEP_210__, 3.0)
 
 [State 210, Snd]
 type = PlaySnd
@@ -3536,14 +3574,18 @@ damage = 68, 4
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 14, 18
+pausetime = 8, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 20
-ground.hittime = 28
+ground.hittime = 16
 ground.velocity = -4.2
 air.velocity = -5.5, -13.0
 forcenofall = 1
@@ -3562,13 +3604,13 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 215
+anim = 215 + var(41)
 poweradd = 62
 
 [State 215, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 12.5, 5.5)
+x = ifelse(p2bodydist x > 22, __STEP_215__, 3.0)
 
 [State 215, AfterImage]
 type = AfterImage
@@ -3582,6 +3624,13 @@ trans = add
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 215, Pressure exertion]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 9500, 0
+channel = 3
+volumescale = 72
 
 [State 215, HapticShake]
 type = EnvShake
@@ -3612,14 +3661,18 @@ damage = 74, 5
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 15, 20
+pausetime = 10, 12
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -18
 sparkno = 3
 sparkxy = -10, -200
 hitsound = 5, 3
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 22
-ground.hittime = 30
+ground.hittime = 16
 ground.velocity = -3.8
 air.velocity = -5.0, -13.5
 forcenofall = 1
@@ -3638,7 +3691,7 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 218
+anim = 218 + var(41)
 poweradd = 78
 
 [State 218, MagnetLunge]
@@ -3688,14 +3741,18 @@ damage = 88, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 18, 24
+pausetime = 12, 14
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -20
 sparkno = 3
 sparkxy = -10, -205
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 24
-ground.hittime = 34
+ground.hittime = 18
 ground.velocity = -1.4
 air.velocity = -2.5, -14.0
 palfx.time = 10
@@ -3716,13 +3773,20 @@ physics = C
 juggle = 2
 velset = 5.5, 0
 ctrl = 0
-anim = 410
+anim = 410 + var(41)
 poweradd = 62
 
 [State 410, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 410, Launch exertion]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 9500, 0
+channel = 3
+volumescale = 80
 
 [State 410, LaunchShake]
 type = EnvShake
@@ -3751,7 +3815,11 @@ damage = 72, 4
 animtype = Up
 guardflag = MA
 hitflag = MAF
-pausetime = 14, 18
+pausetime = 10, 11
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -16
 sparkno = 3
 sparkxy = -10, -240
 hitsound = 5, 3
@@ -3759,7 +3827,8 @@ guardsound = 6, 0
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
-ground.velocity = -3.2, -23.5
+ground.velocity = -3.2, __LAUNCH_Y__
+yaccel = 1.65
 air.velocity = -3.2, -21.5
 fall = 1
 fall.recover = 0
@@ -3775,8 +3844,14 @@ ctrl = 1
 type = A
 movetype = I
 physics = A
-anim = 605
-velset = 6.2, -22.5
+anim = 605 + var(41)
+velset = 0, 0
+
+[State 605, Close the gap on takeoff]
+type = VelSet
+trigger1 = time = 0
+x = max(0, min(19, (p2dist x - 115) * 0.14))
+y = __CHASE_Y__
 ctrl = 0
 
 [State 605, Snd]
@@ -3787,8 +3862,8 @@ value = 0, 1
 [State 605, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 20
-length = 6
+time = 9
+length = 4
 palbright = 35, 35, 65
 trans = add
 
@@ -3803,8 +3878,14 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 600
+anim = 600 + var(41)
 poweradd = 26
+
+[State 600, Carry aerial momentum]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
+x = max(0, min(8, (p2dist x - 115) * 0.12))
+y = __AIR_LIFT__
 
 [State 600, Snd]
 type = PlaySnd
@@ -3819,7 +3900,11 @@ damage = 32, 0
 animtype = Light
 guardflag = HA
 hitflag = MAF
-pausetime = 8, 10
+pausetime = 4, 5
+guard.pausetime = 4, 4
+guard.hittime = 7
+guard.ctrltime = 7
+guard.velocity = -8
 sparkno = 0
 sparkxy = -10, -170
 hitsound = 5, 0
@@ -3828,7 +3913,11 @@ ground.type = High
 ground.slidetime = 12
 ground.hittime = 16
 ground.velocity = -6
-air.velocity = -3.2, -11.5
+air.velocity = -3.5, -11.5
+air.hittime = 18
+yaccel = 1.65
+air.fall = 1
+fall.recover = 0
 
 [State 600, End]
 type = ChangeState
@@ -3842,8 +3931,14 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 630
+anim = 630 + var(41)
 poweradd = 36
+
+[State 630, Carry aerial momentum]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
+x = max(0, min(8, (p2dist x - 115) * 0.12))
+y = __AIR_LIFT__
 
 [State 630, Snd]
 type = PlaySnd
@@ -3858,7 +3953,11 @@ damage = 48, 0
 animtype = Medium
 guardflag = HA
 hitflag = MAF
-pausetime = 10, 13
+pausetime = 6, 7
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -165
 hitsound = 5, 1
@@ -3867,7 +3966,11 @@ ground.type = High
 ground.slidetime = 14
 ground.hittime = 18
 ground.velocity = -7.5
-air.velocity = -3.8, -12.0
+air.velocity = -3.5, -11.5
+air.hittime = 18
+yaccel = 1.65
+air.fall = 1
+fall.recover = 0
 
 [State 630, End]
 type = ChangeState
@@ -3882,7 +3985,7 @@ movetype = A
 physics = A
 juggle = 2
 ctrl = 0
-anim = 610
+anim = 610 + var(41)
 poweradd = 58
 
 [State 610, Snd]
@@ -3906,7 +4009,11 @@ damage = 78, 4
 animtype = Heavy
 guardflag = HA
 hitflag = MAF
-pausetime = 15, 19
+pausetime = 10, 12
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -15
 sparkno = 3
 sparkxy = -10, -145
 hitsound = 5, 4
@@ -5022,9 +5129,31 @@ v = 34
 value = 0
 ignorehitpause = 1
 
+; Remember a pursuit tap through launch hitstop. Clear it on any interruption.
+[State -2, BufferPursuit]
+type = VarSet
+triggerall = stateno = 410 && movehit && command != "hold_z"
+trigger1 = command = "holdup" || command = "y" || command = "x"
+v = 18
+value = ifelse(command = "x" || var(18) = 2, 2, 1)
+ignorehitpause = 1
+
+[State -2, ClearPursuit]
+type = VarSet
+trigger1 = (stateno != 410 && stateno != 605) || command = "hold_z" || roundstate != 2
+v = 18
+value = 0
+ignorehitpause = 1
+
+[State -2, CountGroundContact]
+type = VarAdd
+trigger1 = stateno = [200, 230] && time = 1
+v = 35
+value = 1
+
 [State -2, ResetChainSwitch]
 type = VarSet
-trigger1 = p2movetype != H && var(35) > 0
+trigger1 = stateno != [200, 230] && var(35) > 0
 v = 35
 value = 0
 ignorehitpause = 1
@@ -5874,12 +6003,14 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
 
     # Copy battle-tested kfm720 audio & command/state skeleton, customized for DBZ Pain
     kfm_dir = os.path.join(IKEMEN, "chars", "kfm720")
-    shutil.copy2(os.path.join(kfm_dir, "kfm.snd"), os.path.join(char_dir, f"{slug}.snd"))
+    # Fighter banks include recorded exertions in group 9500.
+    if not os.path.isfile(os.path.join(char_dir, f"{slug}.snd")):
+        raise FileNotFoundError(f"Restore {slug}.snd from Git before building")
 
     # Write multi-form AIR containing Base + all Canon Transformation banks!
     base_banks = [(0, 0), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 0), (10000, 100), (20000, 200)]
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
-        f.write(build_air(form_banks=base_banks))
+        f.write(build_air(form_banks=base_banks, is_vegeta=is_vegeta))
 
     # Customize CMD (Phase 2 character-specific DBZ Pain CMD — zero KFM ghosts, 5-frame buffer, strict hold_z isolation!)
     cmd = render_fighter_cmd(is_vegeta)
@@ -5986,7 +6117,7 @@ c = 1
     write_sff_v2(os.path.join(ss_dir, f"{ss_slug}.sff"), ss_sprites)
     ss_banks = [(0, 100), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 100), (10000, 100), (20000, 200)]
     with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
-        f.write(build_air(form_banks=ss_banks))
+        f.write(build_air(form_banks=ss_banks, is_vegeta=is_vegeta))
     ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1).replace("[Quotes]", build_remap_presets(True) + "\n[Quotes]", 1) + "\n" + \
              render_fighter_cns(is_vegeta, max_form, 1, 10000)
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
@@ -7504,6 +7635,11 @@ v = 23
 value = 1
 ignorehitpause = 1
 
+[State 1015, Brake at striking distance]
+type = VelSet
+trigger1 = p2dist x <= 145 || movecontact
+x = 0
+
 [State 1015, SaiyanRushAfterImage]
 type = AfterImage
 trigger1 = time = 1
@@ -7536,7 +7672,12 @@ damage = 32, 6
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 9, 14
+; Both sides enter custom states immediately. Their first pose holds the impact.
+pausetime = 0, 0
+guard.pausetime = 7, 7
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -18
 sparkno = 3
 sparkxy = -10, -205
 hitsound = 5, 4
@@ -7559,7 +7700,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = N
-anim = 1016
+anim = 1026 + var(41)
 velset = 0, 0
 ctrl = 0
 
@@ -7570,27 +7711,34 @@ value = SCA
 
 [State 1016, RushComboHits]
 type = HitAdd
-trigger1 = time >= 2 && time <= 28 && (time % 2 = 0)
+trigger1 = time = [3, 27] && (time % 4 = 3)
 value = 1
 
 [State 1016, CannonDetonationHit]
 type = HitAdd
 trigger1 = time = 31
-value = 3
+value = 1
 
 [State 1016, RushSnd]
 type = PlaySnd
-trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
-value = 5, 3
+trigger1 = time = [3, 27] && (time % 4 = 3)
+value = F5, 1
+
+[State 1016, Finishing exertion]
+type = PlaySnd
+trigger1 = time = 26
+value = 9500, 1
+channel = 3
+volumescale = 85
 
 [State 1016, CannonBlastSnd]
 type = PlaySnd
 trigger1 = time = 31
-value = 5, 4
+value = F5, 4
 
 [State 1016, RushSparks]
 type = Explod
-trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
+trigger1 = time = [3, 27] && (time % 4 = 3)
 anim = 2310
 pos = 95, -200 + ifelse((time % 6 = 0), -28, 18)
 postype = p1
@@ -7632,7 +7780,7 @@ add = 95, 25, 130
 
 [State 1016, RushShake]
 type = EnvShake
-trigger1 = time = 3 || time = 13 || time = 23
+trigger1 = time = 3 || time = 15 || time = 27
 time = 7
 ampl = -6
 freq = 90
@@ -7665,12 +7813,12 @@ ctrl = 0
 
 [State 1017, HitAnim]
 type = ChangeAnim
-trigger1 = time = 0 || time = 8 || time = 16 || time = 24 || time = 31
+trigger1 = time = 0 || (time = [3, 31] && (time % 4 = 3))
 value = 5000
 
 [State 1017, BeatdownDmg]
 type = LifeAdd
-trigger1 = time = 3 || time = 7 || time = 11 || time = 15 || time = 19 || time = 23 || time = 27
+trigger1 = time = [3, 27] && (time % 4 = 3)
 value = -12
 kill = 0
 
@@ -9082,6 +9230,13 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     clash_self = "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1015"
     return (
         DBZ_CNS_STATES
+        .replace("__STEP_200__", "13.5" if is_vegeta else "9.0")
+        .replace("__STEP_205__", "15.0" if is_vegeta else "10.5")
+        .replace("__STEP_210__", "17.5" if is_vegeta else "11.5")
+        .replace("__STEP_215__", "15.0" if is_vegeta else "12.5")
+        .replace("__LAUNCH_Y__", "-21.5" if is_vegeta else "-26.0")
+        .replace("__CHASE_Y__", "-22.0" if is_vegeta else "-27.0")
+        .replace("__AIR_LIFT__", "-10.0" if is_vegeta else "-14.0")
         .replace("__CHAR_PHASE2_STATES__", p2_block)
         .replace("__CPU_CLASH_FALLBACK__", cpu_fallback)
         .replace("__BEAM_CLASH_SELF__", clash_self)
@@ -9091,7 +9246,7 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     )
 
 
-def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_vel=-29.0):
+def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_vel=-29.0, *, combat_only=False):
     """Regenerate .cmd, .cns, .air AND update ONLY R1 Palette cards (2100..2104) in .sff (leaves protected HUD/config/sprites untouched)."""
     char_dir = os.path.join(IKEMEN, "chars", slug)
     ss_slug = f"{slug}_ssj"
@@ -9114,9 +9269,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     base_banks = [(0, 0), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 0), (10000, 100), (20000, 200)]
     ss_banks = [(0, 100), (10000, 100), (20000, 200), (30000, 300), (40000, 400)] if is_vegeta else [(0, 100), (10000, 100), (20000, 200)]
     with open(os.path.join(char_dir, f"{slug}.air"), "w") as f:
-        f.write(build_air(form_banks=base_banks))
+        f.write(build_air(form_banks=base_banks, is_vegeta=is_vegeta))
     with open(os.path.join(ss_dir, f"{ss_slug}.air"), "w") as f:
-        f.write(build_air(form_banks=ss_banks))
+        f.write(build_air(form_banks=ss_banks, is_vegeta=is_vegeta))
 
     # Standardized CNS built from kfm720.cns skeleton + character-specific Phase 2 kit
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
@@ -9173,6 +9328,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
              render_fighter_cns(is_vegeta, max_form, 1, 10000)
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
         f.write(ss_cns)
+
+    if combat_only:
+        return
 
     # Patch R1 Special Arts Palette cards (2100..2104) + Phase 2.5 Authentic Poses (16..18) & Signature VFX (2060..2072) into base + _ssj .sff!
     pal_tmp = os.path.join("/tmp", "dbz_pain_phase2_palettes")
@@ -9293,16 +9451,16 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     print(f"Synced Phase 2.5 fighter kit (.cmd/.cns/.air + authentic poses/VFX + R1 palette) for {slug} + {ss_slug} (max_form={max_form})")
 
 
-def sync_all_fighter_scripts():
-    write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.10, jump_vel=-30.2)
-    write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=108, speed_mult=1.03, jump_vel=-28.5)
+def sync_all_fighter_scripts(*, combat_only=False):
+    write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.10, jump_vel=-30.2, combat_only=combat_only)
+    write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=108, speed_mult=1.03, jump_vel=-28.5, combat_only=combat_only)
     print("DBZ PAIN PHASE 2 FIGHTER SPLIT COMPLETE (protected HUD, config, and fighter sprites untouched).")
 
 
 def main():
     import sys
-    if "--scripts-only" in sys.argv:
-        sync_all_fighter_scripts()
+    if "--scripts-only" in sys.argv or "--combat-only" in sys.argv:
+        sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
         return
     manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
     build_stages()

@@ -24,6 +24,10 @@ Primary Branch: `main`
 
 ---
 
+## Phase 1/2 combat return
+
+M4.3 is available at `1ba4575` and local branch `recovery/m4.3`. This pass starts from `f63b6cb` to retain the approved wheel, controllers and Scouter. Restored reaction hurtboxes, split chase and pressure timing, and synchronized the Cannon hits. All 17 static checks and seven native scripted scenarios passed. Physical DualSense feel and frame rate still need evaluation.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

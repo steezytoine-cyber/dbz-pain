@@ -10,7 +10,7 @@ c = c
 s = s
 
 [Defaults]
-; Phase 1 Standardized 60 Hz Input Buffer (5 frames)
+; Five ticks by default. Shorter face-button windows prevent reusing a tap after hitstop.
 command.time = 15
 command.buffer.time = 5
 
@@ -44,6 +44,7 @@ time = 1
 name = "a"
 command = a
 time = 1
+buffer.time = 2
 
 [Command]
 name = "b"
@@ -59,11 +60,13 @@ time = 1
 name = "x"
 command = x
 time = 1
+buffer.time = 2
 
 [Command]
 name = "y"
 command = y
 time = 1
+buffer.time = 2
 
 [Command]
 name = "z"
@@ -125,11 +128,13 @@ time = 1
 name = "hold_x"
 command = /x
 time = 1
+buffer.time = 1
 
 [Command]
 name = "hold_a"
 command = /a
 time = 1
+buffer.time = 1
 
 [Command]
 name = "dbz_grapple"
@@ -170,6 +175,7 @@ time = 1
 name = "hold_y"
 command = /y
 time = 1
+buffer.time = 1
 
 [Statedef -1]
 
@@ -191,6 +197,7 @@ type = ChangeState
 value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
+trigger1 = stateno != 605 || time >= 8
 
 ; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
 ; Requires genuine Hold (>= 6 ticks on second press) so rapid double-taps chain Instant Transmission cleanly!
@@ -442,14 +449,22 @@ trigger3 = (stateno = [600, 640]) && movecontact
 [State -1, DBZ Air Rave Super-Jump Chase after Launcher]
 type = ChangeState
 value = 605
-triggerall = stateno = 410 && movehit
-trigger1 = command = "holdup"
-trigger2 = command != "hold_z" && (command = "y" || command = "x")
+triggerall = stateno = 410 && movehit && command != "hold_z"
+trigger1 = command = "holdup" || command = "y" || command = "x"
+trigger2 = var(18) > 0
+
+; A confirmed Square during the launch carries into the first airborne light.
+[State -1, Chase punch]
+type = ChangeState
+value = 600
+triggerall = command != "hold_z" && stateno = 605 && time >= 3
+trigger1 = var(18) = 2
 
 ; HOLD TRIANGLE (hold_y >= 5 ticks on hit/block): Heavy Bone-Crunching Sticky Dig-In Finisher (State 218!)
 [State -1, DBZ Hold-Triangle Heavy Sticky Dig-In]
 type = ChangeState
 value = 218
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
@@ -459,12 +474,13 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || 
 type = ChangeState
 value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 230) && movehit
 
 ; Heavy -> Heavy 2 (Triangle -> Triangle: Crushing Elbow Gut-Buster 215!)
 [State -1, DBZ Heavy->Heavy Chain]
 type = ChangeState
 value = 215
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = stateno = 210 && movecontact
 
@@ -472,6 +488,7 @@ trigger1 = stateno = 210 && movecontact
 [State -1, DBZ Sticky Chain -> Heavy]
 type = ChangeState
 value = 210
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "y" && command != "holddown"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) && movecontact
 
@@ -479,24 +496,27 @@ trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 230) &&
 [State -1, DBZ Freestyle Light 2 (L->L, H->L, K->L!)]
 type = ChangeState
 value = 205
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 200 && movecontact
-trigger2 = (stateno = 210 || stateno = 230) && movecontact && var(35) < 6
+trigger2 = (stateno = 210 || stateno = 230) && movecontact
 
 ; Bidirectional Heavy-Heavy -> Light (215->208) & Dig-In -> Light (218->208) & Light 2 -> Light 3 (205->208)!
 [State -1, DBZ Freestyle Light 3 (L->L->L, H->H->L, Dig-In->L!)]
 type = ChangeState
 value = 208
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 205 && movecontact
-trigger2 = (stateno = 215 || stateno = 218) && movecontact && var(35) < 6
+trigger2 = (stateno = 215 || stateno = 218) && movecontact
 
 ; Freestyle Kick Mixup (Any Light or Heavy -> Kick 230!)
 [State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
+triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact && var(35) < 6
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact
 
 ; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
 [State -1, DBZ Flight Light]

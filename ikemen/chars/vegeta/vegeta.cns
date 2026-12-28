@@ -5469,6 +5469,11 @@ v = 23
 value = 1
 ignorehitpause = 1
 
+[State 1015, Brake at striking distance]
+type = VelSet
+trigger1 = p2dist x <= 145 || movecontact
+x = 0
+
 [State 1015, SaiyanRushAfterImage]
 type = AfterImage
 trigger1 = time = 1
@@ -5501,7 +5506,12 @@ damage = 32, 6
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 9, 14
+; Both sides enter custom states immediately. Their first pose holds the impact.
+pausetime = 0, 0
+guard.pausetime = 7, 7
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -18
 sparkno = 3
 sparkxy = -10, -205
 hitsound = 5, 4
@@ -5524,7 +5534,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = N
-anim = 1016
+anim = 1026 + var(41)
 velset = 0, 0
 ctrl = 0
 
@@ -5535,27 +5545,34 @@ value = SCA
 
 [State 1016, RushComboHits]
 type = HitAdd
-trigger1 = time >= 2 && time <= 28 && (time % 2 = 0)
+trigger1 = time = [3, 27] && (time % 4 = 3)
 value = 1
 
 [State 1016, CannonDetonationHit]
 type = HitAdd
 trigger1 = time = 31
-value = 3
+value = 1
 
 [State 1016, RushSnd]
 type = PlaySnd
-trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
-value = 5, 3
+trigger1 = time = [3, 27] && (time % 4 = 3)
+value = F5, 1
+
+[State 1016, Finishing exertion]
+type = PlaySnd
+trigger1 = time = 26
+value = 9500, 1
+channel = 3
+volumescale = 85
 
 [State 1016, CannonBlastSnd]
 type = PlaySnd
 trigger1 = time = 31
-value = 5, 4
+value = F5, 4
 
 [State 1016, RushSparks]
 type = Explod
-trigger1 = time = 3 || time = 8 || time = 13 || time = 18 || time = 23 || time = 28
+trigger1 = time = [3, 27] && (time % 4 = 3)
 anim = 2310
 pos = 95, -200 + ifelse((time % 6 = 0), -28, 18)
 postype = p1
@@ -5597,7 +5614,7 @@ add = 95, 25, 130
 
 [State 1016, RushShake]
 type = EnvShake
-trigger1 = time = 3 || time = 13 || time = 23
+trigger1 = time = 3 || time = 15 || time = 27
 time = 7
 ampl = -6
 freq = 90
@@ -5630,12 +5647,12 @@ ctrl = 0
 
 [State 1017, HitAnim]
 type = ChangeAnim
-trigger1 = time = 0 || time = 8 || time = 16 || time = 24 || time = 31
+trigger1 = time = 0 || (time = [3, 31] && (time % 4 = 3))
 value = 5000
 
 [State 1017, BeatdownDmg]
 type = LifeAdd
-trigger1 = time = 3 || time = 7 || time = 11 || time = 15 || time = 19 || time = 23 || time = 27
+trigger1 = time = [3, 27] && (time % 4 = 3)
 value = -12
 kill = 0
 
@@ -7171,20 +7188,13 @@ physics = S
 juggle = 1
 velset = 0, 0
 ctrl = 0
-anim = 205
+anim = 205 + var(41)
 poweradd = 34
-
-[State 205, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 210
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 205, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 10.5, 4.5)
+x = ifelse(p2bodydist x > 22, 15.0, 3.0)
 
 [State 205, Snd]
 type = PlaySnd
@@ -7207,14 +7217,18 @@ damage = 36, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
-pausetime = 9, 12
+pausetime = 5, 6
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -205
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 16
-ground.hittime = 23
+ground.hittime = 12
 ground.velocity = -2.8
 air.velocity = -3.8, -11.5
 forcenofall = 1
@@ -7232,15 +7246,8 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 208
+anim = 208 + var(41)
 poweradd = 44
-
-[State 208, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 210
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 208, MagnetStep]
 type = VelSet
@@ -7275,14 +7282,18 @@ damage = 48, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 11, 15
+pausetime = 7, 9
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -12
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 18
-ground.hittime = 26
+ground.hittime = 14
 ground.velocity = -3.8
 air.velocity = -4.8, -12.5
 forcenofall = 1
@@ -7610,13 +7621,13 @@ physics = S
 juggle = 1
 velset = 0, 0
 ctrl = 0
-anim = 200
+anim = 200 + var(41)
 poweradd = 28
 
 [State 200, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 8.5, 3.5)
+x = ifelse(p2bodydist x > 22, 13.5, 3.0)
 
 [State 200, Snd]
 type = PlaySnd
@@ -7639,14 +7650,18 @@ damage = 30, 0
 animtype = Light
 guardflag = MA
 hitflag = MAF
-pausetime = 7, 10
+pausetime = 4, 5
+guard.pausetime = 4, 4
+guard.hittime = 7
+guard.ctrltime = 7
+guard.velocity = -9
 sparkno = 0
 sparkxy = -10, -220
 hitsound = 5, 0
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 14
-ground.hittime = 20
+ground.hittime = 12
 ground.velocity = -2.4
 air.velocity = -3.8, -10.5
 forcenofall = 1
@@ -7664,15 +7679,8 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 230
+anim = 230 + var(41)
 poweradd = 36
-
-[State 230, ChainCount]
-type = VarAdd
-trigger1 = time = 0 && prevstateno >= 200 && prevstateno <= 230
-v = 35
-value = 1
-ignorehitpause = 1
 
 [State 230, MagnetStep]
 type = VelSet
@@ -7700,14 +7708,18 @@ damage = 44, 0
 animtype = Medium
 guardflag = MA
 hitflag = MAF
-pausetime = 10, 13
+pausetime = 6, 7
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -195
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 16
-ground.hittime = 24
+ground.hittime = 12
 ground.velocity = -3.4
 air.velocity = -4.5, -11.5
 forcenofall = 1
@@ -7725,13 +7737,13 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 210
+anim = 210 + var(41)
 poweradd = 58
 
 [State 210, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 11.5, 5.0)
+x = ifelse(p2bodydist x > 22, 17.5, 3.0)
 
 [State 210, Snd]
 type = PlaySnd
@@ -7767,14 +7779,18 @@ damage = 68, 4
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 14, 18
+pausetime = 8, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
 sparkno = 2
 sparkxy = -10, -210
 hitsound = 5, 2
 guardsound = 6, 0
 ground.type = High
 ground.slidetime = 20
-ground.hittime = 28
+ground.hittime = 16
 ground.velocity = -4.2
 air.velocity = -5.5, -13.0
 forcenofall = 1
@@ -7793,13 +7809,13 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 215
+anim = 215 + var(41)
 poweradd = 62
 
 [State 215, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 14, 12.5, 5.5)
+x = ifelse(p2bodydist x > 22, 15.0, 3.0)
 
 [State 215, AfterImage]
 type = AfterImage
@@ -7813,6 +7829,13 @@ trans = add
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 215, Pressure exertion]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 9500, 0
+channel = 3
+volumescale = 72
 
 [State 215, HapticShake]
 type = EnvShake
@@ -7843,14 +7866,18 @@ damage = 74, 5
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 15, 20
+pausetime = 10, 12
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -18
 sparkno = 3
 sparkxy = -10, -200
 hitsound = 5, 3
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 22
-ground.hittime = 30
+ground.hittime = 16
 ground.velocity = -3.8
 air.velocity = -5.0, -13.5
 forcenofall = 1
@@ -7869,7 +7896,7 @@ physics = S
 juggle = 3
 velset = 0, 0
 ctrl = 0
-anim = 218
+anim = 218 + var(41)
 poweradd = 78
 
 [State 218, MagnetLunge]
@@ -7919,14 +7946,18 @@ damage = 88, 8
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
-pausetime = 18, 24
+pausetime = 12, 14
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -20
 sparkno = 3
 sparkxy = -10, -205
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = Low
 ground.slidetime = 24
-ground.hittime = 34
+ground.hittime = 18
 ground.velocity = -1.4
 air.velocity = -2.5, -14.0
 palfx.time = 10
@@ -7947,13 +7978,20 @@ physics = C
 juggle = 2
 velset = 5.5, 0
 ctrl = 0
-anim = 410
+anim = 410 + var(41)
 poweradd = 62
 
 [State 410, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 410, Launch exertion]
+type = PlaySnd
+trigger1 = animelem = 2
+value = 9500, 0
+channel = 3
+volumescale = 80
 
 [State 410, LaunchShake]
 type = EnvShake
@@ -7982,7 +8020,11 @@ damage = 72, 4
 animtype = Up
 guardflag = MA
 hitflag = MAF
-pausetime = 14, 18
+pausetime = 10, 11
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -16
 sparkno = 3
 sparkxy = -10, -240
 hitsound = 5, 3
@@ -7990,7 +8032,8 @@ guardsound = 6, 0
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
-ground.velocity = -3.2, -23.5
+ground.velocity = -3.2, -21.5
+yaccel = 1.65
 air.velocity = -3.2, -21.5
 fall = 1
 fall.recover = 0
@@ -8006,8 +8049,14 @@ ctrl = 1
 type = A
 movetype = I
 physics = A
-anim = 605
-velset = 6.2, -22.5
+anim = 605 + var(41)
+velset = 0, 0
+
+[State 605, Close the gap on takeoff]
+type = VelSet
+trigger1 = time = 0
+x = max(0, min(19, (p2dist x - 115) * 0.14))
+y = -22.0
 ctrl = 0
 
 [State 605, Snd]
@@ -8018,8 +8067,8 @@ value = 0, 1
 [State 605, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 20
-length = 6
+time = 9
+length = 4
 palbright = 35, 35, 65
 trans = add
 
@@ -8034,8 +8083,14 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 600
+anim = 600 + var(41)
 poweradd = 26
+
+[State 600, Carry aerial momentum]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
+x = max(0, min(8, (p2dist x - 115) * 0.12))
+y = -10.0
 
 [State 600, Snd]
 type = PlaySnd
@@ -8050,7 +8105,11 @@ damage = 32, 0
 animtype = Light
 guardflag = HA
 hitflag = MAF
-pausetime = 8, 10
+pausetime = 4, 5
+guard.pausetime = 4, 4
+guard.hittime = 7
+guard.ctrltime = 7
+guard.velocity = -8
 sparkno = 0
 sparkxy = -10, -170
 hitsound = 5, 0
@@ -8059,7 +8118,11 @@ ground.type = High
 ground.slidetime = 12
 ground.hittime = 16
 ground.velocity = -6
-air.velocity = -3.2, -11.5
+air.velocity = -3.5, -11.5
+air.hittime = 18
+yaccel = 1.65
+air.fall = 1
+fall.recover = 0
 
 [State 600, End]
 type = ChangeState
@@ -8073,8 +8136,14 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 630
+anim = 630 + var(41)
 poweradd = 36
+
+[State 630, Carry aerial momentum]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
+x = max(0, min(8, (p2dist x - 115) * 0.12))
+y = -10.0
 
 [State 630, Snd]
 type = PlaySnd
@@ -8089,7 +8158,11 @@ damage = 48, 0
 animtype = Medium
 guardflag = HA
 hitflag = MAF
-pausetime = 10, 13
+pausetime = 6, 7
+guard.pausetime = 4, 4
+guard.hittime = 8
+guard.ctrltime = 8
+guard.velocity = -10
 sparkno = 1
 sparkxy = -10, -165
 hitsound = 5, 1
@@ -8098,7 +8171,11 @@ ground.type = High
 ground.slidetime = 14
 ground.hittime = 18
 ground.velocity = -7.5
-air.velocity = -3.8, -12.0
+air.velocity = -3.5, -11.5
+air.hittime = 18
+yaccel = 1.65
+air.fall = 1
+fall.recover = 0
 
 [State 630, End]
 type = ChangeState
@@ -8113,7 +8190,7 @@ movetype = A
 physics = A
 juggle = 2
 ctrl = 0
-anim = 610
+anim = 610 + var(41)
 poweradd = 58
 
 [State 610, Snd]
@@ -8137,7 +8214,11 @@ damage = 78, 4
 animtype = Heavy
 guardflag = HA
 hitflag = MAF
-pausetime = 15, 19
+pausetime = 10, 12
+guard.pausetime = 4, 4
+guard.hittime = 9
+guard.ctrltime = 9
+guard.velocity = -15
 sparkno = 3
 sparkxy = -10, -145
 hitsound = 5, 4
@@ -9253,9 +9334,31 @@ v = 34
 value = 0
 ignorehitpause = 1
 
+; Remember a pursuit tap through launch hitstop. Clear it on any interruption.
+[State -2, BufferPursuit]
+type = VarSet
+triggerall = stateno = 410 && movehit && command != "hold_z"
+trigger1 = command = "holdup" || command = "y" || command = "x"
+v = 18
+value = ifelse(command = "x" || var(18) = 2, 2, 1)
+ignorehitpause = 1
+
+[State -2, ClearPursuit]
+type = VarSet
+trigger1 = (stateno != 410 && stateno != 605) || command = "hold_z" || roundstate != 2
+v = 18
+value = 0
+ignorehitpause = 1
+
+[State -2, CountGroundContact]
+type = VarAdd
+trigger1 = stateno = [200, 230] && time = 1
+v = 35
+value = 1
+
 [State -2, ResetChainSwitch]
 type = VarSet
-trigger1 = p2movetype != H && var(35) > 0
+trigger1 = stateno != [200, 230] && var(35) > 0
 v = 35
 value = 0
 ignorehitpause = 1

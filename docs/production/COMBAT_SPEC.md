@@ -14,10 +14,10 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `102, 107` | Air Dashes | `F, F` / `B, B` (Air/Flight) | 0 | Mid-air directional dashes with `AfterImage`. |
 | `120, 130–132, 140, 150–155, 720` | Guarding | Hold Back or Hold `L2` (`hold_w`) | 0 | All 11 guard states overridden with `var(41)` + `RemapSprite` lock. |
 | `200, 205, 208` | Ground Light Chain | `Square` (`x`) | 0 | Sticky magnet step-in; `movecontact` hit-confirm chains only (whiff self-cancels removed in Phase 1). |
-| `230` | Ground Kick | `Cross` (`a`) | 0 | Freestyle bidirectional link (`var(30) < 6`). |
-| `210, 215` | Ground Heavy 1 & 2 | `Triangle` (`y`) | 0 | Heavy punch → heavy elbow (`215`); bidirectional `H→L` / `H→H→L`. |
-| `218` | Heavy Sticky Dig-In | `Hold Triangle` (`var(33) >= 5` on contact) | 0 | 18f hitstop, `-1.4` pushback, 34f hitstun, target impact flash. |
-| `400, 410, 430` | Crouching Normals / Launcher | `Down + □ / △ / ×` | 0 | `410` (`Down+△`) launches (`vel -3.2, -23.5`) into Air Chase (`605`). |
+| `230` | Ground Kick | `Cross` (`a`) | 0 | Ground chains track normal entries in `var(35)`. |
+| `210, 215` | Ground Heavy 1 & 2 | `Triangle` (`y`) | 0 | Heavy punch → follow-up (`215`). Vegeta steps in with a kick. |
+| `218` | Heavy Sticky Dig-In | `Hold Triangle` (`var(33) >= 5` on contact) | 0 | 12f attacker hitstop, `-1.4` pushback, 18f hitstun, target impact flash. |
+| `400, 410, 430` | Crouching Normals / Launcher | `Down + □ / △ / ×` | 0 | `410` (`Down+△`) launches at Y −26 for Gohan and −21.5 for Vegeta. Up or Square confirms the chase (`605`). |
 | `600, 630, 610` | Aerial Normals | `□ / × / △` (Air/Flight) | 0 | `610` (`j.△`) triggers Ground Bounce (`772`, floor-clamped). |
 | `730, 731` | Ki Charge (Ground & Mid-Air / Flight) | `Hold R2` (`hold_c`) | +16/tick | Ground (`730`) & Mid-Air/Flight Hover (`731`) Ki charging with glowing aura, SSJ2 lightning, and Budokai eye flash (`2410+`). |
 | `740` | Instant Transmission | `Tap L1` (`var(24) = 1..10`) | `-1000` | Teleports behind opponent; 12f invuln. |
@@ -44,3 +44,11 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 3. **Hit-Confirm Cancel Integrity:** Normals only cancel on `movecontact` (never on whiff).
 4. **Progressive Damage Scaling:** `[Statedef -2]` `AttackMulSet` applies progressive combo dampener (`max(0.35, 1.0 - enemynear, gethitvar(hitcount) * 0.045)`) multiplied by form/Ultra Ego bonus so long strings remain balanced.
 5. **Exact Locked Ki Economy:** Every `R1+□` (`500`), `R1+△` (`1000`), `R1+○` (`500`), and `R1+×` (`2000`) deducts its exact locked Ki amount once per valid activation.
+
+
+## Phase 1/2 route checkpoint
+
+- Gohan can chain □ → □ → ↓+△ → Up → □ → × → △. Square during launch hitstop queues pursuit and the first punch together. Variable 18 holds that request until the chase resolves or is interrupted.
+- Vegeta can step in with □ → □ → △ → △ and cancel into R1+□ for 500 Ki. Seven strike contacts occur at ticks 3 through 27, four ticks apart. The blast and defender launch share tick 31.
+- Rebuild command, animation and state files with `python3 tools/build_ikemen.py --combat-only`. This mode reads the local checkout and skips sprite generation.
+- Run `python3 tools/test_routes.py` on macOS. It copies IKEMEN to a temporary folder, injects inputs via AssertInput, records both fighters in the Lua match loop and removes the copy on exit. Keep controllers neutral during tests.
