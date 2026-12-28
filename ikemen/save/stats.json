@@ -1,0 +1,25 @@
+{
+  "modes": {
+    "arcade": {
+      "playtime": 228.27,
+      "clear": 0,
+      "clearcount": [],
+      "ranking": [
+        {
+          "score": 20400,
+          "time": 228.27,
+          "name": "A",
+          "chars": [
+            "vegeta"
+          ],
+          "tmode": 0,
+          "ailevel": 5,
+          "win": 0,
+          "lose": 1,
+          "consecutive": 0
+        }
+      ]
+    }
+  },
+  "playtime": 228.27
+}
