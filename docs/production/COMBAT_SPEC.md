@@ -111,3 +111,13 @@ Both fighters have 1100 life. Square punches, Cross kicks and Circle fires a sma
 Try □ → × → □ → × → delayed × → □ → △ → △. On the fourth contact, let the hit pause end and tap Cross on hit ticks 2–5. The second kick and Square step share one refresh per string. Holding guard or missing the kick prevents the refresh. The defender can still interrupt with a fresh timed guard.
 
 Projectile heads keep their hitboxes and damage. Actions 2600–2606 grow at the corresponding projectile velocity. Actions 2610–2616 round the trailing edge as it leaves the hand. Aerial variants match the launch angle. The clash uses the current separation and mash lead to place the meeting point. The two scripted finish effects scale to the victim’s position.
+
+## Cinematic timing
+
+The form reveal starts on element four at tick 14. Gohan compresses before rising and Vegeta opens his arms before bracing. Both return to play at tick 38. The eye shot clears before the reveal. Air transformations skip floor effects.
+
+Gohan’s ultimate moves from the stance to a side charge, then releases on tick 38. Vegeta’s wide charge releases on tick 44. The camera eases back before either projectile needs the wide view. The fast specials keep their original release ticks and return to guard through a separate recovery pose.
+
+The timing study used recording 14 at 6.28–10.95 seconds for silhouette, hold, close-up and release. Recording 15 at 37.16 and 111.46 seconds shows the airborne reach and readable space between the fighters. The game uses its own existing art.
+
+During Pain Rush state 3067, variables 6 and 7 track the current and last observed attack tick. The twenty flurry contacts land at ticks 4 through 80 in steps of four. The finishing damage lands at ticks 92, 100 and 108 after beam release at 88. A stalled attack tick cannot deal damage twice.

@@ -94,6 +94,14 @@ def verify(slug):
             for tick, pose in keys:
                 if tick in active:
                     assert pose in ({54,55,56,61,62,63,69} if kicks else {39,40,42,43,51,52,53,64,65,66}), (slug,action,pose)
+        # Charge and release must keep their existing gameplay ticks across forms.
+        transform = actions[base+3500][2]
+        assert len(transform) >= 4 and transform[3] == (14,14) and actions[base+3500][0] == 38
+        assert transform[2][1] == (18 if vegeta else 3)
+        charge = 3061 if vegeta else 3060
+        assert (44 if vegeta else 38, 13) in actions[base+charge][2]
+        assert actions[base+charge][0] == (96 if vegeta else 88)
+        assert ((11,13) in actions[base+1119][2] if vegeta else (12,17) in actions[base+1015][2])
         if vegeta:
             keys = dict(actions[base+1026][2])
             assert [keys[t] for t in range(3,32,4)] == [65,64,61,39,42,71,66,16]

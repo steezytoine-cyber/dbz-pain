@@ -11078,9 +11078,9 @@ pos = 0, -230
 [State 3060, DirectorCameraZoom]
 type = Zoom
 trigger1 = time = [2, 44]
-scale = 1.26
-lag = 0.85
-pos = pos x, pos y - 190
+scale = 1.0 + 0.16 * sin((time - 2) * 0.074800)
+lag = 0.26
+pos = max(-80, min(80, (screenpos x - 640) * 0.32)) * sin((time - 2) * 0.074800), -8 * sin((time - 2) * 0.074800)
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -11108,7 +11108,7 @@ ID = 3510
 pos = 0, -235
 postype = p1
 bindtime = -1
-removetime = 36
+removetime = 14
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
@@ -11174,9 +11174,10 @@ pos = -132, -252
 postype = p1
 bindtime = -1
 removetime = 40
-scale = 0.95, 0.95
+scale = 0.56, 0.56
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -11190,9 +11191,10 @@ pos = 132, -252
 postype = p1
 bindtime = -1
 removetime = 40
-scale = 0.95, 0.95
+scale = 0.56, 0.56
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -11204,10 +11206,11 @@ anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 14
 scale = 1.68, 1.68
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 105, 256
 ownpal = 1
 supermovetime = 999
 
@@ -11218,10 +11221,11 @@ anim = 2040
 pos = 0, -10
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 11
 scale = 1.32, 1.32
-sprpriority = 3
-trans = add
+sprpriority = -1
+trans = addalpha
+alpha = 190, 256
 ownpal = 1
 supermovetime = 999
 
@@ -11430,9 +11434,9 @@ pos = 0, -210
 [State 3065, DirectorZoomOpener]
 type = Zoom
 trigger1 = time = [1, 14]
-scale = 1.20
-lag = 0.85
-pos = pos x, pos y - 180
+scale = 1.0 + 0.12 * sin(time * 0.20944)
+lag = 0.25
+pos = (screenpos x + facing * p2dist x * 0.5 - 640) * 0.13, 0
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -11564,9 +11568,9 @@ supermovetime = 999
 [State 3066, DirectorCameraTrack]
 type = Zoom
 trigger1 = time = [0, 118]
-scale = ifelse(time >= 84, 1.18, 1.24)
-lag = 0.86
-pos = (pos x + enemynear, pos x) / 2, pos y - 180
+scale = 1.0 + min(1.0, min(time / 6.0, (119-time) / 10.0)) * ifelse(time >= 84, 0.105, 0.15)
+lag = 0.35
+pos = max(-60, min(60, (screenpos x + facing * p2dist x * 0.5 - 640) * 0.16)), 0
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -11769,43 +11773,65 @@ type = PosSet
 trigger1 = time = 0
 y = 0
 
+[State 3067, Interrupted]
+type = SelfState
+trigger1 = !numenemy || time > 190
+trigger2 = time > 2 && (enemynear, stateno != 3066)
+value = 5050
+
+; Hit pause on the opener can freeze Vegeta while the victim clock keeps
+; running. Follow the director and spend each damage beat only once.
+[State 3067, Read attack tick]
+type = VarSet
+trigger1 = 1
+v = 6
+value = (enemynear, time)
+
 [State 3067, FlurryAnim]
 type = ChangeAnim
-trigger1 = time < 88 && (time % 8 = 0)
-value = 5000
+trigger1 = time = 0
+trigger2 = var(6) < 88 && var(6) != var(7) && var(6) % 4 = 0
+value = ifelse(var(6) % 8 = 0, 5130, 5131)
 
 [State 3067, FlurryShake]
 type = PosAdd
-trigger1 = time < 82 && (time % 4 = 0)
-x = ifelse((time % 8 = 0), 8, -8)
+trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && var(6) % 4 = 0
+x = ifelse(var(6) % 8 = 0, 8, -8)
 
 [State 3067, ExplicitBlitzDamage]
 type = LifeAdd
-trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+trigger1 = var(6) = [4,80] && var(6) != var(7) && var(6) % 4 = 0
 value = -9
 kill = 0
 
 [State 3067, ExplicitClimaxDamage]
 type = LifeAdd
-trigger1 = time = 92 || time = 100 || time = 108
+triggerall = var(6) != var(7)
+trigger1 = var(6) = 92 || var(6) = 100 || var(6) = 108
 value = -48
 kill = 1
 
 [State 3067, ClimaxFlash]
 type = PalFX
-trigger1 = time = 90
+trigger1 = var(6) = 90
 time = 24
 add = 185, 110, 210
 
 [State 3067, ClimaxBlastLaunch]
 type = VelSet
-trigger1 = time = 112
+trigger1 = var(6) = 112
 x = -26
 y = -13
 
+[State 3067, Remember attack tick]
+type = VarSet
+trigger1 = 1
+v = 7
+value = var(6)
+
 [State 3067, ExitFall]
 type = SelfState
-trigger1 = time >= 114
+trigger1 = var(6) >= 114
 value = 5050
 
 
@@ -14047,6 +14073,23 @@ darken = 1
 anim = 100
 pos = 0, -210
 
+; The eye insert clears before the change. Frame a rising burst for
+; Gohan and a slower shoulder spread for Vegeta. Let both bodies read.
+[State 3500, Settle into the reveal]
+type = Zoom
+trigger1 = time = [2, 26] && !var(39)
+scale = 1.0 + ifelse(var(43) = 2, 0.17, 0.115) * sin((time-1) * 0.12083)
+pos = max(-90,min(90,(screenpos x - 640) * 0.26)) * sin((time-1) * 0.12083), -8
+lag = 0.28
+stagebound = 1
+camerabound = 1
+
+[State 3500, Draw in]
+type = PalFX
+trigger1 = time = 11
+time = 3
+mul = 48, 40, 60
+
 [State 3500, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
@@ -14055,7 +14098,7 @@ ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
-removetime = 22
+removetime = 9
 scale = 0.94, 0.94
 ontop = 1
 ownpal = 1
@@ -14064,6 +14107,7 @@ supermovetime = 999
 
 [State 3500, TransformGroundRipple]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 2 || time = 14
 anim = 2330
 pos = 0, 4
@@ -14091,20 +14135,20 @@ value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <=
 type = ChangeAnim
 trigger1 = time = 14 && SelfAnimExist(3500 + var(41))
 value = 3500 + var(41)
-elem = 2
+elem = 4
 
 ; Video #14 (24s mark!) Full-Screen Blinding White-Out Transformation Blast!
 [State 3500, FullScreenWhiteOut]
 type = BGPalFX
 trigger1 = time = 14
-time = 18
+time = 8
 add = 255, 255, 255
 sinadd = -255, -255, -255, 72
 
 [State 3500, FighterFlashWhite]
 type = PalFX
 trigger1 = time = 14
-time = 12
+time = 5
 add = 220, 220, 220
 sinadd = -220, -220, -220, 48
 
@@ -14116,12 +14160,13 @@ value = 0, 4
 [State 3500, Quake]
 type = EnvShake
 trigger1 = time = 14
-time = 26
-ampl = -11
+time = ifelse(var(43) = 2, 11, 16)
+ampl = ifelse(var(43) = 2, -9, -6)
 freq = 95
 
 [State 3500, TransformCrater]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2300
 pos = 0, 0
@@ -14132,6 +14177,7 @@ ownpal = 1
 
 [State 3500, TransformRocksL]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = -35, -8
@@ -14144,6 +14190,7 @@ ownpal = 1
 
 [State 3500, TransformRocksR]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = 35, -8

@@ -829,7 +829,7 @@ def beam_trails(lines, vegeta):
                          f"{length / width:.5f},{height:.4f},{angle:.4f}")
 
             # Let the glowing base shrink onto the head at the end of release.
-            radius = height * (1.08 if width == 960 else .56)
+            radius = height * (.79 if width == 960 else .56)
             caps.append(f"{cap}, {round(back*vx)},{round(back*vy)}, 1, , ,"
                         f"{radius*.72:.4f},{radius:.4f},{angle:.4f}")
         lines.extend(caps)
@@ -993,7 +993,11 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(3000, [(14, 10), (11, 4), (5, 4), (6, 5), (7, 6), (12, 7), (15, 10), (0, 8)], hurt_std(),
             clsn1_on={2: "20,-290,230,-140", 3: "20,-295,250,-140", 4: "20,-285,255,-120", 5: "15,-340,220,-120", 6: "20,-300,255,-90"})
         act(3050, [(14, 12), (4, 6), (13, 18), (13, 12), (0, 8)], hurt_std())
-        act(3500, [(3, 8), (14, 24), (14, 16), (0, 6)])
+        # Frame 14 is the form switch. Both forms enter element four on that tick.
+        if is_vegeta:
+            act(3500, [(77,4),(82,6),(18,4), (14,9),(14,4,0,-2),(82,4),(85,4),(0,3)])
+        else:
+            act(3500, [(82,4),(44,6),(3,4), (14,3,0,-4),(14,7),(44,4),(38,5),(0,5)])
 
         # Custom DBZ Pain Poses
         act(730, [(14, 4, 0, 0), (14, 4, 0, -3), (14, 4, 1, -1), (14, 4, -1, -2)], hurt_std(), loop=True)
@@ -1038,17 +1042,17 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         #   - 3051 (Vegeta Big Bang Attack): Iconic one-arm straight-out open-palm stance (pose 16)!
         #   - 1119 (Vegeta Galick Gun): Iconic crouched Saiyan Saga side-coil charge (pose 17) -> twin-palm violet thrust (pose 13)!
         #   - 3061 (Vegeta Final Flash wide-arms charge): Pose 18 -> thrust 13 (ready for Phase 3)!
-        act(1015, [(16, 12), (17, 16), (17, 6), (0, 6)], hurt_std())
-        act(1019, [(16, 8), (17, 12), (10, 4)], hurt_air())
+        act(1015, [(16,12),(17,3,4,0),(17,18),(67,4),(0,3)], hurt_std())
+        act(1019, [(16,8),(17,3,4,0),(17,9),(10,4)], hurt_air())
         act(3051, [(16, 26), (16, 16), (0, 6)], hurt_std())
         act(3052, [(16, 22), (16, 14), (10, 4)], hurt_air())
-        act(1119, [(17, 11), (13, 14), (13, 6), (0, 6)], hurt_std())
-        act(1121, [(17, 8), (13, 12), (10, 4)], hurt_air())
+        act(1119, [(17,11),(13,4,6,0),(13,15),(77,4),(0,3)], hurt_std())
+        act(1121, [(17,8),(13,3,5,0),(13,9),(10,4)], hurt_air())
         # Phase 3 Cinematic Ultimate Poses:
         #   - 3060 (Gohan Father-Son Kamehameha): Power-up Spirit Call (14) -> Side-Coil Core (4) -> Full-Power Thrust (13)
         #   - 3061 (Vegeta Final Flash): 44f Iconic Wide-Arms Outstretched Charge (18) -> Clap & Planet-Buster Release (13)
-        act(3060, [(14, 16), (4, 22), (13, 38), (0, 12)], hurt_std())
-        act(3061, [(18, 44), (13, 40), (0, 12)], hurt_std())
+        act(3060, [(14,16),(4,22),(13,4,6,0),(13,34),(67,5),(85,4),(0,3)], hurt_std())
+        act(3061, [(18,44),(13,4,8,0),(13,36),(77,5),(85,4),(0,3)], hurt_std())
         act(1116, [(3, 3), (12, 6), (12, 6), (12, 6), (10, 8), (10, -1)], hurt_air(),
             clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
         # The grounded Cannon runs on its own timeline. The aerial rush uses 1016.
@@ -5603,6 +5607,23 @@ darken = 1
 anim = 100
 pos = 0, -210
 
+; The eye insert clears before the change. Frame a rising burst for
+; Gohan and a slower shoulder spread for Vegeta. Let both bodies read.
+[State 3500, Settle into the reveal]
+type = Zoom
+trigger1 = time = [2, 26] && !var(39)
+scale = 1.0 + ifelse(var(43) = 2, 0.17, 0.115) * sin((time-1) * 0.12083)
+pos = max(-90,min(90,(screenpos x - 640) * 0.26)) * sin((time-1) * 0.12083), -8
+lag = 0.28
+stagebound = 1
+camerabound = 1
+
+[State 3500, Draw in]
+type = PalFX
+trigger1 = time = 11
+time = 3
+mul = 48, 40, 60
+
 [State 3500, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
@@ -5611,7 +5632,7 @@ ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
-removetime = 22
+removetime = 9
 scale = 0.94, 0.94
 ontop = 1
 ownpal = 1
@@ -5620,6 +5641,7 @@ supermovetime = 999
 
 [State 3500, TransformGroundRipple]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 2 || time = 14
 anim = 2330
 pos = 0, 4
@@ -5647,20 +5669,20 @@ value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <=
 type = ChangeAnim
 trigger1 = time = 14 && SelfAnimExist(3500 + var(41))
 value = 3500 + var(41)
-elem = 2
+elem = 4
 
 ; Video #14 (24s mark!) Full-Screen Blinding White-Out Transformation Blast!
 [State 3500, FullScreenWhiteOut]
 type = BGPalFX
 trigger1 = time = 14
-time = 18
+time = 8
 add = 255, 255, 255
 sinadd = -255, -255, -255, 72
 
 [State 3500, FighterFlashWhite]
 type = PalFX
 trigger1 = time = 14
-time = 12
+time = 5
 add = 220, 220, 220
 sinadd = -220, -220, -220, 48
 
@@ -5672,12 +5694,13 @@ value = 0, 4
 [State 3500, Quake]
 type = EnvShake
 trigger1 = time = 14
-time = 26
-ampl = -11
+time = ifelse(var(43) = 2, 11, 16)
+ampl = ifelse(var(43) = 2, -9, -6)
 freq = 95
 
 [State 3500, TransformCrater]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2300
 pos = 0, 0
@@ -5688,6 +5711,7 @@ ownpal = 1
 
 [State 3500, TransformRocksL]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = -35, -8
@@ -5700,6 +5724,7 @@ ownpal = 1
 
 [State 3500, TransformRocksR]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = 35, -8
@@ -8250,9 +8275,9 @@ pos = 0, -210
 [State 3060, DirectorCameraZoom]
 type = Zoom
 trigger1 = time = [2, 38]
-scale = 1.24
-lag = 0.86
-pos = pos x, pos y - 180
+scale = 1.0 + 0.20 * sin((time - 2) * 0.087266)
+lag = 0.26
+pos = max(-92, min(92, (screenpos x - 640) * 0.32)) * sin((time - 2) * 0.087266), -8 * sin((time - 2) * 0.087266)
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -8280,7 +8305,7 @@ ID = 3510
 pos = 0, -230
 postype = p1
 bindtime = -1
-removetime = 34
+removetime = 10
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
@@ -8342,13 +8367,14 @@ type = Explod
 trigger1 = time = 8
 anim = 2081
 ID = 3514
-pos = -58, -12
+pos = -90, -32
 postype = p1
 bindtime = -1
 removetime = 68
 scale = 1.04, 1.04
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 175, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -8358,13 +8384,14 @@ type = Explod
 trigger1 = time = 14
 anim = 2075
 ID = 3514
-pos = -18, -185
+pos = -55, -176
 postype = p1
 bindtime = -1
 removetime = 24
-scale = 0.88, 0.88
+scale = 0.50, 0.50
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -8376,10 +8403,11 @@ anim = 2030
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 16
+removetime = 12
 scale = 1.62, 1.62
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 105, 256
 ownpal = 1
 supermovetime = 999
 
@@ -8390,10 +8418,11 @@ anim = 2040
 pos = 0, -10
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 11
 scale = 1.24, 1.24
-sprpriority = 3
-trans = add
+sprpriority = -1
+trans = addalpha
+alpha = 186, 256
 ownpal = 1
 supermovetime = 999
 
@@ -9418,9 +9447,9 @@ pos = 0, -230
 [State 3060, DirectorCameraZoom]
 type = Zoom
 trigger1 = time = [2, 44]
-scale = 1.26
-lag = 0.85
-pos = pos x, pos y - 190
+scale = 1.0 + 0.16 * sin((time - 2) * 0.074800)
+lag = 0.26
+pos = max(-80, min(80, (screenpos x - 640) * 0.32)) * sin((time - 2) * 0.074800), -8 * sin((time - 2) * 0.074800)
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -9448,7 +9477,7 @@ ID = 3510
 pos = 0, -235
 postype = p1
 bindtime = -1
-removetime = 36
+removetime = 14
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
@@ -9514,9 +9543,10 @@ pos = -132, -252
 postype = p1
 bindtime = -1
 removetime = 40
-scale = 0.95, 0.95
+scale = 0.56, 0.56
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -9530,9 +9560,10 @@ pos = 132, -252
 postype = p1
 bindtime = -1
 removetime = 40
-scale = 0.95, 0.95
+scale = 0.56, 0.56
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -9544,10 +9575,11 @@ anim = ifelse(var(40) = 3, 2041, ifelse(var(40) = 4, 2042, ifelse(var(40) = 5, 2
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 14
 scale = 1.68, 1.68
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 105, 256
 ownpal = 1
 supermovetime = 999
 
@@ -9558,10 +9590,11 @@ anim = 2040
 pos = 0, -10
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 11
 scale = 1.32, 1.32
-sprpriority = 3
-trans = add
+sprpriority = -1
+trans = addalpha
+alpha = 190, 256
 ownpal = 1
 supermovetime = 999
 
@@ -9743,9 +9776,9 @@ pos = 0, -210
 [State 3065, DirectorZoomOpener]
 type = Zoom
 trigger1 = time = [1, 14]
-scale = 1.20
-lag = 0.85
-pos = pos x, pos y - 180
+scale = 1.0 + 0.12 * sin(time * 0.20944)
+lag = 0.25
+pos = (screenpos x + facing * p2dist x * 0.5 - 640) * 0.13, 0
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -9877,9 +9910,9 @@ supermovetime = 999
 [State 3066, DirectorCameraTrack]
 type = Zoom
 trigger1 = time = [0, 118]
-scale = ifelse(time >= 84, 1.18, 1.24)
-lag = 0.86
-pos = (pos x + enemynear, pos x) / 2, pos y - 180
+scale = 1.0 + min(1.0, min(time / 6.0, (119-time) / 10.0)) * ifelse(time >= 84, 0.105, 0.15)
+lag = 0.35
+pos = max(-60, min(60, (screenpos x + facing * p2dist x * 0.5 - 640) * 0.16)), 0
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -10082,43 +10115,65 @@ type = PosSet
 trigger1 = time = 0
 y = 0
 
+[State 3067, Interrupted]
+type = SelfState
+trigger1 = !numenemy || time > 190
+trigger2 = time > 2 && (enemynear, stateno != 3066)
+value = 5050
+
+; Hit pause on the opener can freeze Vegeta while the victim clock keeps
+; running. Follow the director and spend each damage beat only once.
+[State 3067, Read attack tick]
+type = VarSet
+trigger1 = 1
+v = 6
+value = (enemynear, time)
+
 [State 3067, FlurryAnim]
 type = ChangeAnim
-trigger1 = time < 88 && (time % 8 = 0)
-value = 5000
+trigger1 = time = 0
+trigger2 = var(6) < 88 && var(6) != var(7) && var(6) % 4 = 0
+value = ifelse(var(6) % 8 = 0, 5130, 5131)
 
 [State 3067, FlurryShake]
 type = PosAdd
-trigger1 = time < 82 && (time % 4 = 0)
-x = ifelse((time % 8 = 0), 8, -8)
+trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && var(6) % 4 = 0
+x = ifelse(var(6) % 8 = 0, 8, -8)
 
 [State 3067, ExplicitBlitzDamage]
 type = LifeAdd
-trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+trigger1 = var(6) = [4,80] && var(6) != var(7) && var(6) % 4 = 0
 value = -9
 kill = 0
 
 [State 3067, ExplicitClimaxDamage]
 type = LifeAdd
-trigger1 = time = 92 || time = 100 || time = 108
+triggerall = var(6) != var(7)
+trigger1 = var(6) = 92 || var(6) = 100 || var(6) = 108
 value = -48
 kill = 1
 
 [State 3067, ClimaxFlash]
 type = PalFX
-trigger1 = time = 90
+trigger1 = var(6) = 90
 time = 24
 add = 185, 110, 210
 
 [State 3067, ClimaxBlastLaunch]
 type = VelSet
-trigger1 = time = 112
+trigger1 = var(6) = 112
 x = -26
 y = -13
 
+[State 3067, Remember attack tick]
+type = VarSet
+trigger1 = 1
+v = 7
+value = var(6)
+
 [State 3067, ExitFall]
 type = SelfState
-trigger1 = time >= 114
+trigger1 = var(6) >= 114
 value = 5050
 """
 

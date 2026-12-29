@@ -66,6 +66,10 @@ The portrait follows each transformation through native fighter sprite remaps. T
 
 Built on `3b62b20`. Removed the inherited wood effects from the introduction. Their old action numbers had become fighter poses. Replaced the third light kick with a punch, added the timed second kick, extended missed heavy recovery and raised both life totals from 1000 to 1100. Long-range practice exposes the full beam path and both ultimates. No controller bindings, HUD assets or fighter archives changed.
 
+## Cinematic timing pass
+
+Gohan and Vegeta now use different preparation and recovery poses for their transformations, Masenko, Galick Gun and beam finishers. The camera pulls back before release. Shorter eye inserts and lower glow separate the fighter from the charge. Pain Rush tracks the exchange with screen-relative offsets. The victim follows Vegeta’s attack clock to prevent hit pause from advancing damage before the blast.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

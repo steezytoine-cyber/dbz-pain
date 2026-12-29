@@ -7313,9 +7313,9 @@ pos = 0, -210
 [State 3060, DirectorCameraZoom]
 type = Zoom
 trigger1 = time = [2, 38]
-scale = 1.24
-lag = 0.86
-pos = pos x, pos y - 180
+scale = 1.0 + 0.20 * sin((time - 2) * 0.087266)
+lag = 0.26
+pos = max(-92, min(92, (screenpos x - 640) * 0.32)) * sin((time - 2) * 0.087266), -8 * sin((time - 2) * 0.087266)
 stagebound = 1
 camerabound = 1
 supermovetime = 999
@@ -7343,7 +7343,7 @@ ID = 3510
 pos = 0, -230
 postype = p1
 bindtime = -1
-removetime = 34
+removetime = 10
 scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
@@ -7405,13 +7405,14 @@ type = Explod
 trigger1 = time = 8
 anim = 2081
 ID = 3514
-pos = -58, -12
+pos = -90, -32
 postype = p1
 bindtime = -1
 removetime = 68
 scale = 1.04, 1.04
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 175, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -7421,13 +7422,14 @@ type = Explod
 trigger1 = time = 14
 anim = 2075
 ID = 3514
-pos = -18, -185
+pos = -55, -176
 postype = p1
 bindtime = -1
 removetime = 24
-scale = 0.88, 0.88
+scale = 0.50, 0.50
 sprpriority = 5
-trans = add
+trans = addalpha
+alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
@@ -7439,10 +7441,11 @@ anim = 2030
 pos = 0, 8
 postype = p1
 bindtime = -1
-removetime = 16
+removetime = 12
 scale = 1.62, 1.62
 sprpriority = -1
-trans = add
+trans = addalpha
+alpha = 105, 256
 ownpal = 1
 supermovetime = 999
 
@@ -7453,10 +7456,11 @@ anim = 2040
 pos = 0, -10
 postype = p1
 bindtime = -1
-removetime = 18
+removetime = 11
 scale = 1.24, 1.24
-sprpriority = 3
-trans = add
+sprpriority = -1
+trans = addalpha
+alpha = 186, 256
 ownpal = 1
 supermovetime = 999
 
@@ -9862,6 +9866,23 @@ darken = 1
 anim = 100
 pos = 0, -210
 
+; The eye insert clears before the change. Frame a rising burst for
+; Gohan and a slower shoulder spread for Vegeta. Let both bodies read.
+[State 3500, Settle into the reveal]
+type = Zoom
+trigger1 = time = [2, 26] && !var(39)
+scale = 1.0 + ifelse(var(43) = 2, 0.17, 0.115) * sin((time-1) * 0.12083)
+pos = max(-90,min(90,(screenpos x - 640) * 0.26)) * sin((time-1) * 0.12083), -8
+lag = 0.28
+stagebound = 1
+camerabound = 1
+
+[State 3500, Draw in]
+type = PalFX
+trigger1 = time = 11
+time = 3
+mul = 48, 40, 60
+
 [State 3500, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
@@ -9870,7 +9891,7 @@ ID = 3510
 pos = 0, -225
 postype = p1
 bindtime = -1
-removetime = 22
+removetime = 9
 scale = 0.94, 0.94
 ontop = 1
 ownpal = 1
@@ -9879,6 +9900,7 @@ supermovetime = 999
 
 [State 3500, TransformGroundRipple]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 2 || time = 14
 anim = 2330
 pos = 0, 4
@@ -9906,20 +9928,20 @@ value = ifelse(var(43) = 2, ifelse(var(40) = 1, 10000, 20000), ifelse(var(40) <=
 type = ChangeAnim
 trigger1 = time = 14 && SelfAnimExist(3500 + var(41))
 value = 3500 + var(41)
-elem = 2
+elem = 4
 
 ; Video #14 (24s mark!) Full-Screen Blinding White-Out Transformation Blast!
 [State 3500, FullScreenWhiteOut]
 type = BGPalFX
 trigger1 = time = 14
-time = 18
+time = 8
 add = 255, 255, 255
 sinadd = -255, -255, -255, 72
 
 [State 3500, FighterFlashWhite]
 type = PalFX
 trigger1 = time = 14
-time = 12
+time = 5
 add = 220, 220, 220
 sinadd = -220, -220, -220, 48
 
@@ -9931,12 +9953,13 @@ value = 0, 4
 [State 3500, Quake]
 type = EnvShake
 trigger1 = time = 14
-time = 26
-ampl = -11
+time = ifelse(var(43) = 2, 11, 16)
+ampl = ifelse(var(43) = 2, -9, -6)
 freq = 95
 
 [State 3500, TransformCrater]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2300
 pos = 0, 0
@@ -9947,6 +9970,7 @@ ownpal = 1
 
 [State 3500, TransformRocksL]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = -35, -8
@@ -9959,6 +9983,7 @@ ownpal = 1
 
 [State 3500, TransformRocksR]
 type = Explod
+triggerall = pos y >= -2
 trigger1 = time = 14
 anim = 2302
 pos = 35, -8
