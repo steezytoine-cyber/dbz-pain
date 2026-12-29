@@ -74,6 +74,10 @@ Gohan and Vegeta now use different preparation and recovery poses for their tran
 
 Gohan and Vegeta each have seven new directional attacks alongside their existing Down launcher and neutral Triangle chain. The attack rig adds twelve poses per appearance. Life increases from 1100 to 1295 across the four fighter definitions. The two stage projections keep the backdrop visible at both camera limits without changing player bounds, zoom limits or arena length.
 
+## Cinematic charges, rival exchanges and stage breaks
+
+Previous checkpoint `339cbbf`. The solo camera cuts before release. A second, hit-confirmed scene changes the stage for the round. Both fighter orders have spoken beam exchanges, a timed response window and neutral ties. Use `vegeta-finish` or `gohan-finish` for the live matchup. See [ultimate direction](COMBAT_SPEC.md#ultimate-direction-and-arena-damage) for art and input conventions.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

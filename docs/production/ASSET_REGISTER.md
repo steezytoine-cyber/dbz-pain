@@ -20,3 +20,9 @@
 | `ikemen/stages/rocky_wasteland.sff/.def` | Primary Combat Arena (2.1 MB) | Project-authored canyon backdrop | Active (Primary test stage) |
 | `ikemen/stages/sunset_overpass.sff/.def` | Secondary Arena (4.3 MB) | Project-authored overpass backdrop | Active |
 | `references/ScreenRecording_12-16-2026 12..15.MP4` | User-supplied reference recordings | Reference study ONLY — **never imported or shipped** | Study reference only |
+
+## Ultimate cut-ins and arena aftermath
+
+- `assets/aftermath/*.png` contains authored stills generated with Imagegen using this project's fighter and environment references. The charge and struggle shots have separate Gohan compositions. The illustrations show base-form hair. Live sprites and portraits follow the current form.
+- `tools/finisher_fx.swift` applies the shared arcade palette and screen texture. It also draws the original energy, planet, debris and ember sequences. `tools/banter.swift` renders unmirrored dialogue plates.
+- `assets/aftermath/*.wav` contains five edited Sound voice performances. These are new readings of original lines. No actor recordings or music were extracted from the references. `tools/finishers.py` builds the impact and charge effects and packages the voices in group 9510.

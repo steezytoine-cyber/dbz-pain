@@ -78,6 +78,29 @@ xscale = 1, 1.16
 yscalestart = 100
 mask = 0
 
+
+[BG Ruins]
+type = parallax
+id = 8710
+spriteno = 2, 0
+start = 0, 620
+delta = 0.65, 0.85
+xscale = 1, 1.16
+yscalestart = 100
+mask = 0
+
+[BG Cinders]
+type = normal
+id = 8710
+spriteno = 2, 1
+start = 0, 0
+delta = 0.94, 0.86
+velocity = -0.73, -1.49
+tile = 1, 1
+mask = 1
+trans = addalpha
+alpha = 178, 256
+
 [BG Distant Dust]
 type = normal
 spriteno = 1, 0
@@ -99,3 +122,12 @@ tile = 1, 1
 mask = 1
 trans = addalpha
 alpha = 105, 256
+
+[BGCtrlDef Damage]
+ctrlid = 8710
+
+[BGCtrl Ruined]
+type = visible
+sctrlid = 8710
+time = 0, 9999999
+value = 0

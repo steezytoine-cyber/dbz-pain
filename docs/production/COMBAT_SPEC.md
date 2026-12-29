@@ -141,3 +141,27 @@ Read arrows facing right. Mirror left and right when you switch sides. Press the
 The low attacks are Gohan’s shin kick and Vegeta’s driving punch and sweep. Guard them crouching. Both up-forward attacks, Gohan’s fadeaway heel and Vegeta’s vertical heel require standing guard on the ground. Try Square into a directional heavy, then Down + Triangle on a grounded hit and Up to chase. Missing commits you to the full recovery.
 
 The same point damage now takes about 15% less of a full bar. The ratio is 1100 / 1295. Run `python3 tools/test_heavies.py` on macOS to exercise all nine inputs from both sides against a standing target.
+
+## Ultimate direction and arena damage
+
+Use the finisher fights in the playtest menu for a 3000 Ki start against a CPU with 2000 Ki. On the ground, R1 + Cross spends 2000 Ki. Both fighters stay live for the response window. A solo move then holds both fighters on tick 14, before the rush or projectile, and hands control back to the defender before contact.
+
+| Move | Charge hold | Release | Clean hit |
+| --- | ---: | --- | --- |
+| Gohan, Father-Son Kamehameha | 168 ticks | Goku is revealed first. The shot widens to show the one-handed charge. Projectile on move tick 38. | Blue column, shattered wasteland or bridge |
+| Vegeta, Final Flash | 180 ticks | Push in on two widely separated charges. Projectile on move tick 44. | Orbital blast and burning terrain |
+| Vegeta, Pain Rush | 102 ticks | Close approach at or below 320 body distance. Attack starts on move tick 21. | Confirmed rush, violet dome and rubble |
+
+A clean hit plays the 66-tick destruction insert. No damage bonus is attached to the insert. Both arenas swap to a second parallax landscape with drifting cinders. The swap survives the rest of the round and resets during the next introduction. Collision and camera limits stay in place.
+
+Hold L2 and tap L1 while free to act, in normal guard or in flight. The forward slip passes through hits for eight ticks and clears projectile tails through tick 11. It ends after 21 ticks. The 44-tick lockout prevents repeated invincibility. A confirmed grab or rush must be avoided at its opener.
+
+### Struggle rules
+
+Start two ultimates within 12 live ticks of each other, including a close-range Pain Rush. Tap any face button from struggle ticks 4 to 153. One fresh press per tick counts. The CPU competes every nine ticks. The verdict at 156 awards one win or separates both fighters on equal scores. Only the winner of an ultimate struggle gets the full character insert and landscape break. Regular beam clashes use their own startup checks.
+
+### Adding a rival and a cut-in
+
+1. Register fighter definition names, including transformed aliases, in `tools/rivals.py`. Add each two-turn exchange once in speaking order in `DUELS`. Supply mono 24 kHz PCM16 WAV clips under `assets/aftermath/`. Each turn has 78 ticks and captions are generated at build time. Use the generic caption fallback for unregistered opponents.
+2. Add the fighter's timing, art and effects in `tools/finishers.py`. All full-screen fighter PNGs start with the roster slug. The shared Swift renderer converts them to a 480 × 270 pixel grid with stepped colors, ink shadows, halftones and dry-brush corners. Bind the resulting `arcade-` sprites to group 2702 at 1440 × 810 with axis 720,405. Keep illustration text out of the art so facing can mirror.
+3. Run `python3 tools/build_ikemen.py --finishers`, `python3 tools/verify_attacks.py` and `python3 tools/verify_phase1.py`. Check both player sides, guard, evasion, ties, KO and round reset in IKEMEN. Keep the cinematic insert separate from simulation damage.

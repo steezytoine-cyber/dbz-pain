@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import NamedTuple
+import finishers
+import rivals
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -804,7 +806,7 @@ alpha = 105, 256
 """
         def_path = os.path.join(IKEMEN, "stages", f"{slug}.def")
         with open(def_path, "w") as f:
-            f.write(def_content)
+            f.write(finishers.stage(def_content))
         print(f"Wrote Stage DEF {def_path}")
 
 
@@ -1219,6 +1221,8 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(760, [(22, 3), (23, 4), (35, 3), (25, 4), (26, 6), (3, 6)])
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
+        act(3101, [(13,2),(13,2,-3,1),(13,2,1,-2)], hurt_std(), loop=True)
+        act(768, [(78,1),(79,2),(75,2),(76,3),(73,3),(77,4),(85,6)], hurt_std())
         strike(208, [(38,3)], [(64 if v else 65,2),(43 if v else 40,2),(66 if v else 39,2)], [(41,2),(67,2),(0,5)], "20, -295, 250, -140")
         for direction, move in directional_heavies(v).items():
             strike(HEAVY_STATES[direction], move.load, move.contact, move.release, move.box,
@@ -1417,6 +1421,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     # M4 Intro & Canon Transformation Cutscene Dialogue Cards (2400..2405) + Budokai Eye Cut-Ins (2410..2414)
     for did in range(2400, 2406):
         lines.append(f"\n[Begin Action {did}]\n{did},0, 0,0, -1")
+    finishers.actions(lines, is_vegeta, form_banks)
     for eid in range(2410, 2415):
         lines.append(f"\n[Begin Action {eid}]\n{eid},0, 0,0, -1")
 
@@ -1685,6 +1690,14 @@ value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
 trigger1 = stateno != 605 || time >= 8
+
+; Guard plus a fresh L1 press slips through the incoming attack.
+[State -1, Slip]
+type = ChangeState
+value = 768
+triggerall = roundstate = 2 && alive && !var(54) && command != "hold_z"
+triggerall = command = "hold_w" && command = "fresh_d"
+trigger1 = ctrl || stateno = 720 || stateno = 755
 
 ; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
 ; Requires genuine Hold (>= 6 ticks on second press) so rapid double-taps chain Instant Transmission cleanly!
@@ -2761,6 +2774,77 @@ value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
 ; Three active ticks. Missing the read leaves a vulnerable recovery.
+[Statedef 768]
+type = U
+movetype = I
+physics = N
+velset = 0,0
+anim = 768 + var(41)
+ctrl = 0
+
+[State 768, Consume L1]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+
+[State 768, Lockout]
+type = VarSet
+trigger1 = time = 0
+v = 54
+value = 44
+
+[State 768, Commit]
+type = NotHitBy
+trigger1 = time < 8
+value = SCA
+time = 1
+
+; Let wide projectile tails clear the player after the strike window closes.
+[State 768, Clear projectile tail]
+type = NotHitBy
+trigger1 = time = [8,11]
+value = , NP, SP, HP
+time = 1
+
+[State 768, Pass through]
+type = PlayerPush
+trigger1 = time < 8
+value = 0
+
+[State 768, Burst]
+type = VelSet
+trigger1 = time = 0
+x = 42
+
+[State 768, Wake]
+type = AfterImage
+trigger1 = time = 0
+time = 9
+length = 5
+palbright = 38,45,80
+trans = add
+
+[State 768, Snap]
+type = PlaySnd
+trigger1 = time = 0
+value = 0,1
+
+[State 768, Plant]
+type = VelSet
+trigger1 = time = 8
+x = 0
+
+[State 768, Face]
+type = Turn
+trigger1 = time = 8 && p2dist x < 0
+
+[State 768, Exposed recovery]
+type = ChangeState
+trigger1 = animtime = 0
+value = ifelse(statetype = A, 50, 0)
+ctrl = 1
+
 [Statedef 765]
 type = U
 movetype = A
@@ -5410,7 +5494,7 @@ ctrl = 1
 
 ;===========================================================================
 ; M3 CINEMATIC BUTTON-MASH BEAM STRUGGLE CLASH (States 3100, 3105 Winner, 3106 Loser!)
-;   - Iconic show-accurate Gohan / Vegeta dialogue cut-in cards (2220..2221)
+;   - Opponent-specific voices and sequential captions (tools/rivals.py)
 ;   - Live 9-stage MASH [ ] /\\ O X tug-of-war meter (2210..2218)
 ;   - Shifting dual energy beams (2200) & central plasma clash sphere (2205)!
 ;===========================================================================
@@ -5418,7 +5502,7 @@ ctrl = 1
 type = S
 movetype = I
 physics = N
-anim = 3100
+anim = 3101 + var(41)
 velset = 0, 0
 ctrl = 0
 
@@ -5434,11 +5518,11 @@ trigger1 = time = 0
 v = 28
 value = -1
 
-[State 3100, PickDialogueLine]
+[State 3100, Remember the stakes]
 type = VarSet
 trigger1 = time = 0
-v = 32
-value = ifelse(random < 500, 0, 1)
+v = 53
+value = prevstateno = 3060 || prevstateno = 3065
 
 [State 3100, SetCooldown]
 type = VarSet
@@ -5458,7 +5542,7 @@ trigger1 = time = 0 && p2dist x < 0
 [State 3100, SpaceOutForBeams]
 type = VelSet
 trigger1 = time < 12 && p2bodydist x < 340
-x = -6.5
+x = -15
 
 [State 3100, StopSpace]
 type = VelSet
@@ -5491,45 +5575,32 @@ value = 0, 4
 ; --- HUMAN BUTTON MASHING (Square / Triangle / Circle / Cross!) ---
 [State 3100, HumanMash]
 type = VarAdd
-trigger1 = !AILevel && time >= 4
-trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+trigger1 = !AILevel && time = [4,153]
+trigger1 = command = "fresh_x" || command = "fresh_y" || command = "fresh_a" || command = "fresh_b"
 v = 27
 value = 1
 
 [State 3100, HumanMashFlash]
 type = PalFX
-trigger1 = !AILevel && time >= 4
-trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+trigger1 = !AILevel && time = [4,153]
+trigger1 = command = "fresh_x" || command = "fresh_y" || command = "fresh_a" || command = "fresh_b"
 time = 4
 add = 90, 80, 45
 
 [State 3100, HumanMashSnd]
 type = PlaySnd
-trigger1 = !AILevel && time >= 4
-trigger1 = command = "x" || command = "y" || command = "a" || command = "b"
+trigger1 = !AILevel && time = [4,153]
+trigger1 = command = "fresh_x" || command = "fresh_y" || command = "fresh_a" || command = "fresh_b"
 value = 0, 2
 
 ; --- CPU RIVAL MASHING (Balanced thrilling tug-of-war!) ---
 [State 3100, CpuMash]
 type = VarAdd
-trigger1 = AILevel > 0 && time >= 6 && (time % 9 = 0)
+trigger1 = AILevel > 0 && time = [6,153] && (time % 9 = 0)
 v = 27
 value = 1
 
-; --- ICONIC SHOW-ACCURATE DBZ DIALOGUE CUT-IN CARD (bottom-left P1 / bottom-right P2) ---
-[State 3100, ShowDialogueCard]
-type = Explod
-trigger1 = time = 2 && !NumExplod(3102)
-anim = ifelse(var(32) = 0, 2220, 2221)
-ID = 3102
-postype = left
-pos = ifelse(teamside = 1, 16, 610), 475
-scale = 1.08, 1.08
-bindtime = -1
-removetime = -1
-ontop = 1
-ownpal = 1
-supermovetime = 999
+__MATCHUP__
 
 [State 3100, CosmicSpeedlinesBackdrop]
 type = Explod
@@ -5625,25 +5696,54 @@ trigger1 = teamside = 1 && time >= 1
 v = 28
 value = ifelse((4 + (var(27) - (enemynear, var(27))) / 2) < 0, 0, ifelse((4 + (var(27) - (enemynear, var(27))) / 2) > 8, 8, 4 + (var(27) - (enemynear, var(27))) / 2))
 
-; --- CLIMAX RESOLUTION (145 frames OR early overpower by >= 9 mashes after frame 60!) ---
+; Freeze both scores for the verdict.
+; Wait for both scores to freeze. Observe the other verdict on the
+; one-tick entry offset so rush priority cannot award two wins.
 [State 3100, WinClash]
 type = ChangeState
-trigger1 = time >= 145 && var(27) >= (enemynear, var(27))
-trigger2 = time >= 60 && (var(27) - (enemynear, var(27))) >= 9
+trigger1 = time >= 156 && var(27) > (enemynear, var(27))
+trigger2 = (enemynear, stateno = 3106)
 value = 3105
 
 [State 3100, LoseClash]
 type = ChangeState
-trigger1 = time >= 145 && var(27) < (enemynear, var(27))
-trigger2 = time >= 60 && ((enemynear, var(27)) - var(27)) >= 9
+trigger1 = time >= 156 && var(27) < (enemynear, var(27))
+trigger2 = (enemynear, stateno = 3105)
 value = 3106
+
+[State 3100, Dead heat]
+type = ChangeState
+trigger1 = time >= 156
+trigger2 = (enemynear, stateno = 3107)
+value = 3107
+
+[Statedef 3107]
+type = S
+physics = S
+movetype = I
+anim = 106 + var(41)
+velset = -18,0
+ctrl = 0
+
+[State 3107, Disperse]
+type = EnvShake
+trigger1 = time = 0
+time = 9
+ampl = -6
+freq = 100
+
+[State 3107, Reset]
+type = ChangeState
+trigger1 = time >= 16
+value = 0
+ctrl = 1
 
 ;--- BEAM STRUGGLE WINNER (Overpowering colossal finish + Mega Crater!) ---
 [Statedef 3105]
 type = S
 movetype = A
 physics = S
-anim = 3100
+anim = 3101 + var(41)
 velset = 0, 0
 ctrl = 0
 poweradd = 250
@@ -6706,6 +6806,12 @@ ID = 2499
 ignorehitpause = 1
 
 ; --- Cooldowns (var(26)=Physical Clash, var(29)=Beam Struggle) ---
+[State -2, Evade cooldown]
+type = VarAdd
+trigger1 = var(54) > 0
+v = 54
+value = -1
+
 [State -2, DecClashCD]
 type = VarAdd
 trigger1 = var(26) > 0
@@ -6784,23 +6890,39 @@ trigger1 = p2bodydist x <= 145 && abs(p2dist y) <= 95
 trigger1 = (stateno != [745, 769]) && (enemynear, stateno != [745, 769])
 trigger1 = (stateno != [3050, 3110]) && (enemynear, stateno != [3050, 3110])
 
-; --- CPU BEAM CLASH AWARENESS (Character-aware: Gohan clashes w/ Kamehameha/Masenko; Vegeta clashes w/ Galick Gun/Big Bang!) ---
+; Ultimates have twelve live ticks before the dramatic hold.
+[State -2, Advertise regular beam startup]
+type = VarSet
+trigger1 = 1
+v = 55
+value = (__BEAM_CLASH_SELF__) && time = [0,8]
+
+[State -2, CPU accepts ultimate]
+type = ChangeState
+triggerall = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && power >= 2000
+trigger1 = (enemynear, stateno = 3060 || enemynear, stateno = 3065)
+trigger1 = (enemynear, time = [2, 10]) && random < 20 + AILevel * 5
+value = 3060
+
 [State -2, CPU Beam Clash Response]
 type = ChangeState
 value = __CPU_CLASH_FALLBACK__
 trigger1 = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && var(29) = 0
-trigger1 = power >= 500
-trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060) && (enemynear, time = [2, 8])
-trigger1 = random < 480
+trigger1 = power >= 500 && (enemynear, stateno = 3055) && (enemynear, time = [2, 8])
+trigger1 = random < 80
 
-; --- CINEMATIC BEAM STRUGGLE TRIGGER (Character-aware: melee specials like Super Dragon Flight & Spirit Breaking Cannon NEVER trigger Beam Struggle!) ---
 [State -2, TriggerBeamStruggle]
 type = ChangeState
 value = 3100
-triggerall = roundstate = 2 && stateno != 3100 && stateno != 3105 && stateno != 3106 && var(29) = 0
-trigger1 = (__BEAM_CLASH_SELF__) && time = [2, 24]
-trigger1 = (enemynear, stateno = 3055 || enemynear, stateno = 3060 || enemynear, numproj > 0)
-trigger2 = (enemynear, stateno = 3100) && (enemynear, time <= 6)
+triggerall = roundstate = 2 && alive && numenemy && (enemynear, alive)
+triggerall = stateno != [3100,3107]
+trigger1 = (stateno = 3060 || stateno = 3065) && time = [1,13]
+trigger1 = (enemynear, stateno = 3060 || enemynear, stateno = 3065) && (enemynear, time <= 13)
+trigger2 = (enemynear, stateno = 3100) && (enemynear, time <= 3)
+trigger2 = stateno = 3060 || stateno = 3065 || (__BEAM_CLASH_SELF__)
+trigger3 = var(29) = 0 && (__BEAM_CLASH_SELF__) && time = [1,8]
+trigger3 = (enemynear, stateno = 3055 || enemynear, var(55) = 1)
+trigger3 = (enemynear, time <= 8) && (enemynear, var(29) = 0)
 
 ; --- SYSTEMIC GROUND CRATERS & FLYING ROCKS ON HEAVY KNOCKDOWN SLAM (State 5100!) ---
 [State -2, SlamGroundCrater]
@@ -6847,13 +6969,14 @@ ignorehitpause = 1
 
 [State -2, HideScouterPL]
 type = RemoveExplod
-trigger1 = roundstate != 2 && NumExplod(2250)
+trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720)) && NumExplod(2250)
 ID = 2250
 ignorehitpause = 1
 
 [State -2, ShowScouterPL]
 type = Explod
-trigger1 = roundstate = 2 && !NumExplod(2250)
+trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720)
+trigger1 = !numenemy || (!(enemynear, numexplod(8711)) && !(enemynear, numexplod(8720)))
 anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
 ID = 2250
 postype = left
@@ -8471,15 +8594,7 @@ type = NotHitBy
 trigger1 = time < 36
 value = SCA
 
-[State 3060, DirectorSuperPause]
-type = SuperPause
-trigger1 = time = 2
-time = 38
-movetime = 24
-darken = 1
-p2defmul = 1
-anim = 100
-pos = 0, -210
+__WINDUP_3060__
 
 [State 3060, DirectorCameraZoom]
 type = Zoom
@@ -8504,7 +8619,7 @@ removetime = 84
 sprpriority = -2
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, BudokaiEyeCutIn]
 type = Explod
@@ -8519,11 +8634,11 @@ scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, FatherSonBanner]
 type = Explod
-trigger1 = time = 2
+trigger1 = time = 15
 anim = 2090
 ID = 3512
 postype = left
@@ -8533,7 +8648,7 @@ removetime = 76
 ontop = 1
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, CellGamesStormSky]
 type = BGPalFX
@@ -8553,7 +8668,7 @@ removetime = 72
 sprpriority = -4
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, StormSkyLightning]
 type = Explod
@@ -8568,7 +8683,7 @@ sprpriority = -3
 trans = add
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 ; Iconic Celestial Spirit of Goku towering behind Teen Gohan guiding the Kamehameha!
 [State 3060, GokuCelestialSpirit]
@@ -8586,7 +8701,7 @@ trans = addalpha
 alpha = 175, 256
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, SideCoilCoreOrb]
 type = Explod
@@ -9643,15 +9758,7 @@ type = NotHitBy
 trigger1 = time < 42
 value = SCA
 
-[State 3060, DirectorSuperPause]
-type = SuperPause
-trigger1 = time = 2
-time = 44
-movetime = 30
-darken = 1
-p2defmul = 1
-anim = 100
-pos = 0, -230
+__WINDUP_3060__
 
 [State 3060, DirectorCameraZoom]
 type = Zoom
@@ -9676,7 +9783,7 @@ removetime = 92
 sprpriority = -2
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, BudokaiEyeCutIn]
 type = Explod
@@ -9691,11 +9798,11 @@ scale = 0.96, 0.96
 ontop = 1
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, FinalFlashBanner]
 type = Explod
-trigger1 = time = 2
+trigger1 = time = 15
 anim = 2091
 ID = 3512
 postype = left
@@ -9705,7 +9812,7 @@ removetime = 84
 ontop = 1
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3060, FinalFlashStormSky]
 type = BGPalFX
@@ -9973,14 +10080,7 @@ v = 39
 value = 1
 ignorehitpause = 1
 
-[State 3065, SuperPause]
-type = SuperPause
-trigger1 = time = 1
-time = 26
-movetime = 8
-darken = 1
-anim = 100
-pos = 0, -210
+__WINDUP_3065__
 
 [State 3065, DirectorZoomOpener]
 type = Zoom
@@ -10010,7 +10110,7 @@ supermovetime = 999
 
 [State 3065, PainRushBanner]
 type = Explod
-trigger1 = time = 1
+trigger1 = time = 15
 anim = 2092
 ID = 3512
 postype = left
@@ -10020,13 +10120,13 @@ removetime = 38
 ontop = 1
 ownpal = 1
 removeongethit = 1
-supermovetime = 999
+supermovetime = 0
 
 [State 3065, DashBurst]
 type = VelSet
-trigger1 = time = [8, 23]
+trigger1 = time = [21, 36]
 x = 38
-y = ifelse(p2dist y < -30, -10, ifelse(pos y < 0 && p2dist y > 20, 10, 0))
+y = ifelse(p2dist y < -36, -10, ifelse(pos y < 0 && p2dist y > 20, 10, 0))
 
 [State 3065, FloorClamp]
 type = PosSet
@@ -10035,7 +10135,7 @@ y = 0
 
 [State 3065, AfterImage]
 type = AfterImage
-trigger1 = time = 8
+trigger1 = time = 21
 time = 24
 length = 8
 palbright = 85, 25, 130
@@ -10043,12 +10143,13 @@ trans = add
 
 [State 3065, RushSnd]
 type = PlaySnd
-trigger1 = time = 8
+trigger1 = time = 21
 value = 0, 4
 
 [State 3065, BlitzOpenerHit]
 type = HitDef
-trigger1 = time = [8, 24]
+trigger1 = time = [21, 37]
+persistent = 0
 attr = S, HA
 damage = 28, 10
 animtype = Heavy
@@ -10065,19 +10166,19 @@ p2stateno = 3067
 
 [State 3065, StopIfWhiff]
 type = VelMul
-trigger1 = time >= 24
+trigger1 = time >= 37
 x = 0.78
 
 [State 3065, ReleaseDirectorOnWhiff]
 type = VarSet
-trigger1 = time >= 32
-v = 39
+trigger1 = time >= 45
+v = 45
 value = 0
 ignorehitpause = 1
 
 [State 3065, EndWhiff]
 type = ChangeState
-trigger1 = time >= 32
+trigger1 = time >= 45
 value = 0
 ctrl = 1
 
@@ -10393,6 +10494,8 @@ def render_fighter_cmd(is_vegeta):
     label = "Vegeta (Phase 2 — Spirit Breaking Cannon / Galick Gun / Big Bang Attack / Dual-DNA Ult)" if is_vegeta else "Teen Gohan (Phase 2 — Masenko / Super Kamehameha / Super Dragon Flight / Father-Son Kamehameha)"
     body = DBZ_CMD_STATES.replace("__CHAR_R1_SPECIALS__", r1_block).replace("__CHAR_SUPERDASH_EXTRA__", sd_extra)
     definitions, routes = heavy_commands()
+    for button in "xyabd":
+        definitions += f'\n[Command]\nname = "fresh_{button}"\ncommand = {button}\ntime = 1\nbuffer.time = 1\n'
     body = body.replace("; A late Square", routes + "\n; A late Square")
     return f"; DBZ Pain Standardized Command Table — {label}\n" + DBZ_CMD_HEADER + definitions + "\n[Statedef -1]\n" + body
 
@@ -10417,11 +10520,15 @@ removeongethit = 1
 
 def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     p2_block = VEGETA_PHASE2_STATES if is_vegeta else GOHAN_PHASE2_STATES
+    p2_block = p2_block.replace("__WINDUP_3060__",finishers.windup(is_vegeta))
+    p2_block = p2_block.replace("__WINDUP_3065__",finishers.windup(True, rush=True))
     p2_block = re.sub(r"@beam\((\d+), (\d+), (\d+), (-?\d+), (.+)\)", beam_effects, p2_block)
     cpu_fallback = "ifelse(power >= 1000, 3055, 1116)" if is_vegeta else "ifelse(power >= 1000, 3055, 1015)"
-    clash_self = "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1015"
+    clash_self = "stateno = 3055 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 1015"
     return (
         DBZ_CNS_STATES
+        .replace("\n[Statedef -2]\n", "\n[Statedef -2]\n" + finishers.impact(is_vegeta), 1)
+        .replace("__MATCHUP__", rivals.banter("vegeta" if is_vegeta else "teen_gohan"))
         .replace("__RUN_CURVE__", "ifelse(time = 0, 0.74, ifelse(time < 4, 1.18, 0.94))" if is_vegeta
                  else "ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))")
         .replace("__BRAKE__", "0.51" if is_vegeta else "0.64")
@@ -10669,6 +10776,10 @@ def main():
             bake_attacks()
             bake_portraits()
         return
+    if "--finishers" in sys.argv:
+        finishers.bake(replace_sff_sprites)
+        sync_all_fighter_scripts(combat_only=True)
+        return
     if "--portraits" in sys.argv:
         bake_portraits()
         return
@@ -10692,6 +10803,7 @@ def main():
     bake_reactions()
     bake_attacks()
     bake_portraits()
+    finishers.bake(replace_sff_sprites)
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

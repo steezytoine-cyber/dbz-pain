@@ -14,6 +14,7 @@ PRACTICE = ("Gohan   ·   Air combo practice", "Vegeta   ·   Pressure practice"
 CHOICES = PRACTICE + ("Gohan   ·   Fight CPU Vegeta", "Vegeta   ·   Fight CPU Gohan")
 CHOICES += ("Gohan   ·   Movement practice", "Vegeta   ·   Movement practice")
 CHOICES += ("Gohan   ·   Beam practice", "Vegeta   ·   Beam practice")
+CHOICES += ("Gohan   ·   Finishers vs CPU Vegeta", "Vegeta   ·   Finishers vs CPU Gohan")
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -23,8 +24,8 @@ ROUTES = (
 def choose(last):
     menu = """
 on run argv
-    set optionsList to items 2 thru 9 of argv
-    set pick to choose from list optionsList with title "DBZ PAIN   /   Playtest" with prompt "Choose Player 1. Combo practice starts close. Movement practice gives you room to dash. Beam practice starts far apart with 3000 Ki." default items {item 1 of argv} OK button name "Play" cancel button name "Done"
+    set optionsList to items 2 thru -1 of argv
+    set pick to choose from list optionsList with title "DBZ PAIN   /   Playtest" with prompt "Choose Player 1. Combo practice starts close. Movement practice gives you room to dash. Beam practice and finisher fights start at long range with 3000 Ki." default items {item 1 of argv} OK button name "Play" cancel button name "Done"
     if pick is false then return ""
     return item 1 of pick
 end run
@@ -37,13 +38,13 @@ end run
 
 def prepare(game, mode):
     fighter = mode % 2
-    practice = mode not in (2, 3)
+    practice = mode not in (2, 3, 8, 9)
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
-    if practice:
-        gap = (120, 110, None, None, 320, 320, 565, 565)[mode]
+    if practice or mode >= 8:
+        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425)[mode]
         text = (game / stage).read_text()
         for n, x in enumerate((-gap, gap), 1):
             text, count = re.subn(rf"(?m)^p{n}startx = .*", f"p{n}startx = {x}", text)
@@ -52,14 +53,15 @@ def prepare(game, mode):
         (game / stage).write_text(text)
     ki = "3000" if mode >= 6 else "1500"
     return ["./"+BINARY, "-p1", FIGHTERS[fighter], "-p2", FIGHTERS[1-fighter],
-            "-s", str(stage), "-p1.power", ki, "-p2.power", ki,
+            "-s", str(stage), "-p1.power", ki, "-p2.power", "2000" if mode >= 8 else ki,
             "-p2.ai", "0" if practice else "4", "-rounds", "2",
             "-time", "999" if practice else "99", "-AppleMagnifiedMode", "YES"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range")
+    modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range",
+             "gohan-finish", "vegeta-finish")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
@@ -72,7 +74,13 @@ def main():
             pad, keys = (("R1+□  Masenko     R1+△  Kamehameha     R1+×  Father-Son", "D+A    D+S    D+Z"),
                          ("R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"))[mode%2]
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
-        if mode >= 6:
+        if mode >= 8:
+            print("R1+× (D+Z) starts your ultimate for 2000 Ki. A clean hit breaks the stage.")
+            print("Answer an ultimate within 12 ticks. Tap the face buttons to push your beam.")
+            print("Hold L2 and tap L1 (W + Q) just before contact to slip through.")
+            if mode == 9:
+                print("Stay back for Final Flash or close in for Pain Rush.")
+        elif mode >= 6:
             print("3000 Ki. Try a beam from here, then close in and try the same input.")
         elif mode >= 4:
             print("Double-tap forward and hold, then press light or guard. Double-tap back to evade.")

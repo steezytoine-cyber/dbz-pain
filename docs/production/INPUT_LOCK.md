@@ -35,3 +35,8 @@ Baseline SHA-256: `12b8fe016aa4284a492cfda44cc0f2c4b819b32c63f71525e958aff5c60be
 | **`R1 + Triangle`** | `1000` | Signature attack | Ground (`3055`) & Air (`3056`) strictly bound to `hold_z + y`; `1000` Ki deducted once. |
 | **`R1 + Circle`** | `500` | Character-specific technical special | Audited independently from standalone `Circle` (`b`): `hold_z` required for `R1+○`, `!hold_z` required for standalone `○`. |
 | **`R1 + X`** | `2000` | Cinematic ultimate | Ground close/mid (`3065`) & long (`3060`); never fires at `1000` Ki in air; cleanly rejected on `<2000` Ki. |
+
+## Timing additions
+
+- Hold L2, then tap L1 (W + Q) to slip forward. Tap L1 alone retains Instant Transmission.
+- Answer a grounded R1 + Cross (D + Z) with your own within 12 ticks. Both fighters need 2000 Ki. Tap Square, Cross, Triangle or Circle to push the beam. Holding a button earns no repeated pushes.

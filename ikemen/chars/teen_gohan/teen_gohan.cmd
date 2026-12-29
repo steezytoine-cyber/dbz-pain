@@ -224,6 +224,36 @@ command = /U
 time = 1
 buffer.time = 1
 
+[Command]
+name = "fresh_x"
+command = x
+time = 1
+buffer.time = 1
+
+[Command]
+name = "fresh_y"
+command = y
+time = 1
+buffer.time = 1
+
+[Command]
+name = "fresh_a"
+command = a
+time = 1
+buffer.time = 1
+
+[Command]
+name = "fresh_b"
+command = b
+time = 1
+buffer.time = 1
+
+[Command]
+name = "fresh_d"
+command = d
+time = 1
+buffer.time = 1
+
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
@@ -245,6 +275,14 @@ value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
 trigger1 = command = "dbz_up_tap"
 trigger1 = stateno != 605 || time >= 8
+
+; Guard plus a fresh L1 press slips through the incoming attack.
+[State -1, Slip]
+type = ChangeState
+value = 768
+triggerall = roundstate = 2 && alive && !var(54) && command != "hold_z"
+triggerall = command = "hold_w" && command = "fresh_d"
+trigger1 = ctrl || stateno = 720 || stateno = 755
 
 ; TAP-THEN-HOLD L1 (d) AT CLOSE RANGE (<= 165px): Timed Counter Breaker Stance -> Stuns opponent wide open!
 ; Requires genuine Hold (>= 6 ticks on second press) so rapid double-taps chain Instant Transmission cleanly!

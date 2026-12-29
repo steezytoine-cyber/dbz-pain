@@ -39,6 +39,8 @@ def verify(slug):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
         if g < 2000 and 38 <= j <= 99:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
+        if g == 2702 and j != 1:
+            assert (w,h,x,y) == (1440,810,720,405), (slug,"Unprocessed cut-in",j)
         if g == 9000 and j >= 2:
             assert (w,h,x,y) == (100,100,0,0)
             pos, size = struct.unpack_from("<II", raw, start + i*28 + 16)
@@ -72,7 +74,7 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
-            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360:
+            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:
@@ -123,6 +125,41 @@ def verify(slug):
         if vegeta:
             keys = dict(actions[base+1026][2])
             assert [keys[t] for t in range(3,32,4)] == [65,64,61,39,42,71,66,16]
+    # Every branch of the director references live art and ends at the pause boundary.
+    for base, length in [(2740,180 if vegeta else 168)] + ([(2750,102)] if vegeta else []):
+        assert actions[base][0] == actions[base+1][0] == length
+        assert f"anim = {base}\n" in cns
+        assert f"time = {length}\nmovetime = 0" in cns
+        assert actions[base+20][0] == 66 and actions[base+23][0] == 96
+        if base == 2750:
+            for i in range(len(banks)):
+                assert actions[base+2+10000*i][0] == length
+    assert actions[2700][0] == 138 and actions[2703][0] == 168
+    assert "projhittime(3060)" in cns and "[Statedef 3107]" in cns
+    assert "value = 768" in path.with_suffix(".cmd").read_text()
+    assert "__MATCHUP__" not in cns and "[State 3100, Address " in cns
+    assert "enemynear, name =" in cns and 2721 in actions
+    data = path.with_suffix(".snd").read_bytes()
+    count, pos = struct.unpack_from("<II",data,16)
+    clips = set()
+    for _ in range(count):
+        nxt, size, group, idx = struct.unpack_from("<IIII",data,pos)
+        if group == 9510:
+            assert idx not in clips and size > 44 and data[pos+16:pos+20] == b"RIFF"
+            assert pos+16+size <= len(data)
+            clips.add(idx)
+        pos = nxt
+    assert {0,2,3,4,6,8} <= clips
+    if vegeta:
+        assert {5,7,9} <= clips
+    for arena in ("rocky_wasteland","sunset_overpass"):
+        stage = CHARS.parent / "stages" / arena
+        layout = stage.with_suffix(".def").read_text()
+        assert layout.count("[BG Ruins]") == 1 and "sctrlid = 8710" in layout
+        archive = stage.with_suffix(".sff").read_bytes()
+        start, count = struct.unpack_from("<II",archive,36)
+        ids = {struct.unpack_from("<HH",archive,start+i*28) for i in range(count)}
+        assert {(2,0),(2,1)} <= ids
     print(slug, len(banks)*3, "art banks and", len(expected)*len(banks), "attack timelines passed")
 
 
