@@ -165,3 +165,9 @@ Start two ultimates within 12 live ticks of each other, including a close-range 
 1. Register fighter definition names, including transformed aliases, in `tools/rivals.py`. Add each two-turn exchange once in speaking order in `DUELS`. Supply mono 24 kHz PCM16 WAV clips under `assets/aftermath/`. Each turn has 78 ticks and captions are generated at build time. Use the generic caption fallback for unregistered opponents.
 2. Add the fighter's timing, art and effects in `tools/finishers.py`. All full-screen fighter PNGs start with the roster slug. The shared Swift renderer converts them to a 480 × 270 pixel grid with stepped colors, ink shadows, halftones and dry-brush corners. Bind the resulting `arcade-` sprites to group 2702 at 1440 × 810 with axis 720,405. Keep illustration text out of the art so facing can mirror.
 3. Run `python3 tools/build_ikemen.py --finishers`, `python3 tools/verify_attacks.py` and `python3 tools/verify_phase1.py`. Check both player sides, guard, evasion, ties, KO and round reset in IKEMEN. Keep the cinematic insert separate from simulation damage.
+
+### Energy animation
+
+All beam trails, heads and palm bursts cycle eight cels. Sprite groups 2800 through 2803 hold the shaft, leading edge, hand flare and clash. The struggle reads the original attack once on entry. A simultaneous ultimate uses Gohan's blue-white energy against Vegeta's gold. Regular struggles use Masenko amber, Kamehameha cyan, Galick violet or Big Bang blue. The hit-confirmed Pain Rush finish has a violet and gold beam.
+
+Use the existing projectile velocity, facing, angle and start offset for travel. Each trail keeps its head aligned to the projectile and retracts at the palm. The shared clash uses one animated center, owned by Player 1. Both beams scale against the live score and separation. The visual effects have no independent attack boxes.

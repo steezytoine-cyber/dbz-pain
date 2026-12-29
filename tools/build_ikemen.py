@@ -814,15 +814,27 @@ alpha = 105, 256
 # Per-shot geometry in local pixels. The first frame starts inside the head.
 # The tail stays on the release point while the palms are extended, then
 # catches up to the projectile. These are visual frames, never extra HitDefs.
+def energy_actions(lines):
+    # Palette offsets in group 2800..2802. A one-tick Explod is recreated
+    # as the clash moves, so use its state clock to choose a distinct cel.
+    for palette in range(6):
+        for i in range(8):
+            key = palette*10+i
+            lines.append(f"\n[Begin Action {2800+key}]\n2800,{key}, 0,0, 1")
+            lines.append(f"\n[Begin Action {2900+key}]\n2802,{key}, 0,0, 1")
+    for i in range(8):
+        lines.append(f"\n[Begin Action {2860+i}]\n2803,{i}, 0,0, 1")
+
+
 def beam_trails(lines, vegeta):
-    def trail(action, sprite, width, thickness, vx, vy, lead, hold):
+    def trail(action, palette, width, thickness, vx, vy, lead, hold):
         lines.append(f"\n[Begin Action {action}]")
         # The AIR rotation convention is counterclockwise, with stage Y down.
         angle = -math.degrees(math.atan2(vy, vx))
-        cap = "2072,0" if vegeta and action != 2606 else (
-            "2060,0" if (vegeta or action <= 2602) else "2070,0")
         caps = [f"\n[Begin Action {action+10}]"]
         for tick in range(1, hold + 15):
+            index = palette*10 + ((tick-1)//2)%8
+            sprite, cap = f"2800,{index}", f"2802,{index}"
             fade = max(0, (tick - hold) / 15)
             front = tick + lead / vx
             back = front * fade
@@ -838,18 +850,18 @@ def beam_trails(lines, vegeta):
         lines.extend(caps)
 
     if vegeta:
-        trail(2600, "2200,0", 640, .86, 35, 0, 12, 19)
-        trail(2601, "2200,0", 640, .79, 33, 16, 0, 10)
-        trail(2602, "2200,0", 640, .79, 33, 4, 0, 10)
-        trail(2606, "2084,1", 960, 1.29, 42, 0, 24, 36)
+        trail(2600, 2, 640, .86, 35, 0, 12, 19)
+        trail(2601, 2, 640, .79, 33, 16, 0, 10)
+        trail(2602, 2, 640, .79, 33, 4, 0, 10)
+        trail(2606, 4, 960, 1.29, 42, 0, 24, 36)
     else:
-        trail(2600, "2062,0", 640, .82, 37, 0, 16, 21)
-        trail(2601, "2062,0", 640, .76, 33, 14, 0, 10)
-        trail(2602, "2062,0", 640, .76, 33, 4, 0, 10)
-        trail(2603, "2064,0", 640, 1.02, 37, 0, 12, 28)
-        trail(2604, "2064,0", 640, .96, 36, 12, 0, 23)
-        trail(2605, "2064,0", 640, .96, 36, 0, 0, 23)
-        trail(2606, "2082,1", 960, 1.20, 40, 0, 20, 34)
+        trail(2600, 0, 640, .82, 37, 0, 16, 21)
+        trail(2601, 0, 640, .76, 33, 14, 0, 10)
+        trail(2602, 0, 640, .76, 33, 4, 0, 10)
+        trail(2603, 1, 640, 1.02, 37, 0, 12, 28)
+        trail(2604, 1, 640, .96, 36, 12, 0, 23)
+        trail(2605, 1, 640, .96, 36, 0, 0, 23)
+        trail(2606, 3, 960, 1.20, 40, 0, 20, 34)
 
 
 # Facing-relative directions. Down keeps the existing 410 -> 605 launcher.
@@ -1354,8 +1366,17 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
 
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
-    lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
-    lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
+    def energy_loop(number,group,palette=0,box=None):
+        lines.append(f"\n[Begin Action {number}]")
+        if box:
+            lines.append(f"Clsn1Default: 1\n Clsn1[0] = {box}")
+        lines.append("Loopstart")
+        for i in range(8):
+            lines.append(f"{group},{palette*10+i}, 0,0, 2")
+
+    energy_actions(lines)
+    energy_loop(2200,2800,2 if is_vegeta else 0)
+    energy_loop(2205,2803)
     beam_trails(lines, is_vegeta)
     # Phase 2.5 Authentic Signature VFX Animations:
     #   2060: Golden Forehead Masenko Charge Spark Orb | 2061: Jagged Golden Masenko Beam Head | 2062: Golden Masenko Shaft
@@ -1363,15 +1384,15 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     #   2070: Spinning Electric-Blue Big Bang Sphere (projectile w/ Clsn1) | 2075: Big Bang Palm Charge Orb (no hitbox)
     #   2071: Cataclysmic Big Bang Sky-Pillar Mushroom-Dome Explosion (4 expanding frames!)
     #   2072: Royal Violet-Magenta Galick Gun Beam Head
-    lines.append("\n[Begin Action 2060]\nLoopstart\n2060,0, 0,0, 2\n2060,1, 0,0, 2")
-    lines.append("\n[Begin Action 2061]\nClsn1Default: 1\n Clsn1[0] = -95, -58, 95, 58\nLoopstart\n2061,0, 0,0, 4")
-    lines.append("\n[Begin Action 2062]\nLoopstart\n2062,0, 0,0, 4")
-    lines.append("\n[Begin Action 2063]\nClsn1Default: 1\n Clsn1[0] = -95, -62, 98, 62\nLoopstart\n2063,0, 0,0, 4")
-    lines.append("\n[Begin Action 2064]\nLoopstart\n2064,0, 0,0, 4")
-    lines.append("\n[Begin Action 2070]\nClsn1Default: 1\n Clsn1[0] = -92, -92, 92, 92\nLoopstart\n2070,0, 0,0, 2\n2070,1, 0,0, 2")
-    lines.append("\n[Begin Action 2075]\nLoopstart\n2070,0, 0,0, 2\n2070,1, 0,0, 2")
+    energy_loop(2060,2802,0)
+    energy_loop(2061,2801,0, "-95, -58, 95, 58")
+    energy_loop(2062,2800,0)
+    energy_loop(2063,2801,1, "-95, -62, 98, 62")
+    energy_loop(2064,2800,1)
+    energy_loop(2070,2802,3, "-92, -92, 92, 92")
+    energy_loop(2075,2802,3)
     lines.append("\n[Begin Action 2071]\n2071,0, 0,0, 4\n2071,1, 0,0, 5\n2071,2, 0,0, 6\n2071,3, 0,0, 7")
-    lines.append("\n[Begin Action 2072]\nClsn1Default: 1\n Clsn1[0] = -92, -58, 95, 58\nLoopstart\n2072,0, 0,0, 4")
+    energy_loop(2072,2801,2, "-92, -58, 95, 58")
     # Phase 3 Cinematic Combat Director VFX & Ultimate Cut-In Banners:
     #   2080: Widescreen 2.39:1 Anime Cinema Letterbox | 2081: Celestial Super Saiyan Spirit of Goku
     #   2082/2083: Colossal Father-Son Kamehameha Beam Head (Clsn1) & Full-Screen Double-Helix Shaft
@@ -1381,13 +1402,13 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     #   2095: Strobing Storm Sky Lightning Bolts
     lines.append("\n[Begin Action 2080]\n2080,0, 0,0, -1")
     lines.append("\n[Begin Action 2081]\nLoopstart\n2081,0, 0,0, 5\n2081,1, 0,0, 5")
-    lines.append("\n[Begin Action 2082]\nClsn1Default: 1\n Clsn1[0] = -145, -108, 145, 108\nLoopstart\n2082,0, 0,0, 4")
-    lines.append("\n[Begin Action 2083]\nLoopstart\n2082,1, 0,0, 4")
-    lines.append("\n[Begin Action 2084]\nLoopstart\n2083,0, 0,0, 3\n2083,1, 0,0, 3")
-    lines.append("\n[Begin Action 2085]\nClsn1Default: 1\n Clsn1[0] = -152, -116, 152, 116\nLoopstart\n2084,0, 0,0, 4")
-    lines.append("\n[Begin Action 2086]\nLoopstart\n2084,1, 0,0, 4")
-    lines.append("\n[Begin Action 2087]\nLoopstart\n2085,0, 0,0, 4")
-    lines.append("\n[Begin Action 2088]\nLoopstart\n2085,1, 0,0, 4")
+    energy_loop(2082,2801,3, "-145, -108, 145, 108")
+    energy_loop(2083,2800,3)
+    energy_loop(2084,2802,4)
+    energy_loop(2085,2801,4, "-152, -116, 152, 116")
+    energy_loop(2086,2800,4)
+    energy_loop(2087,2800,5)
+    energy_loop(2088,2801,5)
     lines.append("\n[Begin Action 2090]\n2086,0, 0,0, -1")
     lines.append("\n[Begin Action 2091]\n2087,0, 0,0, -1")
     lines.append("\n[Begin Action 2092]\n2088,0, 0,0, -1")
@@ -5518,11 +5539,22 @@ trigger1 = time = 0
 v = 28
 value = -1
 
+[State 3100, End both startup eye cut-ins on entering the shared camera]
+type = RemoveExplod
+trigger1 = time = 0
+ID = 3510
+
 [State 3100, Remember the stakes]
 type = VarSet
 trigger1 = time = 0
 v = 53
 value = prevstateno = 3060 || prevstateno = 3065
+
+[State 3100, Palette of the move that entered the struggle]
+type = VarSet
+trigger1 = time = 0
+v = 56
+value = __STRUGGLE_COLOR__
 
 [State 3100, SetCooldown]
 type = VarSet
@@ -5614,20 +5646,6 @@ removetime = -1
 sprpriority = -4
 ownpal = 1
 
-[State 3100, BudokaiEyeCutInClash]
-type = Explod
-trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
-ID = 3510
-pos = 0, -230
-postype = p1
-bindtime = -1
-removetime = 28
-scale = 0.85, 0.85
-ontop = 1
-ownpal = 1
-removeongethit = 1
-
 [State 3100, GroundPressureRipple]
 type = Explod
 trigger1 = time % 14 = 1
@@ -5650,24 +5668,36 @@ value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(22
 [State 3100, BeamShaft]
 type = Explod
 trigger1 = time >= 1
-anim = 2200
+anim = 2800 + var(56) + (time / 2) % 8
 ID = 3101
 postype = p1
 pos = 115, -205
 removetime = 1
-scale = max(0.02, (fvar(5) - 115) / 640.0) * min(1.0, time / 5.0), 1.15
+scale = max(0.02, (fvar(5) - 115) / ifelse(var(53), 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(53), 0.92, 1.09)
 sprpriority = 4
+ownpal = 1
+
+[State 3100, Palm discharge]
+type = Explod
+trigger1 = time >= 1
+anim = 2900 + var(56) + (time / 2) % 8
+ID = 3103
+postype = p1
+pos = 119, -205
+removetime = 1
+scale = 0.44,0.67
+sprpriority = 5
 ownpal = 1
 
 [State 3100, SpawnShiftingOrb]
 type = Explod
 trigger1 = teamside = 1 && time >= 5
-anim = 2205
+anim = 2860 + (time / 2) % 8
 ID = 3105
 postype = p1
 pos = fvar(5), -205
 removetime = 1
-scale = 1.15, 1.15
+scale = 1.05, 1.05
 sprpriority = 5
 ownpal = 1
 
@@ -5789,11 +5819,11 @@ mul = 25, 25, 25
 [State 3105, ColossalBeam]
 type = Explod
 trigger1 = time < 28
-anim = 2200
+anim = 2800 + var(56) + (time / 2) % 8
 pos = 115, -205
 postype = p1
 removetime = 1
-scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / 640.0), 1.85 * min(1.0, (28-time) / 7.0)
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(53), 960.0, 640.0)), ifelse(var(53), 1.32, 1.85) * min(1.0, (28-time) / 7.0)
 supermovetime = 999
 sprpriority = 5
 ownpal = 1
@@ -10360,14 +10390,13 @@ mul = 25, 25, 25
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
 trigger1 = time = [88,121]
-anim = 2087
+anim = 2850 + (time / 2) % 8
 ID = 3515
 pos = 120, -206
 postype = p1
 removetime = 1
 scale = max(0.06, (p2dist x - 120) / 960.0) * min(1.0, (time-87) / 5.0), 1.28 * min(1.0, (122-time) / 8.0)
 sprpriority = 5
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10512,7 +10541,6 @@ pos = {x}, {y}
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 """ for label, offset in (("Travel with the projectile", 0), ("Release glow", 10)))
@@ -10528,6 +10556,8 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     return (
         DBZ_CNS_STATES
         .replace("\n[Statedef -2]\n", "\n[Statedef -2]\n" + finishers.impact(is_vegeta), 1)
+        .replace("__STRUGGLE_COLOR__", "ifelse(var(53), 40, ifelse(prevstateno = 3055, 10, 20))" if is_vegeta
+                 else "ifelse(var(53), 30, ifelse(prevstateno = 3055, 10, 0))")
         .replace("__MATCHUP__", rivals.banter("vegeta" if is_vegeta else "teen_gohan"))
         .replace("__RUN_CURVE__", "ifelse(time = 0, 0.74, ifelse(time < 4, 1.18, 0.94))" if is_vegeta
                  else "ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))")

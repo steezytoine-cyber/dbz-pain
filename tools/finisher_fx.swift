@@ -375,3 +375,134 @@ func arcadeCel(_ file: String) {
     precondition(CGImageDestinationFinalize(png))
 }
 for file in CommandLine.arguments.dropFirst(2) { arcadeCel(file) }
+
+// Beam cels share the same three stepped light bands. The moving silhouette,
+// thin streaks and pressure arcs animate separately from the projectile physics.
+struct Ki {
+    let edge, middle, rim: Int
+    init(_ a:Int,_ b:Int,_ c:Int) {edge=a; middle=b; rim=c}
+}
+let colors = [Ki(0xf25013,0xffae19,0xfff275), Ki(0x084af0,0x00bcff,0x91ffff),
+              Ki(0x5814bb,0xbc42ff,0xffa4fa), Ki(0x0b38da,0x009aff,0x4bfaff),
+              Ki(0xf6610a,0xffbb00,0xfff640), Ki(0x5312bc,0xde54fd,0xffcf69)]
+func beamCel(_ group:Int,_ idx:Int,_ w:Int,_ h:Int,_ draw:(CGContext)->Void) {
+    let c = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,
+                      space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.setShouldAntialias(false)
+    c.translateBy(x:0,y:CGFloat(h/2))
+    draw(c)
+    let url = dir.appendingPathComponent("ki-\(group)-\(idx).png")
+    let png = CGImageDestinationCreateWithURL(url as CFURL,UTType.png.identifier as CFString,1,nil)!
+    CGImageDestinationAddImage(png,c.makeImage()!,nil)
+    precondition(CGImageDestinationFinalize(png))
+}
+
+for frame in 0..<8 {
+    let t = Double(frame)/8, phase = t*6.283185
+    for (kind,p) in colors.enumerated() {
+        seed = UInt32(3501+frame*7+kind)
+        let wide = kind>=3, width = wide ? 960 : 640
+        let r = (wide ? 70.0 : 41.0)*(1+0.055*sin(phase*2))
+        let idx = kind*10+frame
+        let bands = [(1.58,p.edge,0.12),(1.31,p.middle,0.27),(1.11,p.edge,0.97),
+                     (1.0,p.middle,1.0),(0.84,p.rim,1.0),(0.645,white,1.0)]
+        beamCel(2800,idx,width,wide ? 300 : 192) { c in
+            for (fraction,color,alpha) in bands {
+                var points = [P]()
+                for sign in [1.0,-1.0] {
+                    for j in 0...80 {
+                        let u = sign>0 ? Double(j)/80 : 1-Double(j)/80
+                        let wave = sin(u*16-phase*2+sign)*0.07+sin(u*38-phase*3)*0.034
+                        let side = (fraction+wave+rnd(0.068))*(1+0.16*pow(1-u,6))
+                        points.append((u*Double(width),sign*r*side))
+                    }
+                }
+                c.ink(color,alpha);c.poly(points)
+            }
+            for j in 0..<32 {
+                let x = (Double(j)*0.38196+t).truncatingRemainder(dividingBy:1)*Double(width)
+                let sign = j%2==0 ? 1.0 : -1.0
+                let y = sign*r*(0.62+rnd(0.95))
+                c.ink(j%3==0 ? p.rim:white,0.91)
+                c.poly([(x,y),(x-rnd(110)-30,y+sign*rnd(10)),(x-8,y+sign*rnd(6))])
+            }
+            if wide {
+                for j in 0..<2 {
+                    let x = Double(width)*(t+Double(j)/2).truncatingRemainder(dividingBy:1)
+                    let k = j==0 ? 1.0 : -1.0
+                    c.fork((x-84,k*r*0.9),(x+89,k*r*1.28),p.rim,1.8)
+                }
+            }
+        }
+        for g in [2801,2802] {
+            let head = g==2801
+            beamCel(g,idx,400,360) { c in
+                c.translateBy(x:200,y:0)
+                let size = head ? (wide ? 95.0 : 59.0) : (wide ? 91.0 : 63.0)
+                let radius = size*(1+sin(phase*2)*0.048)
+                let rx = radius*(head ? 1.28 : 0.93)
+                c.glow(0,0,radius*1.93,p.middle)
+                for (f,col,a) in bands {
+                    c.ink(col,a);c.disc(0,0,rx*f,radius*f)
+                    if head {
+                        let neck = radius*f*0.54
+                        c.poly([(-158,neck),(-14,radius*f*0.98),(0,0),(-14,-radius*f*0.98),(-158,-neck)])
+                    }
+                }
+                for j in 0..<21 {
+                    let angle = Double(j)*2.4+phase
+                    let dx = cos(angle), dy = sin(angle)
+                    let x = dx*rx, y = dy*radius
+                    let m = 1.03+rnd(0.57)
+                    c.ink(j%2==0 ? p.rim:white)
+                    let tx = head ? x-35-rnd(110) : x*m
+                    c.poly([(x*0.76,y*0.76),(tx,y*m),(x*0.87+dy*6,y*0.86-dx*6)])
+                }
+            }
+        }
+    }
+    seed = UInt32(974+frame)
+    beamCel(2803,frame,440,420) { c in
+        c.translateBy(x:220,y:0)
+        let radius = 45.0 + 5*sin(phase*2)
+        c.glow(0,0,156,0xfffaf0,0.56)
+        for i in 0..<34 {
+            let a = Double(i)*2.4+phase, dx=cos(a), dy=sin(a)
+            let length = 93+rnd(97), w=2+rnd(9)
+            c.ink(i%4 == 0 ? 0xffe975 : white)
+            c.poly([(dx*44-dy*w,dy*44+dx*w),(dx*length,dy*length),(dx*56+dy*w,dy*56-dx*w)])
+        }
+        for sign in [-1.0,1.0] {
+            for j in 0..<2 {
+                let x = (rnd(2)-1)*(j==0 ? 129 : 62)
+                let y = sign*(124+rnd(68))
+                c.fork((0,0),(x,y),j==0 ? 0x71efff:0xffd84d,2.3)
+            }
+            for i in 0..<2 {
+                let u = (t+Double(i)/2).truncatingRemainder(dividingBy:1)
+                c.ink(white,1-u)
+                c.ring(0,0,22+u*38,55+u*143,5*(1-u))
+            }
+        }
+        // A narrow incandescent pinch throws needles above and below the
+        // collision. Elliptical fronts peel away from it on alternating cels.
+        for k in 0..<3 {
+            let angle = phase*0.25+Double(k)*2.094
+            c.saveGState()
+            c.rotate(by:angle)
+            c.ink(0xfffbd5)
+            c.poly([(-11,0),(0,173),(13,0),(0,-119)])
+            c.restoreGState()
+        }
+        for j in 0..<2 {
+            let u = (t+Double(j)/2).truncatingRemainder(dividingBy:1)
+            for sign in [-1.0,1.0] {
+                let x = sign*(18+65*u)
+                c.ink(white,1-u)
+                c.ring(x,0,16+u*32,51+u*86,5-3*u)
+            }
+        }
+        c.ink(0xffefac);c.disc(0,0,radius*1.2,radius*1.49)
+        c.ink(white);c.disc(0,0,radius*1.04,radius*1.36)
+    }
+}

@@ -280,7 +280,13 @@ def run_all_checks():
                 errs.append(f"{slug}.cns [Statedef -2] missing {cname}")
         if "FormAttackScale" not in st_m2 or "gethitvar(hitcount)" not in st_m2:
             errs.append(f"{slug}.cns [Statedef -2] missing progressive combo damage scaling")
-        # Check every BudokaiEyeCutIn/Clash has ID = 3510
+        # Startup tracks the eye strip. The shared shot clears it for dialogue.
+        clash = smap.get("3100", "")
+        if not re.search(r"type = RemoveExplod\s+trigger1 = time = 0\s+ID = 3510",clash):
+            errs.append(f"{slug}.cns struggle did not clear the incoming eye strip")
+        if "ID = 3102" not in clash or "ID = 3105" not in clash:
+            errs.append(f"{slug}.cns struggle is missing captions or collision")
+
         for sid in ("730", "3055", "3056", "3060", "3100", "3500"):
             if "ID = 3510" not in smap.get(sid, ""):
                 errs.append(f"{slug}.cns [Statedef {sid}] missing tracked eye cut-in ID = 3510")

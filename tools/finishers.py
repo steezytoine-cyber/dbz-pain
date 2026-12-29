@@ -470,6 +470,15 @@ def bake(replace, prebuilt=None):
             sprites.append(sprite(2702,2,fx/("arcade-"+slug+"_focus.png"),720,405))
             if slug == "teen_gohan":
                 sprites.append(sprite(2702,3,fx/"arcade-teen_gohan_charge.png",720,405))
+            # Both definitions expose all the shared energy actions, including
+            # the other fighter's colours, for custom states and mirror matches.
+            for i in range(8):
+                sprites.append(sprite(2803,i,fx/f"ki-2803-{i}.png",220,210))
+                for palette in range(6):
+                    index = 10*palette+i
+                    for group in (2800,2801,2802):
+                        x,y = (0,150 if palette>=3 else 96) if group==2800 else (200,180)
+                        sprites.append(sprite(group,index,fx/f"ki-{group}-{index}.png",x,y))
             for group,kind in enumerate(kinds,2700):
                 for name,(first,count) in TRACKS.items():
                     for i in range(count):

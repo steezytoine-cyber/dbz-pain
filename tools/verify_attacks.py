@@ -74,7 +74,7 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
-            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
+            if g in (2800,2801,2802,2803) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:
@@ -83,6 +83,8 @@ def verify(slug):
             tick += duration
         if 2600 <= index <= 2606:
             frames = [line.split(",") for line in block.splitlines() if re.match(r"^\d+,", line)]
+            assert len({int(f[1]) for f in frames}) == 8
+            assert all(int(f[0]) == 2800 for f in frames)
             assert all(int(f[4]) == 1 for f in frames)
             assert all(float(f[9]) <= 0 for f in frames), "Downward beams need a clockwise angle"
             width = 960 if index == 2606 else 640
@@ -91,6 +93,9 @@ def verify(slug):
             tips = [int(f[2]) + width * float(f[7]) * math.cos(math.radians(float(f[9]))) for f in frames]
             assert all(abs(b-a-speed) < 1.1 for a,b in zip(tips,tips[1:]))
         actions[index] = (tick,active,keys)
+    for group in (2800,2810,2820,2830,2840,2850,2860):
+        assert all(group+i in actions for i in range(8))
+    assert "__STRUGGLE_COLOR__" not in cns
     assert {2600,2601,2602,2606} <= actions.keys()
     if not vegeta:
         assert {2603,2604,2605} <= actions.keys()

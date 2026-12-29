@@ -10057,7 +10057,6 @@ pos = 110, -208
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10071,7 +10070,6 @@ pos = 110, -208
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10158,7 +10156,6 @@ pos = 125, -205
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10172,7 +10169,6 @@ pos = 125, -205
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10899,7 +10895,6 @@ pos = 118, -214
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -10913,7 +10908,6 @@ pos = 118, -214
 bindtime = 0
 removetime = -2
 sprpriority = 3
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -11355,14 +11349,13 @@ mul = 25, 25, 25
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
 trigger1 = time = [88,121]
-anim = 2087
+anim = 2850 + (time / 2) % 8
 ID = 3515
 pos = 120, -206
 postype = p1
 removetime = 1
 scale = max(0.06, (p2dist x - 120) / 960.0) * min(1.0, (time-87) / 5.0), 1.28 * min(1.0, (122-time) / 8.0)
 sprpriority = 5
-trans = add
 ownpal = 1
 removeongethit = 1
 
@@ -13940,11 +13933,22 @@ trigger1 = time = 0
 v = 28
 value = -1
 
+[State 3100, End both startup eye cut-ins on entering the shared camera]
+type = RemoveExplod
+trigger1 = time = 0
+ID = 3510
+
 [State 3100, Remember the stakes]
 type = VarSet
 trigger1 = time = 0
 v = 53
 value = prevstateno = 3060 || prevstateno = 3065
+
+[State 3100, Palette of the move that entered the struggle]
+type = VarSet
+trigger1 = time = 0
+v = 56
+value = ifelse(var(53), 40, ifelse(prevstateno = 3055, 10, 20))
 
 [State 3100, SetCooldown]
 type = VarSet
@@ -14067,20 +14071,6 @@ removetime = -1
 sprpriority = -4
 ownpal = 1
 
-[State 3100, BudokaiEyeCutInClash]
-type = Explod
-trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 5, 4, ifelse(var(40) = 4, 3, ifelse(var(40) = 3, 2, ifelse(var(40) >= 1, 1, 0))))
-ID = 3510
-pos = 0, -230
-postype = p1
-bindtime = -1
-removetime = 28
-scale = 0.85, 0.85
-ontop = 1
-ownpal = 1
-removeongethit = 1
-
 [State 3100, GroundPressureRipple]
 type = Explod
 trigger1 = time % 14 = 1
@@ -14103,24 +14093,36 @@ value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(22
 [State 3100, BeamShaft]
 type = Explod
 trigger1 = time >= 1
-anim = 2200
+anim = 2800 + var(56) + (time / 2) % 8
 ID = 3101
 postype = p1
 pos = 115, -205
 removetime = 1
-scale = max(0.02, (fvar(5) - 115) / 640.0) * min(1.0, time / 5.0), 1.15
+scale = max(0.02, (fvar(5) - 115) / ifelse(var(53), 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(53), 0.92, 1.09)
 sprpriority = 4
+ownpal = 1
+
+[State 3100, Palm discharge]
+type = Explod
+trigger1 = time >= 1
+anim = 2900 + var(56) + (time / 2) % 8
+ID = 3103
+postype = p1
+pos = 119, -205
+removetime = 1
+scale = 0.44,0.67
+sprpriority = 5
 ownpal = 1
 
 [State 3100, SpawnShiftingOrb]
 type = Explod
 trigger1 = teamside = 1 && time >= 5
-anim = 2205
+anim = 2860 + (time / 2) % 8
 ID = 3105
 postype = p1
 pos = fvar(5), -205
 removetime = 1
-scale = 1.15, 1.15
+scale = 1.05, 1.05
 sprpriority = 5
 ownpal = 1
 
@@ -14242,11 +14244,11 @@ mul = 25, 25, 25
 [State 3105, ColossalBeam]
 type = Explod
 trigger1 = time < 28
-anim = 2200
+anim = 2800 + var(56) + (time / 2) % 8
 pos = 115, -205
 postype = p1
 removetime = 1
-scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / 640.0), 1.85 * min(1.0, (28-time) / 7.0)
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(53), 960.0, 640.0)), ifelse(var(53), 1.32, 1.85) * min(1.0, (28-time) / 7.0)
 supermovetime = 999
 sprpriority = 5
 ownpal = 1
