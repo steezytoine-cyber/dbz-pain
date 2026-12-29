@@ -182,6 +182,48 @@ command = /y
 time = 1
 buffer.time = 1
 
+[Command]
+name = "heavy_DF"
+command = /DF
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_DB"
+command = /DB
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_UF"
+command = /UF
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_UB"
+command = /UB
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_F"
+command = /F
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_B"
+command = /B
+time = 1
+buffer.time = 1
+
+[Command]
+name = "heavy_U"
+command = /U
+time = 1
+buffer.time = 1
+
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
@@ -485,6 +527,77 @@ value = 600
 triggerall = command != "hold_z" && stateno = 605 && time >= 3
 trigger1 = var(18) = 2
 
+
+[State -1, Heavy DF]
+type = ChangeState
+value = 213
+triggerall = command != "hold_z" && command = "y" && command = "heavy_DF"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy DB]
+type = ChangeState
+value = 214
+triggerall = command != "hold_z" && command = "y" && command = "heavy_DB"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy UF]
+type = ChangeState
+value = 217
+triggerall = command != "hold_z" && command = "y" && command = "heavy_UF"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy UB]
+type = ChangeState
+value = 219
+triggerall = command != "hold_z" && command = "y" && command = "heavy_UB"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy F]
+type = ChangeState
+value = 211
+triggerall = command != "hold_z" && command = "y" && command = "heavy_F"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy B]
+type = ChangeState
+value = 212
+triggerall = command != "hold_z" && command = "y" && command = "heavy_B"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
+[State -1, Heavy U]
+type = ChangeState
+value = 216
+triggerall = command != "hold_z" && command = "y" && command = "heavy_U"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+
 ; A late Square re-enters once per grounded string. A buffered mash takes the usual route.
 [State -1, Timed step through]
 type = ChangeState
@@ -508,6 +621,15 @@ triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
 triggerall = command != "x" && command != "a"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
+
+; On a clean hit, grounded directional strikes can convert into the launcher.
+[State -1, Confirm directional heavy]
+type = ChangeState
+value = 410
+triggerall = command != "hold_z" && command = "y" && command = "holddown"
+triggerall = command != "heavy_DF" && command != "heavy_DB"
+trigger1 = stateno = [211,214] && movehit && p2statetype != A
+trigger2 = stateno = 219 && movehit && p2statetype != A
 
 ; Down + Triangle Launcher (410) cancelable out of EVERY ground normal including Heavy 2 (215) & Hold-Triangle Dig-In (218)!
 [State -1, DBZ Sticky Chain -> Down+Triangle Launcher]

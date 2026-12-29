@@ -16,6 +16,7 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `200, 205, 208` | Ground Light Chain | `Square` (`x`) | 0 | All three light contacts use hand poses. A timed fourth punch can step back in on hit. |
 | `230` | Ground Kick | `Cross` (`a`) | 0 | The second Cross plays action 229 after a hit. A delayed kick can refresh the normal chain once. |
 | `210, 215` | Ground Heavy 1 & 2 | `Triangle` (`y`) | 0 | Heavy punch → follow-up (`215`). Vegeta steps in with a kick. |
+| `211–214, 216, 217, 219` | Directional heavy | Direction + Triangle | 0 | See the grounded move list below. |
 | `218` | Heavy Sticky Dig-In | `Hold Triangle` (`var(33) >= 5` on contact) | 0 | 12f attacker hitstop, `-1.4` pushback, 18f hitstun, target impact flash. |
 | `400, 410, 430` | Crouching Normals / Launcher | `Down + □ / △ / ×` | 0 | `410` (`Down+△`) launches at Y −26 for Gohan and −21.5 for Vegeta. Up or Square confirms the chase (`605`). |
 | `600, 630, 610` | Aerial Normals | `□ / × / △` (Air/Flight) | 0 | `610` (`j.△`) triggers Ground Bounce (`772`, floor-clamped). |
@@ -106,7 +107,7 @@ To check this visually, transform both players in practice, take damage through 
 
 ## Face buttons and beam travel
 
-Both fighters have 1100 life. Square punches, Cross kicks and Circle fires a small Ki shot. Triangle starts a heavy and can follow a punch with a kick for Vegeta. Existing chords and the R1 wheel still take priority. A standing heavy has five startup ticks and seven active ticks. On a miss it lasts 30 ticks. On contact the fighter can chain or recover earlier.
+Both fighters have 1295 life. Square punches, Cross kicks and Circle fires a small Ki shot. Triangle starts a heavy and can follow a punch with a kick for Vegeta. Existing chords and the R1 wheel still take priority. A neutral standing heavy has five startup ticks and seven active ticks. On a miss it lasts 30 ticks. On contact the fighter can chain or recover earlier.
 
 Try □ → × → □ → × → delayed × → □ → △ → △. On the fourth contact, let the hit pause end and tap Cross on hit ticks 2–5. The second kick and Square step share one refresh per string. Holding guard or missing the kick prevents the refresh. The defender can still interrupt with a fresh timed guard.
 
@@ -121,3 +122,22 @@ Gohan’s ultimate moves from the stance to a side charge, then releases on tick
 The timing study used recording 14 at 6.28–10.95 seconds for silhouette, hold, close-up and release. Recording 15 at 37.16 and 111.46 seconds shows the airborne reach and readable space between the fighters. The game uses its own existing art.
 
 During Pain Rush state 3067, variables 6 and 7 track the current and last observed attack tick. The twenty flurry contacts land at ticks 4 through 80 in steps of four. The finishing damage lands at ticks 92, 100 and 108 after beam release at 88. A stalled attack tick cannot deal damage twice.
+
+## Grounded Triangle moves
+
+Read arrows facing right. Mirror left and right when you switch sides. Press the direction with Triangle on the ground. For the three upward inputs, press Triangle before takeoff. In the air Triangle keeps its spike. The R1 wheel and button chords keep priority.
+
+| Direction | State | Gohan | Vegeta |
+| --- | --- | --- | --- |
+| ↑ | 216 | Rising intercept | Vertical heel |
+| ↗ | 217 | Flying knee | Leaping overhand |
+| → | 211 | Step-through straight | Driving side kick |
+| ↘ | 213 | Shin kick | Low driving punch |
+| ↓ | 410 | High launcher | Short launcher |
+| ↙ | 214 | Duck and dig | Boot sweep |
+| ← | 212 | Slip and return | Pullback check |
+| ↖ | 219 | Fadeaway heel | Retreating uppercut |
+
+The low attacks are Gohan’s shin kick and Vegeta’s driving punch and sweep. Guard them crouching. Both up-forward attacks, Gohan’s fadeaway heel and Vegeta’s vertical heel require standing guard on the ground. Try Square into a directional heavy, then Down + Triangle on a grounded hit and Up to chase. Missing commits you to the full recovery.
+
+The same point damage now takes about 15% less of a full bar. The ratio is 1100 / 1295. Run `python3 tools/test_heavies.py` on macOS to exercise all nine inputs from both sides against a standing target.

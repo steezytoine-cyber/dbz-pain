@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -536,7 +537,7 @@ ARCADE_TIMINGS = {
 
 
 REACTION_POSES = range(22, 38)
-ATTACK_POSES = range(38, 88)
+ATTACK_POSES = range(38, 100)
 
 
 def bake_attacks():
@@ -773,9 +774,9 @@ debugbg = 0
 type = parallax
 spriteno = 0, 0
 start = 0, 620
-; Slowly pan the horizon while keeping the ground near the players at unit speed.
-delta = 0.74, 0.85
-xscale = 1, 1.45
+; Keep both ends of the projected floor inside the backdrop at full pan.
+delta = 0.65, 0.85
+xscale = 1, 1.16
 yscalestart = 100
 mask = 0
 
@@ -847,6 +848,202 @@ def beam_trails(lines, vegeta):
         trail(2604, "2064,0", 640, .96, 36, 12, 0, 23)
         trail(2605, "2064,0", 640, .96, 36, 0, 0, 23)
         trail(2606, "2082,1", 960, 1.20, 40, 0, 20, 34)
+
+
+# Facing-relative directions. Down keeps the existing 410 -> 605 launcher.
+HEAVY_STATES = {"DF": 213, "DB": 214, "UF": 217, "UB": 219, "F": 211, "B": 212, "U": 216}
+
+
+class Heavy(NamedTuple):
+    name: str
+    load: list
+    contact: list
+    release: list
+    box: str
+    step: tuple  # first velocity, second velocity (local X), release drift
+    damage: int
+    guard: str
+    push: str
+    arc: int
+    height: int
+
+
+def directional_heavies(vegeta):
+    # These are grounded command normals. Small hops are keyed into the pose
+    # track, so committing to a hop never restores an air dash or flight.
+    if vegeta:
+        return {
+            "F": Heavy("Driving side kick", [(73,3),(49,3)], [(61,2),(62,4)],
+                       [(61,2),(63,3),(44,4),(85,5),(0,5)], "15, -267, 249, -135",
+                       (23,16,3), 74, "MA", "-14", 2358, -206),
+            "B": Heavy("Pullback check", [(78,3),(38,2)], [(94,2),(64,3)],
+                       [(41,3),(82,3),(85,3),(0,6)], "15, -310, 219, -171",
+                       (-15,7,-3), 56, "MA", "-6", 2360, -255),
+            "DF": Heavy("Low driving punch", [(73,3),(74,4)], [(65,2),(93,4)],
+                        [(66,2),(67,4),(44,4),(85,3),(0,5)], "18, -205, 225, -70",
+                        (14,21,4), 65, "L", "-5", 2360, -149),
+            "DB": Heavy("Boot sweep", [(77,4),(44,4)], [(63,1),(88,2),(89,3)],
+                        [(88,3),(63,3),(44,5),(85,3),(0,6)], "10, -157, 215, -32",
+                        (-8,4,-2), 71, "L", "-9, -6", 2358, -90),
+            "U": Heavy("Vertical heel", [(44,3),(62,3)], [(90,2),(91,4)],
+                       [(90,2),(62,3),(63,3),(44,4),(0,6)], "12, -396, 189, -183",
+                       (4,1,0), 72, "HA", "-7, -15", 2357, -314),
+            "UF": Heavy("Leaping overhand", [(73,3),(49,3,0,-23),(57,5,0,-50)],
+                        [(98,3,0,-33),(93,3)], [(67,3),(73,4),(44,5),(85,4),(0,5)],
+                        "5, -297, 222, -104", (12,18,4), 83, "HA", "-12, -5", 2359, -211),
+            "UB": Heavy("Retreating uppercut", [(78,2),(44,3)], [(95,2),(96,3,0,-27)],
+                        [(47,2,0,-20),(80,3,0,-8),(77,4),(82,4),(0,4)], "0, -402, 170, -153",
+                        (-6,4,-11), 60, "MA", "-10, -11", 2357, -290),
+        }
+    return {
+        "F": Heavy("Step-through straight", [(38,3),(74,4)], [(64,2),(92,3)],
+                   [(66,2),(41,3),(67,3),(85,4),(0,5)], "15, -287, 234, -156",
+                   (11,22,6), 69, "MA", "-6", 2360, -218),
+        "B": Heavy("Slip and return", [(77,4),(38,3)], [(95,2),(71,2),(45,2)],
+                   [(44,4),(78,4),(85,3),(0,5)], "5, -314, 183, -148",
+                   (-14,19,-4), 65, "MA", "-8", 2357, -250),
+        "DF": Heavy("Shin kick", [(73,2),(44,4)], [(88,2),(89,3)],
+                    [(88,2),(63,3),(77,3),(85,3),(0,5)], "10, -158, 213, -32",
+                    (10,14,3), 58, "L", "-6", 2358, -103),
+        "DB": Heavy("Duck and dig", [(77,3),(44,2)], [(65,2),(93,3)],
+                    [(41,3),(44,4),(77,3),(0,5)], "12, -214, 221, -79",
+                    (-10,8,-2), 61, "MA", "-4", 2360, -157),
+        "U": Heavy("Rising intercept", [(73,2),(44,3)], [(71,1),(46,2,0,-23),(47,3,0,-48)],
+                   [(96,3,0,-37),(49,3,0,-13),(44,4),(85,3),(0,6)], "3, -438, 161, -167",
+                   (4,6,1), 67, "MA", "-5, -18", 2357, -321),
+        "UF": Heavy("Flying knee", [(73,3),(75,3,0,-15),(49,3,0,-41)],
+                    [(68,2,0,-63),(97,4,0,-53)], [(49,2,0,-32),(87,3,0,-9),(73,4),(85,4),(0,5)],
+                    "0, -311, 173, -131", (10,20,6), 76, "HA", "-9, -9", 2359, -208),
+        "UB": Heavy("Fadeaway heel", [(80,3,0,-13),(49,3,0,-32)], [(99,3,0,-36),(55,3,0,-19)],
+                    [(54,2,0,-9),(63,3),(77,4),(78,3),(0,5)], "5, -356, 228, -148",
+                    (-5,-3,-14), 62, "HA", "-13", 2358, -260),
+    }
+
+
+def heavy_commands():
+    # No $ wildcard or long direction buffer. A released diagonal must not
+    # steal neutral Triangle, and Down must remain distinct from both lows.
+    definitions, routes = [], []
+    for direction, number in HEAVY_STATES.items():
+        definitions.append(f"""
+[Command]
+name = "heavy_{direction}"
+command = /{direction}
+time = 1
+buffer.time = 1
+""")
+        routes.append(f"""
+[State -1, Heavy {direction}]
+type = ChangeState
+value = {number}
+triggerall = command != "hold_z" && command = "y" && command = "heavy_{direction}"
+trigger1 = statetype != A && ctrl
+trigger2 = stateno = 40
+trigger3 = var(35) < 6 && (movehit || (moveguarded && var(35) < 4))
+trigger3 = stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225 || stateno = 230
+trigger4 = (stateno = 400 || stateno = 430) && movecontact
+""")
+    return "".join(definitions), "".join(routes)
+
+
+def heavy_states(vegeta):
+    states = []
+    for direction, h in directional_heavies(vegeta).items():
+        n = HEAVY_STATES[direction]
+        crouch = direction in ("DF", "DB")
+        kind = "C" if crouch else "S"
+        active = 1 + len(h.load)
+        impact = sum(t for _, t, *_ in h.load)
+        end = impact + sum(t for _, t, *_ in h.contact)
+        fall = int("," in h.push)
+        states.append(f"""
+[Statedef {n}]
+; {direction} - {h.name}
+type = {kind}
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = {n} + var(41)
+poweradd = 52
+
+[State {n}, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < {impact}
+x = ifelse(time < {h.load[0][1]}, {h.step[0]}, {h.step[1]})
+
+[State {n}, Settle]
+type = VelSet
+trigger1 = time = {impact}
+x = {h.step[2]}
+
+[State {n}, Plant]
+type = VelSet
+trigger1 = time = {end}
+x = 0
+
+[State {n}, Swing]
+type = PlaySnd
+trigger1 = time = {impact-2}
+value = 0, 2
+
+[State {n}, Strike arc]
+type = Explod
+trigger1 = time = {impact-1}
+anim = {h.arc}
+id = {h.arc}
+postype = p1
+pos = 99, {h.height}
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State {n}, Strike]
+type = HitDef
+trigger1 = animelem = {active}
+attr = {kind}, NA
+damage = {h.damage}, 4
+animtype = Heavy
+guardflag = {h.guard}
+hitflag = MAF
+pausetime = {9 if h.damage >= 70 else 7}, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, {h.height}
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = {"Low" if crouch else "High"}
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = {h.push}
+air.velocity = {h.push if fall else "-8, -10"}
+fall = {fall}
+fall.recover = 0
+
+[State {n}, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State {n}, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= {end+10}
+value = 0
+ctrl = 1
+""")
+    return "".join(states)
 
 
 def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
@@ -1023,6 +1220,9 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
         strike(208, [(38,3)], [(64 if v else 65,2),(43 if v else 40,2),(66 if v else 39,2)], [(41,2),(67,2),(0,5)], "20, -295, 250, -140")
+        for direction, move in directional_heavies(v).items():
+            strike(HEAVY_STATES[direction], move.load, move.contact, move.release, move.box,
+                   hurt_crouch if direction in ("DF", "DB") else hurt_std)
         act(102, [(49,1),(74,2),(75,3),(76,3),(49,-1)], hurt_air())
         act(107, [(81,1),(79,3),(80,3),(86,-1)], hurt_air())
         lines.append(f"\n[Begin Action {off + 750}]")
@@ -1691,6 +1891,15 @@ triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
 triggerall = command != "x" && command != "a"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
+
+; On a clean hit, grounded directional strikes can convert into the launcher.
+[State -1, Confirm directional heavy]
+type = ChangeState
+value = 410
+triggerall = command != "hold_z" && command = "y" && command = "holddown"
+triggerall = command != "heavy_DF" && command != "heavy_DB"
+trigger1 = stateno = [211,214] && movehit && p2statetype != A
+trigger2 = stateno = 219 && movehit && p2statetype != A
 
 ; Down + Triangle Launcher (410) cancelable out of EVERY ground normal including Heavy 2 (215) & Hold-Triangle Dig-In (218)!
 [State -1, DBZ Sticky Chain -> Down+Triangle Launcher]
@@ -5955,7 +6164,7 @@ ignorehitpause = 1
 [State -2, Air displaced by confirmed strikes]
 type = Explod
 triggerall = movetype = A && movehit = 1 && !numexplod(2356)
-trigger1 = stateno = 210 || stateno = 215 || stateno = 218 || stateno = 410
+trigger1 = stateno = [210, 219] || stateno = 410
 trigger2 = stateno = 610 || stateno = 630 || stateno = 225
 anim = 2356
 id = 2356
@@ -7024,7 +7233,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
                     for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
-    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1100", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1295", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)
@@ -10183,7 +10392,9 @@ def render_fighter_cmd(is_vegeta):
     sd_extra = "" if is_vegeta else "trigger5 = (stateno = 1116 || stateno = 1118) && movehit"
     label = "Vegeta (Phase 2 — Spirit Breaking Cannon / Galick Gun / Big Bang Attack / Dual-DNA Ult)" if is_vegeta else "Teen Gohan (Phase 2 — Masenko / Super Kamehameha / Super Dragon Flight / Father-Son Kamehameha)"
     body = DBZ_CMD_STATES.replace("__CHAR_R1_SPECIALS__", r1_block).replace("__CHAR_SUPERDASH_EXTRA__", sd_extra)
-    return f"; DBZ Pain Standardized Command Table — {label}\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + body
+    definitions, routes = heavy_commands()
+    body = body.replace("; A late Square", routes + "\n; A late Square")
+    return f"; DBZ Pain Standardized Command Table — {label}\n" + DBZ_CMD_HEADER + definitions + "\n[Statedef -1]\n" + body
 
 
 def beam_effects(match):
@@ -10226,7 +10437,7 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__CHASE_Y__", "-22.0" if is_vegeta else "-27.0")
         .replace("__KICK_HEIGHT__", "ifelse(var(13), -248, -201)" if is_vegeta else "ifelse(var(13), -194, -244)")
         .replace("__AIR_LIFT__", "-10.0" if is_vegeta else "-14.0")
-        .replace("__CHAR_PHASE2_STATES__", p2_block)
+        .replace("__CHAR_PHASE2_STATES__", p2_block + heavy_states(is_vegeta))
         .replace("__CPU_CLASH_FALLBACK__", cpu_fallback)
         .replace("__BEAM_CLASH_SELF__", clash_self)
         .replace("__MAX_FORM__", str(max_form))
@@ -10290,7 +10501,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
 
-    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1100", cns_raw, count=1)
+    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1295", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)

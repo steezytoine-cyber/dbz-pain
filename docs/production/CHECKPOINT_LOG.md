@@ -70,6 +70,10 @@ Built on `3b62b20`. Removed the inherited wood effects from the introduction. Th
 
 Gohan and Vegeta now use different preparation and recovery poses for their transformations, Masenko, Galick Gun and beam finishers. The camera pulls back before release. Shorter eye inserts and lower glow separate the fighter from the charge. Pain Rush tracks the exchange with screen-relative offsets. The victim follows Vegeta’s attack clock to prevent hit pause from advancing damage before the blast.
 
+## Grounded directional heavies and corner coverage
+
+Gohan and Vegeta each have seven new directional attacks alongside their existing Down launcher and neutral Triangle chain. The attack rig adds twelve poses per appearance. Life increases from 1100 to 1295 across the four fighter definitions. The two stage projections keep the backdrop visible at both camera limits without changing player bounds, zoom limits or arena length.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

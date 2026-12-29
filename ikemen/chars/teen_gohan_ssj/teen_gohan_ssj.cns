@@ -4,7 +4,7 @@
 
 [Data]
 ;Amount of life to start with
-life = 1100
+life = 1295
 ;attack power (more is stronger)
 attack = 112
 ;defensive power (more is stronger)
@@ -182,6 +182,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1100,85
 100,86 = 1100,86
 100,87 = 1100,87
+100,88 = 1100,88
+100,89 = 1100,89
+100,90 = 1100,90
+100,91 = 1100,91
+100,92 = 1100,92
+100,93 = 1100,93
+100,94 = 1100,94
+100,95 = 1100,95
+100,96 = 1100,96
+100,97 = 1100,97
+100,98 = 1100,98
+100,99 = 1100,99
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -269,6 +281,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1100,85
 200,86 = 1100,86
 200,87 = 1100,87
+200,88 = 1100,88
+200,89 = 1100,89
+200,90 = 1100,90
+200,91 = 1100,91
+200,92 = 1100,92
+200,93 = 1100,93
+200,94 = 1100,94
+200,95 = 1100,95
+200,96 = 1100,96
+200,97 = 1100,97
+200,98 = 1100,98
+200,99 = 1100,99
 
 [RemapPreset form0_d2]
 100,0 = 1600,0
@@ -358,6 +382,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1600,85
 100,86 = 1600,86
 100,87 = 1600,87
+100,88 = 1600,88
+100,89 = 1600,89
+100,90 = 1600,90
+100,91 = 1600,91
+100,92 = 1600,92
+100,93 = 1600,93
+100,94 = 1600,94
+100,95 = 1600,95
+100,96 = 1600,96
+100,97 = 1600,97
+100,98 = 1600,98
+100,99 = 1600,99
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -445,6 +481,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1600,85
 200,86 = 1600,86
 200,87 = 1600,87
+200,88 = 1600,88
+200,89 = 1600,89
+200,90 = 1600,90
+200,91 = 1600,91
+200,92 = 1600,92
+200,93 = 1600,93
+200,94 = 1600,94
+200,95 = 1600,95
+200,96 = 1600,96
+200,97 = 1600,97
+200,98 = 1600,98
+200,99 = 1600,99
 
 [RemapPreset form100_d0]
 100,0 = 100,0
@@ -534,6 +582,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 100,85
 100,86 = 100,86
 100,87 = 100,87
+100,88 = 100,88
+100,89 = 100,89
+100,90 = 100,90
+100,91 = 100,91
+100,92 = 100,92
+100,93 = 100,93
+100,94 = 100,94
+100,95 = 100,95
+100,96 = 100,96
+100,97 = 100,97
+100,98 = 100,98
+100,99 = 100,99
 200,0 = 100,0
 200,1 = 100,1
 200,2 = 100,2
@@ -621,6 +681,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 100,85
 200,86 = 100,86
 200,87 = 100,87
+200,88 = 100,88
+200,89 = 100,89
+200,90 = 100,90
+200,91 = 100,91
+200,92 = 100,92
+200,93 = 100,93
+200,94 = 100,94
+200,95 = 100,95
+200,96 = 100,96
+200,97 = 100,97
+200,98 = 100,98
+200,99 = 100,99
 
 [RemapPreset form100_d1]
 100,0 = 1100,0
@@ -710,6 +782,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1100,85
 100,86 = 1100,86
 100,87 = 1100,87
+100,88 = 1100,88
+100,89 = 1100,89
+100,90 = 1100,90
+100,91 = 1100,91
+100,92 = 1100,92
+100,93 = 1100,93
+100,94 = 1100,94
+100,95 = 1100,95
+100,96 = 1100,96
+100,97 = 1100,97
+100,98 = 1100,98
+100,99 = 1100,99
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -797,6 +881,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1100,85
 200,86 = 1100,86
 200,87 = 1100,87
+200,88 = 1100,88
+200,89 = 1100,89
+200,90 = 1100,90
+200,91 = 1100,91
+200,92 = 1100,92
+200,93 = 1100,93
+200,94 = 1100,94
+200,95 = 1100,95
+200,96 = 1100,96
+200,97 = 1100,97
+200,98 = 1100,98
+200,99 = 1100,99
 
 [RemapPreset form100_d2]
 100,0 = 1600,0
@@ -886,6 +982,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1600,85
 100,86 = 1600,86
 100,87 = 1600,87
+100,88 = 1600,88
+100,89 = 1600,89
+100,90 = 1600,90
+100,91 = 1600,91
+100,92 = 1600,92
+100,93 = 1600,93
+100,94 = 1600,94
+100,95 = 1600,95
+100,96 = 1600,96
+100,97 = 1600,97
+100,98 = 1600,98
+100,99 = 1600,99
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -973,6 +1081,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1600,85
 200,86 = 1600,86
 200,87 = 1600,87
+200,88 = 1600,88
+200,89 = 1600,89
+200,90 = 1600,90
+200,91 = 1600,91
+200,92 = 1600,92
+200,93 = 1600,93
+200,94 = 1600,94
+200,95 = 1600,95
+200,96 = 1600,96
+200,97 = 1600,97
+200,98 = 1600,98
+200,99 = 1600,99
 
 [RemapPreset form200_d0]
 100,0 = 200,0
@@ -1062,6 +1182,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 200,85
 100,86 = 200,86
 100,87 = 200,87
+100,88 = 200,88
+100,89 = 200,89
+100,90 = 200,90
+100,91 = 200,91
+100,92 = 200,92
+100,93 = 200,93
+100,94 = 200,94
+100,95 = 200,95
+100,96 = 200,96
+100,97 = 200,97
+100,98 = 200,98
+100,99 = 200,99
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -1149,6 +1281,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 200,85
 200,86 = 200,86
 200,87 = 200,87
+200,88 = 200,88
+200,89 = 200,89
+200,90 = 200,90
+200,91 = 200,91
+200,92 = 200,92
+200,93 = 200,93
+200,94 = 200,94
+200,95 = 200,95
+200,96 = 200,96
+200,97 = 200,97
+200,98 = 200,98
+200,99 = 200,99
 
 [RemapPreset form200_d1]
 100,0 = 1200,0
@@ -1238,6 +1382,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1200,85
 100,86 = 1200,86
 100,87 = 1200,87
+100,88 = 1200,88
+100,89 = 1200,89
+100,90 = 1200,90
+100,91 = 1200,91
+100,92 = 1200,92
+100,93 = 1200,93
+100,94 = 1200,94
+100,95 = 1200,95
+100,96 = 1200,96
+100,97 = 1200,97
+100,98 = 1200,98
+100,99 = 1200,99
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -1325,6 +1481,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1200,85
 200,86 = 1200,86
 200,87 = 1200,87
+200,88 = 1200,88
+200,89 = 1200,89
+200,90 = 1200,90
+200,91 = 1200,91
+200,92 = 1200,92
+200,93 = 1200,93
+200,94 = 1200,94
+200,95 = 1200,95
+200,96 = 1200,96
+200,97 = 1200,97
+200,98 = 1200,98
+200,99 = 1200,99
 
 [RemapPreset form200_d2]
 100,0 = 1700,0
@@ -1414,6 +1582,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1700,85
 100,86 = 1700,86
 100,87 = 1700,87
+100,88 = 1700,88
+100,89 = 1700,89
+100,90 = 1700,90
+100,91 = 1700,91
+100,92 = 1700,92
+100,93 = 1700,93
+100,94 = 1700,94
+100,95 = 1700,95
+100,96 = 1700,96
+100,97 = 1700,97
+100,98 = 1700,98
+100,99 = 1700,99
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -1501,6 +1681,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1700,85
 200,86 = 1700,86
 200,87 = 1700,87
+200,88 = 1700,88
+200,89 = 1700,89
+200,90 = 1700,90
+200,91 = 1700,91
+200,92 = 1700,92
+200,93 = 1700,93
+200,94 = 1700,94
+200,95 = 1700,95
+200,96 = 1700,96
+200,97 = 1700,97
+200,98 = 1700,98
+200,99 = 1700,99
 
 [RemapPreset form300_d0]
 100,0 = 200,0
@@ -1590,6 +1782,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 200,85
 100,86 = 200,86
 100,87 = 200,87
+100,88 = 200,88
+100,89 = 200,89
+100,90 = 200,90
+100,91 = 200,91
+100,92 = 200,92
+100,93 = 200,93
+100,94 = 200,94
+100,95 = 200,95
+100,96 = 200,96
+100,97 = 200,97
+100,98 = 200,98
+100,99 = 200,99
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -1677,6 +1881,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 200,85
 200,86 = 200,86
 200,87 = 200,87
+200,88 = 200,88
+200,89 = 200,89
+200,90 = 200,90
+200,91 = 200,91
+200,92 = 200,92
+200,93 = 200,93
+200,94 = 200,94
+200,95 = 200,95
+200,96 = 200,96
+200,97 = 200,97
+200,98 = 200,98
+200,99 = 200,99
 
 [RemapPreset form300_d1]
 100,0 = 1200,0
@@ -1766,6 +1982,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1200,85
 100,86 = 1200,86
 100,87 = 1200,87
+100,88 = 1200,88
+100,89 = 1200,89
+100,90 = 1200,90
+100,91 = 1200,91
+100,92 = 1200,92
+100,93 = 1200,93
+100,94 = 1200,94
+100,95 = 1200,95
+100,96 = 1200,96
+100,97 = 1200,97
+100,98 = 1200,98
+100,99 = 1200,99
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -1853,6 +2081,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1200,85
 200,86 = 1200,86
 200,87 = 1200,87
+200,88 = 1200,88
+200,89 = 1200,89
+200,90 = 1200,90
+200,91 = 1200,91
+200,92 = 1200,92
+200,93 = 1200,93
+200,94 = 1200,94
+200,95 = 1200,95
+200,96 = 1200,96
+200,97 = 1200,97
+200,98 = 1200,98
+200,99 = 1200,99
 
 [RemapPreset form300_d2]
 100,0 = 1700,0
@@ -1942,6 +2182,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1700,85
 100,86 = 1700,86
 100,87 = 1700,87
+100,88 = 1700,88
+100,89 = 1700,89
+100,90 = 1700,90
+100,91 = 1700,91
+100,92 = 1700,92
+100,93 = 1700,93
+100,94 = 1700,94
+100,95 = 1700,95
+100,96 = 1700,96
+100,97 = 1700,97
+100,98 = 1700,98
+100,99 = 1700,99
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -2029,6 +2281,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1700,85
 200,86 = 1700,86
 200,87 = 1700,87
+200,88 = 1700,88
+200,89 = 1700,89
+200,90 = 1700,90
+200,91 = 1700,91
+200,92 = 1700,92
+200,93 = 1700,93
+200,94 = 1700,94
+200,95 = 1700,95
+200,96 = 1700,96
+200,97 = 1700,97
+200,98 = 1700,98
+200,99 = 1700,99
 
 [RemapPreset form400_d0]
 100,0 = 200,0
@@ -2118,6 +2382,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 200,85
 100,86 = 200,86
 100,87 = 200,87
+100,88 = 200,88
+100,89 = 200,89
+100,90 = 200,90
+100,91 = 200,91
+100,92 = 200,92
+100,93 = 200,93
+100,94 = 200,94
+100,95 = 200,95
+100,96 = 200,96
+100,97 = 200,97
+100,98 = 200,98
+100,99 = 200,99
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -2205,6 +2481,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 200,85
 200,86 = 200,86
 200,87 = 200,87
+200,88 = 200,88
+200,89 = 200,89
+200,90 = 200,90
+200,91 = 200,91
+200,92 = 200,92
+200,93 = 200,93
+200,94 = 200,94
+200,95 = 200,95
+200,96 = 200,96
+200,97 = 200,97
+200,98 = 200,98
+200,99 = 200,99
 
 [RemapPreset form400_d1]
 100,0 = 1200,0
@@ -2294,6 +2582,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1200,85
 100,86 = 1200,86
 100,87 = 1200,87
+100,88 = 1200,88
+100,89 = 1200,89
+100,90 = 1200,90
+100,91 = 1200,91
+100,92 = 1200,92
+100,93 = 1200,93
+100,94 = 1200,94
+100,95 = 1200,95
+100,96 = 1200,96
+100,97 = 1200,97
+100,98 = 1200,98
+100,99 = 1200,99
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -2381,6 +2681,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1200,85
 200,86 = 1200,86
 200,87 = 1200,87
+200,88 = 1200,88
+200,89 = 1200,89
+200,90 = 1200,90
+200,91 = 1200,91
+200,92 = 1200,92
+200,93 = 1200,93
+200,94 = 1200,94
+200,95 = 1200,95
+200,96 = 1200,96
+200,97 = 1200,97
+200,98 = 1200,98
+200,99 = 1200,99
 
 [RemapPreset form400_d2]
 100,0 = 1700,0
@@ -2470,6 +2782,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,85 = 1700,85
 100,86 = 1700,86
 100,87 = 1700,87
+100,88 = 1700,88
+100,89 = 1700,89
+100,90 = 1700,90
+100,91 = 1700,91
+100,92 = 1700,92
+100,93 = 1700,93
+100,94 = 1700,94
+100,95 = 1700,95
+100,96 = 1700,96
+100,97 = 1700,97
+100,98 = 1700,98
+100,99 = 1700,99
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -2557,6 +2881,18 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,85 = 1700,85
 200,86 = 1700,86
 200,87 = 1700,87
+200,88 = 1700,88
+200,89 = 1700,89
+200,90 = 1700,90
+200,91 = 1700,91
+200,92 = 1700,92
+200,93 = 1700,93
+200,94 = 1700,94
+200,95 = 1700,95
+200,96 = 1700,96
+200,97 = 1700,97
+200,98 = 1700,98
+200,99 = 1700,99
 
 [Quotes]
 victory1 = "I don't like fighting... but I'll never let anyone hurt the people I love."
@@ -7627,6 +7963,608 @@ trigger1 = animtime = 0
 value = 0
 ctrl = 1
 
+[Statedef 211]
+; F - Step-through straight
+type = S
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 211 + var(41)
+poweradd = 52
+
+[State 211, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 7
+x = ifelse(time < 3, 11, 22)
+
+[State 211, Settle]
+type = VelSet
+trigger1 = time = 7
+x = 6
+
+[State 211, Plant]
+type = VelSet
+trigger1 = time = 12
+x = 0
+
+[State 211, Swing]
+type = PlaySnd
+trigger1 = time = 5
+value = 0, 2
+
+[State 211, Strike arc]
+type = Explod
+trigger1 = time = 6
+anim = 2360
+id = 2360
+postype = p1
+pos = 99, -218
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 211, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 69, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -218
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -6
+air.velocity = -8, -10
+fall = 0
+fall.recover = 0
+
+[State 211, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 211, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 22
+value = 0
+ctrl = 1
+
+[Statedef 212]
+; B - Slip and return
+type = S
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 212 + var(41)
+poweradd = 52
+
+[State 212, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 7
+x = ifelse(time < 4, -14, 19)
+
+[State 212, Settle]
+type = VelSet
+trigger1 = time = 7
+x = -4
+
+[State 212, Plant]
+type = VelSet
+trigger1 = time = 13
+x = 0
+
+[State 212, Swing]
+type = PlaySnd
+trigger1 = time = 5
+value = 0, 2
+
+[State 212, Strike arc]
+type = Explod
+trigger1 = time = 6
+anim = 2357
+id = 2357
+postype = p1
+pos = 99, -250
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 212, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 65, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -250
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -8
+air.velocity = -8, -10
+fall = 0
+fall.recover = 0
+
+[State 212, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 212, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 23
+value = 0
+ctrl = 1
+
+[Statedef 213]
+; DF - Shin kick
+type = C
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 213 + var(41)
+poweradd = 52
+
+[State 213, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 6
+x = ifelse(time < 2, 10, 14)
+
+[State 213, Settle]
+type = VelSet
+trigger1 = time = 6
+x = 3
+
+[State 213, Plant]
+type = VelSet
+trigger1 = time = 11
+x = 0
+
+[State 213, Swing]
+type = PlaySnd
+trigger1 = time = 4
+value = 0, 2
+
+[State 213, Strike arc]
+type = Explod
+trigger1 = time = 5
+anim = 2358
+id = 2358
+postype = p1
+pos = 99, -103
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 213, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = C, NA
+damage = 58, 4
+animtype = Heavy
+guardflag = L
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -103
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -6
+air.velocity = -8, -10
+fall = 0
+fall.recover = 0
+
+[State 213, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 213, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 21
+value = 0
+ctrl = 1
+
+[Statedef 214]
+; DB - Duck and dig
+type = C
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 214 + var(41)
+poweradd = 52
+
+[State 214, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 5
+x = ifelse(time < 3, -10, 8)
+
+[State 214, Settle]
+type = VelSet
+trigger1 = time = 5
+x = -2
+
+[State 214, Plant]
+type = VelSet
+trigger1 = time = 10
+x = 0
+
+[State 214, Swing]
+type = PlaySnd
+trigger1 = time = 3
+value = 0, 2
+
+[State 214, Strike arc]
+type = Explod
+trigger1 = time = 4
+anim = 2360
+id = 2360
+postype = p1
+pos = 99, -157
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 214, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = C, NA
+damage = 61, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -157
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = Low
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -4
+air.velocity = -8, -10
+fall = 0
+fall.recover = 0
+
+[State 214, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 214, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 20
+value = 0
+ctrl = 1
+
+[Statedef 216]
+; U - Rising intercept
+type = S
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 216 + var(41)
+poweradd = 52
+
+[State 216, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 5
+x = ifelse(time < 2, 4, 6)
+
+[State 216, Settle]
+type = VelSet
+trigger1 = time = 5
+x = 1
+
+[State 216, Plant]
+type = VelSet
+trigger1 = time = 11
+x = 0
+
+[State 216, Swing]
+type = PlaySnd
+trigger1 = time = 3
+value = 0, 2
+
+[State 216, Strike arc]
+type = Explod
+trigger1 = time = 4
+anim = 2357
+id = 2357
+postype = p1
+pos = 99, -321
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 216, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 67, 4
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -321
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -5, -18
+air.velocity = -5, -18
+fall = 1
+fall.recover = 0
+
+[State 216, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 216, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 21
+value = 0
+ctrl = 1
+
+[Statedef 217]
+; UF - Flying knee
+type = S
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 217 + var(41)
+poweradd = 52
+
+[State 217, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 9
+x = ifelse(time < 3, 10, 20)
+
+[State 217, Settle]
+type = VelSet
+trigger1 = time = 9
+x = 6
+
+[State 217, Plant]
+type = VelSet
+trigger1 = time = 15
+x = 0
+
+[State 217, Swing]
+type = PlaySnd
+trigger1 = time = 7
+value = 0, 2
+
+[State 217, Strike arc]
+type = Explod
+trigger1 = time = 8
+anim = 2359
+id = 2359
+postype = p1
+pos = 99, -208
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 217, Strike]
+type = HitDef
+trigger1 = animelem = 4
+attr = S, NA
+damage = 76, 4
+animtype = Heavy
+guardflag = HA
+hitflag = MAF
+pausetime = 9, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -208
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -9, -9
+air.velocity = -9, -9
+fall = 1
+fall.recover = 0
+
+[State 217, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 217, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 25
+value = 0
+ctrl = 1
+
+[Statedef 219]
+; UB - Fadeaway heel
+type = S
+movetype = A
+physics = N
+juggle = 3
+velset = 0, 0
+ctrl = 0
+anim = 219 + var(41)
+poweradd = 52
+
+[State 219, Shift weight and drive until contact]
+type = VelSet
+trigger1 = time < 6
+x = ifelse(time < 3, -5, -3)
+
+[State 219, Settle]
+type = VelSet
+trigger1 = time = 6
+x = -14
+
+[State 219, Plant]
+type = VelSet
+trigger1 = time = 12
+x = 0
+
+[State 219, Swing]
+type = PlaySnd
+trigger1 = time = 4
+value = 0, 2
+
+[State 219, Strike arc]
+type = Explod
+trigger1 = time = 5
+anim = 2358
+id = 2358
+postype = p1
+pos = 99, -260
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+
+[State 219, Strike]
+type = HitDef
+trigger1 = animelem = 3
+attr = S, NA
+damage = 62, 4
+animtype = Heavy
+guardflag = HA
+hitflag = MAF
+pausetime = 7, 10
+guard.pausetime = 4, 4
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -13
+sparkno = S2351
+guard.sparkno = S2352
+sparkxy = -10, -260
+hitsound = 5, 2
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 18
+ground.hittime = 16
+ground.velocity = -13
+air.velocity = -8, -10
+fall = 0
+fall.recover = 0
+
+[State 219, Contact]
+type = EnvShake
+trigger1 = movehit = 1
+persistent = 0
+time = 9
+ampl = -7
+freq = 105
+ignorehitpause = 1
+
+[State 219, Recover]
+type = ChangeState
+trigger1 = animtime = 0
+trigger2 = movehit && time >= 22
+value = 0
+ctrl = 1
+
 
 ;===========================================================================
 ; M4.3 VIDEO #13 MID-AIR TAP-R1 KI BARRAGE (Shared 250 Ki Air Hard Ki Blast)
@@ -10214,7 +11152,7 @@ ignorehitpause = 1
 [State -2, Air displaced by confirmed strikes]
 type = Explod
 triggerall = movetype = A && movehit = 1 && !numexplod(2356)
-trigger1 = stateno = 210 || stateno = 215 || stateno = 218 || stateno = 410
+trigger1 = stateno = [210, 219] || stateno = 410
 trigger2 = stateno = 610 || stateno = 630 || stateno = 225
 anim = 2356
 id = 2356

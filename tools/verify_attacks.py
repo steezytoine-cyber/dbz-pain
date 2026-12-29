@@ -14,6 +14,19 @@ TIMING = {
 }
 
 
+# Startup, active frames, total on miss. Down keeps the 410 check below.
+DIRECTIONAL_TIMING = {
+    "vegeta": {
+        211: (6,6,31), 212: (5,5,25), 213: (7,6,31), 214: (8,6,34),
+        216: (6,6,30), 217: (11,6,38), 219: (5,5,27),
+    },
+    "teen_gohan": {
+        211: (7,5,29), 212: (7,6,29), 213: (6,5,27), 214: (5,5,25),
+        216: (5,6,30), 217: (9,6,33), 219: (6,6,29),
+    },
+}
+
+
 def verify(slug):
     path = CHARS / slug / slug
     vegeta = slug.startswith("vegeta")
@@ -24,7 +37,7 @@ def verify(slug):
     data = struct.unpack_from("<I", raw, 52)[0]
     for i in range(count):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
-        if g < 2000 and 38 <= j <= 87:
+        if g < 2000 and 38 <= j <= 99:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
         if g == 9000 and j >= 2:
             assert (w,h,x,y) == (100,100,0,0)
@@ -40,13 +53,14 @@ def verify(slug):
     assert "source = 9000, 0" in cns and "dest = 9000, 1 + var(40)" in cns
     for group in banks:
         for tier in (0,1000,1500):
-            for j in range(38,88):
+            for j in range(38,100):
                 assert (group+tier,j) in sprites, (slug,group,tier,j)
                 if tier:
                     assert f"{group},{j} = {group+tier},{j}\n" in cns
     intro = cns.split("[Statedef 191]")[1].split("[Statedef")[0]
     assert "type = Explod" not in intro and "anim = 190" in intro
-    assert "life = 1100" in cns
+    assert "life = 1295" in cns
+    directional = DIRECTIONAL_TIMING["vegeta" if vegeta else "teen_gohan"]
     actions = {}
     for block in path.with_suffix(".air").read_text().split("[Begin Action ")[1:]:
         index = int(block.split("]")[0])
@@ -58,7 +72,7 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
-            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING, 215, 410, 605, 1026) or 2357 <= index <= 2360:
+            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:
@@ -79,10 +93,14 @@ def verify(slug):
     if not vegeta:
         assert {2603,2604,2605} <= actions.keys()
     expected = dict(TIMING)
+    expected.update(directional)
     expected[215] = (4,4,22) if vegeta else (3,6,19)
     expected[410] = (5,6,21) if vegeta else (4,4,20)
     for bank in range(len(banks)):
         base = bank*10000
+        poses = {tuple(j for tick,j in actions[base+n][2] if tick in actions[base+n][1])
+                 for n in (*directional, 210, 410)}
+        assert len(poses) == 9, (slug, bank, "Repeated Triangle contact animation")
         for action, (first,length,total) in expected.items():
             ticks,active,keys = actions[base+action]
             assert ticks == total and active == list(range(first,first+length)), (slug,bank,action,ticks,active)

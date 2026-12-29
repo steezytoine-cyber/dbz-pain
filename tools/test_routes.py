@@ -53,8 +53,8 @@ trigger1 = var(17) = {tick}
 flag = {buttons[0]}
 ignorehitpause = 1
 """)
-        if len(buttons) == 2:
-            controllers.append(f"flag2 = {buttons[1]}\n")
+        for index, key in enumerate(buttons[1:], 2):
+            controllers.append(f"flag{index} = {key}\n")
     marker = "\n[Statedef -2]\n"
     assert script.count(marker) == 1
     (game / relative).write_text(script.replace(marker, marker + "".join(controllers)))
@@ -85,7 +85,7 @@ def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False
     subprocess.run([
         "./Ikemen_GO_MacOS", "-p1", p1, "-p2", p2, "-s", str(arena),
         "-p1.power", "1500", "-p2.power", "1500", "-nosound",
-    ], cwd=game, timeout=100, check=True)
+    ], cwd=game, timeout=max(100, ticks // 4), check=True)
     assert not log.read_text().strip(), log.read_text()
     rows = [tuple(map(int, line.split())) for line in output.read_text().splitlines()]
     assert len(rows) == ticks, "Incomplete native match"
@@ -108,7 +108,7 @@ def verify(game):
         assert len(hits) == 6 and rows[hits[-1]][4] == 772
         assert all(not row[7] for row in rows[hits[0]:hits[-1]+1])
         assert rows[hits[3]][1] < 0 and rows[hits[3]][5] < 0
-        assert rows[-1][1:4] == (0, 1100, 1)
+        assert rows[-1][1:4] == (0, 1295, 1)
 
     pressure = [(5, "x"), (13, "x"), (21, "y"), (35, "y"), (50, "zx")]
     for slug, side in [("vegeta", 1), ("vegeta_ssj", 2)]:
@@ -126,7 +126,7 @@ def verify(game):
     for guard, distance in [(True, 200), (False, 650)]:
         rows, states = play(game, "teen_gohan", [(5, "Dy"), (14, "U")], guard=guard, distance=distance)
         assert 410 in states and 605 not in states and 755 not in states
-        assert rows[-1][6] == (1096 if guard else 1100)
+        assert rows[-1][6] == (1291 if guard else 1295)
 
 
     # Late Square links once in the air. Repeating it after the second kick cannot loop.
@@ -167,19 +167,19 @@ def verify(game):
 
     # A read gives control back soon enough for a real punish on the ground or in the air.
     for slug, attack, defense, distance, life in [
-        ("vegeta", pressure[:4], [(25, "w"), (35, "x")], 220, 1031),
-        ("teen_gohan", chase, [(50, "w"), (59, "x")], 240, 942),
+        ("vegeta", pressure[:4], [(25, "w"), (35, "x")], 220, 1226),
+        ("teen_gohan", chase, [(50, "w"), (59, "x")], 240, 1137),
     ]:
         # An air punish includes the full knockdown, lie-down timer and wake-up.
         rows, states = play(game, slug, attack, distance=distance, defense=defense, ticks=245)
         assert any(row[0] == 767 and row[4] == 766 for row in rows)
-        assert rows[-1][2] < 1100 and rows[-1][6] == life
+        assert rows[-1][2] < 1295 and rows[-1][6] == life
         assert rows[-1][3] == rows[-1][7] == 1
 
     # Early, late and held L2 all lose to the third strike.
     for timing in (22, 27, "[18, 60]"):
         rows, states = play(game, "vegeta", pressure[:3], distance=220, defense=[(timing, "w")])
-        assert 767 not in states and rows[-1][6] == 964
+        assert 767 not in states and rows[-1][6] == 1159
         assert any(row[4] == 765 for row in rows) == (timing == 22)
 
 
@@ -187,25 +187,25 @@ def verify(game):
     rows, states = play(game, "vegeta", [(5,"R"), ("[9, 19]","R"), (16,"x"), (24,"x"), (32,"y")],
                         distance=560, ticks=109)
     assert states[-5:] == [100, 200, 205, 210, 0]
-    assert next(r[11] for r in rows if r[0] == 200) >= 18 and rows[-1][6] == 964
+    assert next(r[11] for r in rows if r[0] == 200) >= 18 and rows[-1][6] == 1159
     rows, states = play(game, "vegeta", [(5,"R"), ("[9, 14]","R"), ("[15, 33]","w")],
                         distance=468, defense=[(16,"y")], ticks=109)
-    assert 720 in states and 151 in states and rows[-1][2] == 1096
+    assert 720 in states and 151 in states and rows[-1][2] == 1291
     assert next(r[11] for r in rows if r[0] == 720) == 0
 
     # A released run brakes. Backstep can also start and end in held guard.
     rows, states = play(game, "teen_gohan", [(5,"R"), ("[9, 17]","R"), (25,"L"), (29,"L"), (42,"x")],
                         distance=760, ticks=109)
     assert states[-7:] == [100, 101, 0, 105, 106, 200, 0]
-    assert rows[-1][6] == 1070 and rows[-1][1] == 0
+    assert rows[-1][6] == 1265 and rows[-1][1] == 0
     rows, states = play(game, "teen_gohan", [("[4, 24]","w"), (8,"L"), (12,"L"), (25,"x")],
                         distance=250, ticks=109)
-    assert states == [0, 720, 105, 106, 720, 0, 200, 0] and rows[-1][6] == 1070
+    assert states == [0, 720, 105, 106, 720, 0, 200, 0] and rows[-1][6] == 1265
 
     # Air approach into two hits. A second directional burst before landing fails.
     rows, states = play(game, "teen_gohan", [(5,"U"), (15,"R"), (19,"R"), (25,"x"), (33,"a")],
                         distance=540, ticks=109)
-    assert states == [0, 40, 50, 102, 600, 630, 50, 52, 0] and rows[-1][6] == 1022
+    assert states == [0, 40, 50, 102, 600, 630, 50, 52, 0] and rows[-1][6] == 1217
     rows, states = play(game, "vegeta", [(5,"U"), (15,"L"), (19,"L"), (24,"R"), (28,"R")],
                         distance=400, ticks=109)
     assert states == [0, 40, 50, 107, 50, 52, 0] and rows[-1][10] < rows[0][10]
@@ -223,10 +223,10 @@ def verify_buttons_and_range(game):
     # IKEMEN button names x/a/y are Square/Cross/Triangle respectively.
     # A second kick stays in state 230 but changes to action 229.
     for slug, keys, expected, remaining in [
-        ("teen_gohan", [(5,"x"), (13,"x"), (21,"x"), (32,"x")], [200,205,208,225], 957),
-        ("vegeta", [(5,"a"), (16,"a"), (27,"a")], [230,229], 1007),
+        ("teen_gohan", [(5,"x"), (13,"x"), (21,"x"), (32,"x")], [200,205,208,225], 1152),
+        ("vegeta", [(5,"a"), (16,"a"), (27,"a")], [230,229], 1202),
         ("teen_gohan", [(5,"x"), (13,"a"), (24,"x"), (33,"a"), (46,"a"), (58,"x"), (66,"y"), (80,"y")],
-         [200,230,205,230,229,205,210,215], 792),
+         [200,230,205,230,229,205,210,215], 987),
     ]:
         rows, _ = play(game, slug, keys, distance=240 if expected[1] == 205 else 220, ticks=160)
         hits = [i for i in range(1, len(rows)) if rows[i][6] < rows[i-1][6]]
@@ -236,7 +236,7 @@ def verify_buttons_and_range(game):
 
     rows, states = play(game, "vegeta", [(5,"y"), (15,"y"), (24,"y"), (29,"y")], distance=800, ticks=109)
     assert states == [0,210,0] and sum(r[0] == 210 for r in rows) == 30
-    assert rows[-1][6] == 1100
+    assert rows[-1][6] == 1295
 
     for slug, button, ground, air in [
         ("teen_gohan", "zx", 1015, 1018),
@@ -245,9 +245,9 @@ def verify_buttons_and_range(game):
     ]:
         for state, keys, distance in [(ground, [(5,button)], 1130 if button == "zx" else 1160), (air, [(5,"U"), (17,button)], 1070)]:
             rows, states = play(game, slug, keys, distance=distance, ticks=148)
-            assert state in states and rows[-1][6] < 1100
+            assert state in states and rows[-1][6] < 1295
             launch = next(i for i,r in enumerate(rows) if r[0] == state)
-            contact = next(i for i,r in enumerate(rows) if r[6] < 1100)
+            contact = next(i for i,r in enumerate(rows) if r[6] < 1295)
             assert contact - launch > 20, "Beam damage arrived before the head crossed the stage"
 
 

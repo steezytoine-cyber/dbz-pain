@@ -139,7 +139,21 @@ func attacks(_ v:Bool) -> [Key] {
         Key(0,.rearStep,-2,1,v ? 3 : 0),                           // 84 pass
         Key(0,.plant,-4,3,-5),                                     // 85 settle
         Key(10,.leap,0,-3,-2,0,0,-5,-8),                           // 86 float
-        Key(10,.leap,2,1,9,0,0,18,24)                              // 87 descent
+        Key(10,.leap,2,1,9,0,0,18,24),                             // 87 descent
+        // Directional heavy keys. Keep the pelvis low on shin strikes and
+        // rotate the kicking leg independently of the counterbalancing torso.
+        Key(7,.kick,6,6,-8,v ? 27 : 32),                           // 88 low arc
+        Key(7,.kick,9,10,-4,v ? 38 : 42),                          // 89 shin
+        Key(7,.kick,4,0,-17,v ? -29 : -22),                        // 90 high heel
+        Key(7,.kick,-6,1,-19,v ? -38 : -31),                       // 91 high crest
+        Key(6,.plant,15,4,14,v ? 6 : -5,v ? 9 : -7),               // 92 shoulder drive
+        Key(6,.plant,7,16,18,v ? 24 : 21,v ? 28 : 23),             // 93 body blow
+        Key(5,.plant,0,2,-9,-16,-23),                              // 94 check
+        Key(12,.plant,-4,2,-7,19,33),                              // 95 short hook
+        Key(12,.leap,3,-9,-8,4,10,-12,-20),                        // 96 back rise
+        Key(10,.leap,12,-8,21,0,0,28,42),                         // 97 knee drive
+        Key(6,.flight,11,4,24,32,41,15,28),                       // 98 overhand
+        Key(7,.floatingKick,-3,-4,-16,-20,0,-9,-15)               // 99 fade heel
     ]
 }
 
@@ -176,6 +190,11 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
             // Rear glove is above and outside the belt. The supporting
             // thigh can rotate freely without dragging the elbow with it.
             if d.x < -23 && d.y < 19 { return spine(p) }
+            // At steep shin-kick angles split along the empty row between
+            // Vegeta's glove and thigh so the leg trim travels with the boot.
+            if pose.armor && key.arm > 20 && key.support == .kick && d.x > 25 {
+                return d.y < -29 && d.x < 66 ? spine(p) : foot(p)
+            }
             if pose.armor && d.x > 12 && d.y < -25 && d.x < 69 {
                 return mix(spine(p),p-hip+root,smooth((d.x-15)/33))
             }
@@ -200,6 +219,7 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
     let out = result.data!.assumingMemoryBound(to:UInt32.self)
     func triangle(_ origin:Point, _ b:Point, _ c:Point, _ tex:Point, _ step:Double) {
         let u=b-origin, v=c-origin
+        if kick && pose.armor && key.arm > 20 && key.support == .kick && (abs(u.y) > 12 || abs(v.y) > 12) { return }
         let det = u.x*v.y - u.y*v.x
         if abs(det) < 0.001 { return }
         for y in Int(min(origin.y,b.y,c.y))...Int(max(origin.y,b.y,c.y)) where y>=0 && y<height {
