@@ -34,6 +34,7 @@ def verify(slug):
     start, count = struct.unpack_from("<II", raw, 36)
     sprites = set()
     portraits = set()
+    panels = set()
     data = struct.unpack_from("<I", raw, 52)[0]
     for i in range(count):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
@@ -41,6 +42,9 @@ def verify(slug):
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
         if g == 2702 and j != 1:
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Unprocessed cut-in",j)
+            if j >= 10:
+                pos, size = struct.unpack_from("<II", raw, start + i*28 + 16)
+                panels.add(raw[data+pos+4:data+pos+size])
         if g == 9000 and j >= 2:
             assert (w,h,x,y) == (100,100,0,0)
             pos, size = struct.unpack_from("<II", raw, start + i*28 + 16)
@@ -51,6 +55,9 @@ def verify(slug):
     assert len(banks) == (5 if vegeta else 3) - slug.endswith("_ssj")
     cns = path.with_suffix(".cns").read_text()
     forms = 5 if vegeta else 2
+    # No duplicate portraits or poses hiding behind different form IDs.
+    assert len(panels) == forms*4
+    assert all((2702,form*10+cell) in sprites for form in range(1,forms+1) for cell in range(4))
     assert len(portraits) == forms and all((9000, form+1) in sprites for form in range(1, forms+1))
     assert "source = 9000, 0" in cns and "dest = 9000, 1 + var(40)" in cns
     for group in banks:
@@ -74,7 +81,7 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
-            if g in (2800,2801,2802,2803) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
+            if g in (2702,2703,2800,2801,2802,2803) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:
@@ -133,12 +140,29 @@ def verify(slug):
     # Every branch of the director references live art and ends at the pause boundary.
     for base, length in [(2740,180 if vegeta else 168)] + ([(2750,102)] if vegeta else []):
         assert actions[base][0] == actions[base+1][0] == length
-        assert f"anim = {base}\n" in cns
+        assert f"anim = {base} + var(40)*100000\n" in cns
         assert f"time = {length}\nmovetime = 0" in cns
         assert actions[base+20][0] == 66 and actions[base+23][0] == 96
         if base == 2750:
             for i in range(len(banks)):
                 assert actions[base+2+10000*i][0] == length
+    assert cns.index("[State 3500, AdvanceForm]") < cns.index("[State 3500, Form reveal]")
+    assert "time = 60\nmovetime = 0" in cns
+    if vegeta:
+        assert "max(0, var(57)-life)" in cns and "var(58) > 0 && var(42) < 8" in cns
+        assert "AILevel > 0 && var(40) = 5 && var(59) > 0 && ctrl" in cns
+    assert "anim = 2790 + var(40)" in cns and "2700 + var(40)*100000" in cns
+    for form in range(1,forms+1):
+        assert actions[2790+form][0] == actions[2780+form][0] == 60
+        assert (20,10*form+1) in actions[2790+form][2]
+        assert (60,10*form+2) in actions[2740+100000*form][2]
+        assert actions[2740+100000*form][0] == (180 if vegeta else 168)
+        winner = actions[2700+100000*form]
+        assert winner[0] == 138 and (4,10*form) in winner[2]
+        assert ((24,10*form+2) if vegeta else (50,10*form+3)) in winner[2]
+        if vegeta:
+            assert (60,10*form+3) in actions[2750+100000*form][2]
+            assert actions[2750+100000*form][0] == 102
     assert actions[2700][0] == 138 and actions[2703][0] == 168
     assert "projhittime(3060)" in cns and "[Statedef 3107]" in cns
     assert "value = 768" in path.with_suffix(".cmd").read_text()

@@ -15,6 +15,7 @@ CHOICES = PRACTICE + ("Gohan   ·   Fight CPU Vegeta", "Vegeta   ·   Fight CPU 
 CHOICES += ("Gohan   ·   Movement practice", "Vegeta   ·   Movement practice")
 CHOICES += ("Gohan   ·   Beam practice", "Vegeta   ·   Beam practice")
 CHOICES += ("Gohan   ·   Finishers vs CPU Vegeta", "Vegeta   ·   Finishers vs CPU Gohan")
+CHOICES += ("Gohan   ·   Transform to SSJ2 vs CPU Ultra Ego", "Vegeta   ·   Transform to Ultra Ego vs CPU Gohan")
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -36,21 +37,39 @@ end run
     return CHOICES.index(choice) if choice else None
 
 
+def start_form(game, name, form, bank):
+    path = game / "chars" / name / (name + ".cns")
+    code = path.read_text()
+    for key, value in (("Form", form), ("Bank", bank)):
+        code, count = re.subn(rf"(InitStart{key}\][^[]*?value = )0\b",
+                              lambda match: match[1] + str(value), code)
+        if count != 1:
+            raise ValueError(f"Missing start {key} in {name}")
+    path.write_text(code)
+
+
 def prepare(game, mode):
     fighter = mode % 2
-    practice = mode not in (2, 3, 8, 9)
+    practice = mode in (0, 1, 4, 5, 6, 7)
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:
-        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425)[mode]
+        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425)[mode]
         text = (game / stage).read_text()
         for n, x in enumerate((-gap, gap), 1):
             text, count = re.subn(rf"(?m)^p{n}startx = .*", f"p{n}startx = {x}", text)
             if count != 1:
                 raise ValueError(f"Missing player {n} position on {stage}")
         (game / stage).write_text(text)
+    # Only the disposable match starts transformed. Let the Gohan trial
+    # double as a way to face Ultra Ego's retaliation logic.
+    if mode == 10:
+        start_form(game, "teen_gohan", 1, 10000)
+        start_form(game, "vegeta", 5, 40000)
+    elif mode == 11:
+        start_form(game, "vegeta", 4, 30000)
     ki = "3000" if mode >= 6 else "1500"
     return ["./"+BINARY, "-p1", FIGHTERS[fighter], "-p2", FIGHTERS[1-fighter],
             "-s", str(stage), "-p1.power", ki, "-p2.power", "2000" if mode >= 8 else ki,
@@ -61,7 +80,7 @@ def prepare(game, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range",
-             "gohan-finish", "vegeta-finish")
+             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
@@ -78,7 +97,9 @@ def main():
             print("R1+× (D+Z) starts your ultimate for 2000 Ki. A clean hit breaks the stage.")
             print("Answer an ultimate within 12 ticks. Tap the face buttons to push your beam.")
             print("Hold L2 and tap L1 (W + Q) just before contact to slip through.")
-            if mode == 9:
+            if mode >= 10:
+                print("Press Create or Return at the start to see the final transformation.")
+            if mode in (9, 11):
                 print("Stay back for Final Flash or close in for Pain Rush.")
         elif mode >= 6:
             print("3000 Ki. Try a beam from here, then close in and try the same input.")

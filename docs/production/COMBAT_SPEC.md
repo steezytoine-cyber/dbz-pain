@@ -115,7 +115,17 @@ Projectile heads keep their hitboxes and damage. Actions 2600–2606 grow at the
 
 ## Cinematic timing
 
-The form reveal starts on element four at tick 14. Gohan compresses before rising and Vegeta opens his arms before bracing. Both return to play at tick 38. The eye shot clears before the reveal. Air transformations skip floor effects.
+The form advances on element four at move tick 14. A 60-tick super pause shows the new face for 18 ticks after a two-tick flash, then settles on the silhouette for 40 ticks. Both fighters resume from the held simulation frame. Control returns at move tick 38. Air transformations skip floor effects.
+
+Form selection uses var(40), including the two golden Vegeta forms that share a body bank in var(41). Actions 2791–2795 select the reveal and 2781–2785 select the aura. Add 100000 times the form number to 2740 for solo charges, 2750 for Pain Rush and 2700 for the struggle winner. Group 2702 uses indices 10 × form plus panel 0–3. Keep the spirit on Gohan’s charge and release panels. Check both facings and confirm the HUD changes with the body.
+
+### Ultra Ego
+
+The [Granolah arc recap](https://en.dragon-ball-official.com/news/01_1272.html) and [fight against Gas](https://en.dragon-ball-official.com/news/01_1331.html) informed the risk and recovery behavior. The numbers below are game balance decisions.
+
+- When Vegeta loses life in hit stun outside guard, add twice the life lost as Ki, capped at 95 per tick. Add one stack per damaging tick, up to eight. Each adds 0.04 to the attack multiplier before combo scaling. Health and hit stun still apply. Variables 57 and 58 track life and the current loss.
+- The first frame back in control shows a violet flare. Variable 59 gives the CPU a short chance to retaliate at close range, expiring on attack or after 24 controllable ticks. Human players retain control.
+- Use `vegeta-form` in the playtest launcher for Blue against CPU Gohan, or `gohan-form` for SSJ Gohan against CPU Ultra Ego. Press Create or Return to transform, then R1 + Cross or D + Z to spend the remaining 2000 Ki. The launcher changes only the temporary fighter definitions.
 
 Gohan’s ultimate moves from the stance to a side charge, then releases on tick 38. Vegeta’s wide charge releases on tick 44. The camera eases back before either projectile needs the wide view. The fast specials keep their original release ticks and return to guard through a separate recovery pose.
 

@@ -152,7 +152,7 @@ func playFace(_ face: Face, in c: CGContext, armor: Bool, ss2: Bool, form: Int) 
     let open = face == .stunned || face == .focus || face == .brace
     let iris = form == 0 ? 0x211728 : (form == 200 && armor ? 0xA2293B :
                 (form == 400 ? 0x823AC7 : 0x087771))
-    let brow = form == 0 ? 0x221224 : (armor && form >= 200 ? 0x5B293C : 0x86512D)
+    let brow = armor && form == 400 ? 0xCD7B64 : form == 0 ? 0x221224 : (armor && form >= 200 ? 0x5B293C : 0x86512D)
     c.scaleBy(x: armor ? 0.72 : 1, y: armor ? 0.8 : 1)
     fill(armor ? 0xD79074 : 0xECA882, [-5,-1, 3,-2, 6,-1, 5,3, -4,3])
     if open {

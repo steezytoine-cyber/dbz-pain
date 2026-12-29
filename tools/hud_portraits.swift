@@ -31,6 +31,14 @@ if second {
         }
     }
 }
+// Ultra Ego's lowered brow and gold hoop need more than a few texels.
+if vegeta && args[4] == "5" {
+    let url = URL(fileURLWithPath:args[5])
+    let sheet = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(url as CFURL,nil)!,0,nil)!
+    let face = sheet.cropping(to:CGRect(x:190,y:4,width:461,height:461))!
+    c.interpolationQuality = .high
+    c.draw(face,in:CGRect(x:0,y:0,width:100,height:100))
+}
 let output = CGImageDestinationCreateWithURL(URL(fileURLWithPath:args[2]) as CFURL, UTType.png.identifier as CFString,1,nil)!
 CGImageDestinationAddImage(output,c.makeImage()!,nil)
 precondition(CGImageDestinationFinalize(output))

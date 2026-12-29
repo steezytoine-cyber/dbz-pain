@@ -78,6 +78,10 @@ Gohan and Vegeta each have seven new directional attacks alongside their existin
 
 Previous checkpoint `339cbbf`. The solo camera cuts before release. A second, hit-confirmed scene changes the stage for the round. Both fighter orders have spoken beam exchanges, a timed response window and neutral ties. Use `vegeta-finish` or `gohan-finish` for the live matchup. See [ultimate direction](COMBAT_SPEC.md#ultimate-direction-and-arena-damage) for art and input conventions.
 
+## Form cinematics and Ultra Ego
+
+All seven transformations have a dedicated reveal, solo charge and struggle winner. Vegeta also has form-specific Pain Rush inserts. The Ultra Ego costume, face, portrait, damaged poses and retaliation logic use the same form selector. The playtest launcher includes two final-form trials. For art changes run `tools/build_ikemen.py` with `--reactions`, `--attacks`, `--portraits` and `--finishers` in separate invocations in that order. Run both verification scripts before opening IKEMEN.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

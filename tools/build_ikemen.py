@@ -593,7 +593,7 @@ def bake_portraits():
                     source = folder / "stance.png"
                     source.write_bytes(poses[group])
                     face = folder / f"face{form}.png"
-                    subprocess.run([program, source, face, fighter, str(form)], check=True)
+                    subprocess.run([program, source, face, fighter, str(form), Path(ROOT)/"assets/forms/vegeta-5.png"], check=True)
                     replacements.append(dict(grp=9000, idx=form+1, path=face))
                 replace_sff_sprites(archive, replacements)
 
@@ -630,7 +630,7 @@ def bake_form_palettes():
                 src = folder / f"{g}-{form}-{j}.png"
                 src.write_bytes(raw[data+pos+4:data+pos+size])
                 replacements.append(dict(grp=g, idx=j, path=src.with_suffix(".cel"), ax=x, ay=y))
-            subprocess.run([str(program), str(folder)], check=True)
+            subprocess.run([str(program), str(folder), str(Path(ROOT)/"assets/forms/vegeta-5.png")], check=True)
             replace_sff_sprites(archive, replacements)
 
 
@@ -5940,8 +5940,8 @@ ignorehitpause = 1
 [State 3500, SuperFreeze]
 type = SuperPause
 trigger1 = time = 1
-time = 24
-movetime = 24
+time = 13
+movetime = 13
 darken = 1
 anim = 100
 pos = 0, -210
@@ -6011,6 +6011,64 @@ value = 3500 + var(41)
 elem = 4
 
 ; Video #14 (24s mark!) Full-Screen Blinding White-Out Transformation Blast!
+[State 3500, Hold the reveal after the live form has advanced]
+type = SuperPause
+trigger1 = time = 14
+time = 60
+movetime = 0
+darken = 0
+anim = -1
+p2defmul = 1
+endcmdbuftime = 2
+
+[State 3500, Resume the remainder of the original protected startup]
+type = SuperPause
+trigger1 = time = 15
+time = 10
+movetime = 10
+darken = 0
+anim = -1
+p2defmul = 1
+
+[State 3500, Clear my tag]
+type = RemoveExplod
+trigger1 = time = 14
+id = 2250
+
+[State 3500, Clear opponent tag]
+type = RemoveExplod
+trigger1 = time = 14 && numenemy
+redirectid = enemynear, id
+id = 2250
+
+[State 3500, Form reveal]
+type = Explod
+trigger1 = time = 14
+anim = 2790 + var(40)
+id = 8720
+postype = left
+pos = 640,360
+facing = facing
+sprpriority = 33
+supermovetime = 70
+removetime = -2
+ontop = 1
+ownpal = 1
+
+[State 3500, Rising pressure]
+type = Explod
+trigger1 = time = 14
+anim = 2780 + var(40)
+id = 8721
+postype = left
+pos = 640,360
+facing = facing
+sprpriority = 34
+supermovetime = 70
+removetime = -2
+ontop = 1
+ownpal = 1
+
 [State 3500, FullScreenWhiteOut]
 type = BGPalFX
 trigger1 = time = 14
@@ -6102,7 +6160,7 @@ ownpal = 1
 
 [State 3500, TransformDialogueCard]
 type = Explod
-trigger1 = time = 14
+trigger1 = time = 15
 anim = ifelse(var(40) >= 5, 2405, 2400 + var(40))
 ID = 3512
 postype = left
@@ -6737,18 +6795,74 @@ elem = animelemno(0)
 ignorehitpause = 1
 
 ; --- M4 FORM POWER SCALING + ULTRA EGO MANGA DAMAGE-TO-POWER PASSIVE! ---
+; Snapshot life once per simulation tick. Guard chip, hit pause and
+; transitions between hurt states cannot repeat a damage reward.
+[State -2, Ultra Ego took a clean hit]
+type = VarSet
+trigger1 = 1
+v = 58
+value = ifelse(roundstate = 2 && var(40) = 5 && alive && movetype = H && (stateno != [120,155]), max(0, var(57)-life), 0)
+ignorehitpause = 1
+
+[State -2, Remember life]
+type = VarSet
+trigger1 = 1
+v = 57
+value = life
+ignorehitpause = 1
+
 [State -2, UltraEgoDamageToPower]
 type = PowerAdd
-trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1
-value = 95
+trigger1 = var(58) > 0
+value = min(95, var(58)*2)
 ignorehitpause = 1
 
 [State -2, UltraEgoStackRage]
 type = VarAdd
-trigger1 = var(43) = 5 && var(40) = 5 && movetype = H && time = 1 && var(42) < 8
+trigger1 = var(58) > 0 && var(42) < 8
 v = 42
 value = 1
 ignorehitpause = 1
+
+[State -2, Prime retaliation]
+type = VarSet
+trigger1 = var(58) > 0
+v = 59
+value = 24
+ignorehitpause = 1
+
+[State -2, First free movement after a real hit]
+type = Explod
+trigger1 = var(59) = 24 && ctrl && roundstate = 2 && alive
+anim = 2044
+postype = p1
+pos = 0,0
+bindtime = -1
+removetime = 13
+scale = 1.30,1.12
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State -2, Count only free frames]
+type = VarAdd
+trigger1 = var(59) > 0 && ctrl
+v = 59
+value = -1
+
+[State -2, Forget the last exchange]
+type = VarSet
+trigger1 = roundstate != 2 || var(40) != 5 || movetype = A
+v = 59
+value = 0
+
+[State -2, CPU Ultra Ego retaliation]
+type = ChangeState
+triggerall = AILevel > 0 && var(40) = 5 && var(59) > 0 && ctrl && roundstate = 2 && alive
+triggerall = statetype = S && p2bodydist x = [0,135] && abs(p2dist y) < 104
+trigger1 = random < 50 + 24*AILevel
+value = ifelse(p2bodydist x < 74, 200, 210)
 
 ; --- PHASE 1: PROGRESSIVE COMBO DAMAGE SCALING + CANON FORM & ULTRA EGO MULTIPLIER ---
 [State -2, FormAttackScale]
@@ -6794,7 +6908,7 @@ pos = 0, 12
 postype = p1
 bindtime = -1
 removetime = 14
-scale = 0.96, 0.98
+scale = 0.96 + var(42)*0.025, 0.98 + var(42)*0.018
 sprpriority = -1
 trans = add
 ownpal = 1

@@ -11,6 +11,7 @@ import rivals
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets" / "aftermath"
+FORMS = ROOT / "assets" / "forms"
 STAGES = ("rocky_wasteland", "sunset_overpass")
 TRACKS = {"rear": (0,13), "front": (13,13), "vista": (26,20),
           "ash": (46,12), "burst": (58,2), "wind": (60,13)}
@@ -70,6 +71,7 @@ def windup(vegeta, rush=False):
 [State 3065, Rush anticipation]
 type = Explod
 trigger1 = time = 14
+trigger1 = var(40) = 0
 anim = 2752 + var(41)
 id = 8722
 postype = left
@@ -111,7 +113,7 @@ endcmdbuftime = 3
 [State 3060, Charge plate]
 type = Explod
 trigger1 = time = 14
-anim = {action}
+anim = {action} + var(40)*100000
 id = 8720
 postype = left
 pos = 640,360
@@ -161,6 +163,8 @@ def impact(vegeta):
         if i == 1 and vegeta:
             continue
         anim = str(2700+i)
+        if i == 0:
+            anim += " + var(40)*100000"
         if i == 2:
             anim += " + var(41)"
         condition = ""
@@ -223,7 +227,7 @@ ignorehitpause = 1
 
 [State -2, Keep system callouts out of the insert]
 type = AssertSpecial
-trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065) && time = 14)
+trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3500) && time = 14)
 flag = nobardisplay
 ignorehitpause = 1
 
@@ -280,9 +284,26 @@ def actions(lines, vegeta, banks):
 
     rivals.actions(lines, "vegeta" if vegeta else "teen_gohan")
 
-    def focus():
+    # Form IDs and pose banks are deliberately separate. Vegeta shares
+    # bank 100 across both golden forms but has different cut-in drawings.
+    forms = range(1,6 if vegeta else 3)
+    for form in forms:
+        action(2790+form)
+        frame(2700,59,2)
+        for i in range(9):
+            frame(2702,10*form,2,0.80+0.025*i,-10*i,3*i)
+        for i in range(20):
+            u = i/19
+            z = (1-u)**3
+            # Settle from the eyes to the entire silhouette.
+            frame(2702,10*form+1,2,0.78+0.32*z,0,round(104*z))
+        action(2780+form)
+        for i in range(30):
+            frame(2703,10*form+i%10,2)
+
+    def focus(form):
         for i in range(21):
-            frame(2702,2,2,0.78+0.105*(1-(1-i/20)**2),-i,0)
+            frame(2702,10*form+(3 if form and not vegeta else 2),2,0.78+0.105*(1-(1-i/20)**2),-i,0)
 
     for rush in range(2 if vegeta else 1):
         group = 2700 + rush
@@ -290,23 +311,27 @@ def actions(lines, vegeta, banks):
         duration = HOLD[kind]
         # Start on an ink portrait. Gohan pulls out from the spirit to the
         # shared pose. Vegeta holds the two charges apart, then compresses.
-        action(2740+10*rush)
-        frame(group,58,3)
-        frame(group,59,3)
-        for i in range(18):
-            f = i/17
-            frame(2702,0,3,0.78+0.31*f,round(-158*f),0 if vegeta else round(76*f))
-        if rush:
-            for i in range(14):
-                frame(group,i%13,3)
-        else:
-            for i in range((duration-60)//3):
-                u = i/((duration-60)//3-1)
-                ease = u*u*(3-2*u)
-                if vegeta:
-                    frame(2702,2,3,0.78+0.24*ease,round(-48*ease),round(48*ease))
-                else:
-                    frame(2702,3,3,1.53-0.75*ease,round(415*(1-ease)),round(267*(1-ease)))
+        for form in (0,*forms):
+            action(2740+10*rush+form*100000)
+            frame(group,58,3)
+            frame(group,59,3)
+            for i in range(18):
+                f = i/17
+                frame(2702,10*form,3,0.78+0.31*f,round(-158*f),0 if vegeta else round(76*f))
+            if rush:
+                for i in range(14):
+                    if form:
+                        frame(2702,10*form+3,3,0.78+0.018*i,-8*i,2*i)
+                    else:
+                        frame(group,i%13,3)
+            else:
+                for i in range((duration-60)//3):
+                    u = i/((duration-60)//3-1)
+                    ease = u*u*(3-2*u)
+                    if vegeta:
+                        frame(2702,10*form+2,3,0.78+0.24*ease,round(-48*ease),round(48*ease))
+                    else:
+                        frame(2702,10*form+2 if form else 3,3,1.53-0.75*ease,round(415*(1-ease)),round(267*(1-ease)))
         action(2741+10*rush)
         frame(2702,1,60)
         for i in range((duration-60)//3):
@@ -332,23 +357,24 @@ def actions(lines, vegeta, banks):
         # The winner of a shared struggle did not play a solo introduction.
         base = 2700
         lead = 66 if vegeta else 24
-        action(base)
-        frame(group,58,2)
-        frame(group,59,2)
-        for i in range(10):
-            # A held ink drawing with a camera push toward the eyes.
-            zoom = 0.78 + (0.036 if vegeta else 0.028) * i
-            frame(2702,0,2,zoom,-18*i,8*i if not vegeta else 0)
-        if vegeta:
-            focus()
-        for i in range(13):
-            frame(group,i,2)
-        if not vegeta:
-            focus()
-        for i in range(20):
-            frame(group,26+i,2)
-        frame(group,59,2)
-        frame(group,58,4)
+        for form in (0,*forms):
+            action(base+100000*form)
+            frame(group,58,2)
+            frame(group,59,2)
+            for i in range(10):
+                # A held ink drawing with a camera push toward the eyes.
+                zoom = 0.78 + (0.036 if vegeta else 0.028) * i
+                frame(2702,10*form,2,zoom,-18*i,8*i if not vegeta else 0)
+            if vegeta:
+                focus(form)
+            for i in range(13):
+                frame(group,i,2)
+            if not vegeta:
+                focus(form)
+            for i in range(20):
+                frame(group,26+i,2)
+            frame(group,59,2)
+            frame(group,58,4)
 
         if not vegeta:
             action(base+1)
@@ -446,6 +472,7 @@ def bake(replace, prebuilt=None):
             subprocess.run(["swiftc","-O","-module-cache-path",str(folder/"modules"),
                             str(ROOT/"tools/finisher_fx.swift"),"-o",str(folder/"fx")],check=True)
             art = [p for slug in rivals.ROSTER for p in sorted(ART.glob(slug+"*.png"))]
+            art.extend(sorted(FORMS.glob("*.png")))
             subprocess.run([str(folder/"fx"),str(folder),*map(str,art)],check=True)
 
         def sprite(g, j, path, x=240, y=135):
@@ -470,6 +497,12 @@ def bake(replace, prebuilt=None):
             sprites.append(sprite(2702,2,fx/("arcade-"+slug+"_focus.png"),720,405))
             if slug == "teen_gohan":
                 sprites.append(sprite(2702,3,fx/"arcade-teen_gohan_charge.png",720,405))
+            for form in range(1,6 if slug=="vegeta" else 3):
+                for cell in range(4):
+                    sheet = fx/f"arcade-{slug}-{form}-{cell}.png"
+                    sprites.append(sprite(2702,10*form+cell,sheet,720,405))
+                for i in range(10):
+                    sprites.append(sprite(2703,10*form+i,fx/f"surge-{form}-{i}.png"))
             # Both definitions expose all the shared energy actions, including
             # the other fighter's colours, for custom states and mirror matches.
             for i in range(8):

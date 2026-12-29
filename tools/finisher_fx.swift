@@ -317,10 +317,7 @@ render("embers") { c in
 // Shared art direction for full-screen fighter cels. Quantize in virtual
 // screen space, then triple the texels so bilinear sampling in IKEMEN
 // keeps the stepped outline even during an animated camera push.
-func arcadeCel(_ file: String) {
-    let url = URL(fileURLWithPath: file)
-    let source = CGImageSourceCreateWithURL(url as CFURL,nil)!
-    let image = CGImageSourceCreateImageAtIndex(source,0,nil)!
+func arcadeCel(_ image:CGImage,_ name:String) {
     let w = 480, h = 270, scale = 3
     let c = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,
                       space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -369,12 +366,70 @@ func arcadeCel(_ file: String) {
             }
         }
     }
-    let target = dir.appendingPathComponent("arcade-"+url.lastPathComponent)
+    let target = dir.appendingPathComponent("arcade-"+name)
     let png = CGImageDestinationCreateWithURL(target as CFURL,UTType.png.identifier as CFString,1,nil)!
     CGImageDestinationAddImage(png,out.makeImage()!,nil)
     precondition(CGImageDestinationFinalize(png))
 }
-for file in CommandLine.arguments.dropFirst(2) { arcadeCel(file) }
+// Each sheet is a grid of four independently drawn, full-colour cels.
+// Crop in source pixels, before resampling. The inset keeps the adjacent
+// cell out of the filter kernel even with odd dimensions or a thin gutter.
+func importForm(_ file:String) {
+    let url = URL(fileURLWithPath:file)
+    let source = CGImageSourceCreateWithURL(url as CFURL,nil)!
+    let image = CGImageSourceCreateImageAtIndex(source,0,nil)!
+    let stem = url.deletingPathExtension().lastPathComponent
+    let w = image.width/2, h = image.height/2
+    precondition(w>500 && h>300 && abs(Double(w)/Double(h)-16/9.0)<0.04)
+    for cell in 0..<4 {
+        let rect = CGRect(x:(cell%2)*w+8,y:(cell/2)*h+6,width:w-16,height:h-12)
+        let tile = image.cropping(to:rect)!
+        arcadeCel(tile,stem+"-\(cell).png")
+    }
+}
+
+// Effects live outside the faces. The rush and the transformation inserts
+// never write a new hue into the character textures.
+let auraColors = [0xffc828,0x75eaff,0xff432c,0x27d9ff,0xc738ff]
+for (k,color) in auraColors.enumerated() {
+    for i in 0..<10 {
+        seed = UInt32(9128+i)
+        render("surge-\(k+1)-\(i)") { c in
+            for j in 0..<55 {
+                let side = j%2 == 0 ? 1.0 : -1.0
+                let x = 240+side*(132+rnd(110))
+                let y = ((Double(j)*0.618+Double(i)/10).truncatingRemainder(dividingBy:1))*360-20
+                let length = 22+rnd(92)
+                c.ink(j%3 == 1 ? white : color, 0.52+rnd(0.44))
+                c.poly([(x,270-y),(x+side*length*0.26,270-y-length),(x+side*3,276-y)])
+            }
+            for side in [-1.0,1.0] {
+                let x = 240+side*(213+sin(Double(i)*1.25)*18)
+                c.glow(x,226,76,color,0.52)
+                if k == 1 || k == 4 {
+                    c.fork((x,268),(x-side*33,42+rnd(62)),color,1.4)
+                }
+                for j in 0..<10 {
+                    let f = (Double(i)/10+Double(j)*0.163).truncatingRemainder(dividingBy:1)
+                    let u = 240+side*(128+Double((j*37)%104)+36*f), v=290-312*f
+                    let r = Double(j%5)+1.0
+                    c.ink(night);c.poly([(u-r,v),(u,v-r),(u+r,v),(u+1,v+r)])
+                    c.ink(color);c.line((u-r,v),(u,v-r),1.3)
+                }
+            }
+        }
+    }
+}
+for file in CommandLine.arguments.dropFirst(2) {
+    if file.contains("/forms/") {
+        importForm(file)
+    } else {
+        let url = URL(fileURLWithPath:file)
+        let src = CGImageSourceCreateWithURL(url as CFURL,nil)!
+        arcadeCel(CGImageSourceCreateImageAtIndex(src,0,nil)!,url.lastPathComponent)
+    }
+}
+
 
 // Beam cels share the same three stepped light bands. The moving silhouette,
 // thin streaks and pressure arcs animate separately from the projectile physics.

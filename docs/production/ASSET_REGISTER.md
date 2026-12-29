@@ -23,6 +23,9 @@
 
 ## Ultimate cut-ins and arena aftermath
 
-- `assets/aftermath/*.png` contains authored stills generated with Imagegen using this project's fighter and environment references. The charge and struggle shots have separate Gohan compositions. The illustrations show base-form hair. Live sprites and portraits follow the current form.
+- `assets/forms/{slug}-{form}.png` holds seven original four-panel sheets created with Imagegen using the supplied fighter references. The panels, in reading order, show a face, a transformation, an ultimate charge and a release or rush. Vegeta 5 follows the supplied Ultra Ego reference. His portrait and costume texture also come from this sheet.
+- `tools/form_palette.swift` protects the face and uses separate eye, ear, chest and thigh coordinates for each of Vegeta’s 22 poses. Rebuild the reaction and attack banks after a costume change. The cut-in renderer makes inked 480 × 270 cels from individual panels and animates the energy layers separately.
+
+- `assets/aftermath/*.png` contains authored stills generated with Imagegen using this project's fighter and environment references. The charge and struggle shots have separate Gohan compositions. These are the base-form illustrations.
 - `tools/finisher_fx.swift` applies the shared arcade palette and screen texture. It also draws the original energy, planet, debris and ember sequences. `tools/banter.swift` renders unmirrored dialogue plates.
 - `assets/aftermath/*.wav` contains five edited Sound voice performances. These are new readings of original lines. No actor recordings or music were extracted from the references. `tools/finishers.py` builds the impact and charge effects and packages the voices in group 9510.
