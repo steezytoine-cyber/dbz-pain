@@ -64,8 +64,12 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 
 ## Reactions and displaced air
 
-Use `python3 tools/build_ikemen.py --reactions` to bake pose indices 22–33 into each fighter bank on macOS. The rig uses index 9 of each form and damage tier. It poses the neck, shoulders, pelvis and legs separately. The ground keys keep the boots planted. The air keys let them trail and rotate into a landing. The facial artwork is inherited from the supplied hit pose.
+On macOS with Swift, run `python3 tools/build_ikemen.py --reactions` against the existing fighter archives. Follow with `python3 tools/build_ikemen.py --combat-only` to regenerate the combat scripts and action tables.
 
-The common hit states restart the current action during shake. Actions 5130–5136 supply distinct poses during those ticks without changing the engine's hit velocity or recovery decisions. Cannon alternates body and high reactions before launching. The regression harness records the defender's action alongside health and control.
+The palette pass uses the gold Vegeta drawing from the same damage tier. Each of the 22 poses has its own hair outline. The compiler checks the forehead and the area around the eyes, nose and cheeks before applying the tint. If a source drawing changes, review its outline and skin coordinates together. Only the three grapple drawings use this pass in base form.
+
+The rig bakes indices 22–37 from index 9 for each appearance. Eight expressions control the eyes and mouth before the neck rotates. Gohan and Vegeta have different shoulder and hip timing. The ground keys plant the boots and the air keys let them trail and rotate into a landing.
+
+Actions 5130–5136 advance the pose during hit shake. Cannon alternates body and high reactions before launching. Keep hit actions 5000–5199 in the engine's standard range, even after a transformation. RemapSprite selects the correct artwork. Offsetting the action numbers causes common state 5030 to restart the rise and skip the transition. The native tests compare all eight hit times and the defender's state and action on each tick from first damage through the bounce for base and transformed fighters.
 
 Effects 2354–2356 play behind the fighters on fast movement, takeoff and confirmed impact. Each has a separate ID so a long hit pause cannot stack copies. Rebuild them with `--arcade-fx` and regenerate action tables with `--combat-only`.

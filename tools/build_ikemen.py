@@ -221,6 +221,21 @@ def replace_sff_sprites(sff_path, replacements):
             added += 1
 
     new_num_spr = num_spr + added
+    # These packed archives use a single 1 KiB palette followed by PNG data.
+    # Reclaim superseded poses so iteration does not grow every archive.
+    if (num_pal == 1 and struct.unpack_from("<II", pal_bytes, 8) == (0, 1024)
+            and all(struct.unpack_from("<BB", spr_bytes, i+14) == (12, 32)
+                    and struct.unpack_from("<H", spr_bytes, i+26)[0] == 0
+                    and struct.unpack_from("<I", spr_bytes, i+20)[0] > 4
+                    for i in range(0, len(spr_bytes), 28))):
+        packed = ldata[:1024]
+        for i in range(0, len(spr_bytes), 28):
+            pos, size = struct.unpack_from("<II", spr_bytes, i+16)
+            assert pos >= 1024 and pos + size <= len(ldata)
+            struct.pack_into("<I", spr_bytes, i+16, len(packed))
+            packed.extend(ldata[pos:pos+size])
+            packed.extend(bytes(-len(packed) % 4))
+        ldata = packed
     new_pal_off = 512
     new_spr_off = new_pal_off + len(pal_bytes)
     new_ldata_off = new_spr_off + len(spr_bytes)
@@ -515,11 +530,49 @@ ARCADE_TIMINGS = {
 }
 
 
-REACTION_POSES = range(22, 34)
+REACTION_POSES = range(22, 38)
+
+
+def bake_form_palettes():
+    """Derive every tint from a clean, matching SSJ pose before rigging."""
+    with tempfile.TemporaryDirectory(prefix="pain-palettes-") as tmp:
+        directory = Path(tmp)
+        program = directory / "palette"
+        subprocess.run(["swiftc", "-O", "-module-cache-path", str(directory / "modules"),
+                        os.path.join(ROOT, "tools", "form_palette.swift"), "-o", str(program)], check=True)
+        for slug in ("vegeta", "vegeta_ssj"):
+            archive = Path(IKEMEN) / "chars" / slug / (slug + ".sff")
+            raw = archive.read_bytes()
+            off, count, _, _, data = struct.unpack_from("<5I", raw, 36)
+            nodes = {}
+            for n in range(count):
+                g, j, w, h, x, y, _, fmt, bits, pos, size, _, flags = struct.unpack_from(
+                    "<HHHHhhHBBIIHH", raw, off + n*28)
+                if j < 22 and g < 2000:
+                    assert (fmt, bits, flags) == (12, 32, 0)
+                    nodes[g, j] = (w, h, x, y, pos, size)
+            folder = directory / slug
+            folder.mkdir()
+            replacements = []
+            for (g, j), (w, h, x, y, _, _) in nodes.items():
+                form = g % 500
+                # The three base grapple frames share gold geometry. The base
+                # Scouter drawings are independent and are never recolored.
+                if form == 100 or (form == 0 and j < 19):
+                    continue
+                sw, sh, _, _, pos, size = nodes[g - form + 100, j]
+                assert (w, h) == (sw, sh), (slug, g, j)
+                src = folder / f"{g}-{form}-{j}.png"
+                src.write_bytes(raw[data+pos+4:data+pos+size])
+                replacements.append(dict(grp=g, idx=j, path=src.with_suffix(".cel"), ax=x, ay=y))
+            subprocess.run([str(program), str(folder)], check=True)
+            replace_sff_sprites(archive, replacements)
+
 
 
 def bake_reactions():
     """Use each existing form and damage tier as a texture for the same joint keys."""
+    bake_form_palettes()
     with tempfile.TemporaryDirectory(prefix="pain-rig-") as tmp:
         directory = Path(tmp)
         rig = directory / "rig"
@@ -754,7 +807,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
             act(a, [(pose_i, 6)], h)
 
         # Lose / Win / Intro / Taunt
-        act(170, [(9, 12), (3, -1)])
+        act(170, [(26, 4), (35, 4), (25, 4), (3, -1)])
         act(180, [(14, 16), (1, -1)])
         act(181, [(14, 18), (0, -1)])
         act(190, [(14, 24), (0, 12)])
@@ -786,7 +839,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         # Throw / DBZ Grapple (800 unmistakable hands-reaching-out grab [19] + punishable whiff -> 810 Xenoverse character finish [19->20->21] -> 820 victim!)
         act(800, [(4, 4), (19, 7), (19, 14), (4, 10)], hurt_std(), clsn1_on={1: "-10, -295, 138, -20"})
         act(810, [(19, 8), (20, 12), (21, 14), (0, 6)])
-        act(820, [(9, 10), (9, 12), (9, 12)])
+        act(820, [(22, 4), (35, 6), (25, 5), (24, 7), (27, 4), (28, 4), (30, 4)])
 
         # Specials (1000-1210)
         for a in [1000, 1010, 1020, 1025, 1027]:
@@ -816,13 +869,15 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(765, [(8, 3), (4, 4), (1, 5)], hurt_std(),
             clsn1_on={0: "-65, -330, 135, -5"})
         act(766, [(8, 2), (11, 3), (4, 2)], hurt_std())
-        act(767, [(23, 3), (24, 4), (26, 4), (1, 5)], hurt_std())
+        act(767, [(23, 3), (24, 4), (34, 4), (1, 5)], hurt_std())
         act(746, [(14, 4), (6, 6)])
         lines.append(f"\n[Begin Action {off + 748}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
         lines.append(f"{g},14, 0,0, 6\n{g},14, 0,0, 10\n{g},0, 0,0, 6")
-        act(605, [(12, 2), (10, 4), (11, 4), (10, -1)], hurt_air())
-        act(760, [(9, 10), (9, 10), (3, 6)])
+        chase = ([(3, 1), (11, 3, 6, -4), (10, 4), (10, -1)] if is_vegeta else
+                 [(12, 2), (11, 2, 7, -7), (10, 3), (4, 2), (10, -1)])
+        act(605, chase, hurt_air())
+        act(760, [(22, 3), (23, 4), (35, 3), (25, 4), (26, 6), (3, 6)])
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
         act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
@@ -901,21 +956,21 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
             5150: [(32, 1)], 5170: [(31, 2), (32, 1)],
             # Shake restarts the current action every tick in common1.cns.zss.
             # Each alternate first element is a separate key through impact.
-            5130: [(23, 2), (22, 3), (26, 3)],
-            5131: [(25, 2), (24, 3), (26, 3)],
+            5130: [(23, 2), (22, 3), (34, 3)],
+            5131: [(25, 2), (35, 3), (26, 3)],
             5132: [(27, 2), (28, 3)],
             5133: [(28, 2), (30, 3)],
-            5134: [(29, 2), (30, 3)],
-            5135: [(26, 2), (22, 3), (24, 3)],
-            5136: [(30, 2), (31, 3), (32, -1)],
-            5210: [(10, 4), (1, 4), (0, 4)], 5300: [(9, 8), (3, 8), (9, 8), (3, 8)],
+            5134: [(29, 2), (36, 1), (30, 2)],
+            5135: [(26, 2), (35, 2), (34, 4)],
+            5136: [(36, 2), (30, 2), (31, 3), (37, 4), (32, -1)],
+            5210: [(10, 4), (1, 4), (0, 4)], 5300: [(26, 6), (35, 5), (25, 6), (24, 5), (26, 6), (34, 4)],
         }
         hold_hits = {
-            5005: [(22, 4), (1, -1)], 5006: [(26, 4), (22, -1)], 5007: [(24, 5), (26, -1)],
-            5015: [(26, 2), (22, -1)], 5016: [(24, 4), (26, -1)], 5017: [(25, 2), (24, -1)],
+            5005: [(34, 4), (1, -1)], 5006: [(26, 4), (34, -1)], 5007: [(24, 5), (34, -1)],
+            5015: [(26, 2), (34, -1)], 5016: [(24, 4), (34, -1)], 5017: [(25, 2), (35, 3), (34, -1)],
             5025: [(3, 2), (3, -1)], 5026: [(3, 4), (3, -1)], 5027: [(3, 4), (3, -1)],
-            5061: [(31, 5), (32, -1)], 5070: [(9, 5), (9, -1)], 5080: [(9, 4), (9, -1)],
-            5160: [(31, 3), (33, 4), (31, 4), (32, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
+            5061: [(31, 5), (32, -1)], 5070: [(28, 3), (30, 2), (31, -1)], 5080: [(36, 4), (30, -1)],
+            5160: [(37, 3), (33, 4), (31, 4), (37, 3), (32, -1)], 5200: [(3, 4), (1, 4), (0, -1)],
         }
         # A launched fighter must remain hittable through the shake, rise and fall.
         # Leave the dedicated knockdown, get-up and KO frames alone.
@@ -4472,7 +4527,7 @@ ctrl = 0
 [State 772, Anim]
 type = ChangeAnim
 trigger1 = time = 0
-value = 5136 + var(41)
+value = 5136
 
 [State 772, AirSlamDownOnlyIfAirborne]
 type = VelSet
@@ -5406,14 +5461,14 @@ ctrl = 1
 type = ChangeAnim
 triggerall = stateno = 5000 && statetype != A
 trigger1 = time = 2 || time = 5 || time = 8
-value = var(41) + ifelse(time = 5, 5135, ifelse(gethitvar(groundtype) = 1, 5130, 5131))
+value = ifelse(time = 5, 5135, ifelse(gethitvar(groundtype) = 1, 5130, 5131))
 ignorehitpause = 1
 
 [State -2, Lift and tuck]
 type = ChangeAnim
 triggerall = (stateno = 5000 || stateno = 5020) && statetype = A
 trigger1 = time = 1 || time = 3 || time = 6
-value = var(41) + ifelse(stateno = 5000, ifelse(time < 3, 5132, 5133), ifelse((gethitvar(hitcount) + time / 2) % 2 = 0, 5134, 5133))
+value = ifelse(stateno = 5000, ifelse(time < 3, 5132, 5133), ifelse((gethitvar(hitcount) + time / 2) % 2 = 0, 5134, 5133))
 ignorehitpause = 1
 
 [State -2, Air displaced by confirmed strikes]
@@ -5826,9 +5881,11 @@ value = var(47)
 ignorehitpause = 1
 
 ; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+; common1 tracks hit progress by action number. RemapSprite supplies the
+; transformed art while 5000-5199 stay in the range the engine recognizes.
 [State -2, LiveTransformAnimSwap]
 type = ChangeAnim
-trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && SelfAnimExist(anim + var(41))
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && (anim != [5000, 5199]) && SelfAnimExist(anim + var(41))
 value = anim + var(41)
 elem = animelemno(0)
 ignorehitpause = 1
@@ -8156,13 +8213,12 @@ value = F5, 4
 [State 1016, RushSparks]
 type = Explod
 trigger1 = time = [3, 27] && (time % 4 = 3)
-anim = 2310
-pos = 95, -200 + ifelse((time % 6 = 0), -28, 18)
+anim = 2350
+pos = 110, ifelse(time % 8 = 3, -177, -245)
 postype = p1
-removetime = 7
-scale = 0.82, 0.82
+removetime = 4
+scale = 0.64, 0.64
 sprpriority = 5
-trans = add
 ownpal = 1
 
 [State 1016, PointBlankGutCannonExplosion]
@@ -8231,7 +8287,7 @@ ctrl = 0
 [State 1017, HitAnim]
 type = ChangeAnim
 trigger1 = time = 0 || (time = [3, 31] && (time % 4 = 3))
-value = var(41) + ifelse(time = 31, 5132, ifelse(time % 8 = 3, 5012, 5002))
+value = ifelse(time = 31, 5132, ifelse(time % 8 = 3, 5012, 5002))
 
 [State 1017, BeatdownDmg]
 type = LifeAdd
@@ -9879,6 +9935,8 @@ def main():
     import sys
     if "--scripts-only" in sys.argv or "--combat-only" in sys.argv:
         sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
+        if "--combat-only" not in sys.argv:
+            bake_reactions()
         return
     if "--reactions" in sys.argv:
         bake_reactions()

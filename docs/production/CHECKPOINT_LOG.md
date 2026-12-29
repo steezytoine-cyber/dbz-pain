@@ -40,6 +40,14 @@ Built on `0046a06`. The reaction rig adds twelve poses to each existing form and
 
 The match suite now checks the defender's animation changes during Gohan's extended string and Vegeta's Cannon. The original form artwork, wheel and HUD are unchanged. Physical controller feel, sustained frame rate and final voice direction still need review.
 
+## Phase 1/2 facial reactions and transformed launches
+
+Built on `81e9f27`. Gohan and Vegeta now brace, clench, open their mouths and refocus with the movement of the body. The 42 form and damage combinations across the four fighter slots each use 16 reaction poses. Vegeta's forehead stays clear of the hair tint during recoil and grapples. His base Scouter art is preserved.
+
+A transformed defender could repeat the first launch pose because the engine rejected the offset action number. The fighter scripts now let the native hit actions advance and remap only the art during those states. A new SSJ2 versus Blue route compares the launch and bounce with the base match.
+
+A second reaction build produced byte-identical archives. Compare the move wheel, controls and HUD with the previous checkpoint when testing in person. Physical controller feel, sustained performance and voice direction still need review.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

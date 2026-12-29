@@ -32,7 +32,8 @@ struct Key {
 }
 // First recoil, chin snap, ribs folding in two beats, recoil release, lift,
 // trailing feet, air tuck, falling, floor impact and rebound.
-let keys = [
+func keysForFighter(armor: Bool) -> [Key] {
+    var keys = [
     Key(-3,2,  8, 12,-10, 12,  4,  0, -3,  2), // 22
     Key( 1,5, -9, -4, 14,-13,  8,-10, -5, 10),
     Key(-6,5, 19, 19,  6, 13,  9, -7, -8,  9),
@@ -45,18 +46,154 @@ let keys = [
     Key( 0,0, 12, 16,-11, 11, -9,-12,  6,  4,-45),
     Key( 0,0,  6,  9,-12,  9, -7, -8,  4,  2,-68),
     Key( 0,0, 19, 17,-16, 30, -9,-21, 15, 21,-32),
-]
+    Key(-2, 2, 18, 16,-5, 12, 3,-4,-3, 5), // 34, eyes back on target
+    Key(-4, 5, 24, 17, 6, 19, 6,-9,-6, 9), // 35, ribs tightening
+    Key( 0, 0, 10,  7, 1, 21, -6,-9,8,10,-9), // 36, air compression
+    Key( 0, 0,  4, 14, 8, 12,  4,-6,9,12,-55), // 37, first bounce
+    ]
+    if armor {
+        // Vegeta braces through light hits, then his chest opens on a launch.
+        keys[0] = Key(-3, 2, 16, 15,-7, 8, 3, 0,-3, 2)
+        keys[1] = Key( 0, 4, -6, -2, 8,-7, 6,-7,-3, 7)
+        keys[3] = Key(-8, 8, 24, 20, 6, 22, 10,-14,-8, 14)
+        keys[6] = Key( 0, 0, -9, -6, 8, 14, 13, 8, 11, 14, -4)
+    } else {
+        // Gohan curls inward and brings the lead knee up sooner.
+        keys[2] = Key(-6, 6, 22, 18, 8, 17, 9, -9, -8, 9)
+        keys[3] = Key(-8, 10, 30, 22, 10, 22, 14,-19,-11,19)
+        keys[7] = Key(0, 0, 16, 17,-8, 25,-10,-24, 15, 23)
+    }
+    return keys
+}
 let dir = URL(fileURLWithPath:CommandLine.arguments[1])
 let pad = 84
 let format = CGImageAlphaInfo.premultipliedLast.rawValue
 let space = CGColorSpaceCreateDeviceRGB()
+
+// A small cel layer in the head's local coordinates, before the neck rotation.
+// Jaw and eyes follow different beats. Form changes keep their own brows and visor.
+enum Face {
+    case brace, clench, breath, cry, wince, stunned, focus, down
+}
+let gohanFaces: [Face] = [
+    .brace, .clench, .breath, .wince, .focus, .cry, .stunned, .breath,
+    .clench, .wince, .down, .breath, .focus, .brace, .wince, .clench
+]
+let vegetaFaces: [Face] = [
+    .brace, .clench, .clench, .wince, .focus, .breath, .cry, .clench,
+    .breath, .clench, .down, .wince, .focus, .brace, .breath, .clench
+]
+
+func playFace(_ face: Face, in c: CGContext, armor: Bool, ss2: Bool, form: Int) {
+    let ink = 0x301425, crease = 0x813B36, shade = 0xCB7760
+    let cheek = armor ? 0xF6BE9C : 0xFFCCAA
+    let light = 0xFFE1BE, tooth = 0xFFF4DE
+    func fill(_ rgb: Int, _ vertices: [Double], alpha: CGFloat = 1) {
+        c.setFillColor(red: CGFloat(rgb >> 16)/255, green: CGFloat((rgb >> 8)&255)/255,
+                       blue: CGFloat(rgb&255)/255, alpha: alpha)
+        c.move(to: CGPoint(x: vertices[0], y: vertices[1]))
+        for i in stride(from: 2, to: vertices.count, by: 2) {
+            c.addLine(to: CGPoint(x: vertices[i], y: vertices[i+1]))
+        }
+        c.closePath()
+        c.fillPath()
+    }
+    c.saveGState()
+    c.translateBy(x: 0,y: CGFloat(c.height))
+    c.scaleBy(x: 1,y: -1)
+    c.saveGState()
+    if armor {
+        c.translateBy(x: 48,y: 51)
+        c.rotate(by: -0.60)
+    } else {
+        c.translateBy(x: ss2 ? 60 : 47.5, y: ss2 ? 53 : 49.5)
+        c.rotate(by: -0.27)
+    }
+    // Cheek plane, jaw and lower lip shadow. The nose stays above the top edge.
+    fill(cheek, [-8,-4, -5,-6.4, 3,-6.7, 7,-4.8, 7,5, 4,7, -5.5,6.8, -8,3])
+    fill(cheek, [-7,-4, 5,-6, 7.3,2, 5,6.8, -5,6, -7.7,3])
+    fill(light, [3,-4, 6,-4, 6,2, 4,2],alpha:0.44)
+    switch face {
+    case .brace, .focus, .down:
+        let lift = face == .focus ? -1.5 : (face == .down ? 0.8 : -0.4)
+        fill(shade, [-5,2, -1,2.8, 3,1.8, 2,3.4, -2,3.8])
+        fill(ink, [-6,1.6, -2,lift, 2,lift-0.5, 5,lift+1, 2,lift+1, -2,lift+1.5, -5,2.2])
+        if face == .brace { fill(crease, [-6,0, -5,0, -5,2, -6,3]) }
+    case .clench, .wince:
+        let gap = face == .clench ? 0.0 : 1.4
+        fill(crease, [-7,0, -4,-3, 3,-3.6, 6,-1, 6,2, -3,4+gap, -6,3])
+        fill(ink, [-7,1, -4,-2.7, 3,-3, 6,-1, 5,2.6+gap, -5,3.7+gap])
+        fill(tooth, [-5.6,1, -3,-1.6, 3,-1.9, 4.7,0.2, 1,0.6, -3,1.6])
+        fill(0xF1CEBD, [-4,2.1+gap, 2,1+gap, 4,1+gap, 4,2+gap, -3,3+gap])
+        fill(shade, [-3,5+gap, 3,4+gap, 1,5.4+gap])
+    case .breath, .stunned, .cry:
+        let wide = face == .cry
+        let spread = wide ? 1.0 : (face == .stunned ? 0.78 : 0.61)
+        c.scaleBy(x: spread, y: wide ? 1 : 0.78)
+        fill(crease, [-7,1, -6,-3, -3,-5, 3,-5, 6,-3, 6,4, 3,6, -4,6, -7,4])
+        fill(ink, [-6,0, -4,-3, 3,-4, 5,-2, 5,3, 3,5, -4,5, -6,3])
+        fill(0xAC4254, [-4,4, -1,1, 3,1, 4,4, 1,5])
+        fill(0xF48B82, [-3,4, 0,2, 3,2, 0,4])
+        fill(tooth, [-5,-1, -3,-3.5, 2,-4, 4,-2, 0,-2, -3,-1])
+        fill(shade, [-4,6, 1,7, 4,6, 0,8])
+    }
+    c.restoreGState()
+
+    // The eye on the near cheek carries the reaction even in a small sprite.
+    // Vegeta faces the opposite way in his recoil drawing. Never cover the lens.
+    c.saveGState()
+    if armor {
+        c.translateBy(x: 35.8, y: 45.5)
+        c.rotate(by: 0.10)
+    } else {
+        c.translateBy(x: ss2 ? 50 : 37, y: ss2 ? 45 : 42.3)
+        c.rotate(by: ss2 ? -0.22 : -0.46)
+    }
+    let open = face == .stunned || face == .focus || face == .brace
+    let iris = form == 0 ? 0x211728 : (form == 200 && armor ? 0xA2293B :
+                (form == 400 ? 0x823AC7 : 0x087771))
+    let brow = form == 0 ? 0x221224 : (armor && form >= 200 ? 0x5B293C : 0x86512D)
+    c.scaleBy(x: armor ? 0.72 : 1, y: armor ? 0.8 : 1)
+    fill(armor ? 0xD79074 : 0xECA882, [-5,-1, 3,-2, 6,-1, 5,3, -4,3])
+    if open {
+        let lid = face == .stunned ? -2.5 : -0.2
+        fill(ink, [-5,lid-0.5, 1,lid-0.7, 5,0, 3,2.8, -2,3.3])
+        fill(tooth, [-3.6,lid+0.8, 1,lid+0.6, 4,0.5, 2,2.3, -2,2.3])
+        let gaze = armor ? -1.3 : 1.5
+        fill(iris, [gaze-1,lid, gaze+1.1,lid, gaze+1,1.8, gaze-0.8,1.7])
+        fill(brow, [-6,lid-3.5, -1,lid-2.6, 5,-1, 4,0, -2,lid-1, -5,lid-1.5])
+    } else {
+        fill(ink, [-5,2, -2,-0.6, 4,-1.2, 5,0.6, -1,0.9])
+        fill(crease, [-4,3, 1,1, 4,2, 0,2])
+        fill(brow, [-6,-4, -3,-4.5, 4,-2, 5,-1, -2,-2])
+    }
+    c.restoreGState()
+    if armor && form != 0 {
+        // The second eye is only exposed in the transformed drawings.
+        c.saveGState()
+        c.translateBy(x: 48.0, y: 37.3)
+        c.rotate(by: -0.61)
+        fill(cheek, [-6,0, -1,-3, 5,-3, 6,2, -1,4, -5,3])
+        if open {
+            fill(ink, [-5,0, 0,-1.4, 5,-1.9, 3,2.5, -2,2.6])
+            fill(tooth, [-4,0.5, 3,-0.8, 2,1.7, -2,2])
+            fill(iris, [-3,0, -1,-0.8, -1,1.7, -2,1.6])
+            fill(brow, [-6,-1, 1,-4, 5,-4, 5,-2.6, -5,0])
+        } else {
+            fill(ink, [-5,1, 1,-1, 5,0, 2,0.8, -4,2])
+            fill(crease, [-2,2.5, 2,1, 5,2.5])
+        }
+        c.restoreGState()
+    }
+    c.restoreGState()
+}
 
 func animate(_ url: URL) {
     let source = CGImageSourceCreateWithURL(url as CFURL,nil)!
     let image = CGImageSourceCreateImageAtIndex(source,0,nil)!
     let w = image.width, h = image.height
     let texture = CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,space:space,bitmapInfo:format)!
-    texture.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
+
     let pixels = texture.data!.assumingMemoryBound(to:UInt32.self)
     let armor = url.lastPathComponent.hasPrefix("vegeta")
     let offset = !armor && w > 160 ? V(11,2) : V.zero
@@ -66,7 +203,16 @@ func animate(_ url: URL) {
     let front = (armor ? V(102,63) : V(81,82)) + offset
     let knee = (armor ? V(81,155) : V(60,176)) + offset
     let lead = (armor ? V(132,137) : V(116,165)) + offset
+    let bank = Int(url.deletingPathExtension().lastPathComponent.split(separator:"_").last!)!
+    let form = bank % 500
+    let faces = armor ? vegetaFaces : gohanFaces
+    let keys = keysForFighter(armor: armor)
+    precondition(keys.count == faces.count)
     for (i,key) in keys.enumerated() {
+        let bounds = CGRect(x:0, y:0, width:w, height:h)
+        texture.clear(bounds)
+        texture.draw(image, in:bounds)
+        playFace(faces[i], in:texture, armor:armor, ss2:!armor && form == 200, form:form)
         let root = hip + key.shift
         let spine = Bone(hip,root,key.spine)
         let back = Bone(hip,root,key.rearHip)
@@ -84,7 +230,11 @@ func animate(_ url: URL) {
             let upper = smooth((hip.y + 14 - p.y)/32)
             let head = smooth((neck.y + 8 - p.y)/18)
             var chest = spine.apply(p) * (1-head) + bones[1].apply(p) * head
-            let left = smooth((shoulder.x + 27 - p.x)/16) * smooth((p.y - shoulder.y + 5)/24)
+            // Cut between the inside elbow and the ribs, not through the belt.
+            let elbow = shoulder + (armor ? V(6,20) : V(3,17))
+            let reach = min(1, max(0, (cell.y - elbow.y + (armor ? 0 : 3)) / (armor ? 14 : 15)))
+            let rearEdge = elbow.x + (armor ? 1 : 3) + reach*(armor ? 24 : 15)
+            let left = smooth((elbow.x + 10 - p.x)/15) * smooth((p.y - shoulder.y + 5)/21)
             let right = smooth((p.x - front.x + 5)/22) * smooth((p.y - front.y + 10)/24)
             chest += (bones[2].apply(p)-chest) * left
             chest += (bones[3].apply(p)-chest) * right
@@ -94,14 +244,14 @@ func animate(_ url: URL) {
             let rear = back.apply(p)*(1-shin) + bones[6].apply(p)*shin
             let fore = thigh.apply(p)*(1-ankle) + bones[7].apply(p)*ankle
             // Keep the hands on a separate mesh island from the knees.
-            let rearHand = cell.y < hip.y + (armor ? 23 : 31) && cell.x < shoulder.x + (armor ? 23 : 21)
+            let rearHand = cell.y < hip.y + (armor ? 23 : 31) && cell.x < rearEdge
             let leadHand = cell.y < hip.y + (armor ? -6 : 2) && cell.x > front.x + 12
             // The fingertips should follow the wrist rigidly even near the belt.
-            let hand = rearHand ? smooth((p.y - shoulder.y - 17)/9) : 0
+            let hand = rearHand ? smooth((p.y - elbow.y + 5)/10) : 0
             chest += (bones[2].apply(p)-chest)*hand
             let torso = max(upper,max(rearHand ? max(hand,left) : 0,leadHand ? right : 0))
             var out = roll.apply(chest*torso + (rear*(1-leg) + fore*leg)*(1-torso))
-            if i < 5 {
+            if i < 5 || i == 12 || i == 13 {
                 let lock = smooth((p.y - Double(h) + 62)/45)
                 out = out*(1-lock) + p*lock
             }
@@ -126,7 +276,7 @@ func animate(_ url: URL) {
                 }
             }
         }
-        let size=3
+        let size=2
         for y in stride(from:0,to:h,by:size).reversed() {
             for x in stride(from:0,to:w,by:size) {
                 let p=V(Double(x),Double(y)), s=Double(size)
@@ -137,6 +287,14 @@ func animate(_ url: URL) {
                 triangle(vertex(q,center),c,b,q,-s)
             }
         }
+        // Keep isolated texels at the moving elbow seam out of the silhouette.
+        var flecks: [Int] = []
+        for n in (width+1)..<(width*(height-1)-1) where out[n] != 0 {
+            if out[n-1] == 0 && out[n+1] == 0 && out[n-width] == 0 && out[n+width] == 0 {
+                flecks.append(n)
+            }
+        }
+        for n in flecks { out[n] = 0 }
         let floor = (0..<height).reversed().first { y in (0..<width).contains { out[y*width+$0] != 0 } }!
         let axis = i < 5 || i >= 7 ? floor + 1 : pad + h - 3
         let name = url.deletingPathExtension().lastPathComponent + "-\(22+i)-\(axis).png"

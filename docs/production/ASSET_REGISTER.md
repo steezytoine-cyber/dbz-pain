@@ -7,12 +7,13 @@
 | `ikemen/data/dbzpain/system.sff` & `system.def` | DBZ Pain Screenpack & Logo | Project-authored (`assets/logo.png` + `rocky_wasteland`) | **PROTECTED** (SHA-256 locked) |
 | `assets/logo.png` | 11-Character Chrome `DBZ PAIN` Logo | Project-authored custom artwork | **PROTECTED** |
 | `assets/gohan-ss2.png` | SSJ2 Teen Gohan 4×4 Sprite Sheet | Project-authored custom sprite sheet | **PROTECTED** |
-| `ikemen/chars/teen_gohan/teen_gohan.sff` | Compiled Fighter SFF v2 (440 sprites) | Project-authored sprites + battle damage + FX + Budokai eye cut-ins | Active |
-| `ikemen/chars/teen_gohan_ssj/teen_gohan_ssj.sff` | Compiled Fighter SFF v2 (341 sprites) | Project-authored SSJ/SSJ2 sprites + battle damage + FX | Active |
-| `ikemen/chars/vegeta/vegeta.sff` | Compiled Fighter SFF v2 (653 sprites) | Project-authored Base/SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
-| `ikemen/chars/vegeta_ssj/vegeta_ssj.sff` | Compiled Fighter SFF v2 (551 sprites) | Project-authored SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
+| `ikemen/chars/teen_gohan/teen_gohan.sff` | Compiled Fighter SFF v2 (476 sprites) | Project-authored sprites + battle damage + FX + Budokai eye cut-ins | Active |
+| `ikemen/chars/teen_gohan_ssj/teen_gohan_ssj.sff` | Compiled Fighter SFF v2 (365 sprites) | Project-authored SSJ/SSJ2 sprites + battle damage + FX | Active |
+| `ikemen/chars/vegeta/vegeta.sff` | Compiled Fighter SFF v2 (713 sprites) | Project-authored Base/SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
+| `ikemen/chars/vegeta_ssj/vegeta_ssj.sff` | Compiled Fighter SFF v2 (599 sprites) | Project-authored SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
 | `ikemen/chars/*/teen_gohan.snd`, `vegeta.snd` | Sound archives | Stock effects plus original nonverbal Sound recordings in group 9500, mono PCM at 24 kHz. Gohan uses 0 for his attack. Vegeta uses 0 for his strike and 1 for his burst. | Initial combat vocals only. Dialogue and remaining effects pending. |
-| `tools/reaction_rig.swift` | Fighter indices 22–33 | Twelve skeletal poses baked from the supplied hurt sprite per appearance. Includes the damaged variants and standalone transformed fighters. | Active |
+| `tools/form_palette.swift` | Vegeta indices 0–21 | Pose-specific hair boundaries for God, Blue, Ultra Ego and the three base grapple frames. Reuses each damage tier’s gold drawing. | Active |
+| `tools/reaction_rig.swift` | Fighter indices 22–37 | Sixteen poses with eight expressions per appearance, including damaged variants and standalone transformed fighters. | Active |
 | `tools/arcade_fx.swift` | Pixel effects in all four fighter banks and two arenas | Project-generated light and heavy impacts, guards, acceleration streaks, updrafts and pressure fronts (2350–2356) and dust (stage 1,0) | Active |
 | `ikemen/stages/rocky_wasteland.sff/.def` | Primary Combat Arena (2.1 MB) | Project-authored canyon backdrop | Active (Primary test stage) |
 | `ikemen/stages/sunset_overpass.sff/.def` | Secondary Arena (4.3 MB) | Project-authored overpass backdrop | Active |

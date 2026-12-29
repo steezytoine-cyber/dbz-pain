@@ -34,9 +34,14 @@ TRACE = """
 """
 
 
-def add_inputs(game, slug, presses):
+def add_inputs(game, slug, presses, start=None):
     relative = Path("chars") / slug / (slug + ".cns")
     script = (ENGINE / relative).read_text()
+    if start:
+        for field, value in zip(("Form", "Bank"), start):
+            pattern = rf"(InitStart{field}\][^[]*?value = )0\b"
+            script, count = re.subn(pattern, lambda m: m[1] + str(value), script)
+            assert count == 1
     controllers = [CLOCK]
     for tick, buttons in presses:
         controllers.append(f"""
@@ -53,12 +58,13 @@ ignorehitpause = 1
     (game / relative).write_text(script.replace(marker, marker + "".join(controllers)))
 
 
-def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False, defense=(), arena=STAGE, ticks=185):
+def play(game, slug, presses, *, side=1, guard=False, distance=240, corner=False, defense=(), arena=STAGE, ticks=185, transformed=False):
     opponent = "vegeta" if slug.startswith("teen_gohan") else "teen_gohan"
     if slug.endswith("_ssj"):
         opponent += "_ssj"
-    add_inputs(game, slug, presses)
-    add_inputs(game, opponent, [("[2, 130]", "w")] if guard else defense)
+    forms = {"teen_gohan": (2, 20000), "vegeta": (4, 30000)} if transformed else {}
+    add_inputs(game, slug, presses, forms.get(slug))
+    add_inputs(game, opponent, [("[2, 130]", "w")] if guard else defense, forms.get(opponent))
     p1, p2 = (slug, opponent) if side == 1 else (opponent, slug)
     left = -distance // 2
     if corner:
@@ -132,6 +138,17 @@ def verify(game):
     assert {5130, 5131, 5132, 5133, 5134, 5136, 5160, 5100} <= reactions, reactions
     assert all(not row[7] for row in rows[hits[0]:hits[-1]+1])
 
+    # SSJ2 against Blue must advance through the same hit and recovery keys.
+    # A banked action can restart the rise on every tick of common state 5030.
+    blue, sequence = play(game, "teen_gohan", chase + [(62, "x"), (70, "a"), (82, "x"), (84, "y")],
+                          transformed=True)
+    assert blue[0][8] == 30000 and sequence == states
+    assert [i for i in range(1, len(blue)) if blue[i][6] < blue[i-1][6]] == hits
+    # On the state-entry tick the defender still displays the form's idle.
+    # From first damage onward every hit and recovery tick must match.
+    assert [(r[4], r[8]) for r in blue[hits[0]:]] == [(r[4], r[8]) for r in rows[hits[0]:]]
+    assert 5035 in reactions, reactions
+
     # Step through a confirmed elbow, drive back in, then finish with Cannon.
     extended = pressure[:4] + [(53, "x"), (63, "x"), (71, "y"), (85, "y"), (100, "zx")]
     rows, states = play(game, "vegeta", extended, distance=220, arena=Path("stages/sunset_overpass.def"))
@@ -164,4 +181,4 @@ if __name__ == "__main__":
         copy = Path(directory) / "ikemen"
         shutil.copytree(ENGINE, copy)
         verify(copy)
-    print("Fourteen native routes passed.")
+    print("Fifteen native routes passed.")
