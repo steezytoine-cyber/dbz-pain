@@ -540,6 +540,8 @@ ARCADE_TIMINGS = {
 
 REACTION_POSES = range(22, 38)
 ATTACK_POSES = range(38, 100)
+EGO_POSES = range(100, 120)
+EGO_BANKS = (400, 1400, 1900)
 
 
 def bake_attacks():
@@ -557,7 +559,7 @@ def bake_attacks():
             for n in range(count):
                 g, j, _, _, _, _, _, fmt, bits, pos, length, _, flags = struct.unpack_from(
                     "<HHHHhhHBBIIHH", raw, offset + 28*n)
-                if g >= 2000 or j not in (0, 3, 4, 5, 6, 7, 8, 10, 11, 12, 15):
+                if g >= 2000 or j not in (0, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 15):
                     continue
                 assert (fmt, bits, flags) == (12, 32, 0)
                 folder = folders.setdefault(g, directory / slug / f"{slug}_{g}")
@@ -566,6 +568,9 @@ def bake_attacks():
             subprocess.run([str(program), str(directory / slug)], check=True)
             replacements = [dict(grp=g, idx=i, path=folder / f"{i}.png", ax=168, ay=310)
                             for g, folder in folders.items() for i in ATTACK_POSES]
+            if slug.startswith("vegeta"):
+                replacements.extend(dict(grp=g, idx=i, path=folders[g] / f"{i}.png", ax=168, ay=310)
+                                    for g in EGO_BANKS for i in EGO_POSES)
             replace_sff_sprites(archive, replacements)
 
 
@@ -1077,7 +1082,30 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     lines = ["; DBZ Pain Animation Table (1280x720 localcoord — Multi-Form Canon Transformation Banks)"]
 
     def emit_pose_bank(off, g):
+        ego = is_vegeta and g == 400
+        # Limit pose substitutions to this form. Keep anticipation, active
+        # windows and recovery lengths independent of sprite selection.
+        movement = {
+            5: [(115,4),(100,4)], 12: [(109,4)],
+            20: [(110,3),(111,4),(112,3),(113,4),(109,3)],
+            21: [(115,3),(113,4),(114,3),(111,4),(100,4)],
+            40: [(110,1),(73,3)], 47: [(73,2),(110,1),(109,2)],
+            100: [(110,1),(116,1)], 101: [(77,2),(110,2),(109,2),(100,-1)],
+            105: [(115,1),(79,3),(80,3),(118,-1)], 106: [(77,2),(115,2),(100,-1)],
+            102: [(118,1),(116,2),(117,3),(75,3),(118,-1)],
+            107: [(119,1),(79,3),(80,3),(118,-1)],
+            754: [(106,3),(118,5),(119,5)],
+            755: [(118,7),(119,6),(118,7),(119,6)],
+            756: [(116,2),(117,4),(75,4),(117,4)],
+            757: [(119,3),(80,5),(118,4)],
+            768: [(115,1),(79,2),(117,2),(76,3),(73,3),(110,4),(100,6)],
+            195: [(106,4),(107,8),(108,7),(109,5),(110,6),(100,4)],
+            3500: [(77,4),(82,6),(18,4),(14,9),(107,4),(108,4),(109,4),(100,3)],
+            3066: [(39,2),(43,2),(61,2),(45,2),(67,2)]
+        } if ego else {}
+
         def act(num, frames, clsn2=None, loop=False, clsn1_on=None):
+            frames = movement.get(num,frames)
             lines.append(f"\n[Begin Action {off + num}]")
             if clsn2:
                 lines.append(clsn2)
@@ -1089,10 +1117,17 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
                     lines.append("Clsn1: 1")
                     lines.append(f" Clsn1[0] = {box}")
                 ox, oy = (extra[0], extra[1]) if len(extra) >= 2 else (0, 0)
+                if ego and num < 5000 and idx in (0,1):
+                    idx = 100 if idx == 0 else 109
                 lines.append(f"{g},{idx}, {ox},{oy}, {ticks}")
 
         # Core movement & idle (subtle 1-2px Saiyan Ki kinetic flutter on Stand & Charge!)
-        act(0, [(0, 9, 0, 0), (1, 9, 0, -2), (0, 9, 0, -1), (1, 9, 0, 0)], hurt_std(), loop=True)  # Stand + Ki breathing/hair flutter
+        if ego:
+            act(0, [(100,7),(101,5),(102,5),(103,7),(104,5),(105,5)], hurt_std(), loop=True)
+            # An interruptible visual beat, never a new action lock.
+            act(3, [(106,2),(107,3),(108,3),(109,3),(110,5),(105,3)], hurt_std())
+        else:
+            act(0, [(0, 9, 0, 0), (1, 9, 0, -2), (0, 9, 0, -1), (1, 9, 0, 0)], hurt_std(), loop=True)
         act(5, [(1, 4), (0, 4)], hurt_std())                          # Stand Turn
         act(6, [(3, 6)], hurt_crouch())                               # Crouch Turn
         act(10, [(3, 4)], hurt_crouch())                              # Stand -> Crouch
@@ -1112,6 +1147,8 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(100, [(72,1),(73,1)], hurt_std())
         lines.append("Loopstart")
         stride = [(74,3),(75,2),(74,2),(76,2)] if is_vegeta else [(74,2),(75,4),(76,2)]
+        if ego:
+            stride = [(117,3),(75,2),(117,2),(116,2)]
         for index, duration in stride:
             lines.append(f"{g},{index}, 0,{-6 if index == 76 else 0}, {duration}")
         act(101, [(77,2),(78,2),(85,2),(0,-1)], hurt_std())
@@ -1137,6 +1174,20 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         # The first contact element still starts on the original HitDef tick.
         # Splitting its hold across several keys must preserve every active box.
         def strike(number, load, contact, release, box, hurt=hurt_std):
+            if ego:
+                # Show the low hand before a rising jab, and keep the
+                # shoulder committed after a missed heavy.
+                load = {
+                    200: [(110,2),(109,1)], 205: [(67,2)], 208: [(115,1),(38,2)],
+                    210: [(115,2),(38,3)], 218: [(110,3),(44,1),(48,3)],
+                    225: [(116,2),(67,1)], 230: [(109,1),(44,3)],
+                    240: [(115,3),(44,3)], 600: [(118,1),(50,2)],
+                }.get(number,load)
+                release = {
+                    200: [(41,3),(110,2),(100,3)], 205: [(67,3),(109,2),(100,3)],
+                    210: [(67,5),(110,5),(109,4),(100,4)],
+                    230: [(68,2),(109,3)], 240: [(68,3),(109,5)]
+                }.get(number,release)
             active = {i:box for i in range(len(load),len(load)+len(contact))}
             act(number, load + contact + release, hurt(), clsn1_on=active)
 
@@ -1245,7 +1296,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -290, 175, -60")
         lines.append("Clsn2Default: 1\n Clsn2[0] = -55, -290, 55, -20")
         lines.append("Loopstart")
-        lines.append(f"{g},11, 0,0, 4")
+        lines.append(f"{g},{117 if ego else 11}, 0,0, 4")
         act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
         act(755, [(86,7),(49,6),(86,7),(10,6)], hurt_air(), loop=True)
         act(756, [(49,2),(74,4),(75,4),(74,4)], hurt_air(), loop=True)
@@ -1286,7 +1337,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append(f"\n[Begin Action {off + 3065}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
         lines.append("Loopstart")
-        lines.append(f"{g},11, 0,0, 4")
+        lines.append(f"{g},{117 if ego else 11}, 0,0, 4")
         act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
 
         # Standard Hit Reactions & Knockdowns (5000..5300)
@@ -2138,9 +2189,9 @@ sprpriority = 0
 
 [State 0, FormStandAnim]
 type = ChangeAnim
-trigger1 = anim != (0 + var(41)) && anim != (5 + var(41))
+trigger1 = anim != (0 + var(41)) && anim != (5 + var(41))__EGO_HOLD__
 trigger2 = anim = (5 + var(41)) && animtime = 0
-value = 0 + var(41)
+__STAND_ACTION__
 
 [State 0, StopY]
 type = VelSet
@@ -7496,6 +7547,9 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
             for tier, grp_off in [(0, 0), (1, 1000), (2, 1500)]:
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
+                if is_vegeta and fg == 400:
+                    for i in EGO_POSES:
+                        blocks.append(f"400,{i} = {dst},{i}")
                 for sg in src_groups:
                     for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")
@@ -10691,6 +10745,9 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__CHAR_PHASE2_STATES__", p2_block + heavy_states(is_vegeta))
         .replace("__CPU_CLASH_FALLBACK__", cpu_fallback)
         .replace("__BEAM_CLASH_SELF__", clash_self)
+        .replace("__EGO_HOLD__", " && anim != 40003" if is_vegeta else "")
+        .replace("__STAND_ACTION__", """trigger3 = anim = 40003 && animtime = 0
+value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundstate = 2, 40003, var(41))""" if is_vegeta else "value = 0 + var(41)")
         .replace("__MAX_FORM__", str(max_form))
         .replace("__START_FORM__", str(start_form))
         .replace("__START_BANK__", str(start_bank))
@@ -10747,6 +10804,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
             for tier, grp_off in [(0, 0), (1, 1000), (2, 1500)]:
                 dst = grp_off + actual_fg
                 blocks.append(f"\n[RemapPreset form{fg}_d{tier}]")
+                if is_vegeta and fg == 400:
+                    for i in EGO_POSES:
+                        blocks.append(f"400,{i} = {dst},{i}")
                 for sg in src_groups:
                     for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")

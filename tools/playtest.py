@@ -16,6 +16,7 @@ CHOICES += ("Gohan   ·   Movement practice", "Vegeta   ·   Movement practice")
 CHOICES += ("Gohan   ·   Beam practice", "Vegeta   ·   Beam practice")
 CHOICES += ("Gohan   ·   Finishers vs CPU Vegeta", "Vegeta   ·   Finishers vs CPU Gohan")
 CHOICES += ("Gohan   ·   Transform to SSJ2 vs CPU Ultra Ego", "Vegeta   ·   Transform to Ultra Ego vs CPU Gohan")
+CHOICES += ("Ultra Ego Vegeta   ·   Movement practice", "Ultra Ego Vegeta   ·   Fight CPU SSJ2 Gohan")
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -49,14 +50,14 @@ def start_form(game, name, form, bank):
 
 
 def prepare(game, mode):
-    fighter = mode % 2
-    practice = mode in (0, 1, 4, 5, 6, 7)
+    fighter = 1 if mode >= 12 else mode % 2
+    practice = mode in (0, 1, 4, 5, 6, 7, 12)
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:
-        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425)[mode]
+        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425, 240, 220)[mode]
         text = (game / stage).read_text()
         for n, x in enumerate((-gap, gap), 1):
             text, count = re.subn(rf"(?m)^p{n}startx = .*", f"p{n}startx = {x}", text)
@@ -70,6 +71,9 @@ def prepare(game, mode):
         start_form(game, "vegeta", 5, 40000)
     elif mode == 11:
         start_form(game, "vegeta", 4, 30000)
+    elif mode >= 12:
+        start_form(game, "vegeta", 5, 40000)
+        start_form(game, "teen_gohan", 2, 20000)
     ki = "3000" if mode >= 6 else "1500"
     return ["./"+BINARY, "-p1", FIGHTERS[fighter], "-p2", FIGHTERS[1-fighter],
             "-s", str(stage), "-p1.power", ki, "-p2.power", "2000" if mode >= 8 else ki,
@@ -80,7 +84,7 @@ def prepare(game, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range",
-             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form")
+             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form", "ego-practice", "ego-cpu")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
@@ -89,7 +93,11 @@ def main():
     mode = modes.index(args.mode) if direct else choose(0)
     while mode is not None:
         pad, keys = ROUTES[mode % 2]
-        if mode >= 6:
+        if mode >= 12:
+            pad, keys = ROUTES[1]
+            print("Already in Ultra Ego. Double-tap forward for the shoulder rush.")
+            print("After a hit, stay neutral to see the grin or interrupt it with a counter.")
+        elif mode >= 6:
             pad, keys = (("R1+□  Masenko     R1+△  Kamehameha     R1+×  Father-Son", "D+A    D+S    D+Z"),
                          ("R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"))[mode%2]
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
@@ -97,9 +105,9 @@ def main():
             print("R1+× (D+Z) starts your ultimate for 2000 Ki. A clean hit breaks the stage.")
             print("Answer an ultimate within 12 ticks. Tap the face buttons to push your beam.")
             print("Hold L2 and tap L1 (W + Q) just before contact to slip through.")
-            if mode >= 10:
+            if mode in (10, 11):
                 print("Press Create or Return at the start to see the final transformation.")
-            if mode in (9, 11):
+            if mode in (9, 11, 12, 13):
                 print("Stay back for Final Flash or close in for Pain Rush.")
         elif mode >= 6:
             print("3000 Ki. Try a beam from here, then close in and try the same input.")
@@ -108,7 +116,9 @@ def main():
             print("Jump and double-tap forward or back for one air dash before landing.")
         else:
             print("At the dot, wait for contact and tap the next light as the pause ends.")
-        print("Create or Return transforms at 1000 Ki. Hold R2 or C to charge.")
+        if mode < 12:
+            print("Create or Return transforms at 1000 Ki.")
+        print("Hold R2 or C to charge.")
         print("L2 or W guards. Esc exits the match.\n", flush=True)
         with tempfile.TemporaryDirectory(prefix="pain-playtest-") as temp:
             game = Path(temp) / "ikemen"

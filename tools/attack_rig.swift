@@ -48,6 +48,7 @@ struct Pose {
         // Center of belt, driving shoulder, elbow, base of skull, support knee.
         let a:[Double]
         switch id {
+        case 2: a = [64,130,31,91,17,120,66,78,71,180]
         case 0,8: a = v ? [79,125,51,88,34,112,82,78,43,169] : [79,117,58,78,41,104,80,68,33,165]
         case 3: a = v ? [57,124,85,91,102,114,65,76,32,164] : [68,117,91,82,114,106,75,68,33,163]
         case 4: a = v ? [80,127,43,83,22,77,95,78,44,174] : [82,117,59,74,31,74,94,67,46,166]
@@ -69,7 +70,7 @@ struct Pose {
     }
 }
 
-enum Support { case plant, flight, kick, floatingKick, leap, leadStep, rearStep }
+enum Support { case plant, flight, kick, floatingKick, leap, leadStep, rearStep, stride, surge, float }
 struct Key {
     let source:Int
     let support:Support
@@ -157,26 +158,131 @@ func attacks(_ v:Bool) -> [Key] {
     ]
 }
 
-enum Layer { case all, chest, legs }
-func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
+// Ultra Ego holds his arms below his ribs, offers his chin, then throws from
+// the hip. 2 is the unguarded walking torso. Its hands extend past the belt.
+func ultraEgoKeys(_ defaults:[Key]) -> [Key] {
+    var frames = defaults
+    func set(_ index:Int, _ key:Key) { frames[index-38] = key }
+    // Two short straights: up under the jaw, then down through the ribs.
+    set(38, Key(4,.plant,-10,8,-11))
+    set(39, Key(5,.plant,9,6,10,-14,-19))
+    set(40, Key(5,.plant,15,1,14,-8,-11))
+    set(41, Key(5,.plant,6,6,7,16,-21))
+    set(42, Key(6,.plant,10,9,13,13,22))
+    set(43, Key(6,.plant,18,8,15,7,11))
+    set(44, Key(3,.plant,-6,8,-7))
+    set(45, Key(12,.leap,15,0,20,26,13))
+    set(46, Key(12,.leap,17,-7,8,-2,-12,14,23))
+    set(47, Key(12,.leap,10,-10,-8,-15,-19,19,28))
+    set(48, Key(11,.leap,13,-2,18,0,0,14,26))
+    set(49, Key(10,.leap,6,-3,2,0,0,-8,-14))
+    set(50, Key(4,.flight,-10,3,-8,0,0,13,25))
+    set(51, Key(5,.flight,11,8,15,-11,-16,25,32))
+    set(52, Key(5,.flight,18,1,16,4,9,31,38))
+    set(53, Key(6,.flight,13,4,13,-3,-14,21,28))
+    set(54, Key(7,.floatingKick,11,1,-16,-15,0,40,53))
+    set(55, Key(7,.floatingKick,13,5,-8,6,0,33,41))
+    set(56, Key(7,.floatingKick,5,6,-5,18,0,31,41))
+    set(58, Key(7,.floatingKick,11,-5,-17,18,0,38,52))
+    set(59, Key(7,.floatingKick,18,9,-4,47,0,48,53))
+    set(60, Key(11,.leap,10,6,21,0,0,23,35))
+    set(61, Key(7,.kick,14,4,-13,11))
+    set(62, Key(7,.kick,13,0,-20,-16))
+    set(63, Key(7,.kick,6,6,-7,19))
+    // A high shoulder, a short shovel, and a committed overhand finish.
+    set(64, Key(6,.plant,6,2,1,-16,-22))
+    set(65, Key(5,.plant,13,13,13,6,10))
+    set(66, Key(6,.plant,20,10,17,11,16))
+    set(67, Key(4,.plant,11,8,17))
+    set(68, Key(10,.leap,12,-8,17,0,0,22,37))
+    set(69, Key(7,.floatingKick,9,-5,-19,-23,0,40,51))
+    set(70, Key(5,.flight,-3,7,-5,22,-28,16,27))
+    set(71, Key(12,.leap,15,10,23,35,40,9,20))
+    set(72, Key(0,.plant,12,9,14))
+    set(73, Key(3,.plant,16,6,20))
+    set(74, Key(11,.leap,12,0,17,0,0,11,16))
+    set(75, Key(11,.leap,17,-6,22,0,0,24,30))
+    set(76, Key(11,.leap,8,-2,11,0,0,3,9))
+    set(77, Key(3,.plant,-10,5,-12))
+    set(78, Key(8,.plant,-11,3,-9))
+    set(79, Key(8,.flight,-10,4,-11,0,0,-15,-22))
+    set(80, Key(10,.leap,-9,-7,-16,0,0,-13,-22))
+    set(86, Key(10,.leap,7,-6,-6,0,0,8,19))
+    set(87, Key(10,.leap,13,3,18,0,0,20,33))
+    set(88, Key(7,.kick,14,5,-11,24))
+    set(89, Key(7,.kick,17,10,-6,39))
+    set(90, Key(7,.kick,11,0,-20,-25))
+    set(91, Key(7,.kick,-2,2,-22,-40))
+    set(92, Key(6,.plant,21,5,19,9,12))
+    set(93, Key(6,.plant,16,16,20,19,24))
+    set(94, Key(5,.plant,-4,4,-12,-20,-28))
+    set(95, Key(12,.plant,3,7,-10,27,38))
+    set(96, Key(12,.leap,-10,-9,-12,9,15,-17,-25))
+    set(97, Key(10,.leap,16,-11,25,0,0,32,48))
+    set(98, Key(6,.flight,18,5,26,28,40,26,38))
+    set(99, Key(7,.floatingKick,-10,-7,-23,-26,0,-15,-21))
+    // Chest, neck and both fists move on separate arcs. Only gait frames
+    // release the planted feet. The last four keys are the dash and hover.
+    frames += [
+        Key(2,.plant,0,1,-4,4,2,9),           // 100 watch
+        Key(2,.plant,1,-1,-5,7,0,9),
+        Key(2,.plant,2,-4,-6,10,-2,7),
+        Key(2,.plant,2,-5,-6,12,-4,6),
+        Key(2,.plant,1,-2,-5,9,-2,8),
+        Key(2,.plant,0,1,-3,6,1,10),
+        Key(2,.plant,-7,6,-11,18,-12,-4),     // 106 chin thrown up
+        Key(2,.plant,-3,0,-10,15,-8,-1),
+        Key(2,.plant,2,-3,-7,11,-4,6),
+        Key(2,.plant,6,2,0,7,0,9),
+        Key(2,.plant,9,5,5,4,5,10),          // 110 invite the next blow
+        Key(2,.leadStep,5,2,3,11,7,6),
+        Key(2,.stride,4,-5,3,1,10,8),
+        Key(2,.rearStep,2,0,4,-7,16,6),
+        Key(2,.stride,-2,-3,-6,8,-6,8),
+        Key(2,.plant,-6,3,-9,4,-5,10),
+        Key(2,.surge,8,6,21,31,12,4),        // 116 shoulder first
+        Key(2,.surge,13,0,30,43,22,2),
+        Key(2,.float,0,1,-6,15,-8,6),
+        Key(2,.float,1,-5,-8,19,-11,8)
+    ]
+    return frames
+}
+
+enum Layer { case all, chest, legs, jab, openChest }
+func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool = false) {
     let pixels = pose.image.data!.assumingMemoryBound(to:UInt32.self)
     let w = pose.image.width, h = pose.image.height
     let hip = pose.hip
-    let heightAboveGround = key.support == .flight || key.support == .floatingKick ? 108 : pose.ground-hip.y
+    let jab = layer == .jab || layer == .openChest
+    let relaxed = key.source == 2 || jab
+    let heightAboveGround = relaxed ? (key.support == .stride ? 104.0 : 100.0) : key.support == .flight || key.support == .floatingKick ? 108 : pose.ground-hip.y
     let root = origin + key.shift - Point(0,heightAboveGround)
     let spine = Joint(hip,root,key.lean)
-    let neck = Joint(pose.neck,spine(pose.neck),key.lean*0.58)
+    let shoulder = Joint(pose.shoulder,spine(hip + Point(20,-41)),key.arm)
+    let glove = Joint(pose.elbow,shoulder(pose.elbow),key.forearm)
+    let neck = Joint(pose.neck,spine(pose.neck),jab ? 3 : relaxed ? key.trailing : key.lean*0.58)
+    let front = Joint(Point(94,91),spine(Point(94,91)),key.forearm)
     let arm = Joint(pose.shoulder,spine(pose.shoulder),key.arm)
     let fore = Joint(pose.elbow,arm(pose.elbow),key.forearm)
-    let rear = Joint(hip,root,key.trailing)
+    let rear = Joint(hip,root,relaxed ? (key.support == .surge ? 12 : 0) : key.trailing)
     let lower = Joint(pose.knee,rear(pose.knee),key.shin)
     let foot = Joint(hip,root,key.arm)
     let kick = key.source == 7
     let uppercut = key.source == 12
     let planted = key.support == .plant || key.support == .kick
-    func vertex(_ p:Point) -> Point {
+    func vertex(_ p:Point, _ hand:Bool) -> Point {
+        if layer == .jab {
+            return mix(shoulder(p),glove(p),smooth((p.x-pose.elbow.x+9)/18))
+        }
+        if hand { return spine(p) }
         let d = p-hip
         var body = mix(spine(p),neck(p),smooth((pose.neck.y+7-p.y)/16))
+        if relaxed && (layer == .chest || layer == .openChest) {
+            if jab {return body}
+            let hinge = smooth((p.y-87)/27)
+            let outer = smooth((abs(d.x)-20)/16)
+            return mix(body, d.x<0 ? arm(p) : front(p), hinge*outer)
+        }
         if uppercut || key.source == 5 || key.source == 6 {
             let elbow = uppercut ? pose.elbow.y-p.y : p.x-pose.elbow.x
             let strike = mix(arm(p),fore(p),smooth((elbow+9)/18))
@@ -206,7 +312,7 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
             let pivot = smooth((p.y-hip.y-9)/72)
             let lead = smooth((d.x+18)/36)
             let swing = key.support == .leadStep ? lead : 1-lead
-            let step = Point(key.support == .leadStep ? 10 : 13,-6)
+            let step = relaxed ? Point(key.support == .leadStep ? 12 : 19,-8) : Point(key.support == .leadStep ? 10 : 13,-6)
             q = mix(q, origin+d-Point(0,heightAboveGround)+step*swing, pivot)
         }
         if planted {
@@ -231,6 +337,13 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
                 // Discard the arms of the flight donor above its belt.
                 if layer == .legs && Double(ty) < hip.y + (pose.armor ? 3 : 2)
                     && (Double(tx) < hip.x-16 || Double(tx) > hip.x+12) { continue }
+                // Keep the hanging glove whole and cut the striking arm only
+                // inside the deltoid. The donor's low fist must not survive.
+                if layer == .jab && (tx < 110 || ty > 103 || ty < 74) {continue}
+                if layer == .openChest && ty >= 84 && tx > 93 + min(8,(ty-84)/3) {continue}
+                if layer == .openChest && ty >= 97 && tx > 87 - (ty-97)/3 {continue}
+                if relaxed && (layer == .chest || layer == .openChest) && ty > 134 && (36...93).contains(tx) {continue}
+                if relaxed && layer == .legs && key.support == .surge && tx>128 && ty<135 {continue}
                 if tx>=0 && ty>=0 && tx<w && ty<h && pixels[ty*w+tx] != 0 { out[y*width+x] = pixels[ty*w+tx] }
             }
         }
@@ -238,14 +351,15 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
     let step=2
     for y in stride(from:0,to:h,by:step).reversed() {
         if layer == .legs && Double(y) < hip.y-6 { continue }
-        if layer == .chest && Double(y) > hip.y+4 { continue }
+        if (layer == .chest || layer == .openChest) && Double(y) > hip.y+(relaxed ? 35 : 4) { continue }
         for x in stride(from:0,to:w,by:step) {
             let p=Point(Double(x),Double(y)), s=Double(step)
             let q=p+Point(repeating:s)
 
-            let b=vertex(p+Point(s,0)), c=vertex(p+Point(0,s))
-            triangle(vertex(p),b,c,p,s)
-            triangle(vertex(q),c,b,q,-s)
+            let hand = ego && key.source == 4 && layer != .legs && x>=110 && y>96 && y<140
+            let b=vertex(p+Point(s,0),hand), c=vertex(p+Point(0,s),hand)
+            triangle(vertex(p,hand),b,c,p,s)
+            triangle(vertex(q,hand),c,b,q,-s)
         }
     }
 }
@@ -277,17 +391,26 @@ func render(_ folder:URL) {
     let name = folder.lastPathComponent
     let v = name.hasPrefix("vegeta")
     let second = !v && Int(name.split(separator:"_").last!)! % 500 == 200
-    let keys = attacks(v)
+    let ego = v && Int(name.split(separator:"_").last!)! % 500 == 400
+    let keys = ego ? ultraEgoKeys(attacks(v)) : attacks(v)
     let sources = Dictionary(uniqueKeysWithValues:Set(keys.map{$0.source}).map {
         ($0,Pose(folder,$0,v,second))
     })
     for (i,key) in keys.enumerated() {
         let result = canvas(size,size)
-        if key.support == .flight {
+        if ego && key.source == 5 {
+            paint(sources[key.support == .flight ? 10 : 0]!,key,.legs,result)
+            paint(sources[2]!,key,.openChest,result)
+            paint(sources[5]!,key,.jab,result)
+        } else if key.source == 2 {
+            let legs = key.support == .stride ? 2 : key.support == .surge ? 11 : key.support == .float ? 10 : 0
+            paint(sources[legs]!,key,.legs,result)
+            paint(sources[2]!,key,.chest,result,ego:ego)
+        } else if key.support == .flight {
             paint(sources[10]!,key,.legs,result)
-            paint(sources[key.source]!,key,.chest,result)
+            paint(sources[key.source]!,key,.chest,result,ego:ego)
         } else {
-            paint(sources[key.source]!,key,.all,result)
+            paint(sources[key.source]!,key,.all,result,ego:ego)
         }
         clearFragments(result)
         let file = folder.appendingPathComponent("\(38+i).png")

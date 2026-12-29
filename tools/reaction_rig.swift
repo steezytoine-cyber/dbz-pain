@@ -73,7 +73,7 @@ let space = CGColorSpaceCreateDeviceRGB()
 // A small cel layer in the head's local coordinates, before the neck rotation.
 // Jaw and eyes follow different beats. Form changes keep their own brows and visor.
 enum Face {
-    case brace, clench, breath, cry, wince, stunned, focus, down
+    case brace, clench, breath, cry, wince, stunned, focus, down, grin, laugh
 }
 let gohanFaces: [Face] = [
     .brace, .clench, .breath, .wince, .focus, .cry, .stunned, .breath,
@@ -83,6 +83,26 @@ let vegetaFaces: [Face] = [
     .brace, .clench, .clench, .wince, .focus, .breath, .cry, .clench,
     .breath, .clench, .down, .wince, .focus, .brace, .breath, .clench
 ]
+
+// Keep the first jolt and the grounded collapse. As his head comes
+// around he finds his opponent again and spreads his arms for the reply.
+let egoFaces: [Face] = [
+    .grin, .clench, .grin, .clench, .laugh, .grin, .laugh, .grin,
+    .clench, .wince, .down, .breath, .grin, .grin, .clench, .wince
+]
+func egoMotion(_ base:[Key]) -> [Key] {
+    var k = base
+    k[0] = Key(-3,1, 11,15, -11, 10, 3,0,-3,2)
+    k[1] = Key(-3,4, -9,-5, 12,-11, 7,-7,-4,6)
+    k[2] = Key(-4,4, 16,22, -6, 9, 7,-5,-6,8)
+    k[3] = Key(-7,7, 24,19, 3,19, 8,-12,-7,11)
+    k[4] = Key( 1,1, 7,12,-11, 2, 2,-4,-4,6)
+    k[5] = Key( 2,0,-14, 9, 10,-6, 8, 8,5,9)
+    k[6] = Key( 0,0,-10,-2, 12, 20, 13,8,11,14,-5)
+    k[12] = Key(4,1, 17,22,-10, 2, 2,-4,-1,5)
+    k[13] = Key(0,5, 21,16, 1,15,6,-9,-5,9)
+    return k
+}
 
 func playFace(_ face: Face, in c: CGContext, armor: Bool, ss2: Bool, form: Int) {
     let ink = 0x301425, crease = 0x813B36, shade = 0xCB7760
@@ -114,6 +134,17 @@ func playFace(_ face: Face, in c: CGContext, armor: Bool, ss2: Bool, form: Int) 
     fill(cheek, [-7,-4, 5,-6, 7.3,2, 5,6.8, -5,6, -7.7,3])
     fill(light, [3,-4, 6,-4, 6,2, 4,2],alpha:0.44)
     switch face {
+    case .grin, .laugh:
+        // Uneven corners and a bright tooth line stay legible at game scale.
+        let jaw = face == .laugh ? 5.8 : 3.3
+        fill(shade, [-7,-1, -4,3, 1,jaw+1, 5,2, 8,-6, 7,1, 4,jaw+1, 0,jaw+2, -5,4])
+        fill(ink, [-7,-2, -3,-0.6, 2,-1.6, 7,-5.4, 6,0, 3,jaw, -1,jaw, -5,2])
+        fill(tooth, [-5,-0.5, -2,0.5, 2,-0.6, 6,-3.4, 4,0, 1,1.5, -3,1.9])
+        if face == .laugh {
+            fill(0xD24750, [-3,3.2, 0,2.5, 3,2.8, 1,4.9, -1,4.6])
+        }
+        fill(crease, [6,-5.6, 8,-6.8, 7,0])
+        fill(crease, [-2,jaw+1, 3,jaw+0.7, 1,jaw+2])
     case .brace, .focus, .down:
         let lift = face == .focus ? -1.5 : (face == .down ? 0.8 : -0.4)
         fill(shade, [-5,2, -1,2.8, 3,1.8, 2,3.4, -2,3.8])
@@ -149,7 +180,7 @@ func playFace(_ face: Face, in c: CGContext, armor: Bool, ss2: Bool, form: Int) 
         c.translateBy(x: ss2 ? 50 : 37, y: ss2 ? 45 : 42.3)
         c.rotate(by: ss2 ? -0.22 : -0.46)
     }
-    let open = face == .stunned || face == .focus || face == .brace
+    let open = face == .grin || face == .laugh || face == .stunned || face == .focus || face == .brace
     let iris = form == 0 ? 0x211728 : (form == 200 && armor ? 0xA2293B :
                 (form == 400 ? 0x823AC7 : 0x087771))
     let brow = armor && form == 400 ? 0xCD7B64 : form == 0 ? 0x221224 : (armor && form >= 200 ? 0x5B293C : 0x86512D)
@@ -205,8 +236,10 @@ func animate(_ url: URL) {
     let lead = (armor ? V(132,137) : V(116,165)) + offset
     let bank = Int(url.deletingPathExtension().lastPathComponent.split(separator:"_").last!)!
     let form = bank % 500
-    let faces = armor ? vegetaFaces : gohanFaces
-    let keys = keysForFighter(armor: armor)
+    let ego = armor && form == 400
+    let faces = ego ? egoFaces : armor ? vegetaFaces : gohanFaces
+    let shared = keysForFighter(armor: armor)
+    let keys = ego ? egoMotion(shared) : shared
     precondition(keys.count == faces.count)
     for (i,key) in keys.enumerated() {
         let bounds = CGRect(x:0, y:0, width:w, height:h)

@@ -38,7 +38,9 @@ def verify(slug):
     data = struct.unpack_from("<I", raw, 52)[0]
     for i in range(count):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
-        if g < 2000 and 38 <= j <= 99:
+        if g < 2000 and 100 <= j < 120:
+            assert vegeta and g in (400,1400,1900), (slug,"Ultra Ego pose outside its bank",g,j)
+        if g < 2000 and 38 <= j <= 119:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
         if g == 2702 and j != 1:
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Unprocessed cut-in",j)
@@ -81,6 +83,8 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
+            if g == 400 and 100 <= j < 120:
+                assert (g,j) in sprites and 40000 <= index < 46000, (slug,index,g,j)
             if g in (2702,2703,2800,2801,2802,2803) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
@@ -106,6 +110,20 @@ def verify(slug):
     assert {2600,2601,2602,2606} <= actions.keys()
     if not vegeta:
         assert {2603,2604,2605} <= actions.keys()
+    if vegeta:
+        # Damaged actors still draw the same choreography through RemapSprite.
+        for tier in (0,1000,1500):
+            for pose in range(100,120):
+                assert (400+tier,pose) in sprites
+                assert f"400,{pose} = {400+tier},{pose}\n" in cns
+        assert [k[1] for k in actions[40000][2]] == list(range(100,106))
+        assert actions[40003][0] == 19 and not actions[40003][1]
+        assert "anim != 40003" in cns and "anim = 40003 && animtime = 0" in cns
+        for move in (20,21,100,102,105,755,756,757,768,200,205,210,230,240,600,3066):
+            ticks,active,keys = actions[40000+move]
+            assert (ticks,active) == actions[30000+move][:2], (slug,move)
+            assert keys != actions[30000+move][2], (slug,"shared movement",move)
+        assert actions[40210][2][-1] == (26,100)
     expected = dict(TIMING)
     expected.update(directional)
     expected[215] = (4,4,22) if vegeta else (3,6,19)

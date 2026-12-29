@@ -127,6 +127,16 @@ The [Granolah arc recap](https://en.dragon-ball-official.com/news/01_1272.html) 
 - The first frame back in control shows a violet flare. Variable 59 gives the CPU a short chance to retaliate at close range, expiring on attack or after 24 controllable ticks. Human players retain control.
 - Use `vegeta-form` in the playtest launcher for Blue against CPU Gohan, or `gohan-form` for SSJ Gohan against CPU Ultra Ego. Press Create or Return to transform, then R1 + Cross or D + Z to spend the remaining 2000 Ki. The launcher changes only the temporary fighter definitions.
 
+#### Ultra Ego movement and expressions
+
+Use `DBZ Pain Playtest.command ego-practice` to observe the movement, or `ego-cpu` to start in Ultra Ego against CPU SSJ2 Gohan. The normal roster still starts in base form. The performance takes its cue from [Vegeta smiling under pressure in chapter 75](https://animehunch.com/dbs-chapter-75-breakdown-ultra-ego-vegeta-isnt-done-yet/) and the fight against Gas. Allow the first jolt to read before bringing his eyes back up.
+
+Group 400 and its two damaged variants use the same choreography. The added poses occupy 100–119. The walk passes through a narrow step, the dash leads with the shoulder and the jab extends from an open chest. Use the original body bank for the other four transformations. The six idle keys run for 34 ticks. Action 40003 plays a 19-tick chin lift and forward lean only on a fresh recovery in standing neutral. It never changes control or velocity. An attack, guard or movement can interrupt it immediately. The normal hit actions keep their engine numbers for launches and knockdowns.
+
+For a manual check, take one standing punch and wait for the shoulder roll to settle. Repeat and press Square or L2 as soon as control returns. Try □ □ △ △ R1+□ at close range, then repeat from the other side. Compare the miss recovery and active frames against Blue. Check a launch, a knockdown and both costume damage levels. Rebuild with `--reactions`, `--attacks` and `--combat-only` in separate invocations after changing the pose rig.
+
+### Ultimate release timing
+
 Gohan’s ultimate moves from the stance to a side charge, then releases on tick 38. Vegeta’s wide charge releases on tick 44. The camera eases back before either projectile needs the wide view. The fast specials keep their original release ticks and return to guard through a separate recovery pose.
 
 The timing study used recording 14 at 6.28–10.95 seconds for silhouette, hold, close-up and release. Recording 15 at 37.16 and 111.46 seconds shows the airborne reach and readable space between the fighters. The game uses its own existing art.

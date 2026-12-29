@@ -82,6 +82,10 @@ Previous checkpoint `339cbbf`. The solo camera cuts before release. A second, hi
 
 All seven transformations have a dedicated reveal, solo charge and struggle winner. Vegeta also has form-specific Pain Rush inserts. The Ultra Ego costume, face, portrait, damaged poses and retaliation logic use the same form selector. The playtest launcher includes two final-form trials. For art changes run `tools/build_ikemen.py` with `--reactions`, `--attacks`, `--portraits` and `--finishers` in separate invocations in that order. Run both verification scripts before opening IKEMEN.
 
+## Ultra Ego performance
+
+The two playable Vegeta definitions now include the unguarded stance, lowered-hand sprint, contact and return keys, and the interruptible recovery grin. The two direct Ultra Ego tester entries use a temporary save. The neutral and movement keys are baked into groups 400, 1400 and 1900. Changes to Gohan and other Vegeta forms are outside this checkpoint.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash
