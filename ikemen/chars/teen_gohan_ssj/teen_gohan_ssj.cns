@@ -166,6 +166,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1100,69
 100,70 = 1100,70
 100,71 = 1100,71
+100,72 = 1100,72
+100,73 = 1100,73
+100,74 = 1100,74
+100,75 = 1100,75
+100,76 = 1100,76
+100,77 = 1100,77
+100,78 = 1100,78
+100,79 = 1100,79
+100,80 = 1100,80
+100,81 = 1100,81
+100,82 = 1100,82
+100,83 = 1100,83
+100,84 = 1100,84
+100,85 = 1100,85
+100,86 = 1100,86
+100,87 = 1100,87
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -237,6 +253,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1100,69
 200,70 = 1100,70
 200,71 = 1100,71
+200,72 = 1100,72
+200,73 = 1100,73
+200,74 = 1100,74
+200,75 = 1100,75
+200,76 = 1100,76
+200,77 = 1100,77
+200,78 = 1100,78
+200,79 = 1100,79
+200,80 = 1100,80
+200,81 = 1100,81
+200,82 = 1100,82
+200,83 = 1100,83
+200,84 = 1100,84
+200,85 = 1100,85
+200,86 = 1100,86
+200,87 = 1100,87
 
 [RemapPreset form0_d2]
 100,0 = 1600,0
@@ -310,6 +342,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1600,69
 100,70 = 1600,70
 100,71 = 1600,71
+100,72 = 1600,72
+100,73 = 1600,73
+100,74 = 1600,74
+100,75 = 1600,75
+100,76 = 1600,76
+100,77 = 1600,77
+100,78 = 1600,78
+100,79 = 1600,79
+100,80 = 1600,80
+100,81 = 1600,81
+100,82 = 1600,82
+100,83 = 1600,83
+100,84 = 1600,84
+100,85 = 1600,85
+100,86 = 1600,86
+100,87 = 1600,87
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -381,6 +429,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1600,69
 200,70 = 1600,70
 200,71 = 1600,71
+200,72 = 1600,72
+200,73 = 1600,73
+200,74 = 1600,74
+200,75 = 1600,75
+200,76 = 1600,76
+200,77 = 1600,77
+200,78 = 1600,78
+200,79 = 1600,79
+200,80 = 1600,80
+200,81 = 1600,81
+200,82 = 1600,82
+200,83 = 1600,83
+200,84 = 1600,84
+200,85 = 1600,85
+200,86 = 1600,86
+200,87 = 1600,87
 
 [RemapPreset form100_d0]
 100,0 = 100,0
@@ -454,6 +518,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 100,69
 100,70 = 100,70
 100,71 = 100,71
+100,72 = 100,72
+100,73 = 100,73
+100,74 = 100,74
+100,75 = 100,75
+100,76 = 100,76
+100,77 = 100,77
+100,78 = 100,78
+100,79 = 100,79
+100,80 = 100,80
+100,81 = 100,81
+100,82 = 100,82
+100,83 = 100,83
+100,84 = 100,84
+100,85 = 100,85
+100,86 = 100,86
+100,87 = 100,87
 200,0 = 100,0
 200,1 = 100,1
 200,2 = 100,2
@@ -525,6 +605,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 100,69
 200,70 = 100,70
 200,71 = 100,71
+200,72 = 100,72
+200,73 = 100,73
+200,74 = 100,74
+200,75 = 100,75
+200,76 = 100,76
+200,77 = 100,77
+200,78 = 100,78
+200,79 = 100,79
+200,80 = 100,80
+200,81 = 100,81
+200,82 = 100,82
+200,83 = 100,83
+200,84 = 100,84
+200,85 = 100,85
+200,86 = 100,86
+200,87 = 100,87
 
 [RemapPreset form100_d1]
 100,0 = 1100,0
@@ -598,6 +694,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1100,69
 100,70 = 1100,70
 100,71 = 1100,71
+100,72 = 1100,72
+100,73 = 1100,73
+100,74 = 1100,74
+100,75 = 1100,75
+100,76 = 1100,76
+100,77 = 1100,77
+100,78 = 1100,78
+100,79 = 1100,79
+100,80 = 1100,80
+100,81 = 1100,81
+100,82 = 1100,82
+100,83 = 1100,83
+100,84 = 1100,84
+100,85 = 1100,85
+100,86 = 1100,86
+100,87 = 1100,87
 200,0 = 1100,0
 200,1 = 1100,1
 200,2 = 1100,2
@@ -669,6 +781,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1100,69
 200,70 = 1100,70
 200,71 = 1100,71
+200,72 = 1100,72
+200,73 = 1100,73
+200,74 = 1100,74
+200,75 = 1100,75
+200,76 = 1100,76
+200,77 = 1100,77
+200,78 = 1100,78
+200,79 = 1100,79
+200,80 = 1100,80
+200,81 = 1100,81
+200,82 = 1100,82
+200,83 = 1100,83
+200,84 = 1100,84
+200,85 = 1100,85
+200,86 = 1100,86
+200,87 = 1100,87
 
 [RemapPreset form100_d2]
 100,0 = 1600,0
@@ -742,6 +870,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1600,69
 100,70 = 1600,70
 100,71 = 1600,71
+100,72 = 1600,72
+100,73 = 1600,73
+100,74 = 1600,74
+100,75 = 1600,75
+100,76 = 1600,76
+100,77 = 1600,77
+100,78 = 1600,78
+100,79 = 1600,79
+100,80 = 1600,80
+100,81 = 1600,81
+100,82 = 1600,82
+100,83 = 1600,83
+100,84 = 1600,84
+100,85 = 1600,85
+100,86 = 1600,86
+100,87 = 1600,87
 200,0 = 1600,0
 200,1 = 1600,1
 200,2 = 1600,2
@@ -813,6 +957,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1600,69
 200,70 = 1600,70
 200,71 = 1600,71
+200,72 = 1600,72
+200,73 = 1600,73
+200,74 = 1600,74
+200,75 = 1600,75
+200,76 = 1600,76
+200,77 = 1600,77
+200,78 = 1600,78
+200,79 = 1600,79
+200,80 = 1600,80
+200,81 = 1600,81
+200,82 = 1600,82
+200,83 = 1600,83
+200,84 = 1600,84
+200,85 = 1600,85
+200,86 = 1600,86
+200,87 = 1600,87
 
 [RemapPreset form200_d0]
 100,0 = 200,0
@@ -886,6 +1046,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 200,69
 100,70 = 200,70
 100,71 = 200,71
+100,72 = 200,72
+100,73 = 200,73
+100,74 = 200,74
+100,75 = 200,75
+100,76 = 200,76
+100,77 = 200,77
+100,78 = 200,78
+100,79 = 200,79
+100,80 = 200,80
+100,81 = 200,81
+100,82 = 200,82
+100,83 = 200,83
+100,84 = 200,84
+100,85 = 200,85
+100,86 = 200,86
+100,87 = 200,87
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -957,6 +1133,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 200,69
 200,70 = 200,70
 200,71 = 200,71
+200,72 = 200,72
+200,73 = 200,73
+200,74 = 200,74
+200,75 = 200,75
+200,76 = 200,76
+200,77 = 200,77
+200,78 = 200,78
+200,79 = 200,79
+200,80 = 200,80
+200,81 = 200,81
+200,82 = 200,82
+200,83 = 200,83
+200,84 = 200,84
+200,85 = 200,85
+200,86 = 200,86
+200,87 = 200,87
 
 [RemapPreset form200_d1]
 100,0 = 1200,0
@@ -1030,6 +1222,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1200,69
 100,70 = 1200,70
 100,71 = 1200,71
+100,72 = 1200,72
+100,73 = 1200,73
+100,74 = 1200,74
+100,75 = 1200,75
+100,76 = 1200,76
+100,77 = 1200,77
+100,78 = 1200,78
+100,79 = 1200,79
+100,80 = 1200,80
+100,81 = 1200,81
+100,82 = 1200,82
+100,83 = 1200,83
+100,84 = 1200,84
+100,85 = 1200,85
+100,86 = 1200,86
+100,87 = 1200,87
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -1101,6 +1309,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1200,69
 200,70 = 1200,70
 200,71 = 1200,71
+200,72 = 1200,72
+200,73 = 1200,73
+200,74 = 1200,74
+200,75 = 1200,75
+200,76 = 1200,76
+200,77 = 1200,77
+200,78 = 1200,78
+200,79 = 1200,79
+200,80 = 1200,80
+200,81 = 1200,81
+200,82 = 1200,82
+200,83 = 1200,83
+200,84 = 1200,84
+200,85 = 1200,85
+200,86 = 1200,86
+200,87 = 1200,87
 
 [RemapPreset form200_d2]
 100,0 = 1700,0
@@ -1174,6 +1398,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1700,69
 100,70 = 1700,70
 100,71 = 1700,71
+100,72 = 1700,72
+100,73 = 1700,73
+100,74 = 1700,74
+100,75 = 1700,75
+100,76 = 1700,76
+100,77 = 1700,77
+100,78 = 1700,78
+100,79 = 1700,79
+100,80 = 1700,80
+100,81 = 1700,81
+100,82 = 1700,82
+100,83 = 1700,83
+100,84 = 1700,84
+100,85 = 1700,85
+100,86 = 1700,86
+100,87 = 1700,87
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -1245,6 +1485,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1700,69
 200,70 = 1700,70
 200,71 = 1700,71
+200,72 = 1700,72
+200,73 = 1700,73
+200,74 = 1700,74
+200,75 = 1700,75
+200,76 = 1700,76
+200,77 = 1700,77
+200,78 = 1700,78
+200,79 = 1700,79
+200,80 = 1700,80
+200,81 = 1700,81
+200,82 = 1700,82
+200,83 = 1700,83
+200,84 = 1700,84
+200,85 = 1700,85
+200,86 = 1700,86
+200,87 = 1700,87
 
 [RemapPreset form300_d0]
 100,0 = 200,0
@@ -1318,6 +1574,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 200,69
 100,70 = 200,70
 100,71 = 200,71
+100,72 = 200,72
+100,73 = 200,73
+100,74 = 200,74
+100,75 = 200,75
+100,76 = 200,76
+100,77 = 200,77
+100,78 = 200,78
+100,79 = 200,79
+100,80 = 200,80
+100,81 = 200,81
+100,82 = 200,82
+100,83 = 200,83
+100,84 = 200,84
+100,85 = 200,85
+100,86 = 200,86
+100,87 = 200,87
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -1389,6 +1661,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 200,69
 200,70 = 200,70
 200,71 = 200,71
+200,72 = 200,72
+200,73 = 200,73
+200,74 = 200,74
+200,75 = 200,75
+200,76 = 200,76
+200,77 = 200,77
+200,78 = 200,78
+200,79 = 200,79
+200,80 = 200,80
+200,81 = 200,81
+200,82 = 200,82
+200,83 = 200,83
+200,84 = 200,84
+200,85 = 200,85
+200,86 = 200,86
+200,87 = 200,87
 
 [RemapPreset form300_d1]
 100,0 = 1200,0
@@ -1462,6 +1750,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1200,69
 100,70 = 1200,70
 100,71 = 1200,71
+100,72 = 1200,72
+100,73 = 1200,73
+100,74 = 1200,74
+100,75 = 1200,75
+100,76 = 1200,76
+100,77 = 1200,77
+100,78 = 1200,78
+100,79 = 1200,79
+100,80 = 1200,80
+100,81 = 1200,81
+100,82 = 1200,82
+100,83 = 1200,83
+100,84 = 1200,84
+100,85 = 1200,85
+100,86 = 1200,86
+100,87 = 1200,87
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -1533,6 +1837,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1200,69
 200,70 = 1200,70
 200,71 = 1200,71
+200,72 = 1200,72
+200,73 = 1200,73
+200,74 = 1200,74
+200,75 = 1200,75
+200,76 = 1200,76
+200,77 = 1200,77
+200,78 = 1200,78
+200,79 = 1200,79
+200,80 = 1200,80
+200,81 = 1200,81
+200,82 = 1200,82
+200,83 = 1200,83
+200,84 = 1200,84
+200,85 = 1200,85
+200,86 = 1200,86
+200,87 = 1200,87
 
 [RemapPreset form300_d2]
 100,0 = 1700,0
@@ -1606,6 +1926,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1700,69
 100,70 = 1700,70
 100,71 = 1700,71
+100,72 = 1700,72
+100,73 = 1700,73
+100,74 = 1700,74
+100,75 = 1700,75
+100,76 = 1700,76
+100,77 = 1700,77
+100,78 = 1700,78
+100,79 = 1700,79
+100,80 = 1700,80
+100,81 = 1700,81
+100,82 = 1700,82
+100,83 = 1700,83
+100,84 = 1700,84
+100,85 = 1700,85
+100,86 = 1700,86
+100,87 = 1700,87
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -1677,6 +2013,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1700,69
 200,70 = 1700,70
 200,71 = 1700,71
+200,72 = 1700,72
+200,73 = 1700,73
+200,74 = 1700,74
+200,75 = 1700,75
+200,76 = 1700,76
+200,77 = 1700,77
+200,78 = 1700,78
+200,79 = 1700,79
+200,80 = 1700,80
+200,81 = 1700,81
+200,82 = 1700,82
+200,83 = 1700,83
+200,84 = 1700,84
+200,85 = 1700,85
+200,86 = 1700,86
+200,87 = 1700,87
 
 [RemapPreset form400_d0]
 100,0 = 200,0
@@ -1750,6 +2102,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 200,69
 100,70 = 200,70
 100,71 = 200,71
+100,72 = 200,72
+100,73 = 200,73
+100,74 = 200,74
+100,75 = 200,75
+100,76 = 200,76
+100,77 = 200,77
+100,78 = 200,78
+100,79 = 200,79
+100,80 = 200,80
+100,81 = 200,81
+100,82 = 200,82
+100,83 = 200,83
+100,84 = 200,84
+100,85 = 200,85
+100,86 = 200,86
+100,87 = 200,87
 200,0 = 200,0
 200,1 = 200,1
 200,2 = 200,2
@@ -1821,6 +2189,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 200,69
 200,70 = 200,70
 200,71 = 200,71
+200,72 = 200,72
+200,73 = 200,73
+200,74 = 200,74
+200,75 = 200,75
+200,76 = 200,76
+200,77 = 200,77
+200,78 = 200,78
+200,79 = 200,79
+200,80 = 200,80
+200,81 = 200,81
+200,82 = 200,82
+200,83 = 200,83
+200,84 = 200,84
+200,85 = 200,85
+200,86 = 200,86
+200,87 = 200,87
 
 [RemapPreset form400_d1]
 100,0 = 1200,0
@@ -1894,6 +2278,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1200,69
 100,70 = 1200,70
 100,71 = 1200,71
+100,72 = 1200,72
+100,73 = 1200,73
+100,74 = 1200,74
+100,75 = 1200,75
+100,76 = 1200,76
+100,77 = 1200,77
+100,78 = 1200,78
+100,79 = 1200,79
+100,80 = 1200,80
+100,81 = 1200,81
+100,82 = 1200,82
+100,83 = 1200,83
+100,84 = 1200,84
+100,85 = 1200,85
+100,86 = 1200,86
+100,87 = 1200,87
 200,0 = 1200,0
 200,1 = 1200,1
 200,2 = 1200,2
@@ -1965,6 +2365,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1200,69
 200,70 = 1200,70
 200,71 = 1200,71
+200,72 = 1200,72
+200,73 = 1200,73
+200,74 = 1200,74
+200,75 = 1200,75
+200,76 = 1200,76
+200,77 = 1200,77
+200,78 = 1200,78
+200,79 = 1200,79
+200,80 = 1200,80
+200,81 = 1200,81
+200,82 = 1200,82
+200,83 = 1200,83
+200,84 = 1200,84
+200,85 = 1200,85
+200,86 = 1200,86
+200,87 = 1200,87
 
 [RemapPreset form400_d2]
 100,0 = 1700,0
@@ -2038,6 +2454,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 100,69 = 1700,69
 100,70 = 1700,70
 100,71 = 1700,71
+100,72 = 1700,72
+100,73 = 1700,73
+100,74 = 1700,74
+100,75 = 1700,75
+100,76 = 1700,76
+100,77 = 1700,77
+100,78 = 1700,78
+100,79 = 1700,79
+100,80 = 1700,80
+100,81 = 1700,81
+100,82 = 1700,82
+100,83 = 1700,83
+100,84 = 1700,84
+100,85 = 1700,85
+100,86 = 1700,86
+100,87 = 1700,87
 200,0 = 1700,0
 200,1 = 1700,1
 200,2 = 1700,2
@@ -2109,6 +2541,22 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,69 = 1700,69
 200,70 = 1700,70
 200,71 = 1700,71
+200,72 = 1700,72
+200,73 = 1700,73
+200,74 = 1700,74
+200,75 = 1700,75
+200,76 = 1700,76
+200,77 = 1700,77
+200,78 = 1700,78
+200,79 = 1700,79
+200,80 = 1700,80
+200,81 = 1700,81
+200,82 = 1700,82
+200,83 = 1700,83
+200,84 = 1700,84
+200,85 = 1700,85
+200,86 = 1700,86
+200,87 = 1700,87
 
 [Quotes]
 victory1 = "I don't like fighting... but I'll never let anyone hurt the people I love."
@@ -4607,17 +5055,22 @@ type = ChangeAnim
 trigger1 = anim != (100 + var(41))
 value = 100 + var(41)
 
-[State 100, DashVel]
+[State 100, Push off and settle]
 type = VelSet
 trigger1 = 1
-x = const(velocity.run.fwd.x)
+x = const(velocity.run.fwd.x) * ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))
+
+[State 100, Approach check]
+type = VelSet
+trigger1 = p2bodydist x < 65 && p2statetype != A
+x = max(2, min(vel x, (p2bodydist x - 7) * 0.55))
 
 [State 100, AfterImage]
 type = AfterImage
-trigger1 = time = 0
-time = 18
-length = 6
-palbright = 30, 30, 60
+trigger1 = time = 1
+time = 6
+length = 3
+palbright = 16, 16, 26
 trans = add
 
 [State 100, DashBurstDust]
@@ -4631,18 +5084,6 @@ removetime = 12
 sprpriority = 3
 ownpal = 1
 
-[State 100, DashBurstRock]
-type = Explod
-trigger1 = time = 1
-anim = 2302
-pos = -25, -6
-postype = p1
-vel = -6, -7
-accel = 0, 0.72
-removetime = 22
-sprpriority = 3
-ownpal = 1
-
 [State 100, Assert]
 type = AssertSpecial
 trigger1 = 1
@@ -4651,25 +5092,27 @@ flag2 = NoAutoTurn
 
 [State 100, SkidBrake]
 type = ChangeState
-trigger1 = command != "holdfwd" && time >= 6
+trigger1 = command != "holdfwd" && time >= 3
 value = 101
 ctrl = 1
 
 [Statedef 101]
 type = S
-physics = S
+movetype = I
+physics = N
 ctrl = 1
+anim = 101 + var(41)
 sprpriority = 0
 
-[State 101, BrakeAnim]
-type = ChangeAnim
-trigger1 = anim != (0 + var(41))
-value = 0 + var(41)
+[State 101, Settle before stepping]
+type = AssertSpecial
+trigger1 = 1
+flag = NoWalk
 
 [State 101, SkidFriction]
 type = VelMul
 trigger1 = 1
-x = 0.80
+x = ifelse(command = "holdback", 0.30, 0.64)
 
 [State 101, SkidDustPuff]
 type = Explod
@@ -4682,58 +5125,79 @@ removetime = 12
 sprpriority = 3
 ownpal = 1
 
-[State 101, SkidDust]
-type = Explod
-trigger1 = time = 1
-anim = 2302
-pos = 20, -4
-postype = p1
-vel = 4, -5
-accel = 0, 0.7
-removetime = 16
-sprpriority = 3
-ownpal = 1
-
 [State 101, End]
 type = ChangeState
-trigger1 = abs(vel x) < 2.2 || time >= 11
+trigger1 = time >= 2 && abs(vel x) < 2.2
+trigger2 = time >= 6
 value = 0
 ctrl = 1
 
-;--- HYPER DBZ INVULN BACKDASH HOP (State 105) ---
+; Protect the departure only. The opponent can catch the landing.
 [Statedef 105]
 type = A
-physics = A
+movetype = I
+physics = N
 ctrl = 0
 sprpriority = 1
+anim = 105 + var(41)
 
-[State 105, BackAnim]
-type = ChangeAnim
-trigger1 = time = 0
-value = 105 + var(41)
-
-[State 105, InvulnFrames]
+[State 105, Slip]
 type = NotHitBy
-trigger1 = time < 7
-value = SCA
+trigger1 = time < 4
+value = SCA, NA, SA
+time = 1
 
 [State 105, Vel]
 type = VelSet
 trigger1 = time = 0
-x = -19.5
-y = -11.5
+x = -23.0
+y = -9.2
 
-[State 105, AfterImage]
+[State 105, Fall]
+type = VelAdd
+trigger1 = time > 0
+y = const(movement.yaccel)
+
+[State 105, Tail]
+type = VelMul
+trigger1 = time >= 3
+x = 0.79
+
+[State 105, Ghost]
 type = AfterImage
 trigger1 = time = 0
-time = 12
-length = 5
+time = 5
+length = 3
 trans = add
 
 [State 105, Land]
 type = ChangeState
-trigger1 = vel y > 0 && pos y >= 0
+trigger1 = time > 0 && pos y + vel y >= 0 && vel y > 0
 value = 106
+
+[Statedef 106]
+type = S
+movetype = I
+physics = N
+velset = 0,0
+ctrl = 0
+anim = 106 + var(41)
+
+[State 106, Plant]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 106, Recover]
+type = CtrlSet
+trigger1 = time = 1
+value = 1
+
+[State 106, End]
+type = ChangeState
+trigger1 = time >= 4
+value = 0
+ctrl = 1
 
 ;--- Override ALL Guard States (120, 130, 131, 132, 140, 150..155) with Form-Persistent anim + Rock-Solid Hold-L2 ---
 [Statedef 120]
@@ -5230,6 +5694,14 @@ ownpal = 1
 type = VelSet
 trigger1 = time < 5
 x = max(0, min(12, (p2dist x - 130) * 0.3))
+
+[State 766, Frame confirmed contact]
+type = VarSet
+trigger1 = time = 0
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 766, Flash]
 type = PalFX
@@ -7353,8 +7825,8 @@ ctrl = 1
 type = A
 movetype = I
 physics = N
-anim = 102
-velset = 22.0, -1.0
+anim = 102 + var(41)
+velset = 29.0, -2.0
 ctrl = 0
 
 [State 102, Snd]
@@ -7365,19 +7837,35 @@ value = 0, 1
 [State 102, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 16
-length = 6
+time = 7
+length = 3
 palbright = 40, 40, 75
 trans = add
 
 [State 102, AirCtrl]
 type = CtrlSet
-trigger1 = time >= 6
+trigger1 = time >= 3
 value = 1
+
+[State 102, Spend aerial step]
+type = VarSet
+trigger1 = time = 0
+v = 10
+value = 1
+
+[State 102, Ease out]
+type = VelMul
+trigger1 = time >= 4
+x = 0.79
+
+[State 102, Weight returns]
+type = VelAdd
+trigger1 = time >= 4
+y = 0.74
 
 [State 102, EndToHoverOrFall]
 type = ChangeState
-trigger1 = time >= 13
+trigger1 = time >= 10
 value = 50
 ctrl = 1
 
@@ -7386,8 +7874,8 @@ ctrl = 1
 type = A
 movetype = I
 physics = N
-anim = 107
-velset = -19.5, -1.0
+anim = 107 + var(41)
+velset = -23.0, -1.6
 ctrl = 0
 
 [State 107, Snd]
@@ -7398,18 +7886,34 @@ value = 0, 1
 [State 107, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 14
-length = 5
+time = 7
+length = 3
 trans = add
 
 [State 107, AirCtrl]
 type = CtrlSet
-trigger1 = time >= 6
+trigger1 = time >= 3
 value = 1
+
+[State 107, Spend aerial step]
+type = VarSet
+trigger1 = time = 0
+v = 10
+value = 1
+
+[State 107, Ease out]
+type = VelMul
+trigger1 = time >= 4
+x = 0.79
+
+[State 107, Weight returns]
+type = VelAdd
+trigger1 = time >= 4
+y = 0.74
 
 [State 107, End]
 type = ChangeState
-trigger1 = time >= 12
+trigger1 = time >= 9
 value = 50
 ctrl = 1
 
@@ -7552,8 +8056,8 @@ ctrl = 1
 
 [State 755, FlightAnim]
 type = ChangeAnim
-trigger1 = anim != (755 + var(41))
-value = 755 + var(41)
+trigger1 = anim != var(41) + ifelse(vel x > 6, 756, ifelse(vel x < -6, 757, 755))
+value = var(41) + ifelse(vel x > 6, 756, ifelse(vel x < -6, 757, 755))
 
 [State 755, AutoFace]
 type = Turn
@@ -7576,12 +8080,12 @@ removeongethit = 1
 [State 755, MoveX]
 type = VelSet
 trigger1 = 1
-x = ifelse(command = "holdfwd", 17.5, ifelse(command = "holdback", -15.5, 0))
+x = vel x * 0.52 + ifelse(command = "holdfwd", 8.4, ifelse(command = "holdback", -7.44, 0))
 
 [State 755, MoveY]
 type = VelSet
 trigger1 = 1
-y = ifelse(command = "holdup" && pos y > -450, -14.5, ifelse(command = "holddown", 15.5, 0))
+y = vel y * 0.48 + ifelse(command = "holdup" && pos y > -435, -7.54, ifelse(command = "holddown", 8.06, 0))
 
 [State 755, CeilingClamp]
 type = PosSet
@@ -7673,6 +8177,11 @@ type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 22, 9.0, 3.0)
 
+[State 200, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * 0.37, (p2bodydist x - 40) * 0.18)
+
 [State 200, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -7733,6 +8242,11 @@ type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 14, 10.5, 4.5)
 
+[State 230, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * 0.37, (p2bodydist x - 40) * 0.18)
+
 [State 230, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -7792,6 +8306,11 @@ poweradd = 58
 type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 22, 11.5, 3.0)
+
+[State 210, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * 0.37, (p2bodydist x - 40) * 0.18)
 
 [State 210, Snd]
 type = PlaySnd
@@ -8068,6 +8587,11 @@ ctrl = 0
 anim = 410 + var(41)
 poweradd = 62
 
+[State 410, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * 0.37, (p2bodydist x - 40) * 0.18)
+
 [State 410, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -8079,6 +8603,14 @@ trigger1 = animelem = 2
 value = 9500, 0
 channel = 3
 volumescale = 80
+
+[State 410, Frame confirmed contact]
+type = VarSet
+trigger1 = movehit = 1
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 410, LaunchShake]
 type = EnvShake
@@ -8199,6 +8731,12 @@ trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 630)
 x = max(0, min(8, (p2dist x - 115) * 0.12))
 y = -14.0
 
+[State 600, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 600, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -8253,6 +8791,12 @@ trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
 x = max(0, min(8, (p2dist x - 115) * 0.12))
 y = -14.0
 
+[State 630, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 630, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -8302,10 +8846,24 @@ ctrl = 0
 anim = 610 + var(41)
 poweradd = 58
 
+[State 610, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 610, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 610, Frame confirmed contact]
+type = VarSet
+trigger1 = movehit = 1
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 610, SpikeShake]
 type = EnvShake
@@ -9387,6 +9945,45 @@ ctrl = 1
 ;===========================================================================
 [Statedef -2]
 
+[State -2, Cache forward speed before attack velocity resets]
+type = VarSet
+trigger1 = stateno = 100 || stateno = 101
+v = 9
+value = max(0, floor(vel x))
+
+[State -2, Reset air step on landing]
+type = VarSet
+trigger1 = statetype != A || roundstate != 2
+v = 10
+value = 0
+
+; The timer runs through hit pause so a freeze never leaves the camera stuck.
+; No zoom on block, miss, long-distance scramble or a competing cinematic.
+[State -2, Release framing]
+type = VarSet
+trigger1 = roundstate != 2 || movetype = H || var(39) || abs(p2dist x) > 440 || abs(p2dist y) > 290
+v = 11
+value = 0
+ignorehitpause = 1
+
+[State -2, Midpoint push and pull]
+type = Zoom
+trigger1 = var(11) > 0
+scale = 1.0 + ifelse(stateno = 610 || stateno = 1016, 0.095, 0.068) * sin(var(11) * 0.24166)
+; Zoom takes offsets from the current camera. Ease out the pan with the lens.
+pos = max(-38, min(38, (screenpos x + facing * p2dist x * 0.5 - 640) * 0.14)) * sin(var(11) * 0.24166), max(-30, min(0, (pos y + p2dist y * 0.5) * 0.10)) * sin(var(11) * 0.24166)
+lag = 0.24
+stagebound = 1
+camerabound = 1
+ignorehitpause = 1
+
+[State -2, Finish framing]
+type = VarAdd
+trigger1 = var(11) > 0
+v = 11
+value = -1
+ignorehitpause = 1
+
 ; Advance joint keys during common hit shake. Do not override hit physics,
 ; stun, invulnerability, or the recovery decisions in the engine.
 [State -2, Ground recoil]
@@ -9484,7 +10081,7 @@ ownpal = 1
 [State -2, Wake behind rapid movement]
 type = Explod
 triggerall = !numexplod(2354)
-trigger1 = stateno = 100 && time = 1
+trigger1 = (stateno = 100 || stateno = 102 || stateno = 107 || stateno = 105) && time = 1
 trigger2 = stateno = 755 && abs(vel x) > 9
 trigger3 = (stateno = 766 || stateno = 225) && time = 1
 trigger4 = stateno = 600 && prevstateno = 630 && time = 1
@@ -9869,6 +10466,24 @@ preset = "form400_d2"
 reset = 1
 ignorehitpause = 1
 
+; Form 1 and 2 can share a body bank. Refresh the face on either a
+; form change or a damage remap, which clears the previous sprite map.
+[State -2, Scouter portrait]
+type = RemapSprite
+triggerall = !ishelper && var(40) > 0
+trigger1 = var(40) != var(12) || var(47) != var(45)
+source = 9000, 0
+dest = 9000, 1 + var(40)
+reset = 0
+ignorehitpause = 1
+
+[State -2, Remember portrait]
+type = VarSet
+trigger1 = var(40) != var(12)
+v = 12
+value = var(40)
+ignorehitpause = 1
+
 [State -2, SyncRemapTracker]
 type = VarSet
 trigger1 = var(47) > 0 && var(45) != var(47)
@@ -9876,12 +10491,12 @@ v = 45
 value = var(47)
 ignorehitpause = 1
 
-; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+; Jump apex checks use actions 41-46. RemapSprite supplies transformed art.
 ; common1 tracks hit progress by action number. RemapSprite supplies the
 ; transformed art while 5000-5199 stay in the range the engine recognizes.
 [State -2, LiveTransformAnimSwap]
 type = ChangeAnim
-trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && (anim != [5000, 5199]) && SelfAnimExist(anim + var(41))
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [41, 46]) && (anim != [2000, 2500]) && (anim != [5000, 5199]) && SelfAnimExist(anim + var(41))
 value = anim + var(41)
 elem = animelemno(0)
 ignorehitpause = 1

@@ -29,7 +29,7 @@ TRACE = """
         end
         local defenderAnim = anim()
         player(ATTACKER)
-        out:write(string.format("%d %d\\n", defenderAnim, anim()))
+        out:write(string.format("%d %d %d %d\\n", defenderAnim, anim(), (posx or posX)(), (velx or velX)()))
         out:close()
         if routeTick >= TICKS then os.exit() end
     end
@@ -183,9 +183,45 @@ def verify(game):
         assert any(row[4] == 765 for row in rows) == (timing == 22)
 
 
+    # Carry run speed into the opener. Stop the run immediately on guard.
+    rows, states = play(game, "vegeta", [(5,"R"), ("[9, 19]","R"), (16,"x"), (24,"x"), (32,"y")],
+                        distance=560, ticks=109)
+    assert states[-5:] == [100, 200, 205, 210, 0]
+    assert next(r[11] for r in rows if r[0] == 200) >= 18 and rows[-1][6] == 864
+    rows, states = play(game, "vegeta", [(5,"R"), ("[9, 14]","R"), ("[15, 33]","w")],
+                        distance=468, defense=[(16,"y")], ticks=109)
+    assert 720 in states and 151 in states and rows[-1][2] == 996
+    assert next(r[11] for r in rows if r[0] == 720) == 0
+
+    # A released run brakes. Backstep can also start and end in held guard.
+    rows, states = play(game, "teen_gohan", [(5,"R"), ("[9, 17]","R"), (25,"L"), (29,"L"), (42,"x")],
+                        distance=760, ticks=109)
+    assert states[-7:] == [100, 101, 0, 105, 106, 200, 0]
+    assert rows[-1][6] == 970 and rows[-1][1] == 0
+    rows, states = play(game, "teen_gohan", [("[4, 24]","w"), (8,"L"), (12,"L"), (25,"x")],
+                        distance=250, ticks=109)
+    assert states == [0, 720, 105, 106, 720, 0, 200, 0] and rows[-1][6] == 970
+
+    # Air approach into two hits. A second directional burst before landing fails.
+    rows, states = play(game, "teen_gohan", [(5,"U"), (15,"R"), (19,"R"), (25,"x"), (33,"a")],
+                        distance=540, ticks=109)
+    assert states == [0, 40, 50, 102, 600, 630, 50, 52, 0] and rows[-1][6] == 922
+    rows, states = play(game, "vegeta", [(5,"U"), (15,"L"), (19,"L"), (24,"R"), (28,"R")],
+                        distance=400, ticks=109)
+    assert states == [0, 40, 50, 107, 50, 52, 0] and rows[-1][10] < rows[0][10]
+
+    rows, states = play(game, "vegeta", [(5,"U"), (15,"U"), ("[18, 25]","R"), ("[30, 35]","L"), (38,"w")],
+                        distance=740, ticks=109)
+    flight = [r[11] for r in rows if r[0] == 755]
+    assert states == [0, 40, 50, 755, 50, 52, 0] and min(flight) < 0 < max(flight)
+
+    rows, states = play(game, "teen_gohan", [(5,"s")], defense=[(5,"s")], ticks=130)
+    assert 3500 in states and rows[-1][8:10] == (10000, 10000)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="pain-routes-") as directory:
         copy = Path(directory) / "ikemen"
         shutil.copytree(ENGINE, copy)
         verify(copy)
-    print("Fifteen native routes passed.")
+    print("Twenty-three native routes passed.")

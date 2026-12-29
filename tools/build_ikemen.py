@@ -535,7 +535,7 @@ ARCADE_TIMINGS = {
 
 
 REACTION_POSES = range(22, 38)
-ATTACK_POSES = range(38, 72)
+ATTACK_POSES = range(38, 88)
 
 
 def bake_attacks():
@@ -553,7 +553,7 @@ def bake_attacks():
             for n in range(count):
                 g, j, _, _, _, _, _, fmt, bits, pos, length, _, flags = struct.unpack_from(
                     "<HHHHhhHBBIIHH", raw, offset + 28*n)
-                if g >= 2000 or j not in (3, 4, 5, 6, 7, 10, 11, 12, 15):
+                if g >= 2000 or j not in (0, 3, 4, 5, 6, 7, 8, 10, 11, 12, 15):
                     continue
                 assert (fmt, bits, flags) == (12, 32, 0)
                 folder = folders.setdefault(g, directory / slug / f"{slug}_{g}")
@@ -563,6 +563,35 @@ def bake_attacks():
             replacements = [dict(grp=g, idx=i, path=folder / f"{i}.png", ax=168, ay=310)
                             for g, folder in folders.items() for i in ATTACK_POSES]
             replace_sff_sprites(archive, replacements)
+
+
+def bake_portraits():
+    """Reserve 9000,0/1 for the original small/large faces. Forms start at 2."""
+    with tempfile.TemporaryDirectory(prefix="pain-faces-") as tmp:
+        folder = Path(tmp)
+        program = folder / "portrait"
+        subprocess.run(["swiftc", "-module-cache-path", str(folder / "modules"),
+                        os.path.join(ROOT, "tools", "hud_portraits.swift"), "-o", str(program)], check=True)
+        for fighter, groups in [("teen_gohan", (100, 200)), ("vegeta", (100, 100, 200, 300, 400))]:
+            for slug in (fighter, fighter + "_ssj"):
+                archive = Path(IKEMEN) / "chars" / slug / (slug + ".sff")
+                raw = archive.read_bytes()
+                offset, count, _, _, data = struct.unpack_from("<5I", raw, 36)
+                poses = {}
+                for n in range(count):
+                    g, j, _, _, _, _, _, fmt, bits, pos, length, _, flags = struct.unpack_from(
+                        "<HHHHhhHBBIIHH", raw, offset + 28*n)
+                    if g in groups and j == 0:
+                        assert (fmt, bits, flags) == (12, 32, 0)
+                        poses[g] = raw[data+pos+4:data+pos+length]
+                replacements = []
+                for form, group in enumerate(groups, 1):
+                    source = folder / "stance.png"
+                    source.write_bytes(poses[group])
+                    face = folder / f"face{form}.png"
+                    subprocess.run([program, source, face, fighter, str(form)], check=True)
+                    replacements.append(dict(grp=9000, idx=form+1, path=face))
+                replace_sff_sprites(archive, replacements)
 
 
 def bake_form_palettes():
@@ -815,28 +844,34 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(10, [(3, 4)], hurt_crouch())                              # Stand -> Crouch
         act(11, [(3, 10)], hurt_crouch(), loop=True)                  # Crouching
         act(12, [(1, 4)], hurt_std())                                 # Crouch -> Stand
-        act(20, [(2, 7), (1, 6), (0, 7), (1, 6)], hurt_std(), loop=True)  # Walk fwd
-        act(21, [(1, 7), (2, 7), (0, 7)], hurt_std(), loop=True)          # Walk back
-        act(40, [(3, 4)], hurt_crouch())                              # Jump start
-        act(41, [(10, -1)], hurt_air())                               # Jump up
-        act(42, [(10, -1)], hurt_air())                               # Jump fwd
-        act(43, [(10, -1)], hurt_air())                               # Jump back
-        act(44, [(10, -1)], hurt_air())                               # Air fall
-        act(45, [(10, -1)], hurt_air())                               # Air fall fwd
-        act(46, [(10, -1)], hurt_air())                               # Air fall back
-        act(47, [(3, 5)], hurt_crouch())                              # Jump land
-        act(100, [(11, 6), (11, 6)], hurt_std(), loop=True)           # Run / Dash fwd
-        act(105, [(8, 8), (10, 8)], hurt_air())                       # Hop back
-        act(106, [(3, 5)], hurt_crouch())                             # Hop land
+        act(20, [(72,3),(83,4),(1,3),(84,4),(2,3)], hurt_std(), loop=True)
+        act(21, [(85,3),(84,4),(1,3),(83,4),(0,4)], hurt_std(), loop=True)
+        act(40, [(72,1),(73,3)], hurt_crouch())
+        act(41, [(49,4),(86,5),(10,-1)], hurt_air())
+        act(42, [(48,4),(49,5),(86,-1)], hurt_air())
+        act(43, [(79,4),(80,5),(86,-1)], hurt_air())
+        act(44, [(86,3),(87,-1)], hurt_air())
+        act(45, [(49,3),(87,-1)], hurt_air())
+        act(46, [(80,3),(79,-1)], hurt_air())
+        act(47, [(73,2),(3,1),(72,2)], hurt_crouch())
+        # Only the stride repeats. Do not snap back into the launch squat.
+        act(100, [(72,1),(73,1)], hurt_std())
+        lines.append("Loopstart")
+        stride = [(74,3),(75,2),(74,2),(76,2)] if is_vegeta else [(74,2),(75,4),(76,2)]
+        for index, duration in stride:
+            lines.append(f"{g},{index}, 0,{-6 if index == 76 else 0}, {duration}")
+        act(101, [(77,2),(78,2),(85,2),(0,-1)], hurt_std())
+        act(105, [(78,1),(79,3),(80,3),(81,-1)], hurt_air())
+        act(106, [(77,2),(85,2),(0,-1)], hurt_crouch())
 
-        # Guarding
-        for a, pose_i, h in [
-            (120, 8, hurt_std()), (121, 3, hurt_crouch()), (122, 8, hurt_air()),
-            (130, 8, hurt_std()), (131, 3, hurt_crouch()), (132, 8, hurt_air()),
-            (140, 8, hurt_std()), (141, 3, hurt_crouch()), (142, 8, hurt_air()),
-            (150, 8, hurt_std()), (151, 3, hurt_crouch()), (152, 8, hurt_air()),
+        # Guard entry, pressure and release keep their six-tick duration.
+        for a, keys, hurt in [
+            (120, [82,8,8], hurt_std), (121,[73,3,3],hurt_crouch), (122,[81,79,81],hurt_air),
+            (130, [8,82,8], hurt_std), (131,[3,3,3],hurt_crouch), (132,[81,79,81],hurt_air),
+            (140, [82,72,0], hurt_std), (141,[3,77,3],hurt_crouch), (142,[81,86,87],hurt_air),
+            (150, [78,8,82], hurt_std), (151,[77,3,73],hurt_crouch), (152,[79,81,86],hurt_air),
         ]:
-            act(a, [(pose_i, 6)], h)
+            act(a, [(index,2) for index in keys], hurt())
 
         # Lose / Win / Intro / Taunt
         act(170, [(26, 4), (35, 4), (25, 4), (3, -1)])
@@ -919,7 +954,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
 
         # Custom DBZ Pain Poses
         act(730, [(14, 4, 0, 0), (14, 4, 0, -3), (14, 4, 1, -1), (14, 4, -1, -2)], hurt_std(), loop=True)
-        act(740, [(11, 3), (8, 3), (11, 3), (0, 3)])
+        act(740, [(73,1),(75,2),(79,1),(76,2),(82,2),(72,4)], hurt_std())
         lines.append(f"\n[Begin Action {off + 745}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -105, -360, 155, 10")
         lines.append("Clsn2Default: 1\n Clsn2[0] = -60, -340, 60, 0")
@@ -928,7 +963,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append(f"{g},14, 0,0, 5")
         act(765, [(8, 3), (4, 4), (1, 5)], hurt_std(),
             clsn1_on={0: "-65, -330, 135, -5"})
-        act(766, [(8, 2), (11, 3), (4, 2)], hurt_std())
+        act(766, [(78,1),(82,1),(74,2),(67,3)], hurt_std())
         act(767, [(23, 3), (24, 4), (34, 4), (1, 5)], hurt_std())
         act(746, [(14, 4), (6, 6)])
         lines.append(f"\n[Begin Action {off + 748}]")
@@ -941,15 +976,17 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
         strike(208, [(48,3)], [(61,2),(62,2),(63,2)], [(44,2),(67,2),(0,5)], "20, -295, 250, -140")
-        act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
-        act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
+        act(102, [(49,1),(74,2),(75,3),(76,3),(49,-1)], hurt_air())
+        act(107, [(81,1),(79,3),(80,3),(86,-1)], hurt_air())
         lines.append(f"\n[Begin Action {off + 750}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -290, 175, -60")
         lines.append("Clsn2Default: 1\n Clsn2[0] = -55, -290, 55, -20")
         lines.append("Loopstart")
         lines.append(f"{g},11, 0,0, 4")
         act(754, [(14, 3), (10, 5), (11, 5)], hurt_air())
-        act(755, [(10, 10), (1, 10)], hurt_air(), loop=True)
+        act(755, [(86,7),(49,6),(86,7),(10,6)], hurt_air(), loop=True)
+        act(756, [(49,2),(74,4),(75,4),(74,4)], hurt_air(), loop=True)
+        act(757, [(81,3),(80,5),(79,4)], hurt_air(), loop=True)
         act(1106, [(4, 3), (13, 8), (10, 6)], hurt_air())
         # Phase 2.5 Authentic Signature Animations:
         #   - 1015 (Gohan Masenko): Forehead stacked-palm charge (pose 16) -> high double-palm forward thrust (pose 17)!
@@ -1216,11 +1253,13 @@ command.buffer.time = 5
 name = "FF"
 command = F, F
 time = 10
+buffer.time = 1
 
 [Command]
 name = "BB"
 command = B, B
 time = 10
+buffer.time = 1
 
 [Command]
 name = "recovery"
@@ -1353,11 +1392,13 @@ time = 4
 name = "dbz_airdash_f"
 command = F, F
 time = 12
+buffer.time = 1
 
 [Command]
 name = "dbz_airdash_b"
 command = B, B
 time = 12
+buffer.time = 1
 
 [Command]
 name = "dbz_transform"
@@ -1447,6 +1488,11 @@ trigger1 = (enemynear, stateno = [200, 230]) && statetype != A
 trigger2 = (enemynear, stateno = 410) && statetype != A
 trigger3 = ((enemynear, stateno = 600) || (enemynear, stateno = 610) || (enemynear, stateno = 630)) && statetype = A && pos y < -40
 
+[State -1, Retreat from neutral guard]
+type = ChangeState
+value = 105
+trigger1 = stateno = 720 && !inguarddist && command = "BB"
+
 ; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
 [State -1, DBZ L2 Active Block on Incoming Attack]
 type = ChangeState
@@ -1455,6 +1501,8 @@ triggerall = command = "hold_w"
 triggerall = inguarddist
 trigger1 = ctrl
 trigger2 = stateno = 720
+trigger3 = (stateno = 102 || stateno = 107) && time >= 3
+trigger4 = stateno = 105 && time >= 5
 
 [State -1, DBZ L2 Dedicated Guard Stance]
 type = ChangeState
@@ -1536,14 +1584,14 @@ __CHAR_SUPERDASH_EXTRA__
 [State -1, DBZ Air Dash Forward]
 type = ChangeState
 value = 102
-triggerall = statetype = A && command = "dbz_airdash_f"
+triggerall = !var(10) && statetype = A && command = "dbz_airdash_f"
 trigger1 = ctrl && pos y < -45
 trigger2 = stateno = 755
 
 [State -1, DBZ Air Dash Back]
 type = ChangeState
 value = 107
-triggerall = statetype = A && command = "dbz_airdash_b"
+triggerall = !var(10) && statetype = A && command = "dbz_airdash_b"
 trigger1 = ctrl && pos y < -45
 trigger2 = stateno = 755
 
@@ -1684,12 +1732,16 @@ trigger1 = (stateno = 600 || stateno = 630) && movecontact
 [State -1, DBZ Run Fwd]
 type = ChangeState
 value = 100
-trigger1 = command = "FF" && statetype = S && ctrl
+triggerall = command = "FF" && command != "hold_w" && stateno != 100
+trigger1 = statetype = S && ctrl
+trigger2 = stateno = 720 && !inguarddist
 
 [State -1, DBZ Backdash Hop]
 type = ChangeState
 value = 105
-trigger1 = command = "BB" && statetype = S && ctrl
+triggerall = command = "BB" && stateno != 105
+trigger1 = statetype = S && ctrl
+trigger2 = stateno = 720 && !inguarddist
 
 [State -1, DBZ Stand Light Attack]
 type = ChangeState
@@ -1721,6 +1773,7 @@ value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
 trigger1 = statetype = C && ctrl
 trigger2 = (stateno = 400 || stateno = 430) && movecontact
+trigger3 = (stateno = 100 || stateno = 101) && ctrl
 
 [State -1, DBZ Crouch Kick]
 type = ChangeState
@@ -1833,17 +1886,22 @@ type = ChangeAnim
 trigger1 = anim != (100 + var(41))
 value = 100 + var(41)
 
-[State 100, DashVel]
+[State 100, Push off and settle]
 type = VelSet
 trigger1 = 1
-x = const(velocity.run.fwd.x)
+x = const(velocity.run.fwd.x) * __RUN_CURVE__
+
+[State 100, Approach check]
+type = VelSet
+trigger1 = p2bodydist x < 65 && p2statetype != A
+x = max(2, min(vel x, (p2bodydist x - 7) * 0.55))
 
 [State 100, AfterImage]
 type = AfterImage
-trigger1 = time = 0
-time = 18
-length = 6
-palbright = 30, 30, 60
+trigger1 = time = 1
+time = 6
+length = 3
+palbright = 16, 16, 26
 trans = add
 
 [State 100, DashBurstDust]
@@ -1857,18 +1915,6 @@ removetime = 12
 sprpriority = 3
 ownpal = 1
 
-[State 100, DashBurstRock]
-type = Explod
-trigger1 = time = 1
-anim = 2302
-pos = -25, -6
-postype = p1
-vel = -6, -7
-accel = 0, 0.72
-removetime = 22
-sprpriority = 3
-ownpal = 1
-
 [State 100, Assert]
 type = AssertSpecial
 trigger1 = 1
@@ -1877,25 +1923,27 @@ flag2 = NoAutoTurn
 
 [State 100, SkidBrake]
 type = ChangeState
-trigger1 = command != "holdfwd" && time >= 6
+trigger1 = command != "holdfwd" && time >= 3
 value = 101
 ctrl = 1
 
 [Statedef 101]
 type = S
-physics = S
+movetype = I
+physics = N
 ctrl = 1
+anim = 101 + var(41)
 sprpriority = 0
 
-[State 101, BrakeAnim]
-type = ChangeAnim
-trigger1 = anim != (0 + var(41))
-value = 0 + var(41)
+[State 101, Settle before stepping]
+type = AssertSpecial
+trigger1 = 1
+flag = NoWalk
 
 [State 101, SkidFriction]
 type = VelMul
 trigger1 = 1
-x = 0.80
+x = ifelse(command = "holdback", 0.30, __BRAKE__)
 
 [State 101, SkidDustPuff]
 type = Explod
@@ -1908,58 +1956,79 @@ removetime = 12
 sprpriority = 3
 ownpal = 1
 
-[State 101, SkidDust]
-type = Explod
-trigger1 = time = 1
-anim = 2302
-pos = 20, -4
-postype = p1
-vel = 4, -5
-accel = 0, 0.7
-removetime = 16
-sprpriority = 3
-ownpal = 1
-
 [State 101, End]
 type = ChangeState
-trigger1 = abs(vel x) < 2.2 || time >= 11
+trigger1 = time >= 2 && abs(vel x) < 2.2
+trigger2 = time >= 6
 value = 0
 ctrl = 1
 
-;--- HYPER DBZ INVULN BACKDASH HOP (State 105) ---
+; Protect the departure only. The opponent can catch the landing.
 [Statedef 105]
 type = A
-physics = A
+movetype = I
+physics = N
 ctrl = 0
 sprpriority = 1
+anim = 105 + var(41)
 
-[State 105, BackAnim]
-type = ChangeAnim
-trigger1 = time = 0
-value = 105 + var(41)
-
-[State 105, InvulnFrames]
+[State 105, Slip]
 type = NotHitBy
-trigger1 = time < 7
-value = SCA
+trigger1 = time < 4
+value = SCA, NA, SA
+time = 1
 
 [State 105, Vel]
 type = VelSet
 trigger1 = time = 0
-x = -19.5
-y = -11.5
+x = __BACK_X__
+y = __BACK_Y__
 
-[State 105, AfterImage]
+[State 105, Fall]
+type = VelAdd
+trigger1 = time > 0
+y = const(movement.yaccel)
+
+[State 105, Tail]
+type = VelMul
+trigger1 = time >= 3
+x = 0.79
+
+[State 105, Ghost]
 type = AfterImage
 trigger1 = time = 0
-time = 12
-length = 5
+time = 5
+length = 3
 trans = add
 
 [State 105, Land]
 type = ChangeState
-trigger1 = vel y > 0 && pos y >= 0
+trigger1 = time > 0 && pos y + vel y >= 0 && vel y > 0
 value = 106
+
+[Statedef 106]
+type = S
+movetype = I
+physics = N
+velset = 0,0
+ctrl = 0
+anim = 106 + var(41)
+
+[State 106, Plant]
+type = PosSet
+trigger1 = time = 0
+y = 0
+
+[State 106, Recover]
+type = CtrlSet
+trigger1 = time = 1
+value = 1
+
+[State 106, End]
+type = ChangeState
+trigger1 = time >= 4
+value = 0
+ctrl = 1
 
 ;--- Override ALL Guard States (120, 130, 131, 132, 140, 150..155) with Form-Persistent anim + Rock-Solid Hold-L2 ---
 [Statedef 120]
@@ -2456,6 +2525,14 @@ ownpal = 1
 type = VelSet
 trigger1 = time < 5
 x = max(0, min(12, (p2dist x - 130) * 0.3))
+
+[State 766, Frame confirmed contact]
+type = VarSet
+trigger1 = time = 0
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 766, Flash]
 type = PalFX
@@ -3475,8 +3552,8 @@ ctrl = 1
 type = A
 movetype = I
 physics = N
-anim = 102
-velset = 22.0, -1.0
+anim = 102 + var(41)
+velset = __AIR_DASH__, -2.0
 ctrl = 0
 
 [State 102, Snd]
@@ -3487,19 +3564,35 @@ value = 0, 1
 [State 102, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 16
-length = 6
+time = 7
+length = 3
 palbright = 40, 40, 75
 trans = add
 
 [State 102, AirCtrl]
 type = CtrlSet
-trigger1 = time >= 6
+trigger1 = time >= 3
 value = 1
+
+[State 102, Spend aerial step]
+type = VarSet
+trigger1 = time = 0
+v = 10
+value = 1
+
+[State 102, Ease out]
+type = VelMul
+trigger1 = time >= 4
+x = 0.79
+
+[State 102, Weight returns]
+type = VelAdd
+trigger1 = time >= 4
+y = 0.74
 
 [State 102, EndToHoverOrFall]
 type = ChangeState
-trigger1 = time >= 13
+trigger1 = time >= 10
 value = 50
 ctrl = 1
 
@@ -3508,8 +3601,8 @@ ctrl = 1
 type = A
 movetype = I
 physics = N
-anim = 107
-velset = -19.5, -1.0
+anim = 107 + var(41)
+velset = -23.0, -1.6
 ctrl = 0
 
 [State 107, Snd]
@@ -3520,18 +3613,34 @@ value = 0, 1
 [State 107, AfterImage]
 type = AfterImage
 trigger1 = time = 0
-time = 14
-length = 5
+time = 7
+length = 3
 trans = add
 
 [State 107, AirCtrl]
 type = CtrlSet
-trigger1 = time >= 6
+trigger1 = time >= 3
 value = 1
+
+[State 107, Spend aerial step]
+type = VarSet
+trigger1 = time = 0
+v = 10
+value = 1
+
+[State 107, Ease out]
+type = VelMul
+trigger1 = time >= 4
+x = 0.79
+
+[State 107, Weight returns]
+type = VelAdd
+trigger1 = time >= 4
+y = 0.74
 
 [State 107, End]
 type = ChangeState
-trigger1 = time >= 12
+trigger1 = time >= 9
 value = 50
 ctrl = 1
 
@@ -3674,8 +3783,8 @@ ctrl = 1
 
 [State 755, FlightAnim]
 type = ChangeAnim
-trigger1 = anim != (755 + var(41))
-value = 755 + var(41)
+trigger1 = anim != var(41) + ifelse(vel x > 6, 756, ifelse(vel x < -6, 757, 755))
+value = var(41) + ifelse(vel x > 6, 756, ifelse(vel x < -6, 757, 755))
 
 [State 755, AutoFace]
 type = Turn
@@ -3698,12 +3807,12 @@ removeongethit = 1
 [State 755, MoveX]
 type = VelSet
 trigger1 = 1
-x = ifelse(command = "holdfwd", 17.5, ifelse(command = "holdback", -15.5, 0))
+x = vel x * 0.52 + ifelse(command = "holdfwd", 8.4, ifelse(command = "holdback", -7.44, 0))
 
 [State 755, MoveY]
 type = VelSet
 trigger1 = 1
-y = ifelse(command = "holdup" && pos y > -450, -14.5, ifelse(command = "holddown", 15.5, 0))
+y = vel y * 0.48 + ifelse(command = "holdup" && pos y > -435, -7.54, ifelse(command = "holddown", 8.06, 0))
 
 [State 755, CeilingClamp]
 type = PosSet
@@ -3795,6 +3904,11 @@ type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 22, __STEP_200__, 3.0)
 
+[State 200, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * __CARRY__, (p2bodydist x - 40) * 0.18)
+
 [State 200, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -3855,6 +3969,11 @@ type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 14, 10.5, 4.5)
 
+[State 230, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * __CARRY__, (p2bodydist x - 40) * 0.18)
+
 [State 230, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -3914,6 +4033,11 @@ poweradd = 58
 type = VelSet
 trigger1 = time = 0
 x = ifelse(p2bodydist x > 22, __STEP_210__, 3.0)
+
+[State 210, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * __CARRY__, (p2bodydist x - 40) * 0.18)
 
 [State 210, Snd]
 type = PlaySnd
@@ -4190,6 +4314,11 @@ ctrl = 0
 anim = 410 + var(41)
 poweradd = 62
 
+[State 410, Carry dash into the plant]
+type = VelAdd
+trigger1 = time = 0 && (prevstateno = 100 || prevstateno = 101) && p2bodydist x > 40
+x = min(var(9) * __CARRY__, (p2bodydist x - 40) * 0.18)
+
 [State 410, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -4201,6 +4330,14 @@ trigger1 = animelem = 2
 value = 9500, 0
 channel = 3
 volumescale = 80
+
+[State 410, Frame confirmed contact]
+type = VarSet
+trigger1 = movehit = 1
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 410, LaunchShake]
 type = EnvShake
@@ -4321,6 +4458,12 @@ trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 630)
 x = max(0, min(8, (p2dist x - 115) * 0.12))
 y = __AIR_LIFT__
 
+[State 600, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 600, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -4375,6 +4518,12 @@ trigger1 = time = 0 && (prevstateno = 605 || prevstateno = 600)
 x = max(0, min(8, (p2dist x - 115) * 0.12))
 y = __AIR_LIFT__
 
+[State 630, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 630, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -4424,10 +4573,24 @@ ctrl = 0
 anim = 610 + var(41)
 poweradd = 58
 
+[State 610, Shoulder follows air step]
+type = VelSet
+trigger1 = time = 0 && (prevstateno = 102 || prevstateno = 107 || prevstateno = 755)
+x = max(-7, min(13, vel x * 0.62))
+y = min(vel y, -3)
+
 [State 610, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
 value = 0, 2
+
+[State 610, Frame confirmed contact]
+type = VarSet
+trigger1 = movehit = 1
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
 
 [State 610, SpikeShake]
 type = EnvShake
@@ -5509,6 +5672,45 @@ ctrl = 1
 ;===========================================================================
 [Statedef -2]
 
+[State -2, Cache forward speed before attack velocity resets]
+type = VarSet
+trigger1 = stateno = 100 || stateno = 101
+v = 9
+value = max(0, floor(vel x))
+
+[State -2, Reset air step on landing]
+type = VarSet
+trigger1 = statetype != A || roundstate != 2
+v = 10
+value = 0
+
+; The timer runs through hit pause so a freeze never leaves the camera stuck.
+; No zoom on block, miss, long-distance scramble or a competing cinematic.
+[State -2, Release framing]
+type = VarSet
+trigger1 = roundstate != 2 || movetype = H || var(39) || abs(p2dist x) > 440 || abs(p2dist y) > 290
+v = 11
+value = 0
+ignorehitpause = 1
+
+[State -2, Midpoint push and pull]
+type = Zoom
+trigger1 = var(11) > 0
+scale = 1.0 + ifelse(stateno = 610 || stateno = 1016, 0.095, 0.068) * sin(var(11) * 0.24166)
+; Zoom takes offsets from the current camera. Ease out the pan with the lens.
+pos = max(-38, min(38, (screenpos x + facing * p2dist x * 0.5 - 640) * 0.14)) * sin(var(11) * 0.24166), max(-30, min(0, (pos y + p2dist y * 0.5) * 0.10)) * sin(var(11) * 0.24166)
+lag = 0.24
+stagebound = 1
+camerabound = 1
+ignorehitpause = 1
+
+[State -2, Finish framing]
+type = VarAdd
+trigger1 = var(11) > 0
+v = 11
+value = -1
+ignorehitpause = 1
+
 ; Advance joint keys during common hit shake. Do not override hit physics,
 ; stun, invulnerability, or the recovery decisions in the engine.
 [State -2, Ground recoil]
@@ -5606,7 +5808,7 @@ ownpal = 1
 [State -2, Wake behind rapid movement]
 type = Explod
 triggerall = !numexplod(2354)
-trigger1 = stateno = 100 && time = 1
+trigger1 = (stateno = 100 || stateno = 102 || stateno = 107 || stateno = 105) && time = 1
 trigger2 = stateno = 755 && abs(vel x) > 9
 trigger3 = (stateno = 766 || stateno = 225) && time = 1
 trigger4 = stateno = 600 && prevstateno = 630 && time = 1
@@ -5991,6 +6193,24 @@ preset = "form400_d2"
 reset = 1
 ignorehitpause = 1
 
+; Form 1 and 2 can share a body bank. Refresh the face on either a
+; form change or a damage remap, which clears the previous sprite map.
+[State -2, Scouter portrait]
+type = RemapSprite
+triggerall = !ishelper && var(40) > 0
+trigger1 = var(40) != var(12) || var(47) != var(45)
+source = 9000, 0
+dest = 9000, 1 + var(40)
+reset = 0
+ignorehitpause = 1
+
+[State -2, Remember portrait]
+type = VarSet
+trigger1 = var(40) != var(12)
+v = 12
+value = var(40)
+ignorehitpause = 1
+
 [State -2, SyncRemapTracker]
 type = VarSet
 trigger1 = var(47) > 0 && var(45) != var(47)
@@ -5998,12 +6218,12 @@ v = 45
 value = var(47)
 ignorehitpause = 1
 
-; --- M4 SEAMLESS LIVE ANIMATION BANK SWAP (zero frame drop across every move & combo!) ---
+; Jump apex checks use actions 41-46. RemapSprite supplies transformed art.
 ; common1 tracks hit progress by action number. RemapSprite supplies the
 ; transformed art while 5000-5199 stay in the range the engine recognizes.
 [State -2, LiveTransformAnimSwap]
 type = ChangeAnim
-trigger1 = var(41) > 0 && anim < 6000 && (anim != [2000, 2500]) && (anim != [5000, 5199]) && SelfAnimExist(anim + var(41))
+trigger1 = var(41) > 0 && anim < 6000 && (anim != [41, 46]) && (anim != [2000, 2500]) && (anim != [5000, 5199]) && SelfAnimExist(anim + var(41))
 value = anim + var(41)
 elem = animelemno(0)
 ignorehitpause = 1
@@ -8376,6 +8596,14 @@ time = 7
 ampl = -6
 freq = 90
 
+[State 1016, Frame confirmed contact]
+type = VarSet
+trigger1 = time = 30
+v = 11
+value = 12
+persistent = 0
+ignorehitpause = 1
+
 [State 1016, CannonDetonationShake]
 type = EnvShake
 trigger1 = time = 31
@@ -9821,6 +10049,13 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     clash_self = "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1015"
     return (
         DBZ_CNS_STATES
+        .replace("__RUN_CURVE__", "ifelse(time = 0, 0.74, ifelse(time < 4, 1.18, 0.94))" if is_vegeta
+                 else "ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))")
+        .replace("__BRAKE__", "0.51" if is_vegeta else "0.64")
+        .replace("__BACK_X__", "-26.0" if is_vegeta else "-23.0")
+        .replace("__BACK_Y__", "-6.4" if is_vegeta else "-9.2")
+        .replace("__CARRY__", "0.45" if is_vegeta else "0.37")
+        .replace("__AIR_DASH__", "26.0" if is_vegeta else "29.0")
         .replace("__STEP_200__", "13.5" if is_vegeta else "9.0")
         .replace("__STEP_205__", "15.0" if is_vegeta else "10.5")
         .replace("__STEP_210__", "17.5" if is_vegeta else "11.5")
@@ -10058,6 +10293,10 @@ def main():
         if "--combat-only" not in sys.argv:
             bake_reactions()
             bake_attacks()
+            bake_portraits()
+        return
+    if "--portraits" in sys.argv:
+        bake_portraits()
         return
     if "--attacks" in sys.argv:
         bake_attacks()
@@ -10078,6 +10317,7 @@ def main():
     bake_arcade_fx()
     bake_reactions()
     bake_attacks()
+    bake_portraits()
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

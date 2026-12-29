@@ -19,18 +19,27 @@ def verify(slug):
     raw = path.with_suffix(".sff").read_bytes()
     start, count = struct.unpack_from("<II", raw, 36)
     sprites = set()
+    portraits = set()
+    data = struct.unpack_from("<I", raw, 52)[0]
     for i in range(count):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
-        if g < 2000 and 38 <= j <= 71:
+        if g < 2000 and 38 <= j <= 87:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
+        if g == 9000 and j >= 2:
+            assert (w,h,x,y) == (100,100,0,0)
+            pos, size = struct.unpack_from("<II", raw, start + i*28 + 16)
+            portraits.add(raw[data+pos+4:data+pos+size])
         assert (g,j) not in sprites
         sprites.add((g,j))
     banks = sorted(g for g,j in sprites if g < 500 and j == 5)
     assert len(banks) == (5 if vegeta else 3) - slug.endswith("_ssj")
     cns = path.with_suffix(".cns").read_text()
+    forms = 5 if vegeta else 2
+    assert len(portraits) == forms and all((9000, form+1) in sprites for form in range(1, forms+1))
+    assert "source = 9000, 0" in cns and "dest = 9000, 1 + var(40)" in cns
     for group in banks:
         for tier in (0,1000,1500):
-            for j in range(38,72):
+            for j in range(38,88):
                 assert (group+tier,j) in sprites, (slug,group,tier,j)
                 if tier:
                     assert f"{group},{j} = {group+tier},{j}\n" in cns
@@ -45,7 +54,7 @@ def verify(slug):
             if not re.match(r"^\d+,",line):
                 continue
             g,j,_,_,duration = map(int,line.split(",")[:5])
-            if index % 10000 in (*TIMING, 215, 410, 605, 1026) or 2357 <= index <= 2360:
+            if index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING, 215, 410, 605, 1026) or 2357 <= index <= 2360:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:

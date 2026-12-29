@@ -19,11 +19,13 @@ command.buffer.time = 5
 name = "FF"
 command = F, F
 time = 10
+buffer.time = 1
 
 [Command]
 name = "BB"
 command = B, B
 time = 10
+buffer.time = 1
 
 [Command]
 name = "recovery"
@@ -156,11 +158,13 @@ time = 4
 name = "dbz_airdash_f"
 command = F, F
 time = 12
+buffer.time = 1
 
 [Command]
 name = "dbz_airdash_b"
 command = B, B
 time = 12
+buffer.time = 1
 
 [Command]
 name = "dbz_transform"
@@ -250,6 +254,11 @@ trigger1 = (enemynear, stateno = [200, 230]) && statetype != A
 trigger2 = (enemynear, stateno = 410) && statetype != A
 trigger3 = ((enemynear, stateno = 600) || (enemynear, stateno = 610) || (enemynear, stateno = 630)) && statetype = A && pos y < -40
 
+[State -1, Retreat from neutral guard]
+type = ChangeState
+value = 105
+trigger1 = stateno = 720 && !inguarddist && command = "BB"
+
 ; L2 (w): Dedicated Normal Blocking (Stand & Crouch)
 [State -1, DBZ L2 Active Block on Incoming Attack]
 type = ChangeState
@@ -258,6 +267,8 @@ triggerall = command = "hold_w"
 triggerall = inguarddist
 trigger1 = ctrl
 trigger2 = stateno = 720
+trigger3 = (stateno = 102 || stateno = 107) && time >= 3
+trigger4 = stateno = 105 && time >= 5
 
 [State -1, DBZ L2 Dedicated Guard Stance]
 type = ChangeState
@@ -438,14 +449,14 @@ trigger4 = stateno = 410 && movehit
 [State -1, DBZ Air Dash Forward]
 type = ChangeState
 value = 102
-triggerall = statetype = A && command = "dbz_airdash_f"
+triggerall = !var(10) && statetype = A && command = "dbz_airdash_f"
 trigger1 = ctrl && pos y < -45
 trigger2 = stateno = 755
 
 [State -1, DBZ Air Dash Back]
 type = ChangeState
 value = 107
-triggerall = statetype = A && command = "dbz_airdash_b"
+triggerall = !var(10) && statetype = A && command = "dbz_airdash_b"
 trigger1 = ctrl && pos y < -45
 trigger2 = stateno = 755
 
@@ -586,12 +597,16 @@ trigger1 = (stateno = 600 || stateno = 630) && movecontact
 [State -1, DBZ Run Fwd]
 type = ChangeState
 value = 100
-trigger1 = command = "FF" && statetype = S && ctrl
+triggerall = command = "FF" && command != "hold_w" && stateno != 100
+trigger1 = statetype = S && ctrl
+trigger2 = stateno = 720 && !inguarddist
 
 [State -1, DBZ Backdash Hop]
 type = ChangeState
 value = 105
-trigger1 = command = "BB" && statetype = S && ctrl
+triggerall = command = "BB" && stateno != 105
+trigger1 = statetype = S && ctrl
+trigger2 = stateno = 720 && !inguarddist
 
 [State -1, DBZ Stand Light Attack]
 type = ChangeState
@@ -623,6 +638,7 @@ value = 410
 triggerall = command != "hold_z" && command = "y" && command = "holddown"
 trigger1 = statetype = C && ctrl
 trigger2 = (stateno = 400 || stateno = 430) && movecontact
+trigger3 = (stateno = 100 || stateno = 101) && ctrl
 
 [State -1, DBZ Crouch Kick]
 type = ChangeState

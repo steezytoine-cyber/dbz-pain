@@ -9,9 +9,9 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | State ID | Category | Command / Trigger | Ki Cost | Notes / Status |
 | :--- | :--- | :--- | :---: | :--- |
 | `0, 11, 20` | Locomotion | Neutral / Crouch / Walk | 0 | Overridden with `var(41)` form-persistent anims. |
-| `100, 101` | Ground Dash + Brake | `F, F` | 0 | Blazing dash (`26.5 × speed_mult`) + dust skid-brake (`101`). |
-| `105` | Backdash Hop | `B, B` | 0 | 7-frame `NotHitBy = SCA` invuln hop. |
-| `102, 107` | Air Dashes | `F, F` / `B, B` (Air/Flight) | 0 | Mid-air directional dashes with `AfterImage`. |
+| `100, 101` | Ground Dash + Brake | `F, F` | 0 | Fighter-specific acceleration, approach slowdown, short brake and carry into attacks. |
+| `105, 106` | Backdash Hop | `B, B` | 0 | First four ticks evade normal and special strikes. The landing is vulnerable. |
+| `102, 107` | Air Dashes | `F, F` / `B, B` (Air/Flight) | 0 | One forward or backward burst per jump. The last part can lead into attacks. |
 | `120, 130–132, 140, 150–155, 720` | Guarding | Hold Back or Hold `L2` (`hold_w`) | 0 | All 11 guard states overridden with `var(41)` + `RemapSprite` lock. |
 | `200, 205, 208` | Ground Light Chain | `Square` (`x`) | 0 | Sticky magnet step-in; `movecontact` hit-confirm chains only (whiff self-cancels removed in Phase 1). |
 | `230` | Ground Kick | `Cross` (`a`) | 0 | Ground chains track normal entries in `var(35)`. |
@@ -86,6 +86,20 @@ Run `python3 tools/build_ikemen.py --attacks` to rebuild the offensive sprites. 
 
 ## Mac playtest
 
-Open `DBZ Pain Playtest.command` from Finder. Select a fighter and either practice or fight a level 4 CPU. Practice leaves P2 available for a second player and starts in combo range. Both fighters start with 1500 Ki. The launcher copies the latest installed engine, fighters and controls to a temporary directory per match. Local saves and settings stay in the project. Esc exits the match and the selector returns after the game closes. Done closes the selector.
+Open `DBZ Pain Playtest.command` from Finder. Select a fighter and either practice or fight a level 4 CPU. Practice leaves P2 available for a second player. Combo practice starts close. Movement practice starts 640 units apart. Both fighters start with 1500 Ki. The launcher copies the latest installed engine, fighters and controls to a temporary directory per match. Local saves and settings stay in the project. Esc exits the match and the selector returns after the game closes. Done closes the selector.
 
-For one match from Terminal, use `python3 tools/playtest.py gohan`, `vegeta`, `gohan-cpu` or `vegeta-cpu`. The launcher requires the local macOS IKEMEN binary. The launcher prints the route for Player 1. On the keyboard A is Square, S is Triangle, Z is Cross, D is R1 and W is L2.
+For one match from Terminal, use `python3 tools/playtest.py gohan`, `vegeta`, `gohan-cpu`, `vegeta-cpu`, `gohan-move` or `vegeta-move`. The launcher requires the local macOS IKEMEN binary. The launcher prints the route for Player 1. On the keyboard A is Square, S is Triangle, Z is Cross, D is R1 and W is L2.
+
+## Movement and impact framing
+
+Double-tap forward and hold the second tap. Gohan builds speed over two steps and slides farther on release. Vegeta bursts earlier and plants harder. Press light, kick, heavy or launcher during the approach to carry some speed into the first attack. Guard stops the run. Double-tap back from idle guard before pressure reaches you to retreat. A backstep cannot cancel blockstun.
+
+Jump and double-tap forward or back. Gohan travels faster on approach. Vegeta has a lower ground retreat. Flight eases toward the held direction. The opening of each air dash commits to the direction before control returns.
+
+The launcher, spike, timed reversal and Cannon detonation can trigger a 12-tick camera move. The offset is relative to the current view and fades with the zoom. Hitstun, round end, a wide separation or the super director releases it.
+
+## Scouter portraits
+
+Create or Return spends 1000 Ki to transform. R2 or C charges. The small portrait follows the current form on either side. Vegeta's two golden forms share body art and SSJ2 gains blue electrical accents in the portrait. The original small and large faces stay in slots 9000,0 and 9000,1. Run `python3 tools/build_ikemen.py --portraits` after changing form art. The damage remaps reset sprite mappings, so the portrait is reapplied after every tier change. The native engine clears form mappings at the round boundary.
+
+To check this visually, transform both players in practice, take damage through a clothing change, finish the round and check the opening portraits. Repeat with Vegeta as P1 to check the opposite side.

@@ -48,6 +48,7 @@ struct Pose {
         // Center of belt, driving shoulder, elbow, base of skull, support knee.
         let a:[Double]
         switch id {
+        case 0,8: a = v ? [79,125,51,88,34,112,82,78,43,169] : [79,117,58,78,41,104,80,68,33,165]
         case 3: a = v ? [57,124,85,91,102,114,65,76,32,164] : [68,117,91,82,114,106,75,68,33,163]
         case 4: a = v ? [80,127,43,83,22,77,95,78,44,174] : [82,117,59,74,31,74,94,67,46,166]
         case 5: a = v ? [81,128,105,88,149,89,83,78,47,174] : [87,117,111,78,151,80,93,68,49,170]
@@ -59,7 +60,7 @@ struct Pose {
         case 15: a = v ? [73,126,42,83,28,41,74,79,35,174] : [74,119,50,77,39,43,80,71,36,168]
         default: fatalError("Missing landmarks")
         }
-        let shift = ss2 ? Point(-2,Double(h)-Double([3:200,4:221,5:223,6:217,7:235,10:237,11:198,12:241,15:229][id]!)) : .zero
+        let shift = ss2 ? Point(-2,Double(h)-Double([0:222,8:222,3:200,4:221,5:223,6:217,7:235,10:237,11:198,12:241,15:229][id]!)) : .zero
         hip = Point(a[0],a[1])+shift
         shoulder = Point(a[2],a[3])+shift
         elbow = Point(a[4],a[5])+shift
@@ -68,7 +69,7 @@ struct Pose {
     }
 }
 
-enum Support { case plant, flight, kick, floatingKick, leap }
+enum Support { case plant, flight, kick, floatingKick, leap, leadStep, rearStep }
 struct Key {
     let source:Int
     let support:Support
@@ -121,7 +122,24 @@ func attacks(_ v:Bool) -> [Key] {
         Key(10,.leap,3,-4,13,0,0,16,23),                              // 68 knee
         Key(7,.floatingKick,4,0,-15,v ? -14 : 8,0,37,45),             // 69 return kick
         Key(5,.flight,0,3,1,18,-24,10,16),                            // 70 pullback
-        Key(12,.leap,8,4,16,26,30,0,0)                                // 71 rising short
+        Key(12,.leap,8,4,16,26,30,0,0),                               // 71 rising short
+        // Transitions. Both fighters use their own original silhouette.
+        Key(0,.plant,v ? 5 : 2,5,v ? 8 : 5),                       // 72 load
+        Key(3,.plant,v ? 9 : 7,3,v ? 15 : 11),                     // 73 push
+        Key(11,.leap,5,-1,v ? 10 : 2,0,0,4,6),                     // 74 drive
+        Key(11,.leap,8,v ? -3 : -8,v ? 14 : 7,0,0,13,19),          // 75 glide
+        Key(11,.leap,1,-1,v ? 6 : -5,0,0,-6,-10),                  // 76 gather
+        Key(3,.plant,-4,3,v ? -7 : -12),                           // 77 rear weight
+        Key(8,.plant,-6,4,v ? -5 : -9),                            // 78 brake
+        Key(8,.flight,-5,0,v ? -6 : -12,0,0,-9,-14),               // 79 evade
+        Key(10,.leap,-6,-4,v ? -9 : -16,0,0,-10,-16),              // 80 tuck
+        Key(8,.flight,1,2,4,0,0,7,11),                             // 81 air guard
+        Key(8,.plant,3,3,5),                                       // 82 brace
+        Key(0,.leadStep,4,-2,v ? 6 : 3),                           // 83 lead step
+        Key(0,.rearStep,-2,1,v ? 3 : 0),                           // 84 pass
+        Key(0,.plant,-4,3,-5),                                     // 85 settle
+        Key(10,.leap,0,-3,-2,0,0,-5,-8),                           // 86 float
+        Key(10,.leap,2,1,9,0,0,18,24)                              // 87 descent
     ]
 }
 
@@ -164,6 +182,13 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext) {
             let thigh = smooth((d.x+2)/37)*smooth((d.y+60)/32)
             if d.y > 29 && d.x < 20 { return planted ? origin+d-Point(0,heightAboveGround) : leg }
             q = mix(q,foot(p),thigh)
+        }
+        if key.support == .leadStep || key.support == .rearStep {
+            let pivot = smooth((p.y-hip.y-9)/72)
+            let lead = smooth((d.x+18)/36)
+            let swing = key.support == .leadStep ? lead : 1-lead
+            let step = Point(key.support == .leadStep ? 10 : 13,-6)
+            q = mix(q, origin+d-Point(0,heightAboveGround)+step*swing, pivot)
         }
         if planted {
             let lock = smooth((p.y-pose.ground+68)/46)

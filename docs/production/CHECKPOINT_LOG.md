@@ -56,6 +56,12 @@ The timing study used clip 15 at 44.85–45.77, 59.81–61.18 and 90.60–91.82,
 
 Added a disposable Mac playtest launcher for both sides of the matchup. Controller feel, sustained frame rate and audio still need hands-on review.
 
+## Phase 1/2 movement and live Scouter portraits
+
+Built on `5f2e69c`. Added 16 movement poses per appearance, distinct run and brake timing, a vulnerable backstep landing, one directional air dash per jump, and smoother flight steering. Selected contacts ease the view toward the exchange. Choose Movement practice in the Mac launcher for a longer approach.
+
+The portrait follows each transformation through native fighter sprite remaps. The Scouter layout, screenpack, move wheel and controller mapping stay intact. Added eight native checks covering dash pressure, guard, retreat, aerial movement, flight and simultaneous transformations. Physical controller response still needs hands-on review.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

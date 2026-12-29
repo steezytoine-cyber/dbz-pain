@@ -14,7 +14,8 @@
 | `ikemen/chars/*/teen_gohan.snd`, `vegeta.snd` | Sound archives | Stock effects plus original nonverbal Sound recordings in group 9500, mono PCM at 24 kHz. Gohan uses 0 for his attack. Vegeta uses 0 for his strike and 1 for his burst. | Initial combat vocals only. Dialogue and remaining effects pending. |
 | `tools/form_palette.swift` | Vegeta indices 0–21 | Pose-specific hair boundaries for God, Blue, Ultra Ego and the three base grapple frames. Reuses each damage tier’s gold drawing. | Active |
 | `tools/reaction_rig.swift` | Fighter indices 22–37 | Sixteen poses with eight expressions per appearance, including damaged variants and standalone transformed fighters. | Active |
-| `tools/attack_rig.swift` | Fighter indices 38–71 | 34 attack keys per appearance. Uses the original punches, kicks, flight and takeoff artwork in the supplied fighter archives. | Active |
+| `tools/attack_rig.swift` | Fighter indices 38–87 | 34 attack and 16 movement keys per appearance. Uses the original punches, kicks, flight and takeoff artwork in the supplied fighter archives. | Active |
+| `tools/hud_portraits.swift` | 9000,2–3 for Gohan and 9000,2–6 for Vegeta | 100×100 form portraits derived from each fighter’s own neutral frames, with SSJ2 electrical accents. | Active |
 | `tools/arcade_fx.swift` | Pixel effects in all four fighter banks and two arenas | Project-generated light and heavy impacts, guards, acceleration streaks, updrafts, pressure fronts and strike arcs (2350–2360) and dust (stage 1,0) | Active |
 | `ikemen/stages/rocky_wasteland.sff/.def` | Primary Combat Arena (2.1 MB) | Project-authored canyon backdrop | Active (Primary test stage) |
 | `ikemen/stages/sunset_overpass.sff/.def` | Secondary Arena (4.3 MB) | Project-authored overpass backdrop | Active |
