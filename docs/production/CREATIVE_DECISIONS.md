@@ -13,3 +13,7 @@
 | **CD-09** | **Approved (Phase 3)** | Separate `R1 + X` (`2000` Ki) Cinematic Ultimates + Distance-Triggered DNA | **Creator Approved (2026-12-28):** Teen Gohan `R1+×` = **Father-Son Kamehameha**; Vegeta `R1+×` = **Final Flash** (mid/long range) + **Pain Rush** (close-range alternate). Distance-triggered dual-DNA ultimates approved as an official system mechanic for qualifying fighters in Phase 3. | Creator Approved |
 | **CD-10** | **Requires Approval (Phase 5)** | Supporting Palette & Arcade Feedback Overlays | Proposed Obsidian/Gunmetal/Bone/Arcade Gold/Oxblood accents for surrounding menus/feedback only — strictly adapting around the protected Scouter HUD. | Awaiting Creator Sign-Off |
 | **CD-11** | **Rejected** | Infinity Loop Logo / Repeated Character Collage / Generic Health Bar / Procedural Cardboard SSJ2 Spikes / Vertical Stick Auras | Permanently rejected based on creator visual feedback. | Creator Rejected |
+
+## Future roster idea
+
+For fighters without a Ki attack, preserve Circle as a quick ranged action. Consider a thrown rock for Mr. Satan as a comic alternative. This is a roster design note only.

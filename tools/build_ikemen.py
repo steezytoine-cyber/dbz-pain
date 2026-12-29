@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compile DBZ Pain PNG32 assets into native IKEMEN GO v0.99.0 SFF v2.010, AIR, DEF, CNS, and Screenpack files."""
 import json
+import math
 import os
 import re
 import shutil
@@ -806,6 +807,48 @@ alpha = 105, 256
         print(f"Wrote Stage DEF {def_path}")
 
 
+
+# Per-shot geometry in local pixels. The first frame starts inside the head.
+# The tail stays on the release point while the palms are extended, then
+# catches up to the projectile. These are visual frames, never extra HitDefs.
+def beam_trails(lines, vegeta):
+    def trail(action, sprite, width, thickness, vx, vy, lead, hold):
+        lines.append(f"\n[Begin Action {action}]")
+        # The AIR rotation convention is counterclockwise, with stage Y down.
+        angle = -math.degrees(math.atan2(vy, vx))
+        cap = "2072,0" if vegeta and action != 2606 else (
+            "2060,0" if (vegeta or action <= 2602) else "2070,0")
+        caps = [f"\n[Begin Action {action+10}]"]
+        for tick in range(1, hold + 15):
+            fade = max(0, (tick - hold) / 15)
+            front = tick + lead / vx
+            back = front * fade
+            length = (front - back) * math.hypot(vx, vy)
+            height = thickness * (1 - fade**2) * (1 + .032 * math.sin(tick * 1.8))
+            lines.append(f"{sprite}, {round(back*vx)},{round(back*vy)}, 1, , ,"
+                         f"{length / width:.5f},{height:.4f},{angle:.4f}")
+
+            # Let the glowing base shrink onto the head at the end of release.
+            radius = height * (1.08 if width == 960 else .56)
+            caps.append(f"{cap}, {round(back*vx)},{round(back*vy)}, 1, , ,"
+                        f"{radius*.72:.4f},{radius:.4f},{angle:.4f}")
+        lines.extend(caps)
+
+    if vegeta:
+        trail(2600, "2200,0", 640, .86, 35, 0, 12, 19)
+        trail(2601, "2200,0", 640, .79, 33, 16, 0, 10)
+        trail(2602, "2200,0", 640, .79, 33, 4, 0, 10)
+        trail(2606, "2084,1", 960, 1.29, 42, 0, 24, 36)
+    else:
+        trail(2600, "2062,0", 640, .82, 37, 0, 16, 21)
+        trail(2601, "2062,0", 640, .76, 33, 14, 0, 10)
+        trail(2602, "2062,0", 640, .76, 33, 4, 0, 10)
+        trail(2603, "2064,0", 640, 1.02, 37, 0, 12, 28)
+        trail(2604, "2064,0", 640, .96, 36, 12, 0, 23)
+        trail(2605, "2064,0", 640, .96, 36, 0, 0, 23)
+        trail(2606, "2082,1", 960, 1.20, 40, 0, 20, 34)
+
+
 def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     """Build complete MUGEN/IKEMEN GO .air mapping all standard + attack + hit states across Base + all Canon Transformation banks!"""
     if form_banks is None:
@@ -878,8 +921,6 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(180, [(14, 16), (1, -1)])
         act(181, [(14, 18), (0, -1)])
         act(190, [(14, 24), (0, 12)])
-        act(191, [(14, 24), (0, 12)])
-        act(192, [(14, 24), (0, 12)])
         act(195, [(14, 26), (0, 8)], hurt_std())
 
         # The first contact element still starts on the original HitDef tick.
@@ -897,15 +938,17 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         strike(200, [(38,3)], [(39,2),(40,3)], [(41,3),(67,2),(0,3)], jab)
         strike(205, [(67,2)], [(42,2),(43,3)], [(41,2),(38,2),(0,4)], cross)
         if v:
-            strike(210, [(38,5)], [(64,3),(6,2),(66,2)], [(67,3),(4,2),(0,6)], heavy)
+            strike(210, [(77,2),(38,3)], [(64,3),(6,2),(66,2)], [(67,4),(78,5),(85,4),(0,5)], heavy)
             strike(215, [(44,4)], [(61,2),(62,2)], [(63,2),(68,3),(67,2),(0,7)],
                    "20, -295, 210, -135")
             strike(410, [(44,5)], [(71,2),(45,2),(46,2)], [(49,4),(3,3),(1,3)], lift)
         else:
-            strike(210, [(44,5)], [(65,2),(40,2),(39,3)], [(41,3),(67,2),(0,6)], heavy)
+            strike(210, [(77,2),(44,3)], [(65,2),(40,2),(39,3)], [(41,4),(77,5),(85,4),(0,5)], heavy)
             strike(215, [(15,3)], [(66,3),(43,3)], [(67,3),(38,2),(0,5)],
                    "20, -295, 210, -135")
             strike(410, [(44,4)], [(45,2),(46,2)], [(47,2),(49,4),(3,3),(1,3)], lift)
+        strike(229, [(63,3)], [(62 if v else 61,2),(61 if v else 62,3),(63,2)],
+               [(77,3),(85,3),(1,3)], "20, -292, 244, -128")
         strike(230, [(44,4)], [(61,2),(62,2),(63,2)], [(3,2),(1,3)], kick)
         strike(240, [(38,6)], [(62,3),(61,3),(63,2)], [(44,3),(1,5)], "20, -290, 250, -135")
         strike(225, [(48,2),(67,1)], [(66,2),(42,2)], [(41,2),(38,2),(1,5)], "10, -290, 210, -110")
@@ -975,7 +1018,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(760, [(22, 3), (23, 4), (35, 3), (25, 4), (26, 6), (3, 6)])
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
-        strike(208, [(48,3)], [(61,2),(62,2),(63,2)], [(44,2),(67,2),(0,5)], "20, -295, 250, -140")
+        strike(208, [(38,3)], [(64 if v else 65,2),(43 if v else 40,2),(66 if v else 39,2)], [(41,2),(67,2),(0,5)], "20, -295, 250, -140")
         act(102, [(49,1),(74,2),(75,3),(76,3),(49,-1)], hurt_air())
         act(107, [(81,1),(79,3),(80,3),(86,-1)], hurt_air())
         lines.append(f"\n[Begin Action {off + 750}]")
@@ -1105,6 +1148,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     lines.append("\n[Begin Action 2200]\nLoopstart\n2200,0, 0,0, 4")
     lines.append("\n[Begin Action 2205]\nLoopstart\n2205,0, 0,0, 3\n2205,1, 0,0, 3")
+    beam_trails(lines, is_vegeta)
     # Phase 2.5 Authentic Signature VFX Animations:
     #   2060: Golden Forehead Masenko Charge Spark Orb | 2061: Jagged Golden Masenko Beam Head | 2062: Golden Masenko Shaft
     #   2063: Electric Cyan-Blue Kamehameha Beam Head  | 2064: Cyan-Blue Kamehameha Shaft
@@ -1524,7 +1568,7 @@ value = 800
 triggerall = command != "hold_z" && statetype != A
 trigger1 = command = "dbz_grapple" && (ctrl || stateno = 100)
 trigger2 = (stateno = 200 || stateno = 400) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_x" && command = "a"))
-trigger3 = (stateno = 230 || stateno = 430) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
+trigger3 = (stateno = 230 || stateno = 430) && var(35) <= 1 && anim != 229 + var(41) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
 
 ; Circle + Triangle (b+y, not holding R1): Overhead Breaker
 [State -1, DBZ Chord Circle+Triangle Breaker]
@@ -1641,6 +1685,7 @@ value = 218
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
+triggerall = command != "x" && command != "a"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
 
 ; Down + Triangle Launcher (410) cancelable out of EVERY ground normal including Heavy 2 (215) & Hold-Triangle Dig-In (218)!
@@ -1684,13 +1729,22 @@ triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 205 && movecontact
 trigger2 = (stateno = 215 || stateno = 218) && movecontact
 
+; Cross alone can double up once. A late second kick earns the same
+; one-time re-entry as a timed Square. A missed or guarded kick never resets.
+[State -1, Follow kick]
+type = ChangeState
+value = 230
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+triggerall = stateno = 230 && anim = 230 + var(41) && movehit
+trigger1 = var(35) < 6 || var(14) = 2
+
 ; Freestyle Kick Mixup (Any Light or Heavy -> Kick 230!)
 [State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225) && movecontact
 
 ; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
 [State -1, DBZ Flight Light]
@@ -1802,6 +1856,29 @@ trigger1 = statetype = A && ctrl
 """
 
 DBZ_CNS_STATES = """
+; Use only the fighter's intro pose and existing dialogue banner.
+[Statedef 191]
+type = S
+physics = N
+ctrl = 0
+anim = 190
+velset = 0,0
+
+[State 191, Wait for intro]
+type = ChangeAnim
+trigger1 = roundstate = 0
+value = 190
+
+[State 191, Hold]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 191, Ready]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+
 ;===========================================================================
 ; UNIVERSAL DBZ PAIN CORE LOCOMOTION (Form-Persistent Stand 0, Crouch 11, Walk 20,
 ; Hyper DBZ Dash 100 + Dust Skid-Brake 101, Invuln Backstep 105, Guard 130/131/720!)
@@ -3961,8 +4038,20 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 230 + var(41)
+anim = ifelse(prevstateno = 230, 229, 230) + var(41)
 poweradd = 36
+
+[State 230, Reopen on a precisely timed second kick]
+type = VarSet
+trigger1 = time = 0 && var(14) = 2
+v = 35
+value = 0
+
+[State 230, Spend link]
+type = VarSet
+trigger1 = time = 0 && var(14) = 2
+v = 14
+value = 1
 
 [State 230, MagnetStep]
 type = VelSet
@@ -4041,7 +4130,7 @@ x = min(var(9) * __CARRY__, (p2bodydist x - 40) * 0.18)
 
 [State 210, Snd]
 type = PlaySnd
-trigger1 = animelem = 1
+trigger1 = animelem = 2
 value = 0, 2
 
 [State 210, HeavyShake]
@@ -4055,7 +4144,7 @@ ignorehitpause = 1
 
 [State 210, HitDef]
 type = HitDef
-trigger1 = animelem = 2
+trigger1 = animelem = 3
 attr = S, NA
 damage = 68, 4
 animtype = Heavy
@@ -4077,6 +4166,12 @@ ground.hittime = 16
 ground.velocity = -4.2
 air.velocity = -5.5, -13.0
 forcenofall = 1
+
+[State 210, Recover faster on contact]
+type = ChangeState
+trigger1 = movecontact && time >= 22
+value = 0
+ctrl = 1
 
 [State 210, End]
 type = ChangeState
@@ -5262,34 +5357,32 @@ trans = add
 ownpal = 1
 
 ; --- BLAZING BEAM SHAFT FROM EACH FIGHTER'S HANDS ---
+[State 3100, Contact point relative to each fighter]
+type = VarSet
+trigger1 = 1
+fv = 5
+value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(220, max(0, p2dist x * 0.5 - 132)), (var(27) - (enemynear, var(27))) * 26))
+
 [State 3100, BeamShaft]
 type = Explod
-trigger1 = time = 1 && !NumExplod(3101)
+trigger1 = time >= 1
 anim = 2200
 ID = 3101
 postype = p1
 pos = 115, -205
-bindtime = -1
-removetime = -1
-scale = 1.0, 1.15
+removetime = 1
+scale = max(0.02, (fvar(5) - 115) / 640.0) * min(1.0, time / 5.0), 1.15
 sprpriority = 4
 ownpal = 1
 
-; --- CENTRAL PULSING BEAM CLASH SPHERE (Physically shifts toward losing side as you mash!) ---
-[State 3100, RemoveOldOrb]
-type = RemoveExplod
-trigger1 = teamside = 1 && time >= 2 && (time % 4 = 0) && NumExplod(3105)
-ID = 3105
-
 [State 3100, SpawnShiftingOrb]
 type = Explod
-trigger1 = teamside = 1 && time >= 2 && !NumExplod(3105)
+trigger1 = teamside = 1 && time >= 5
 anim = 2205
 ID = 3105
-postype = left
-pos = 640 + ifelse((var(27) - (enemynear, var(27))) > 8, 220, ifelse((var(27) - (enemynear, var(27))) < -8, -220, (var(27) - (enemynear, var(27))) * 26)), 415
-bindtime = -1
-removetime = 6
+postype = p1
+pos = fvar(5), -205
+removetime = 1
 scale = 1.15, 1.15
 sprpriority = 5
 ownpal = 1
@@ -5382,13 +5475,13 @@ mul = 25, 25, 25
 
 [State 3105, ColossalBeam]
 type = Explod
-trigger1 = time = 0
+trigger1 = time < 28
 anim = 2200
 pos = 115, -205
 postype = p1
-bindtime = -1
-removetime = 28
-scale = 1.9, 1.85
+removetime = 1
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / 640.0), 1.85 * min(1.0, (28-time) / 7.0)
+supermovetime = 999
 sprpriority = 5
 ownpal = 1
 
@@ -5672,6 +5765,48 @@ ctrl = 1
 ;===========================================================================
 [Statedef -2]
 
+[State -2, Release beam 1015 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7015) && (!numprojid(1015) || roundstate != 2 || stateno = 3100)
+id = 7015
+ignorehitpause = 1
+
+[State -2, Release beam 1018 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7018) && (!numprojid(1018) || roundstate != 2 || stateno = 3100)
+id = 7018
+ignorehitpause = 1
+
+[State -2, Release beam 1116 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7116) && (!numprojid(1116) || roundstate != 2 || stateno = 3100)
+id = 7116
+ignorehitpause = 1
+
+[State -2, Release beam 1118 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7118) && (!numprojid(1118) || roundstate != 2 || stateno = 3100)
+id = 7118
+ignorehitpause = 1
+
+[State -2, Release beam 3055 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9055) && (!numprojid(3055) || roundstate != 2 || stateno = 3100)
+id = 9055
+ignorehitpause = 1
+
+[State -2, Release beam 3056 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9056) && (!numprojid(3056) || roundstate != 2 || stateno = 3100)
+id = 9056
+ignorehitpause = 1
+
+[State -2, Release beam 3060 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9060) && (!numprojid(3060) || roundstate != 2 || stateno = 3100)
+id = 9060
+ignorehitpause = 1
+
 [State -2, Cache forward speed before attack velocity resets]
 type = VarSet
 trigger1 = stateno = 100 || stateno = 101
@@ -5777,8 +5912,9 @@ ignorehitpause = 1
 
 [State -2, Strike arc 2360]
 type = Explod
-triggerall = stateno = 210 || stateno = 600 || stateno = 205
-trigger1 = animelemtime(2) = -1 && !numexplod(2360)
+triggerall = !numexplod(2360)
+trigger1 = (stateno = 600 || stateno = 205 || stateno = 208) && animelemtime(2) = -1
+trigger2 = stateno = 210 && animelemtime(3) = -1
 anim = 2360
 id = 2360
 postype = p1
@@ -5935,6 +6071,14 @@ type = VarAdd
 trigger1 = var(16) > 0
 v = 16
 value = -1
+
+[State -2, Earn second kick link]
+type = VarSet
+triggerall = stateno = 230 && anim = 230 + var(41) && !var(14)
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+trigger1 = movehit = [2,5] && p2movetype = H && p2statetype != A
+v = 14
+value = 2
 
 [State -2, CountGroundContact]
 type = VarAdd
@@ -6830,7 +6974,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
 
     # Customize CNS: replace KFM's sluggish moon-jump physics with crisp, blazing HYPER DBZ / CPS-3 physics!
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 191, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
     cns_raw = re.sub(r"(?m)^IntPersistIndex\s*=\s*\d+", "IntPersistIndex = 50", cns_raw, count=1)
 
     def build_remap_presets(is_ss_alt):
@@ -6855,6 +6999,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
                     for i in pose_indices:
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
+    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1100", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)
@@ -7388,19 +7533,7 @@ ampl = -8
 freq = 95
 
 ; High shoulder/head-level GOLDEN-AMBER Masenko beam shaft (distinct from waist cyan Kamehameha!)
-[State 1015, MasenkoMuzzleShaft]
-type = Explod
-trigger1 = animelem = 2
-anim = 2062
-pos = 115, -230
-postype = p1
-bindtime = -1
-removetime = 12
-scale = 0.85, 0.85
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
+@beam(1015, 2, 110, -230, 2600)
 
 [State 1015, MasenkoBeamProj]
 type = Projectile
@@ -7487,6 +7620,8 @@ type = EnvShake
 trigger1 = animelem = 2
 time = 12
 ampl = -7
+
+@beam(1018, 2, 125, -230, ifelse(p2dist y > 35, 2601, 2602))
 
 [State 1018, AirMasenkoProj]
 type = Projectile
@@ -7883,20 +8018,6 @@ trigger1 = animelem = 3
 time = 14
 add = 30, 95, 130
 
-[State 3055, BeamShaftMuzzle]
-type = Explod
-trigger1 = animelem = 3
-anim = 2064
-pos = 120, -205
-postype = p1
-bindtime = -1
-removetime = 16
-scale = 1.08, 1.08
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 3055, Snd]
 type = PlaySnd
 trigger1 = animelem = 3
@@ -7908,6 +8029,8 @@ trigger1 = animelem = 3
 time = 24
 ampl = -10
 freq = 95
+
+@beam(3055, 3, 116, -205, 2603)
 
 [State 3055, SuperKamehamehaProj]
 type = Projectile
@@ -8039,6 +8162,8 @@ trigger1 = animelem = 3
 time = 22
 ampl = -10
 freq = 95
+
+@beam(3056, 3, 140, -210, ifelse(p2dist y > 40, 2604, 2605))
 
 [State 3056, AirKamehamehaProj]
 type = Projectile
@@ -8339,21 +8464,6 @@ trigger1 = animelemtime(3) = 6
 time = 30
 mul = 45, 95, 185
 
-[State 3060, ColossalDoubleHelixShaft]
-type = Explod
-trigger1 = animelem = 3
-anim = 2083
-ID = 3515
-pos = 122, -206
-postype = p1
-bindtime = -1
-removetime = 36
-scale = 1.32, 1.24
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 3060, TrenchCrater]
 type = Explod
 trigger1 = animelem = 3
@@ -8375,6 +8485,8 @@ trigger1 = animelem = 3
 time = 38
 ampl = -17
 freq = 105
+
+@beam(3060, 3, 118, -206, 2606)
 
 [State 3060, FatherSonBeamProj]
 type = Projectile
@@ -8806,20 +8918,6 @@ sprpriority = -2
 trans = add
 ownpal = 1
 
-[State 1116, VioletBeamShaftMuzzle]
-type = Explod
-trigger1 = animelem = 2
-anim = 2200
-pos = 116, -208
-postype = p1
-bindtime = -1
-removetime = 12
-scale = 0.88, 0.88
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 1116, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
@@ -8831,6 +8929,8 @@ trigger1 = animelem = 2
 time = 14
 ampl = -8
 freq = 90
+
+@beam(1116, 2, 110, -208, 2600)
 
 [State 1116, GalickGunProj]
 type = Projectile
@@ -8903,6 +9003,8 @@ type = EnvShake
 trigger1 = animelem = 2
 time = 12
 ampl = -7
+
+@beam(1118, 2, 125, -205, ifelse(p2dist y > 25, 2601, 2602))
 
 [State 1118, AirGalickGunProj]
 type = Projectile
@@ -9530,21 +9632,6 @@ trigger1 = animelemtime(2) = 6
 time = 32
 mul = 195, 145, 32
 
-[State 3060, ColossalGoldenFinalFlashShaft]
-type = Explod
-trigger1 = animelem = 2
-anim = 2086
-ID = 3515
-pos = 122, -214
-postype = p1
-bindtime = -1
-removetime = 38
-scale = 1.38, 1.34
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 3060, FinalFlashCrater]
 type = Explod
 trigger1 = animelem = 2
@@ -9566,6 +9653,8 @@ trigger1 = animelem = 2
 time = 42
 ampl = -18
 freq = 108
+
+@beam(3060, 2, 118, -214, 2606)
 
 [State 3060, FinalFlashBeamProj]
 type = Projectile
@@ -9927,14 +10016,13 @@ mul = 25, 25, 25
 
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
-trigger1 = time = 88
+trigger1 = time = [88,121]
 anim = 2087
 ID = 3515
 pos = 120, -206
 postype = p1
-bindtime = -1
-removetime = 34
-scale = 1.32, 1.28
+removetime = 1
+scale = max(0.06, (p2dist x - 120) / 960.0) * min(1.0, (time-87) / 5.0), 1.28 * min(1.0, (122-time) / 8.0)
 sprpriority = 5
 trans = add
 ownpal = 1
@@ -10043,8 +10131,27 @@ def render_fighter_cmd(is_vegeta):
     return f"; DBZ Pain Standardized Command Table — {label}\n" + DBZ_CMD_HEADER + "\n[Statedef -1]\n" + body
 
 
+def beam_effects(match):
+    state, element, x, y, action = match.groups()
+    return "\n".join(f"""[State {state}, {label}]
+type = Explod
+trigger1 = animelem = {element}
+anim = {offset} + {action}
+ID = {6000 + int(state)}
+postype = p1
+pos = {x}, {y}
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+""" for label, offset in (("Travel with the projectile", 0), ("Release glow", 10)))
+
+
 def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     p2_block = VEGETA_PHASE2_STATES if is_vegeta else GOHAN_PHASE2_STATES
+    p2_block = re.sub(r"@beam\((\d+), (\d+), (\d+), (-?\d+), (.+)\)", beam_effects, p2_block)
     cpu_fallback = "ifelse(power >= 1000, 3055, 1116)" if is_vegeta else "ifelse(power >= 1000, 3055, 1015)"
     clash_self = "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 3060 || stateno = 1115 || stateno = 1015"
     return (
@@ -10102,7 +10209,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
 
     # Standardized CNS built from kfm720.cns skeleton + character-specific Phase 2 kit
     cns_raw = open(os.path.join(kfm_dir, "kfm720.cns"), "r").read()
-    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
+    cns_raw = strip_statedefs(cns_raw, [0, 11, 20, 100, 105, 120, 130, 131, 132, 140, 150, 151, 152, 153, 154, 155, 191, 200, 210, 230, 410, 600, 610, 630, 800, 810, 820, 1200, 1300, 1310, 1320, 1330, 1340, 1350, 1351])
     cns_raw = re.sub(r"(?m)^IntPersistIndex\s*=\s*\d+", "IntPersistIndex = 50", cns_raw, count=1)
 
     def build_remap_presets(is_ss_alt):
@@ -10128,6 +10235,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
                         blocks.append(f"{sg},{i} = {dst},{i}")
         return "\n".join(blocks) + "\n"
 
+    cns_raw = re.sub(r"(?m)^life\s*=\s*\d+", "life = 1100", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {attack_power}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^xscale\s*=\s*[0-9.]+", f"xscale = {xscale}", cns_raw, count=1)
     cns_raw = re.sub(r"(?m)^yscale\s*=\s*[0-9.]+", f"yscale = {yscale}", cns_raw, count=1)

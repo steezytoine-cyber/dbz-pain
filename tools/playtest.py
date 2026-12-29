@@ -13,6 +13,7 @@ STAGES = ("rocky_wasteland", "sunset_overpass")
 PRACTICE = ("Gohan   ·   Air combo practice", "Vegeta   ·   Pressure practice")
 CHOICES = PRACTICE + ("Gohan   ·   Fight CPU Vegeta", "Vegeta   ·   Fight CPU Gohan")
 CHOICES += ("Gohan   ·   Movement practice", "Vegeta   ·   Movement practice")
+CHOICES += ("Gohan   ·   Beam practice", "Vegeta   ·   Beam practice")
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -22,8 +23,8 @@ ROUTES = (
 def choose(last):
     menu = """
 on run argv
-    set optionsList to items 2 thru 7 of argv
-    set pick to choose from list optionsList with title "DBZ PAIN   /   Playtest" with prompt "Choose Player 1. Combo practice starts close. Movement practice gives you room to dash. P2 can join either practice." default items {item 1 of argv} OK button name "Play" cancel button name "Done"
+    set optionsList to items 2 thru 9 of argv
+    set pick to choose from list optionsList with title "DBZ PAIN   /   Playtest" with prompt "Choose Player 1. Combo practice starts close. Movement practice gives you room to dash. Beam practice starts far apart with 3000 Ki." default items {item 1 of argv} OK button name "Play" cancel button name "Done"
     if pick is false then return ""
     return item 1 of pick
 end run
@@ -42,22 +43,23 @@ def prepare(game, mode):
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice:
-        gap = 320 if mode >= 4 else (120, 110)[fighter]
+        gap = (120, 110, None, None, 320, 320, 565, 565)[mode]
         text = (game / stage).read_text()
         for n, x in enumerate((-gap, gap), 1):
             text, count = re.subn(rf"(?m)^p{n}startx = .*", f"p{n}startx = {x}", text)
             if count != 1:
                 raise ValueError(f"Missing player {n} position on {stage}")
         (game / stage).write_text(text)
+    ki = "3000" if mode >= 6 else "1500"
     return ["./"+BINARY, "-p1", FIGHTERS[fighter], "-p2", FIGHTERS[1-fighter],
-            "-s", str(stage), "-p1.power", "1500", "-p2.power", "1500",
+            "-s", str(stage), "-p1.power", ki, "-p2.power", ki,
             "-p2.ai", "0" if practice else "4", "-rounds", "2",
             "-time", "999" if practice else "99", "-AppleMagnifiedMode", "YES"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move")
+    modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
@@ -66,8 +68,13 @@ def main():
     mode = modes.index(args.mode) if direct else choose(0)
     while mode is not None:
         pad, keys = ROUTES[mode % 2]
+        if mode >= 6:
+            pad, keys = (("R1+□  Masenko     R1+△  Kamehameha     R1+×  Father-Son", "D+A    D+S    D+Z"),
+                         ("R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"))[mode%2]
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
-        if mode >= 4:
+        if mode >= 6:
+            print("3000 Ki. Try a beam from here, then close in and try the same input.")
+        elif mode >= 4:
             print("Double-tap forward and hold, then press light or guard. Double-tap back to evade.")
             print("Jump and double-tap forward or back for one air dash before landing.")
         else:

@@ -384,7 +384,7 @@ value = 800
 triggerall = command != "hold_z" && statetype != A
 trigger1 = command = "dbz_grapple" && (ctrl || stateno = 100)
 trigger2 = (stateno = 200 || stateno = 400) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_x" && command = "a"))
-trigger3 = (stateno = 230 || stateno = 430) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
+trigger3 = (stateno = 230 || stateno = 430) && var(35) <= 1 && anim != 229 + var(41) && time <= 5 && !movecontact && (command = "dbz_grapple" || (command = "hold_a" && command = "x"))
 
 ; Circle + Triangle (b+y, not holding R1): Overhead Breaker
 [State -1, DBZ Chord Circle+Triangle Breaker]
@@ -501,6 +501,7 @@ value = 218
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "hold_y" && command != "holddown"
 triggerall = var(33) >= 5 && stateno != 218
+triggerall = command != "x" && command != "a"
 trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 230) && movecontact
 
 ; Down + Triangle Launcher (410) cancelable out of EVERY ground normal including Heavy 2 (215) & Hold-Triangle Dig-In (218)!
@@ -544,13 +545,22 @@ triggerall = command != "hold_z" && command = "x" && command != "holddown"
 trigger1 = stateno = 205 && movecontact
 trigger2 = (stateno = 215 || stateno = 218) && movecontact
 
+; Cross alone can double up once. A late second kick earns the same
+; one-time re-entry as a timed Square. A missed or guarded kick never resets.
+[State -1, Follow kick]
+type = ChangeState
+value = 230
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+triggerall = stateno = 230 && anim = 230 + var(41) && movehit
+trigger1 = var(35) < 6 || var(14) = 2
+
 ; Freestyle Kick Mixup (Any Light or Heavy -> Kick 230!)
 [State -1, DBZ Sticky Chain -> Kick]
 type = ChangeState
 value = 230
 triggerall = var(35) < 6 && (movehit || var(35) < 4)
 triggerall = command != "hold_z" && command = "a" && command != "holddown"
-trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218) && movecontact
+trigger1 = (stateno = 200 || stateno = 205 || stateno = 208 || stateno = 210 || stateno = 215 || stateno = 218 || stateno = 225) && movecontact
 
 ; Flight Attacks (Square / Cross / Triangle straight out of 8-Way DBZ Flight!)
 [State -1, DBZ Flight Light]

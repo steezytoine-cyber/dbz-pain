@@ -62,6 +62,10 @@ Built on `5f2e69c`. Added 16 movement poses per appearance, distinct run and bra
 
 The portrait follows each transformation through native fighter sprite remaps. The Scouter layout, screenpack, move wheel and controller mapping stay intact. Added eight native checks covering dash pressure, guard, retreat, aerial movement, flight and simultaneous transformations. Physical controller response still needs hands-on review.
 
+## Phase 1/2 playtest corrections
+
+Built on `3b62b20`. Removed the inherited wood effects from the introduction. Their old action numbers had become fighter poses. Replaced the third light kick with a punch, added the timed second kick, extended missed heavy recovery and raised both life totals from 1000 to 1100. Long-range practice exposes the full beam path and both ultimates. No controller bindings, HUD assets or fighter archives changed.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

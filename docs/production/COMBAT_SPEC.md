@@ -13,8 +13,8 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `105, 106` | Backdash Hop | `B, B` | 0 | First four ticks evade normal and special strikes. The landing is vulnerable. |
 | `102, 107` | Air Dashes | `F, F` / `B, B` (Air/Flight) | 0 | One forward or backward burst per jump. The last part can lead into attacks. |
 | `120, 130–132, 140, 150–155, 720` | Guarding | Hold Back or Hold `L2` (`hold_w`) | 0 | All 11 guard states overridden with `var(41)` + `RemapSprite` lock. |
-| `200, 205, 208` | Ground Light Chain | `Square` (`x`) | 0 | Sticky magnet step-in; `movecontact` hit-confirm chains only (whiff self-cancels removed in Phase 1). |
-| `230` | Ground Kick | `Cross` (`a`) | 0 | Ground chains track normal entries in `var(35)`. |
+| `200, 205, 208` | Ground Light Chain | `Square` (`x`) | 0 | All three light contacts use hand poses. A timed fourth punch can step back in on hit. |
+| `230` | Ground Kick | `Cross` (`a`) | 0 | The second Cross plays action 229 after a hit. A delayed kick can refresh the normal chain once. |
 | `210, 215` | Ground Heavy 1 & 2 | `Triangle` (`y`) | 0 | Heavy punch → follow-up (`215`). Vegeta steps in with a kick. |
 | `218` | Heavy Sticky Dig-In | `Hold Triangle` (`var(33) >= 5` on contact) | 0 | 12f attacker hitstop, `-1.4` pushback, 18f hitstun, target impact flash. |
 | `400, 410, 430` | Crouching Normals / Launcher | `Down + □ / △ / ×` | 0 | `410` (`Down+△`) launches at Y −26 for Gohan and −21.5 for Vegeta. Up or Square confirms the chase (`605`). |
@@ -86,9 +86,9 @@ Run `python3 tools/build_ikemen.py --attacks` to rebuild the offensive sprites. 
 
 ## Mac playtest
 
-Open `DBZ Pain Playtest.command` from Finder. Select a fighter and either practice or fight a level 4 CPU. Practice leaves P2 available for a second player. Combo practice starts close. Movement practice starts 640 units apart. Both fighters start with 1500 Ki. The launcher copies the latest installed engine, fighters and controls to a temporary directory per match. Local saves and settings stay in the project. Esc exits the match and the selector returns after the game closes. Done closes the selector.
+Open `DBZ Pain Playtest.command` from Finder. Select a fighter and either practice or fight a level 4 CPU. Practice leaves P2 available for a second player. Combo practice starts close. Movement practice starts 640 units apart. Combo and movement practice start with 1500 Ki. Beam practice starts 1130 units apart with 3000 Ki. The launcher copies the latest installed engine, fighters and controls to a temporary directory per match. Local saves and settings stay in the project. Esc exits the match and the selector returns after the game closes. Done closes the selector.
 
-For one match from Terminal, use `python3 tools/playtest.py gohan`, `vegeta`, `gohan-cpu`, `vegeta-cpu`, `gohan-move` or `vegeta-move`. The launcher requires the local macOS IKEMEN binary. The launcher prints the route for Player 1. On the keyboard A is Square, S is Triangle, Z is Cross, D is R1 and W is L2.
+For one match from Terminal, use `python3 tools/playtest.py gohan`, `vegeta`, `gohan-cpu`, `vegeta-cpu`, `gohan-move`, `vegeta-move`, `gohan-range` or `vegeta-range`. The launcher requires the local macOS IKEMEN binary. The launcher prints the route for Player 1. On the keyboard A is Square, S is Triangle, Z is Cross, D is R1 and W is L2.
 
 ## Movement and impact framing
 
@@ -103,3 +103,11 @@ The launcher, spike, timed reversal and Cannon detonation can trigger a 12-tick 
 Create or Return spends 1000 Ki to transform. R2 or C charges. The small portrait follows the current form on either side. Vegeta's two golden forms share body art and SSJ2 gains blue electrical accents in the portrait. The original small and large faces stay in slots 9000,0 and 9000,1. Run `python3 tools/build_ikemen.py --portraits` after changing form art. The damage remaps reset sprite mappings, so the portrait is reapplied after every tier change. The native engine clears form mappings at the round boundary.
 
 To check this visually, transform both players in practice, take damage through a clothing change, finish the round and check the opening portraits. Repeat with Vegeta as P1 to check the opposite side.
+
+## Face buttons and beam travel
+
+Both fighters have 1100 life. Square punches, Cross kicks and Circle fires a small Ki shot. Triangle starts a heavy and can follow a punch with a kick for Vegeta. Existing chords and the R1 wheel still take priority. A standing heavy has five startup ticks and seven active ticks. On a miss it lasts 30 ticks. On contact the fighter can chain or recover earlier.
+
+Try □ → × → □ → × → delayed × → □ → △ → △. On the fourth contact, let the hit pause end and tap Cross on hit ticks 2–5. The second kick and Square step share one refresh per string. Holding guard or missing the kick prevents the refresh. The defender can still interrupt with a fresh timed guard.
+
+Projectile heads keep their hitboxes and damage. Actions 2600–2606 grow at the corresponding projectile velocity. Actions 2610–2616 round the trailing edge as it leaves the hand. Aerial variants match the launch angle. The clash uses the current separation and mash lead to place the meeting point. The two scripted finish effects scale to the victim’s position.

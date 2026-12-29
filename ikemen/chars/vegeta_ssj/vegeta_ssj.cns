@@ -4,7 +4,7 @@
 
 [Data]
 ;Amount of life to start with
-life = 1000
+life = 1100
 ;attack power (more is stronger)
 attack = 120
 ;defensive power (more is stronger)
@@ -5118,68 +5118,6 @@ time = 1
 ;---------------------------------------------------------------------------
 ; Introduction
 ; CNS difficulty: basic
-[Statedef 191]
-type = S
-ctrl = 0
-anim = 190
-velset = 0,0
-
-[State 191, 1] ;Freeze animation until PreIntro is over
-type = ChangeAnim
-trigger1 = RoundState = 0
-value = 190
-
-[State 191, 2] ;Assert this until you want "round 1, fight" to begin
-type = AssertSpecial
-trigger1 = 1
-flag = Intro
-
-[State 191, 3] ;Change to stand state when done
-type = ChangeState
-trigger1 = AnimTime = 0
-value = 0
-
-; You can delete the following two controllers if you're building your own
-; character using KFM. These are the wood pieces that KFM kicks.
-[State 191, Wood 1]
-type = Explod
-trigger1 = RoundState != 0
-persistent = 0
-anim = 191
-postype = p1
-pos = 1040, -360
-velocity = -16.8, -28
-accel = 0, 1.28
-removetime = 48
-
-[State 191, Wood 2]
-type = Explod
-trigger1 = AnimElemTime(7) = 1
-anim = 192
-postype = p1
-pos = 240, -280
-velocity = 2, -4
-accel = 0, 1.28
-removetime = 35
-
-; You can delete the following two controllers if you're building your own
-; character using KFM. These play back the sounds of the wood block being
-; broken.
-[State 191, Snd 1]
-type = PlaySnd
-trigger1 = AnimElem = 7
-value = F5,2
-volume = -40
-
-[State 191, Snd 2]
-type = PlaySnd
-trigger1 = AnimElemTime(7) = 3
-value = F5,3
-volume = -80
-
-;---------------------------------------------------------------------------
-; Taunt
-; CNS difficulty: easy
 [Statedef 195]
 type = S
 ctrl = 0
@@ -7463,6 +7401,29 @@ trigger2 = stateno = 106 ;Run-back land
 value = 40, 0
 
 
+; Use only the fighter's intro pose and existing dialogue banner.
+[Statedef 191]
+type = S
+physics = N
+ctrl = 0
+anim = 190
+velset = 0,0
+
+[State 191, Wait for intro]
+type = ChangeAnim
+trigger1 = roundstate = 0
+value = 190
+
+[State 191, Hold]
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 191, Ready]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+
 ;===========================================================================
 ; UNIVERSAL DBZ PAIN CORE LOCOMOTION (Form-Persistent Stand 0, Crouch 11, Walk 20,
 ; Hyper DBZ Dash 100 + Dust Skid-Brake 101, Invuln Backstep 105, Guard 130/131/720!)
@@ -9331,20 +9292,6 @@ sprpriority = -2
 trans = add
 ownpal = 1
 
-[State 1116, VioletBeamShaftMuzzle]
-type = Explod
-trigger1 = animelem = 2
-anim = 2200
-pos = 116, -208
-postype = p1
-bindtime = -1
-removetime = 12
-scale = 0.88, 0.88
-sprpriority = 4
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 1116, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
@@ -9356,6 +9303,35 @@ trigger1 = animelem = 2
 time = 14
 ampl = -8
 freq = 90
+
+[State 1116, Travel with the projectile]
+type = Explod
+trigger1 = animelem = 2
+anim = 0 + 2600
+ID = 7116
+postype = p1
+pos = 110, -208
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 1116, Release glow]
+type = Explod
+trigger1 = animelem = 2
+anim = 10 + 2600
+ID = 7116
+postype = p1
+pos = 110, -208
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
 
 [State 1116, GalickGunProj]
 type = Projectile
@@ -9428,6 +9404,35 @@ type = EnvShake
 trigger1 = animelem = 2
 time = 12
 ampl = -7
+
+[State 1118, Travel with the projectile]
+type = Explod
+trigger1 = animelem = 2
+anim = 0 + ifelse(p2dist y > 25, 2601, 2602)
+ID = 7118
+postype = p1
+pos = 125, -205
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 1118, Release glow]
+type = Explod
+trigger1 = animelem = 2
+anim = 10 + ifelse(p2dist y > 25, 2601, 2602)
+ID = 7118
+postype = p1
+pos = 125, -205
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
 
 [State 1118, AirGalickGunProj]
 type = Projectile
@@ -10055,21 +10060,6 @@ trigger1 = animelemtime(2) = 6
 time = 32
 mul = 195, 145, 32
 
-[State 3060, ColossalGoldenFinalFlashShaft]
-type = Explod
-trigger1 = animelem = 2
-anim = 2086
-ID = 3515
-pos = 122, -214
-postype = p1
-bindtime = -1
-removetime = 38
-scale = 1.38, 1.34
-sprpriority = 5
-trans = add
-ownpal = 1
-removeongethit = 1
-
 [State 3060, FinalFlashCrater]
 type = Explod
 trigger1 = animelem = 2
@@ -10091,6 +10081,35 @@ trigger1 = animelem = 2
 time = 42
 ampl = -18
 freq = 108
+
+[State 3060, Travel with the projectile]
+type = Explod
+trigger1 = animelem = 2
+anim = 0 + 2606
+ID = 9060
+postype = p1
+pos = 118, -214
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
+[State 3060, Release glow]
+type = Explod
+trigger1 = animelem = 2
+anim = 10 + 2606
+ID = 9060
+postype = p1
+pos = 118, -214
+bindtime = 0
+removetime = -2
+sprpriority = 3
+trans = add
+ownpal = 1
+removeongethit = 1
+
 
 [State 3060, FinalFlashBeamProj]
 type = Projectile
@@ -10452,14 +10471,13 @@ mul = 25, 25, 25
 
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
-trigger1 = time = 88
+trigger1 = time = [88,121]
 anim = 2087
 ID = 3515
 pos = 120, -206
 postype = p1
-bindtime = -1
-removetime = 34
-scale = 1.32, 1.28
+removetime = 1
+scale = max(0.06, (p2dist x - 120) / 960.0) * min(1.0, (time-87) / 5.0), 1.28 * min(1.0, (122-time) / 8.0)
 sprpriority = 5
 trans = add
 ownpal = 1
@@ -11232,8 +11250,20 @@ physics = S
 juggle = 2
 velset = 0, 0
 ctrl = 0
-anim = 230 + var(41)
+anim = ifelse(prevstateno = 230, 229, 230) + var(41)
 poweradd = 36
+
+[State 230, Reopen on a precisely timed second kick]
+type = VarSet
+trigger1 = time = 0 && var(14) = 2
+v = 35
+value = 0
+
+[State 230, Spend link]
+type = VarSet
+trigger1 = time = 0 && var(14) = 2
+v = 14
+value = 1
 
 [State 230, MagnetStep]
 type = VelSet
@@ -11312,7 +11342,7 @@ x = min(var(9) * 0.45, (p2bodydist x - 40) * 0.18)
 
 [State 210, Snd]
 type = PlaySnd
-trigger1 = animelem = 1
+trigger1 = animelem = 2
 value = 0, 2
 
 [State 210, HeavyShake]
@@ -11326,7 +11356,7 @@ ignorehitpause = 1
 
 [State 210, HitDef]
 type = HitDef
-trigger1 = animelem = 2
+trigger1 = animelem = 3
 attr = S, NA
 damage = 68, 4
 animtype = Heavy
@@ -11348,6 +11378,12 @@ ground.hittime = 16
 ground.velocity = -4.2
 air.velocity = -5.5, -13.0
 forcenofall = 1
+
+[State 210, Recover faster on contact]
+type = ChangeState
+trigger1 = movecontact && time >= 22
+value = 0
+ctrl = 1
 
 [State 210, End]
 type = ChangeState
@@ -12533,34 +12569,32 @@ trans = add
 ownpal = 1
 
 ; --- BLAZING BEAM SHAFT FROM EACH FIGHTER'S HANDS ---
+[State 3100, Contact point relative to each fighter]
+type = VarSet
+trigger1 = 1
+fv = 5
+value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(220, max(0, p2dist x * 0.5 - 132)), (var(27) - (enemynear, var(27))) * 26))
+
 [State 3100, BeamShaft]
 type = Explod
-trigger1 = time = 1 && !NumExplod(3101)
+trigger1 = time >= 1
 anim = 2200
 ID = 3101
 postype = p1
 pos = 115, -205
-bindtime = -1
-removetime = -1
-scale = 1.0, 1.15
+removetime = 1
+scale = max(0.02, (fvar(5) - 115) / 640.0) * min(1.0, time / 5.0), 1.15
 sprpriority = 4
 ownpal = 1
 
-; --- CENTRAL PULSING BEAM CLASH SPHERE (Physically shifts toward losing side as you mash!) ---
-[State 3100, RemoveOldOrb]
-type = RemoveExplod
-trigger1 = teamside = 1 && time >= 2 && (time % 4 = 0) && NumExplod(3105)
-ID = 3105
-
 [State 3100, SpawnShiftingOrb]
 type = Explod
-trigger1 = teamside = 1 && time >= 2 && !NumExplod(3105)
+trigger1 = teamside = 1 && time >= 5
 anim = 2205
 ID = 3105
-postype = left
-pos = 640 + ifelse((var(27) - (enemynear, var(27))) > 8, 220, ifelse((var(27) - (enemynear, var(27))) < -8, -220, (var(27) - (enemynear, var(27))) * 26)), 415
-bindtime = -1
-removetime = 6
+postype = p1
+pos = fvar(5), -205
+removetime = 1
 scale = 1.15, 1.15
 sprpriority = 5
 ownpal = 1
@@ -12653,13 +12687,13 @@ mul = 25, 25, 25
 
 [State 3105, ColossalBeam]
 type = Explod
-trigger1 = time = 0
+trigger1 = time < 28
 anim = 2200
 pos = 115, -205
 postype = p1
-bindtime = -1
-removetime = 28
-scale = 1.9, 1.85
+removetime = 1
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / 640.0), 1.85 * min(1.0, (28-time) / 7.0)
+supermovetime = 999
 sprpriority = 5
 ownpal = 1
 
@@ -12943,6 +12977,48 @@ ctrl = 1
 ;===========================================================================
 [Statedef -2]
 
+[State -2, Release beam 1015 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7015) && (!numprojid(1015) || roundstate != 2 || stateno = 3100)
+id = 7015
+ignorehitpause = 1
+
+[State -2, Release beam 1018 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7018) && (!numprojid(1018) || roundstate != 2 || stateno = 3100)
+id = 7018
+ignorehitpause = 1
+
+[State -2, Release beam 1116 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7116) && (!numprojid(1116) || roundstate != 2 || stateno = 3100)
+id = 7116
+ignorehitpause = 1
+
+[State -2, Release beam 1118 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(7118) && (!numprojid(1118) || roundstate != 2 || stateno = 3100)
+id = 7118
+ignorehitpause = 1
+
+[State -2, Release beam 3055 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9055) && (!numprojid(3055) || roundstate != 2 || stateno = 3100)
+id = 9055
+ignorehitpause = 1
+
+[State -2, Release beam 3056 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9056) && (!numprojid(3056) || roundstate != 2 || stateno = 3100)
+id = 9056
+ignorehitpause = 1
+
+[State -2, Release beam 3060 when its last hit resolves]
+type = RemoveExplod
+trigger1 = numexplod(9060) && (!numprojid(3060) || roundstate != 2 || stateno = 3100)
+id = 9060
+ignorehitpause = 1
+
 [State -2, Cache forward speed before attack velocity resets]
 type = VarSet
 trigger1 = stateno = 100 || stateno = 101
@@ -13048,8 +13124,9 @@ ignorehitpause = 1
 
 [State -2, Strike arc 2360]
 type = Explod
-triggerall = stateno = 210 || stateno = 600 || stateno = 205
-trigger1 = animelemtime(2) = -1 && !numexplod(2360)
+triggerall = !numexplod(2360)
+trigger1 = (stateno = 600 || stateno = 205 || stateno = 208) && animelemtime(2) = -1
+trigger2 = stateno = 210 && animelemtime(3) = -1
 anim = 2360
 id = 2360
 postype = p1
@@ -13206,6 +13283,14 @@ type = VarAdd
 trigger1 = var(16) > 0
 v = 16
 value = -1
+
+[State -2, Earn second kick link]
+type = VarSet
+triggerall = stateno = 230 && anim = 230 + var(41) && !var(14)
+triggerall = command != "hold_z" && command = "a" && command != "holddown"
+trigger1 = movehit = [2,5] && p2movetype = H && p2statetype != A
+v = 14
+value = 2
 
 [State -2, CountGroundContact]
 type = VarAdd
