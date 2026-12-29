@@ -527,10 +527,42 @@ ARCADE_TIMINGS = {
     2354: (1, 1, 2, 2, 2, 2),  # wind wake
     2355: (1, 2, 2, 2, 2, 2),  # lift
     2356: (1, 1, 1, 2, 2, 2),  # pressure front
+    2357: (1, 1, 2, 1),  # rising fist
+    2358: (1, 1, 2, 1),  # kick arc
+    2359: (1, 1, 2, 1),  # spike
+    2360: (1, 1, 1, 1),  # straight
 }
 
 
 REACTION_POSES = range(22, 38)
+ATTACK_POSES = range(38, 72)
+
+
+def bake_attacks():
+    """Add offense to all available banks, keeping original sprites immutable."""
+    with tempfile.TemporaryDirectory(prefix="pain-attacks-") as tmp:
+        directory = Path(tmp)
+        program = directory / "attack"
+        subprocess.run(["swiftc", "-O", "-module-cache-path", str(directory / "modules"),
+                        os.path.join(ROOT, "tools", "attack_rig.swift"), "-o", str(program)], check=True)
+        for slug in ("teen_gohan", "teen_gohan_ssj", "vegeta", "vegeta_ssj"):
+            archive = Path(IKEMEN) / "chars" / slug / (slug + ".sff")
+            raw = archive.read_bytes()
+            offset, count, _, _, data = struct.unpack_from("<5I", raw, 36)
+            folders = {}
+            for n in range(count):
+                g, j, _, _, _, _, _, fmt, bits, pos, length, _, flags = struct.unpack_from(
+                    "<HHHHhhHBBIIHH", raw, offset + 28*n)
+                if g >= 2000 or j not in (3, 4, 5, 6, 7, 10, 11, 12, 15):
+                    continue
+                assert (fmt, bits, flags) == (12, 32, 0)
+                folder = folders.setdefault(g, directory / slug / f"{slug}_{g}")
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / f"{j}.png").write_bytes(raw[data+pos+4:data+pos+length])
+            subprocess.run([str(program), str(directory / slug)], check=True)
+            replacements = [dict(grp=g, idx=i, path=folder / f"{i}.png", ax=168, ay=310)
+                            for g, folder in folders.items() for i in ATTACK_POSES]
+            replace_sff_sprites(archive, replacements)
 
 
 def bake_form_palettes():
@@ -815,26 +847,51 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         act(192, [(14, 24), (0, 12)])
         act(195, [(14, 26), (0, 8)], hurt_std())
 
-        # Standing Normals (200 LP, 210 MP/HP, 230 LK, 240 HK)
-        act(200, [(4, 3), (5, 5), (4, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -290, 210, -170"})
-        act(210, [(4, 5), (6, 7), (5, 5), (0, 6)], hurt_std(), clsn1_on={1: "25, -295, 245, -155"})
-        act(230, [(4, 4), (7, 6), (1, 5)], hurt_std(), clsn1_on={1: "20, -260, 225, -120"})
-        act(240, [(10, 6), (7, 8), (1, 8)], hurt_std(), clsn1_on={1: "20, -290, 250, -135"})
+        # The first contact element still starts on the original HitDef tick.
+        # Splitting its hold across several keys must preserve every active box.
+        def strike(number, load, contact, release, box, hurt=hurt_std):
+            active = {i:box for i in range(len(load),len(load)+len(contact))}
+            act(number, load + contact + release, hurt(), clsn1_on=active)
 
-        # Crouching Normals (400 cLP, 410 cHP Launcher!, 430 cLK, 440 cHK)
+        v = is_vegeta
+        jab = "20, -290, 210, -170"
+        cross = "20, -295, 235, -155"
+        heavy = "25, -295, 245, -155"
+        kick = "20, -260, 225, -120"
+        lift = "10, -340, 196, -105"
+        strike(200, [(38,3)], [(39,2),(40,3)], [(41,3),(67,2),(0,3)], jab)
+        strike(205, [(67,2)], [(42,2),(43,3)], [(41,2),(38,2),(0,4)], cross)
+        if v:
+            strike(210, [(38,5)], [(64,3),(6,2),(66,2)], [(67,3),(4,2),(0,6)], heavy)
+            strike(215, [(44,4)], [(61,2),(62,2)], [(63,2),(68,3),(67,2),(0,7)],
+                   "20, -295, 210, -135")
+            strike(410, [(44,5)], [(71,2),(45,2),(46,2)], [(49,4),(3,3),(1,3)], lift)
+        else:
+            strike(210, [(44,5)], [(65,2),(40,2),(39,3)], [(41,3),(67,2),(0,6)], heavy)
+            strike(215, [(15,3)], [(66,3),(43,3)], [(67,3),(38,2),(0,5)],
+                   "20, -295, 210, -135")
+            strike(410, [(44,4)], [(45,2),(46,2)], [(47,2),(49,4),(3,3),(1,3)], lift)
+        strike(230, [(44,4)], [(61,2),(62,2),(63,2)], [(3,2),(1,3)], kick)
+        strike(240, [(38,6)], [(62,3),(61,3),(63,2)], [(44,3),(1,5)], "20, -290, 250, -135")
+        strike(225, [(48,2),(67,1)], [(66,2),(42,2)], [(41,2),(38,2),(1,5)], "10, -290, 210, -110")
+        strike(218, [(44,4),(48,3)], [(66,3),(43,3),(42,3)], [(41,3),(67,3),(0,6)], "15, -310, 275, -125")
         act(400, [(3, 3), (5, 5), (3, 4)], hurt_crouch(), clsn1_on={1: "20, -210, 200, -100"})
-        launcher = [(3, 5), (12, 6), (10, 4), (1, 6)] if is_vegeta else [
-            (3, 4, -4, 0), (12, 4, 8, -5), (12, 2, 10, -12), (10, 4), (3, 3), (1, 3)
-        ]
-        act(410, launcher, hurt_std(), clsn1_on={1: "10, -340, 196, -105"})
         act(430, [(3, 4), (7, 6), (3, 5)], hurt_crouch(), clsn1_on={1: "20, -160, 215, -10"})
         act(440, [(3, 6), (7, 8), (3, 8)], hurt_crouch(), clsn1_on={1: "20, -160, 240, -10"})
 
-        # Air Normals (600 jLP, 610 jHP Air Spike, 630 jLK, 640 jHK)
-        act(600, [(4, 3), (5, 6), (10, 6)], hurt_air(), clsn1_on={1: "20, -250, 210, -110"})
-        act(610, [(15, 5, -4, -6), (6, 4, 9, 12), (6, 3, 12, 18), (10, 5)], hurt_air(), clsn1_on={1: "10, -240, 220, -50"})
-        act(630, [(10, 4), (7, 7), (10, 6)], hurt_air(), clsn1_on={1: "20, -240, 225, -80"})
-        act(640, [(10, 5), (7, 9), (10, 8)], hurt_air(), clsn1_on={1: "20, -250, 240, -70"})
+        # Delayed recatches use the other shoulder and change the kick angle.
+        for number in (600, 601):
+            hand = 53 if number == 601 else 51
+            strike(number, [(50 if number == 600 else 68,3)], [(hand,3),(52,3)],
+                   [(70,2),(49,4)], "20, -250, 210, -110", hurt_air)
+        for number in (630,631):
+            foot = 69 if number == 631 else 54
+            strike(number, [(68,4)], [(foot,3),(55,2),(56,2)], [(68,3),(49,3)],
+                   "20, -240, 225, -80", hurt_air)
+        strike(610, [(69 if v else 57,5)], [(58,2),(59,2)], [(59,3),(60,3),(49,2)],
+               "10, -240, 220, -50", hurt_air)
+        strike(640, [(49,5)], [(54,3),(55,3),(56,3)], [(68,4),(49,4)],
+               "20, -250, 240, -70", hurt_air)
 
         # Throw / DBZ Grapple (800 unmistakable hands-reaching-out grab [19] + punishable whiff -> 810 Xenoverse character finish [19->20->21] -> 820 victim!)
         act(800, [(4, 4), (19, 7), (19, 14), (4, 10)], hurt_std(), clsn1_on={1: "-10, -295, 138, -20"})
@@ -843,6 +900,9 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
 
         # Specials (1000-1210)
         for a in [1000, 1010, 1020, 1025, 1027]:
+            if a == 1000 and is_vegeta:
+                strike(a, [(38,4),(48,5)], [(68,4),(49,4)], [(67,6),(0,5)], "20, -295, 255, -140")
+                continue
             act(a, [(4, 4), (11, 5), (6, 8), (5, 6), (0, 5)], hurt_std(), clsn1_on={2: "20, -295, 255, -140"})
         for a in [1050, 1051, 1052, 1055, 1056, 1060, 1061, 1070, 1071]:
             act(a, [(3, 4), (12, 8), (10, 7), (7, 7), (1, 6)], hurt_std(), clsn1_on={1: "15, -340, 210, -120", 3: "20, -280, 245, -120"})
@@ -874,21 +934,13 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append(f"\n[Begin Action {off + 748}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -220, -340, 220, 20")
         lines.append(f"{g},14, 0,0, 6\n{g},14, 0,0, 10\n{g},0, 0,0, 6")
-        chase = ([(3, 1), (11, 3, 6, -4), (10, 4), (10, -1)] if is_vegeta else
-                 [(12, 2), (11, 2, 7, -7), (10, 3), (4, 2), (10, -1)])
+        chase = ([(44,1),(48,3),(50,4),(49,-1)] if is_vegeta else
+                 [(47,1),(49,1),(48,2),(50,2),(49,-1)])
         act(605, chase, hurt_air())
         act(760, [(22, 3), (23, 4), (35, 3), (25, 4), (26, 6), (3, 6)])
         act(761, [(6, 5), (8, 5), (6, 5), (8, 5), (0, 6)])
         act(3100, [(13, 6), (13, 6)], hurt_std(), loop=True)
-        act(205, [(4, 2), (6, 5), (5, 4), (0, 4)], hurt_std(), clsn1_on={1: "20, -295, 235, -155"})
-        act(208, [(11, 3), (7, 6), (6, 4), (0, 5)], hurt_std(), clsn1_on={1: "20, -295, 250, -140"})
-        followup = [(4, 3), (15, 6), (6, 5), (0, 5)]
-        if is_vegeta:
-            followup = [(3, 4, -5, 0), (7, 4, 10, 0), (7, 2, 5, 0), (4, 5), (0, 7)]
-        act(215, followup, hurt_std(), clsn1_on={1: "20, -295, 210, -135"})
-        act(225, [(11, 2, -6, 0), (4, 1), (6, 4, 10, 0), (4, 4), (1, 5)],
-            hurt_std(), clsn1_on={2: "10, -290, 210, -110"})
-        act(218, [(3, 4), (11, 3), (6, 9), (5, 6), (0, 6)], hurt_std(), clsn1_on={2: "15, -310, 275, -125"})
+        strike(208, [(48,3)], [(61,2),(62,2),(63,2)], [(44,2),(67,2),(0,5)], "20, -295, 250, -140")
         act(102, [(11, 4), (11, 4)], hurt_air(), loop=True)
         act(107, [(8, 4), (10, 4)], hurt_air(), loop=True)
         lines.append(f"\n[Begin Action {off + 750}]")
@@ -921,10 +973,12 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
             clsn1_on={1: "-20, -370, 195, -55", 2: "-20, -370, 195, -55", 3: "-20, -365, 190, -55"})
         # The grounded Cannon runs on its own timeline. The aerial rush uses 1016.
         if is_vegeta:
+            # Seven contacts on ticks 3, 7, ... 27. Chamber the palm on 29.
             act(1026, [
-                (4, 3), (5, 3, 5, 0), (4, 1), (6, 3, 7, 0), (3, 1),
-                (7, 3), (4, 1), (5, 3), (4, 1), (6, 3), (10, 1),
-                (12, 3), (4, 1), (5, 2), (4, 2), (16, 5), (1, 3)
+                (44,3), (65,2),(40,1),(67,1), (64,2),(6,1),(44,1),
+                (61,2),(63,1),(38,1), (39,2),(40,1),(67,1),
+                (42,2),(43,1),(44,1), (71,2),(45,1),(67,1),
+                (66,2),(38,2),(16,5),(1,3)
             ])
         lines.append(f"\n[Begin Action {off + 1016}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
@@ -4241,7 +4295,7 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 600 + var(41)
+anim = 600 + var(41) + (prevstateno = 630)
 poweradd = 26
 
 [State 600, Speed streak]
@@ -4312,7 +4366,7 @@ movetype = A
 physics = A
 juggle = 1
 ctrl = 0
-anim = 630 + var(41)
+anim = 630 + var(41) + (var(13) != 0)
 poweradd = 36
 
 [State 630, Carry aerial momentum]
@@ -4341,7 +4395,7 @@ guard.ctrltime = 8
 guard.velocity = -10
 sparkno = S2350
 guard.sparkno = S2352
-sparkxy = -10, -165
+sparkxy = -46, __KICK_HEIGHT__
 hitsound = 5, 1
 guardsound = 6, 0
 ground.type = High
@@ -4399,7 +4453,7 @@ guard.ctrltime = 9
 guard.velocity = -15
 sparkno = S2351
 guard.sparkno = S2352
-sparkxy = 22, -196
+sparkxy = -39, -142
 hitsound = 5, 4
 guardsound = 6, 0
 ground.type = High
@@ -5471,6 +5525,70 @@ trigger1 = time = 1 || time = 3 || time = 6
 value = ifelse(stateno = 5000, ifelse(time < 3, 5132, 5133), ifelse((gethitvar(hitcount) + time / 2) % 2 = 0, 5134, 5133))
 ignorehitpause = 1
 
+[State -2, Strike arc 2357]
+type = Explod
+triggerall = stateno = 410
+trigger1 = animelemtime(2) = -1 && !numexplod(2357)
+anim = 2357
+id = 2357
+postype = p1
+pos = 92, -245
+scale = 1.0, 1.0
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Strike arc 2358]
+type = Explod
+triggerall = stateno = 630 || stateno = 230
+trigger1 = animelemtime(2) = -1 && !numexplod(2358)
+anim = 2358
+id = 2358
+postype = p1
+pos = 104, -202
+scale = 0.8, 0.8
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Strike arc 2359]
+type = Explod
+triggerall = stateno = 610
+trigger1 = animelemtime(2) = -1 && !numexplod(2359)
+anim = 2359
+id = 2359
+postype = p1
+pos = 104, -178
+scale = 0.9, 0.9
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Strike arc 2360]
+type = Explod
+triggerall = stateno = 210 || stateno = 600 || stateno = 205
+trigger1 = animelemtime(2) = -1 && !numexplod(2360)
+anim = 2360
+id = 2360
+postype = p1
+pos = 88, -222
+scale = 0.68, 0.68
+bindtime = 2
+sprpriority = -1
+removetime = -2
+removeongethit = 1
+ownpal = 1
+ignorehitpause = 1
+
 [State -2, Air displaced by confirmed strikes]
 type = Explod
 triggerall = movetype = A && movehit = 1 && !numexplod(2356)
@@ -5748,8 +5866,8 @@ postype = p1
 vel = -7, -9
 accel = 0, 0.72
 removetime = 24
-scale = 0.65, 0.65
-sprpriority = 4
+scale = 0.32, 0.32
+sprpriority = -2
 ownpal = 1
 ignorehitpause = 1
 
@@ -5762,8 +5880,8 @@ postype = p1
 vel = 7, -10
 accel = 0, 0.72
 removetime = 24
-scale = 0.65, 0.65
-sprpriority = 4
+scale = 0.32, 0.32
+sprpriority = -2
 ownpal = 1
 ignorehitpause = 1
 
@@ -6498,7 +6616,7 @@ def build_fighter(slug, display_name, manifest_base, manifest_ss, xscale, yscale
     def build_remap_presets(is_ss_alt):
         form_groups = [100, 200, 300, 400] if is_vegeta else [100, 200]
         src_groups = form_groups if is_ss_alt else ([0] + form_groups)
-        pose_indices = list(range(19 if is_vegeta else 18)) + list(REACTION_POSES)
+        pose_indices = list(range(19 if is_vegeta else 18)) + list(REACTION_POSES) + list(ATTACK_POSES)
         blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
         # Base damaged tiers (fallback to SSJ damaged banks on _ssj slot so every preset name resolves cleanly)
         for tier, grp_off in [(1, 1000), (2, 1500)]:
@@ -9709,6 +9827,7 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__STEP_215__", "15.0" if is_vegeta else "12.5")
         .replace("__LAUNCH_Y__", "-21.5" if is_vegeta else "-26.0")
         .replace("__CHASE_Y__", "-22.0" if is_vegeta else "-27.0")
+        .replace("__KICK_HEIGHT__", "ifelse(var(13), -248, -201)" if is_vegeta else "ifelse(var(13), -194, -244)")
         .replace("__AIR_LIFT__", "-10.0" if is_vegeta else "-14.0")
         .replace("__CHAR_PHASE2_STATES__", p2_block)
         .replace("__CPU_CLASH_FALLBACK__", cpu_fallback)
@@ -9756,6 +9875,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
         src_groups = form_groups if is_ss_alt else ([0] + form_groups)
         pose_indices = list(range(22)) if is_vegeta else (list(range(18)) + [19, 20, 21])
         pose_indices.extend(REACTION_POSES)
+        pose_indices.extend(ATTACK_POSES)
         blocks = ["\n; --- IKEMEN GO Renderer-Level Form + Progressive Battle-Damage Sprite Remap Presets ---"]
         for tier, grp_off in [(1, 1000), (2, 1500)]:
             dst = grp_off + (100 if is_ss_alt else 0)
@@ -9937,6 +10057,10 @@ def main():
         sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
         if "--combat-only" not in sys.argv:
             bake_reactions()
+            bake_attacks()
+        return
+    if "--attacks" in sys.argv:
+        bake_attacks()
         return
     if "--reactions" in sys.argv:
         bake_reactions()
@@ -9953,6 +10077,7 @@ def main():
     update_select_and_config()
     bake_arcade_fx()
     bake_reactions()
+    bake_attacks()
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

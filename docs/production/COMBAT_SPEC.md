@@ -73,3 +73,19 @@ The rig bakes indices 22–37 from index 9 for each appearance. Eight expression
 Actions 5130–5136 advance the pose during hit shake. Cannon alternates body and high reactions before launching. Keep hit actions 5000–5199 in the engine's standard range, even after a transformation. RemapSprite selects the correct artwork. Offsetting the action numbers causes common state 5030 to restart the rise and skip the transition. The native tests compare all eight hit times and the defender's state and action on each tick from first damage through the bounce for base and transformed fighters.
 
 Effects 2354–2356 play behind the fighters on fast movement, takeoff and confirmed impact. Each has a separate ID so a long hit pause cannot stack copies. Rebuild them with `--arcade-fx` and regenerate action tables with `--combat-only`.
+
+## Offensive poses and contact
+
+The first impact still begins on the same animation element. Each later contact key repeats the original attack box through the end of its active window. Preserve these ticks when changing the drawings. The game still uses the original hit pause and cancel rules.
+
+Gohan crouches before driving up and tucks his leg as he catches the opponent in the air. A delayed second Square changes action 600 to 601 and the following kick changes 630 to 631. The state numbers remain 600 and 630. The second pair changes shoulder and boot height. His overhead windup leads into a descending punch. Vegeta uses a shorter load, a low cross, a high straight and a turning kick. He finishes air strings with a downward kick. His Cannon opener uses the knee pose. Its seven hits lead into a palm blast on tick 31.
+
+The attack rig uses the shoulder, elbow, spine and supporting knee. It anchors the foot for grounded punches and joins the upper body to the existing flight legs at the belt. The head keeps its original outlines and hairline. Effects 2357–2360 draw the paths of an uppercut, kick, downward strike or straight behind the attacking limb.
+
+Run `python3 tools/build_ikemen.py --attacks` to rebuild the offensive sprites. Use `--arcade-fx` for trails and `--combat-only` for action tables, commands and remaps. Run `python3 tools/verify_attacks.py`, `python3 tools/verify_phase1.py` and `python3 tools/test_routes.py` before publishing.
+
+## Mac playtest
+
+Open `DBZ Pain Playtest.command` from Finder. Select a fighter and either practice or fight a level 4 CPU. Practice leaves P2 available for a second player and starts in combo range. Both fighters start with 1500 Ki. The launcher copies the latest installed engine, fighters and controls to a temporary directory per match. Local saves and settings stay in the project. Esc exits the match and the selector returns after the game closes. Done closes the selector.
+
+For one match from Terminal, use `python3 tools/playtest.py gohan`, `vegeta`, `gohan-cpu` or `vegeta-cpu`. The launcher requires the local macOS IKEMEN binary. The launcher prints the route for Player 1. On the keyboard A is Square, S is Triangle, Z is Cross, D is R1 and W is L2.

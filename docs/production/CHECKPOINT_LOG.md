@@ -48,6 +48,14 @@ A transformed defender could repeat the first launch pose because the engine rej
 
 A second reaction build produced byte-identical archives. Compare the move wheel, controls and HUD with the previous checkpoint when testing in person. Physical controller feel, sustained performance and voice direction still need review.
 
+## Phase 1/2 offensive animation and impact choreography
+
+Built on `9f3415e`. Added 34 attack keys for each of 42 existing appearances, plus four directional trails. The source sprites and HUD are unchanged. Gohan leads his chase with the knee and switches shoulders on a delayed link. Vegeta alternates high and low pressure, then drives his knee forward to begin Cannon.
+
+The timing study used clip 15 at 44.85–45.77, 59.81–61.18 and 90.60–91.82, plus clip 13 at 37.51–38.61. These informed the compression before launch, retraction between strikes and change of height. No footage was inserted into the game.
+
+Added a disposable Mac playtest launcher for both sides of the matchup. Controller feel, sustained frame rate and audio still need hands-on review.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

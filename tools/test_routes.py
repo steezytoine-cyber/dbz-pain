@@ -27,7 +27,9 @@ TRACE = """
             player(side)
             out:write(string.format("%d %d %d %d ", stateno(), posY(), life(), boolToInt(ctrl())))
         end
-        out:write(string.format("%d\\n", anim()))
+        local defenderAnim = anim()
+        player(ATTACKER)
+        out:write(string.format("%d %d\\n", defenderAnim, anim()))
         out:close()
         if routeTick >= TICKS then os.exit() end
     end
@@ -133,6 +135,9 @@ def verify(game):
     assert states.count(600) == states.count(630) == 2 and 610 in states
     hits = [i for i in range(1, len(rows)) if rows[i][6] < rows[i-1][6]]
     assert len(hits) == 8 and rows[hits[-1]][4] == 772
+    # The delayed pair must change its leading shoulder and kicking angle.
+    attack_keys = [key for key, _ in groupby(row[9] for row in rows if row[0] in (600, 630, 610))]
+    assert attack_keys == [600, 630, 601, 631, 610], attack_keys
     # Defender animation advances through the hit freeze, spike, bounce and landing.
     reactions = {row[8] for row in rows}
     assert {5130, 5131, 5132, 5133, 5134, 5136, 5160, 5100} <= reactions, reactions
@@ -142,6 +147,7 @@ def verify(game):
     # A banked action can restart the rise on every tick of common state 5030.
     blue, sequence = play(game, "teen_gohan", chase + [(62, "x"), (70, "a"), (82, "x"), (84, "y")],
                           transformed=True)
+    assert {20600, 20601, 20630, 20631, 20610} <= {r[9] for r in blue}
     assert blue[0][8] == 30000 and sequence == states
     assert [i for i in range(1, len(blue)) if blue[i][6] < blue[i-1][6]] == hits
     # On the state-entry tick the defender still displays the form's idle.
@@ -149,12 +155,13 @@ def verify(game):
     assert [(r[4], r[8]) for r in blue[hits[0]:]] == [(r[4], r[8]) for r in rows[hits[0]:]]
     assert 5035 in reactions, reactions
 
-    # Step through a confirmed elbow, drive back in, then finish with Cannon.
+    # Step through a confirmed kick, drive back in, then finish with Cannon.
     extended = pressure[:4] + [(53, "x"), (63, "x"), (71, "y"), (85, "y"), (100, "zx")]
     rows, states = play(game, "vegeta", extended, distance=220, arena=Path("stages/sunset_overpass.def"))
     assert states == [0, 200, 205, 210, 215, 225, 205, 210, 215, 1015, 1016, 0]
     contact = next(i for i, row in enumerate(rows) if row[0] == 1016)
     assert all(not row[7] for row in rows[38:contact+32])
+    assert all(r[9] == 1026 for r in rows[contact+1:contact+32])
     assert {5002, 5012, 5132} <= {row[8] for row in rows if row[4] == 1017}
     assert rows[-1][3] == 1
 

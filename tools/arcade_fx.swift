@@ -145,3 +145,36 @@ for group in 2354...2356 {
         }
     }
 }
+
+// Trailing edge of a rising fist, a turning boot, a downward strike and a
+// straight. Draw the sweep behind the limb and let its tail break up first.
+for group in 2357...2360 {
+    for frame in 0..<4 {
+        sprite("\(group)-\(frame)", 96, 96) { c in
+            let turn = group == 2357 ? 1.16 : group == 2359 ? -0.85 : group == 2358 ? 0.33 : 0.0
+            c.translateBy(x:48,y:48)
+            c.rotate(by:turn)
+            for i in 0..<3 {
+                let arc = [2357:13.0,2358:9.0,2359:-13.0,2360:1.0][group]!
+                let start = [0.0,0.06,0.32,0.68][frame] + Double(i)*0.045
+                let end = [0.60,0.95,1.0,1.0][frame] - Double(i)*0.09
+                if start >= end { continue }
+                let width = [1.0,2.3,1.6,0.75][frame] * (i==0 ? 1 : 0.45)
+                let lane = [0.0,6.0,-5.0][i]
+                c.ink(i == 0 ? 0xFFFFE5 : (group == 2360 ? 0xD19AFF : 0x94E7FF),
+                      alpha: [0.55,0.9,0.67,0.36][frame])
+                for j in 0...32 {
+                    let u = Double(j <= 16 ? j : 32-j)/16
+                    let t = start + (end-start)*u
+                    let x = t*81-42
+                    let y = lane*(1.3-t) + arc*(4*t*(1-t)-0.55)
+                    let edge = (j <= 16 ? width : -width) * sin(.pi*u) * (0.35+u)
+                    let p = CGPoint(x:x,y:y+edge)
+                    if j==0 { c.move(to:p) } else { c.addLine(to:p) }
+                }
+                c.closePath()
+                c.fillPath()
+            }
+        }
+    }
+}
