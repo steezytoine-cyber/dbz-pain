@@ -94,6 +94,8 @@ Live guard, teleport, rush, missed read and beam battle trials. SSJ2 Gohan’s b
 
 Vegeta’s fifth form now has Hakai, Double Galick Cannon, a point-blank destruction finisher and a ranged sphere. Forward plus R1 and Cross preserves Final Flash. Verified in IKEMEN against SSJ2 Gohan. The sphere broke guard for 393 damage, a timed L1 avoided it, and the 13-hit palm finish dealt 371 damage. Both the charge and the terrain change have separate triggers. The projectile and sphere share a violet core with an animated disintegration effect.
 
+The creator approved Ultra Ego Vegeta at `3c16cf8` after the reverse matchup and beam struggle drill. The drill temporarily made Vegeta answer Gohan’s beam automatically. Regular matches use the standard CPU response window.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash
