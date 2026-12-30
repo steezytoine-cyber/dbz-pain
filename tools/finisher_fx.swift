@@ -612,3 +612,71 @@ for frame in 0..<8 {
         }
     }
 }
+
+// SSJ2 punch cutaway: a pressure front through the clouds. No beam core.
+// Motion is in three planes: distant sky, concentric wakes and tumbling grit.
+func wakeShot(_ c:CGContext, _ frame:Int) {
+    let t = Double(frame)/19
+    c.fillAll(0x141432)
+    for band in 0..<30 {
+        let b = Double(band)/30.0
+        c.ink(0x171434 + (Int(66*b)<<16) + (Int(38*b)<<8) + Int(58*b))
+        c.fill(CGRect(x:0,y:Double(band)*7,width:480,height:7))
+    }
+    let x = 54 + 445*(1-pow(1-t,1.6))
+    let y = 168 - 84*t
+    c.glow(x,y,193,0xff8c28,0.7)
+    seed = 152
+    for k in 0..<135 {
+        let s = rnd(1)
+        let u = rnd(720)-t*130*s-82, v = 38+rnd(195)
+        let width = 16+s*100
+        let sweep = max(0,1-abs(x-u)/112)
+        let lift = (v < 132 ? -1.0 : 1.0)*sweep*22*s
+        c.ink(k%4 == 1 ? 0xf89570 : 0xfae4c3, 0.25+s*0.4)
+        c.poly([(u,v+lift),(u+width*0.28,v+lift-s*4),(u+width,v-6+lift)])
+    }
+    for layer in 0..<2 {
+        c.ink(layer == 0 ? 0x27163c : 0x120e2a)
+        var ridge:[P] = [(0,270)]
+        for i in -1...64 {
+            let xx = Double(i)*11-t*Double(54+layer*85)
+            let yy = 194 + Double(layer)*34 + rnd(24) - 17*sin(Double(i)*0.47)
+            ridge.append((xx,yy))
+        }
+        ridge.append((480,270)); c.poly(ridge)
+    }
+    for k in 0..<5 {
+        let age = t - Double(k)*0.135
+        if age < 0 { continue }
+        let px = x - age*350
+        let py = y + age*70
+        c.saveGState()
+        c.translateBy(x:px,y:py); c.rotate(by:-0.19)
+        let h = 13 + 178*sqrt(age)
+        let a = min(1,1.52-age*1.85)
+        c.ink(0xff891a,a); c.ring(0,0,h*0.27,h,11)
+        c.ink(0xffec79,a); c.ring(-2,0,h*0.27,h,7)
+        c.ink(white,a); c.ring(2,0,h*0.27,h,3)
+        c.ink(0xb9faff,a); c.ring(-9,0,h*0.31,h*1.10,1.5)
+        c.restoreGState()
+    }
+    seed = 56
+    for _ in 0..<65 {
+        let u = rnd(775)-310*t, v = rnd(270)
+        let a = rnd(7)+t*11, r = 2+rnd(6)
+        c.ink(0x100723)
+        c.poly([(u+cos(a)*r,v+sin(a)*r),(u+r,v-r*0.27),(u-r,v-r),(u-0.6*r,v+r)])
+        c.ink(0xffb432); c.line((u-r,v-r),(u+r,v-0.27*r),1)
+    }
+    seed = UInt32(512+frame)
+    c.ink(white,0.85); c.rays(x,y,25,300,60,3.5)
+    c.glow(x,y,63,0xffd52e)
+    c.ink(white); c.disc(x,y,14,12)
+    if frame < 13 { c.fork((x-85,y+88),(x+4,y-71),0x2abaff,1.6) }
+    c.ink(0x080620,0.22)
+    for i in stride(from:0,to:270,by:3) { c.fill(CGRect(x:0,y:i,width:480,height:1)) }
+}
+for i in 0..<20 {
+    render("wake-\(i)") { c in wakeShot(c,i) }
+}

@@ -97,7 +97,9 @@ def main():
         if mode >= 14:
             pad, keys = ROUTES[0]
             print("SSJ2 starts with a body shot and a high cross. Follow with Down + Triangle, then Up.")
-            print("R1+Square Masenko    R1+Circle Super Dragon Flight    R1+Triangle Super Kamehameha")
+            print("R1+Square Masenko    R1+Circle Super Dragon Flight    R1+Triangle Flash Kamehameha")
+            print("Grounded: forward + R1+Square for Flash Kick, then Up on hit to chase.")
+            print("Forward + R1+Cross for two blows. Neutral R1+Cross always fires Father-Son.")
         elif mode >= 12:
             pad = "R1+○  Double Galick Cannon     R1+△  Hakai     R1+×  Destruction"
             keys = "D+X    D+S    D+Z"

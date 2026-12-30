@@ -7473,7 +7473,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = S
-anim = 3050
+anim = 3050 + var(41)
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -7557,6 +7557,28 @@ trans = add
 ownpal = 1
 supermovetime = 999
 
+[State 3055, SSJ2 snap charge]
+type = Explod
+trigger1 = var(40) = 2 && time = [2,13]
+anim = 2930+(time/2)%8
+pos = -60,-180
+scale = 0.12+time*0.028,0.12+time*0.028
+removetime = 1
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State 3055, SSJ2 discharge]
+type = Explod
+trigger1 = var(40) = 2 && animelem = 3
+anim = 2040
+pos = 50,0
+scale = 1.4,1.2
+removetime = 10
+ownpal = 1
+sprpriority = 4
+removeongethit = 1
+
 [State 3055, KamehamehaGlow]
 type = PalFX
 trigger1 = animelem = 3
@@ -7606,6 +7628,7 @@ removeongethit = 1
 type = Projectile
 trigger1 = animelem = 3
 ProjID = 3055
+projpriority = ifelse(var(40) = 2, 6, 1)
 projanim = 2063
 projhitanim = 2320
 projremanim = 2320
@@ -7816,7 +7839,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = S
-anim = 3060
+anim = 3060 + var(41)
 velset = 0, 0
 ctrl = 0
 poweradd = -2000
@@ -7885,7 +7908,7 @@ ownpal = 1
 [State 3060, Wind pressure]
 type = Explod
 trigger1 = time = 14
-anim = 2741
+anim = ifelse(var(40) = 2,2984,2741)
 id = 8721
 postype = left
 pos = 640,360
@@ -8278,6 +8301,442 @@ ignorehitpause = 1
 [State 3060, End]
 type = ChangeState
 trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[Statedef 1030]
+type = S
+movetype = A
+physics = N
+anim = 21030
+velset = 0,0
+ctrl = 0
+poweradd = -500
+
+[State 1030, Consume R1]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+
+[State 1030, Remember Up during contact freeze]
+type = VarSet
+trigger1 = movehit && command = "holdup" && command != "hold_z"
+v = 18
+value = 1
+ignorehitpause = 1
+
+[State 1030, Launch]
+type = VelSet
+trigger1 = time = 3
+x = min(49,max(0,(p2dist x-150)/6.0))
+
+[State 1030, Plant]
+type = VelSet
+trigger1 = time >= 9 || p2dist x < 141
+x = 0
+
+[State 1030, Pressure wave]
+type = Explod
+trigger1 = time = 3
+anim = 2330
+pos = 0,0
+scale = 1.4,0.83
+sprpriority = -1
+ownpal = 1
+
+[State 1030, Slipstream]
+type = AfterImage
+trigger1 = time = 4
+time = 8
+length = 5
+palbright = 70,58,20
+trans = add
+
+[State 1030, Spark]
+type = Explod
+trigger1 = time = 7
+anim = 2040
+pos = 85,-12
+bindtime = 6
+removetime = 8
+ownpal = 1
+removeongethit = 1
+
+[State 1030, Boot]
+type = HitDef
+trigger1 = time = 9
+attr = S, SA
+damage = 99, 4
+animtype = Up
+guardflag = MA
+hitflag = MAF
+pausetime = 8,12
+guard.pausetime = 5,8
+guard.hittime = 10
+guard.ctrltime = 10
+guard.velocity = -12
+sparkno = 3
+sparkxy = -8,-210
+hitsound = 5,3
+guardsound = 6,0
+ground.type = High
+ground.hittime = 26
+ground.velocity = -5,-24
+air.velocity = -5,-21
+fall = 1
+fall.recover = 0
+
+[State 1030, Land]
+type = ChangeState
+trigger1 = animtime = 0
+value = 0
+ctrl = 1
+
+[Statedef 3065]
+type = S
+movetype = A
+physics = N
+anim = 23065
+velset = 0,0
+ctrl = 0
+poweradd = -2000
+
+[State 3065, Consume R1]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+
+[State 3065, ClaimDirectorOwnership]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+
+
+[State 3060, End the small eye insert before the full-screen portrait]
+type = RemoveExplod
+trigger1 = time = 14
+id = 3510
+
+[State 3060, Clear my label]
+type = RemoveExplod
+trigger1 = time = 14
+id = 2250
+
+[State 3060, Clear opponent label]
+type = RemoveExplod
+trigger1 = time = 14 && numenemy
+redirectid = enemynear, id
+id = 2250
+
+[State 3060, Cinematic charge]
+type = SuperPause
+trigger1 = time = 14
+time = 102
+movetime = 0
+darken = 0
+p2defmul = 1
+anim = -1
+endcmdbuftime = 3
+
+[State 3060, Charge plate]
+type = Explod
+trigger1 = time = 14
+anim = 2980
+id = 8720
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 33
+ontop = 1
+ownpal = 1
+
+
+[State 3065, Rush anticipation]
+type = Explod
+trigger1 = time = 14
+trigger1 = 1
+anim = 2982
+id = 8722
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 34
+ontop = 1
+ownpal = 1
+
+[State 3060, Wind pressure]
+type = Explod
+trigger1 = time = 14
+anim = 2981
+id = 8721
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 35
+ontop = 1
+ownpal = 1
+
+[State 3060, Gathering energy]
+type = PlaySnd
+trigger1 = time = 14
+value = 9510, 7
+channel = 14
+volumescale = 23
+
+[State 3060, Declaration]
+type = PlaySnd
+trigger1 = time = 14
+trigger1 = 0
+value = 9510, 9
+channel = 15
+
+
+[State 3065, Hold the stare]
+type = Zoom
+trigger1 = time < 21
+scale = 1+0.14*sin(time*0.15)
+lag = 0.35
+pos = max(-65,min(65,(screenpos x - 640)*0.13)),0
+stagebound = 1
+camerabound = 1
+
+[State 3065, Narrow the light]
+type = BGPalFX
+trigger1 = time = 2
+time = 21
+mul = 54,56,96
+
+[State 3065, Push off]
+type = Explod
+trigger1 = time = 20
+anim = 2330
+pos = -30,0
+scale = 1.65,1
+sprpriority = -1
+ownpal = 1
+
+[State 3065, Vanish]
+type = AfterImage
+trigger1 = time = 20
+time = 11
+length = 6
+palbright = 85,73,18
+trans = add
+
+[State 3065, No pursuit after a sidestep]
+type = VelSet
+trigger1 = time = [21,31]
+x = ifelse(movecontact || p2dist x < 155,0,38)
+
+[State 3065, End burst]
+type = VelSet
+trigger1 = time = 32
+x = 0
+
+[State 3065, First blow]
+type = HitDef
+triggerall = !(fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = time = 21
+attr = S, HA
+damage = 72, 0
+kill = 0
+animtype = Heavy
+guardflag =
+hitflag = MAF
+pausetime = 8,8
+sparkno = 3
+sparkxy = -8,-175
+hitsound = 5,4
+guardsound = 6,0
+ground.velocity = 0,0
+p1stateno = 3066
+p2stateno = 3067
+; Stronger standing guard still takes damage.
+[State 3065, First blow]
+type = HitDef
+triggerall = (fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = time = 21
+attr = S, HA
+damage = 72, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 30, 84, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 20, 100, 120))
+kill = 0
+animtype = Heavy
+guardflag = H
+guard.kill = 1
+guard.pausetime = 0, 9
+guard.hittime = 28
+guard.ctrltime = 28
+guard.slidetime = 22
+guard.velocity = -21
+hitflag = MAF
+pausetime = 8,8
+sparkno = 3
+sparkxy = -8,-175
+hitsound = 5,4
+guardsound = 6,0
+ground.velocity = 0,0
+p1stateno = 3066
+p2stateno = 3067
+
+[State 3065, Recoil on brace]
+type = VelSet
+trigger1 = moveguarded && time < 32
+x = -6
+
+[State 3065, Whiff recovery]
+type = ChangeState
+trigger1 = time >= 54
+value = 0
+ctrl = 1
+
+[Statedef 3066]
+type = S
+movetype = A
+physics = N
+anim = 23066
+velset = 0,0
+ctrl = 0
+
+[State 3066, Do not push apart during the fold]
+type = PlayerPush
+trigger1 = time < 37
+value = 0
+
+[State 3066, Settle into the body blow]
+type = TargetBind
+trigger1 = time < 36 && numtarget
+pos = 177+min(time,10),0
+time = 1
+
+[State 3066, Hold the shot]
+type = NotHitBy
+trigger1 = time < 42
+value = SCA
+
+[State 3066, Letterbox]
+type = Explod
+trigger1 = time = 0
+anim = 2080
+ID = 3513
+postype = left
+pos = 0,0
+removetime = 57
+sprpriority = -2
+ownpal = 1
+removeongethit = 1
+
+[State 3066, First impact]
+type = EnvShake
+trigger1 = time = 0
+time = 8
+freq = 105
+ampl = -7
+
+[State 3066, Close on the breath then open up on release]
+type = Zoom
+trigger1 = time < 52
+scale = 1.0 + 0.24*min(1,min((time+1)/9.0,(52-time)/16.0))
+lag = 0.34
+pos = max(-92,min(92,(screenpos x + facing*75 - 640)*0.19)),0
+stagebound = 1
+camerabound = 1
+
+[State 3066, Stillness]
+type = BGPalFX
+trigger1 = time = 1
+time = 33
+mul = 64,55,85
+color = 55
+
+[State 3066, Inhale]
+type = Explod
+trigger1 = time = 24
+anim = 2040
+pos = 0,-12
+removetime = 12
+ownpal = 1
+sprpriority = 3
+
+[State 3066, White out]
+type = BGPalFX
+trigger1 = time = 35
+time = 2
+color = 0
+invertall = 1
+
+[State 3066, Ink]
+type = PalFX
+trigger1 = time = 35
+time = 2
+mul = 16,12,40
+
+[State 3066, Second blow]
+type = HitDef
+trigger1 = time = 36
+attr = S, HA
+damage = 190,0
+animtype = Up
+hitflag = MAF
+pausetime = 10,14
+sparkno = 3
+sparkxy = -8,-245
+hitsound = 5,4
+ground.type = High
+ground.hittime = 30
+ground.velocity = -34,-17
+air.velocity = -34,-17
+fall = 1
+fall.recover = 0
+envshake.time = 19
+envshake.ampl = -14
+envshake.freq = 110
+
+[State 3066, Displaced air]
+type = Explod
+trigger1 = time = 37 && movehit
+anim = 2330
+postype = p1
+pos = 105,-6
+scale = 2.2,1.1
+removetime = 13
+ownpal = 1
+
+[State 3066, Return]
+type = ChangeState
+trigger1 = time >= 76
+value = 0
+ctrl = 1
+
+[Statedef 3067]
+type = S
+movetype = H
+physics = N
+velset = 0,0
+ctrl = 0
+
+[State 3067, Fold]
+type = ChangeAnim
+trigger1 = time = 0
+value = 5131
+
+[State 3067, Stagger]
+type = ChangeAnim
+trigger1 = time = 15
+value = 5130
+
+[State 3067, Restore control if interrupted]
+type = SelfState
+trigger1 = !numenemy || time > 65
+trigger2 = time > 2 && (enemynear, stateno != 3066)
+trigger3 = time > 2 && (enemynear, time > 46)
 value = 0
 ctrl = 1
 
@@ -11435,7 +11894,7 @@ value = 0
 [State -2, First clean hit only]
 type = VarSet
 triggerall = roundstate >= 2 && !ishelper && !var(51)
-trigger1 = projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53))
+trigger1 = projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53)) || (stateno = 3066 && time >= 38 && movehit)
 v = 51
 value = 1
 ignorehitpause = 1
@@ -11494,7 +11953,7 @@ ignorehitpause = 1
 [State -2, Sky and landscape]
 type = Explod
 trigger1 = var(51) = 1
-anim = ifelse(stateno = 3105, 2700 + var(40)*100000, 2760 + ifelse(stateno = 3066, 10, 0))
+anim = ifelse(stateno = 3066, 2983, ifelse(stateno = 3105, 2700 + var(40)*100000, 2760 + ifelse(stateno = 3066, 10, 0)))
 ID = 8711
 postype = left
 pos = 640, 360
@@ -11541,7 +12000,7 @@ ignorehitpause = 1
 
 [State -2, Blast and cinders]
 type = Explod
-trigger1 = var(51) = 1
+trigger1 = var(51) = 1 && stateno != 3066
 anim = ifelse(stateno = 3105, 2703, 2763 + ifelse(stateno = 3066, 10, 0))
 ID = 8714
 postype = left
@@ -11839,7 +12298,7 @@ ignorehitpause = 1
 
 [State -2, ClearPursuit]
 type = VarSet
-trigger1 = (stateno != 410 && stateno != 605) || command = "hold_z" || roundstate != 2
+trigger1 = (stateno != 410 && stateno != 605 && stateno != 1030) || command = "hold_z" || roundstate != 2
 v = 18
 value = 0
 ignorehitpause = 1
@@ -12460,7 +12919,7 @@ ignorehitpause = 1
 type = VarSet
 trigger1 = stateno = 3065 && time <= 37
 v = 52
-value = max(1, 21 - time + max(0, floor((abs(p2dist x)-350)/38.0)) + 1)
+value = max(1, 21 - time + max(0, floor((abs(p2dist x)-230)/38.0)) + 1)
 ignorehitpause = 1
 
 [State -2, Guard shatters]
@@ -12719,7 +13178,7 @@ ignorehitpause = 1
 [State -2, Show R1 Palette Base]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
-anim = 2100 + 0
+anim = 2100 + ifelse(var(40) = 2,20,0)
 ID = 2100
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -12734,7 +13193,7 @@ pausemovetime = 999
 [State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
-anim = 2101 + 0
+anim = 2101 + ifelse(var(40) = 2,20,0)
 ID = 2101
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -12749,7 +13208,7 @@ pausemovetime = 999
 [State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
-anim = 2102 + 0
+anim = 2102 + ifelse(var(40) = 2,20,0)
 ID = 2102
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -12764,7 +13223,7 @@ pausemovetime = 999
 [State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
-anim = 2103 + 0
+anim = 2103 + ifelse(var(40) = 2,20,0)
 ID = 2103
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -12779,7 +13238,7 @@ pausemovetime = 999
 [State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
-anim = 2104 + 0
+anim = 2104 + ifelse(var(40) = 2,20,0)
 ID = 2104
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450

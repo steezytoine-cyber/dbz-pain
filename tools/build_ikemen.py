@@ -14,6 +14,7 @@ import finishers
 import rivals
 import power_scale
 import destruction
+import cell_games
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -261,7 +262,7 @@ def replace_sff_sprites(sff_path, replacements):
     print(f"Upserted {len(replacements)} sprites ({len(handled)} replaced, {added} added) in {sff_path} (total={new_num_spr})")
 
 
-def render_r1_palette_pngs(pre, out_dir, ego=False):
+def render_r1_palette_pngs(pre, out_dir, ego=False, ssj2=False):
     """Render 4-Star Dragon Ball Radial Special Wheel (480x248: Triangle=Top, Circle=Right, Cross=Bottom, Square=Left)."""
     import subprocess
     os.makedirs(out_dir, exist_ok=True)
@@ -284,6 +285,8 @@ def render_r1_palette_pngs(pre, out_dir, ego=False):
             ("x",   "bottom", "FATHER-SON KAMEHAMEHA", "",   "ULT 2000"),
         ]
     )
+    if ssj2:
+        slots = cell_games.WHEEL
     if ego:
         slots[1:] = [("tri","top","HAKAI","","1000"),
                      ("cir","right","DOUBLE GALICK","CANNON","500"),
@@ -1159,7 +1162,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
                 1015: [(15,12),(118,3,5,0),(118,18),(104,4),(100,3)],
                 1019: [(15,8),(118,3,5,0),(118,9),(110,4)],
                 1116: [(105,3),(45,6),(46,6),(47,6),(111,8),(110,-1)],
-                3050: [(104,12),(44,6),(13,18),(13,12),(100,8)],
+                3050: [(106,9),(44,5),(118,4),(118,24),(104,5),(100,5)],
                 3060: [(100,14),(117,24),(116,4,5,0),(117,6),(116,24),(117,4),(114,5),(104,4),(100,3)],
                 3100: [(116,6),(117,6)], 3101: [(116,2),(117,2),(116,2,1,-2)],
                 3500: [(82,4),(44,6),(3,4),(14,3,0,-4),(14,7),(114,4),(104,5),(100,5)],
@@ -1420,14 +1423,18 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append(f"\n[Begin Action {off + 1016}]")
         lines.append("Clsn1Default: 1\n Clsn1[0] = -40, -310, 240, -60")
         lines.append(f"{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},7, 0,0, 3\n{g},5, 0,0, 3\n{g},6, 0,0, 3\n{g},12, 0,0, 4\n{g},7, 0,0, 5\n{g},0, 0,0, 5")
-        lines.append(f"\n[Begin Action {off + 3065}]")
-        lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
-        lines.append("Loopstart")
-        lines.append(f"{g},{117 if ego else 11}, 0,0, 4")
+        if awakened:
+            cell_games.poses(act,hurt_std())
+        else:
+            lines.append(f"\n[Begin Action {off + 3065}]")
+            lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
+            lines.append("Loopstart")
+            lines.append(f"{g},{117 if ego else 11}, 0,0, 4")
         if ego:
             act(3068, [(109,7),(18,5),(15,33),(16,7),(13,5,9,0),(16,28),(67,7),(109,9)], hurt_std())
             act(3069, [(16,5),(13,4,8,0),(16,18),(109,12)], hurt_std())
-        act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
+        if not awakened:
+            act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
 
         # Standard Hit Reactions & Knockdowns (5000..5300)
         finite_hits = {
@@ -1505,9 +1512,8 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     for aid, grp in [(2100, 2100), (2101, 2101), (2102, 2102), (2103, 2103), (2104, 2104)]:
         lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
 
-    if is_vegeta:
-        for aid in range(2100,2105):
-            lines.append(f"\n[Begin Action {aid+20}]\n{aid},1, 0,0, -1")
+    for aid in range(2100,2105):
+        lines.append(f"\n[Begin Action {aid+20}]\n{aid},1, 0,0, -1")
 
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     def energy_loop(number,group,palette=0,box=None):
@@ -6676,7 +6682,7 @@ ignorehitpause = 1
 
 [State -2, ClearPursuit]
 type = VarSet
-trigger1 = (stateno != 410 && stateno != 605) || command = "hold_z" || roundstate != 2
+trigger1 = (stateno != 410 && stateno != 605__KICK_HOLD__) || command = "hold_z" || roundstate != 2
 v = 18
 value = 0
 ignorehitpause = 1
@@ -7280,7 +7286,7 @@ ignorehitpause = 1
 type = VarSet
 trigger1 = stateno = 3065 && time <= 37
 v = 52
-value = max(1, 21 - time + max(0, floor((abs(p2dist x)-350)/38.0)) + 1)
+value = max(1, 21 - time + max(0, floor((abs(p2dist x)-__RUSH_RANGE__)/38.0)) + 1)
 ignorehitpause = 1
 
 [State -2, Guard shatters]
@@ -8738,7 +8744,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = S
-anim = 3050
+anim = 3050 + var(41)
 velset = 0, 0
 ctrl = 0
 poweradd = -1000
@@ -8822,6 +8828,28 @@ trans = add
 ownpal = 1
 supermovetime = 999
 
+[State 3055, SSJ2 snap charge]
+type = Explod
+trigger1 = var(40) = 2 && time = [2,13]
+anim = 2930+(time/2)%8
+pos = -60,-180
+scale = 0.12+time*0.028,0.12+time*0.028
+removetime = 1
+sprpriority = 4
+ownpal = 1
+removeongethit = 1
+
+[State 3055, SSJ2 discharge]
+type = Explod
+trigger1 = var(40) = 2 && animelem = 3
+anim = 2040
+pos = 50,0
+scale = 1.4,1.2
+removetime = 10
+ownpal = 1
+sprpriority = 4
+removeongethit = 1
+
 [State 3055, KamehamehaGlow]
 type = PalFX
 trigger1 = animelem = 3
@@ -8846,6 +8874,7 @@ freq = 95
 type = Projectile
 trigger1 = animelem = 3
 ProjID = 3055
+projpriority = ifelse(var(40) = 2, 6, 1)
 projanim = 2063
 projhitanim = 2320
 projremanim = 2320
@@ -9031,7 +9060,7 @@ ctrl = 1
 type = S
 movetype = A
 physics = S
-anim = 3060
+anim = 3060 + var(41)
 velset = 0, 0
 ctrl = 0
 poweradd = -2000
@@ -11139,6 +11168,8 @@ value = 5050
 
 def render_fighter_cmd(is_vegeta):
     r1_block = VEGETA_CMD_R1_SPECIALS if is_vegeta else GOHAN_CMD_R1_SPECIALS
+    if not is_vegeta:
+        r1_block = cell_games.ROUTES + r1_block
     sd_extra = "" if is_vegeta else "trigger5 = (stateno = 1116 || stateno = 1118) && movehit"
     label = "Vegeta (Phase 2 — Spirit Breaking Cannon / Galick Gun / Big Bang Attack / Dual-DNA Ult)" if is_vegeta else "Teen Gohan (Phase 2 — Masenko / Super Kamehameha / Super Dragon Flight / Father-Son Kamehameha)"
     body = DBZ_CMD_STATES.replace("__CHAR_R1_SPECIALS__", r1_block).replace("__CHAR_SUPERDASH_EXTRA__", sd_extra)
@@ -11191,8 +11222,10 @@ removeongethit = 1
 
 def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     p2_block = VEGETA_PHASE2_STATES if is_vegeta else GOHAN_PHASE2_STATES
+    if not is_vegeta:
+        p2_block += cell_games.STATES
     p2_block = p2_block.replace("__WINDUP_3060__",finishers.windup(is_vegeta))
-    p2_block = p2_block.replace("__WINDUP_3065__",finishers.windup(True, rush=True))
+    p2_block = p2_block.replace("__WINDUP_3065__",finishers.windup(is_vegeta, rush=True))
     p2_block = re.sub(r"@beam\((\d+), (\d+), (\d+), (-?\d+), (.+)\)", beam_effects, p2_block)
     slug = "vegeta" if is_vegeta else "teen_gohan"
     if is_vegeta:
@@ -11230,13 +11263,15 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__STAND_ACTION__", """trigger3 = anim = 40003 && animtime = 0
 value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundstate = 2, 40003, var(41))""" if is_vegeta else "value = 0 + var(41)")
         .replace("__RELEASE__", "44" if is_vegeta else "38")
+        .replace("__KICK_HOLD__", "" if is_vegeta else " && stateno != 1030")
+        .replace("__RUSH_RANGE__", "350" if is_vegeta else "230")
         .replace("__REACH__", "500" if is_vegeta else "470")
         .replace("__SPEED__", "42" if is_vegeta else "40")
         .replace("__SSJ2_IGNITION__", "" if is_vegeta else SSJ2_IGNITION)
         .replace("__STILL_AURA__", "" if is_vegeta else "triggerall = !(var(40) = 2 && stateno = 0)\n")
         .replace("__ARC_INTERVAL__", "18" if is_vegeta else "ifelse(stateno = 0, 47, 18)")
         .replace("__PUNISH_STEP__", "12" if is_vegeta else "ifelse(var(40) = 2, 21, 12)")
-        .replace("__WHEEL__", "ifelse(var(40) = 5,20,0)" if is_vegeta else "0")
+        .replace("__WHEEL__", "ifelse(var(40) = 5,20,0)" if is_vegeta else "ifelse(var(40) = 2,20,0)")
         .replace("__FORM_STRENGTH__", power_scale.strength(slug, max_form))
         .replace("__MAX_FORM__", str(max_form))
         .replace("__START_FORM__", str(start_form))
@@ -11346,6 +11381,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     if is_vegeta:
         ego_cards = render_r1_palette_pngs(pre, os.path.join(pal_tmp,"ego"), ego=True)
         base_reps.extend(dict(grp=k,idx=1,path=path,ax=0,ay=0) for k,path in ego_cards.items())
+    else:
+        cards = render_r1_palette_pngs(pre, os.path.join(pal_tmp,"ssj2"), ssj2=True)
+        base_reps.extend(dict(grp=k,idx=1,path=path,ax=0,ay=0) for k,path in cards.items())
     ss_reps = list(base_reps)
 
     p25_manifest_path = "/tmp/dbz_pain_phase25_assets/phase25_manifest.json"
@@ -11475,6 +11513,19 @@ def main():
             bake_reactions()
             bake_attacks()
             bake_portraits()
+        return
+    if "--cell-games" in sys.argv:
+        with tempfile.TemporaryDirectory(prefix="pain-cell-") as tmp:
+            folder = Path(tmp)
+            subprocess.run(["swiftc", "-module-cache-path", str(folder/"modules"),
+                            str(Path(ROOT)/"tools/finisher_fx.swift"), "-o", str(folder/"fx")], check=True)
+            subprocess.run([str(folder/"fx"),tmp], check=True)
+            cards = render_r1_palette_pngs("teen_gohan", tmp, ssj2=True)
+            updates = [dict(grp=k,idx=1,path=v,ax=0,ay=0) for k,v in cards.items()]
+            updates.extend(cell_games.sprites(folder))
+            for slug in ("teen_gohan","teen_gohan_ssj"):
+                replace_sff_sprites(Path(IKEMEN)/"chars"/slug/(slug+".sff"), updates)
+        sync_all_fighter_scripts(combat_only=True)
         return
     if "--destruction" in sys.argv:
         with tempfile.TemporaryDirectory(prefix="pain-destruction-") as tmp:

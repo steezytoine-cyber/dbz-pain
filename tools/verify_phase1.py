@@ -153,8 +153,9 @@ def run_all_checks():
     for slug in FIGHTERS:
         smap = dict(parse_cns_statedefs(cnss[slug]))
         slug_costs = dict(expected_costs)
-        if "vegeta" in slug:
-            slug_costs["3065"] = -2000  # Vegeta close-range Pain Rush alternate
+        slug_costs["3065"] = -2000
+        if "gohan" in slug:
+            slug_costs["1030"] = -500
         for sid, expected_cost in slug_costs.items():
             if sid not in smap:
                 errs.append(f"{slug}.cns missing [Statedef {sid}]")
@@ -167,7 +168,7 @@ def run_all_checks():
             val = get_block_value(blk)
             if val == "3056" and re.search(r'command\s*=\s*"a"', blk):
                 errs.append(f"{slug}.cmd state 3056 still triggers on Cross ('a') instead of Triangle ('y') only")
-            if val in ("1015", "1018", "1116", "1118") and "power >= 500" not in blk:
+            if val in ("1015", "1018", "1030", "1116", "1118") and "power >= 500" not in blk:
                 errs.append(f"{slug}.cmd state {val} missing 'power >= 500' gate")
             if val in ("3055", "3056") and "power >= 1000" not in blk:
                 errs.append(f"{slug}.cmd state {val} missing 'power >= 1000' gate")
@@ -331,8 +332,17 @@ def run_all_checks():
             errs.append(f"{slug} state 1116 is not melee invulnerable-startup Super Dragon Flight")
         if "SuperKamehamehaProj" not in st3055 or "projanim = 2063" not in st3055:
             errs.append(f"{slug} state 3055 is not cyan-blue Super Kamehameha (2063)")
-        if any(get_block_value(b) == "3065" for b in parse_cmd_blocks(cmds[slug])):
-            errs.append(f"{slug}.cmd should route R1+Cross to 3060 (Father-Son Kamehameha) at all ranges, not 3065")
+        routes = parse_cmd_blocks(cmds[slug])
+        for state, button in (("3065", "a"), ("1030", "x")):
+            alternate = [b for b in routes if get_block_value(b) == state]
+            gates = ('var(40) = 2', 'command = "holdfwd"', 'command = "hold_z"', f'command = "{button}"')
+            if len(alternate) != 1 or not all(g in alternate[0] for g in gates):
+                errs.append(f"{slug} {state} must be exclusive to SSJ2 forward + R1 + {button}")
+        beams = [b for b in routes if get_block_value(b) == "3060"]
+        if len(beams) != 1 or 'command = "a"' not in beams[0] or any(k in beams[0] for k in ("holdfwd","p2bodydist","var(40)")):
+            errs.append(f"{slug} must keep neutral R1+Cross at any range and form")
+        if not any("enemynear, stateno = 3060" in b for b in routes if get_block_value(b) == "3065"):
+            errs.append(f"{slug} melee route must yield to a beam response")
     for slug in ("vegeta", "vegeta_ssj"):
         smap = dict(parse_cns_statedefs(cnss[slug]))
         st1015 = smap.get("1015", "")

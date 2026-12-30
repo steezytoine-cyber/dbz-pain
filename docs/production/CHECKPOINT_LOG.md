@@ -100,6 +100,12 @@ The creator approved Ultra Ego Vegeta at `3c16cf8` after the reverse matchup and
 
 Retained base Gohan's rhythm, tightened Super Saiyan's guard and gave SSJ2 a quiet stance, explosive pursuit and one-handed ultimate release. In native IKEMEN tests, the same eight-hit launcher route against SSJ2 Vegeta dealt 310, 345 and 379 damage respectively. Additional trials covered the transformation into Masenko, dash pressure, Super Dragon Flight and the Father-Son Kamehameha against Ultra Ego. The launcher now offers both SSJ2 practice and a CPU fight.
 
+## SSJ2 Gohan specials and finishers
+
+Forward + R1 + Square launches into a manual Up chase. Forward + R1 + Cross starts a pair of punches. Keep the stick neutral for Masenko and the Father-Son Kamehameha. The ground super has a 14-tick release in SSJ2. The move wheel reflects the extra inputs.
+
+In a native IKEMEN match against Ultra Ego Vegeta, standing guard braced the opener for 102 damage. The next, unguarded attempt dealt 88 then 221 damage. The second hit triggered the pressure-wave shot and arena damage. A subsequent neutral ultimate used the Father-Son sequence. The attacks use the current sound bank. No new dialogue was recorded.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

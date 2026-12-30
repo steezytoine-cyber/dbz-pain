@@ -62,7 +62,7 @@ def verify(slug):
     profile = "vegeta" if vegeta else "teen_gohan"
     assert power_scale.strength(profile, forms) in cns
     assert "enemynear, var(52) = [1,6]" in path.with_suffix(".cmd").read_text()
-    for state in ((3060,3065,3068) if vegeta else (3060,)):
+    for state in ((3060,3065,3068) if vegeta else (3060,3065)):
         attack = cns.split(f"[Statedef {state}]")[1].split("[Statedef")[0]
         assert attack.count("guardflag =\n") == attack.count("guardflag = H\n") == 1
         assert attack.count("guard.kill = 1") == 1 and "guard.ctrltime = 28" in attack
@@ -124,6 +124,16 @@ def verify(slug):
             for pose in range(100,119):
                 assert (200+tier,pose) in sprites
                 assert f"200,{pose} = {200+tier},{pose}\n" in cns
+        assert actions[21030][1] == list(range(9,15))
+        assert actions[23065][1] == list(range(21,32))
+        assert actions[23066][1] == list(range(36,46))
+        assert actions[23050][2][2] == (14,118)
+        assert actions[2980][0] == actions[2981][0] == actions[2982][0] == 102
+        assert actions[2983][0] == 66 and actions[2984][0] == actions[202740][0]
+        assert all((2983,i) in sprites for i in range(20))
+        assert all((i,1) in sprites for i in range(2100,2105))
+        assert "stateno = 3066 && time >= 38 && movehit" in cns
+        assert "p2stateno = 3067" in cns and "anim = 23066" in cns
         assert actions[20000][0] == 73
         assert actions[20000][2][0] == (0,100)
         assert actions[20100][2][2] == (2,113)

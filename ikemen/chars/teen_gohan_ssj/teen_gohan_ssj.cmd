@@ -376,6 +376,31 @@ trigger1 = statetype != A && ctrl
 ; === HOLD R1 (hold_z) DRAGON BALL RADIAL SPECIAL WHEEL ARTS (LOCKED KI ECONOMY: R1+□=500, R1+△=1000, R1+○=500, R1+×=2000!) ===
 ; NOTE: Tapping R1 alone intentionally triggers NOTHING (Circle already handles quick Ki Blasts!).
 
+[State -1, Two decisive blows]
+type = ChangeState
+value = 3065
+triggerall = var(40) = 2 && power >= 2000 && command = "holdfwd"
+triggerall = command = "hold_z" && command = "a"
+triggerall = !(enemynear, var(52)) && !(enemynear, stateno = 3060)
+trigger1 = statetype != A && (ctrl || stateno = 720)
+trigger2 = (stateno = [200,240]) && movehit
+trigger3 = (stateno = [400,440]) && movehit
+
+[State -1, Flash Kick]
+type = ChangeState
+value = 1030
+triggerall = var(40) = 2 && power >= 500 && command = "holdfwd"
+triggerall = command = "hold_z" && command = "x"
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200,240]) && movecontact
+trigger3 = (stateno = [400,440]) && movecontact
+
+[State -1, Flash Kick chase on clean contact]
+type = ChangeState
+value = 605
+triggerall = stateno = 1030 && movehit
+trigger1 = command = "holdup" || var(18) = 1
+
 ; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
 ;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
 

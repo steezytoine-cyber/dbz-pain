@@ -9,6 +9,7 @@ import tempfile
 import wave
 import rivals
 import destruction
+import cell_games
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets" / "aftermath"
@@ -65,15 +66,16 @@ AFTER = 66
 
 
 def windup(vegeta, rush=False, sphere=False):
+    blows = rush and not vegeta
     duration = HOLD["r" if rush else "v" if vegeta else "g"]
     action = 2750 if rush else 2740
     # The world, combat clock and both player inputs resume together.
-    pose = """
+    pose = f"""
 [State 3065, Rush anticipation]
 type = Explod
 trigger1 = time = 14
-trigger1 = var(40) = 0
-anim = 2752 + var(41)
+trigger1 = {1 if blows else "var(40) = 0"}
+anim = {"2982" if blows else "2752 + var(41)"}
 id = 8722
 postype = left
 pos = 640,360
@@ -114,7 +116,7 @@ endcmdbuftime = 3
 [State 3060, Charge plate]
 type = Explod
 trigger1 = time = 14
-anim = {"2962" if sphere else str(action)+" + var(40)*100000"}
+anim = {"2980" if blows else "2962" if sphere else str(action)+" + var(40)*100000"}
 id = 8720
 postype = left
 pos = 640,360
@@ -129,7 +131,7 @@ ownpal = 1
 [State 3060, Wind pressure]
 type = Explod
 trigger1 = time = 14
-anim = {"2964" if sphere else action+1}
+anim = {"2981" if blows else "2964" if sphere else action+1 if vegeta else "ifelse(var(40) = 2,2984,2741)"}
 id = 8721
 postype = left
 pos = 640,360
@@ -150,7 +152,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
-trigger1 = {"0" if sphere else "var(40) != 5" if rush else "1"}
+trigger1 = {"0" if sphere or blows else "var(40) != 5" if rush else "1"}
 value = 9510, {9 if rush else 8}
 channel = 15
 """
@@ -160,6 +162,8 @@ def impact(vegeta):
     contact = "projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53))"
     if vegeta:
         contact += " || projhittime(3068) = [0,1] || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))"
+    else:
+        contact += " || (stateno = 3066 && time >= 38 && movehit)"
     layers = []
     for i, name in enumerate(("Sky and landscape", "Spirit", "Form", "Blast and cinders")):
         if i == 1 and vegeta:
@@ -177,6 +181,10 @@ def impact(vegeta):
             condition = " && stateno = 3105"
         if vegeta and i == 0:
             anim = f"ifelse(stateno = 3068 || (stateno = 3066 && var(40) = 5), 2963, {anim})"
+        if not vegeta and i == 0:
+            anim = f"ifelse(stateno = 3066, 2983, {anim})"
+        if not vegeta and i == 3:
+            condition += " && stateno != 3066"
         layers.append(f"""
 [State -2, {name}]
 type = Explod
@@ -288,6 +296,8 @@ def actions(lines, vegeta, banks):
 
     if vegeta:
         destruction.actions(lines)
+    else:
+        cell_games.actions(action,frame)
     rivals.actions(lines, "vegeta" if vegeta else "teen_gohan")
 
     # Form IDs and pose banks are deliberately separate. Vegeta shares
@@ -319,6 +329,17 @@ def actions(lines, vegeta, banks):
         # shared pose. Vegeta holds the two charges apart, then compresses.
         for form in (0,*forms):
             action(2740+10*rush+form*100000)
+            if not vegeta and form == 2:
+                # The hand tightens, then the camera pulls out to reveal the spirit.
+                for i in range(10):
+                    frame(2702,21,3,0.8+0.025*i,0,4*i)
+                for i in range(10):
+                    frame(2702,20,3,1.07+0.035*i,-143-i*16,54+7*i)
+                for i in range(36):
+                    t = min(1,i/27)
+                    ease = t*t*(3-2*t)
+                    frame(2702,22,3,1.48-0.68*ease,round(-391*(1-ease)),round(-106*(1-ease)))
+                continue
             frame(group,58,3)
             frame(group,59,3)
             for i in range(18):
@@ -399,7 +420,7 @@ def actions(lines, vegeta, banks):
                     frame(bank,pose,2,3.55,-186+8*i,523)
                 else:
                     shake = (0,-4,5,-2)[i%4]
-                    frame(bank,13,2,3.69+i*0.024,-202+3*i,525+i*3+shake)
+                    frame(bank,116 if not vegeta and bank == 200 else 13,2,3.69+i*0.024,-202+3*i,525+i*3+shake)
 
         action(base+3)
         frame(2702,1,lead)
@@ -506,6 +527,7 @@ def bake(replace, prebuilt=None):
                 sprites.extend(destruction.sprites(fx))
             sprites.append(sprite(2702,2,fx/("arcade-"+slug+"_focus.png"),720,405))
             if slug == "teen_gohan":
+                sprites.extend(cell_games.sprites(fx))
                 sprites.append(sprite(2702,3,fx/"arcade-teen_gohan_charge.png",720,405))
             for form in range(1,6 if slug=="vegeta" else 3):
                 for cell in range(4):

@@ -33,7 +33,7 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `1015/1016, 1018` | **R1 + Square** (Signature 1) | `hold_z + x` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Masenko** (forehead stacked-palm charge `pose 16` + golden spark `2060` → high double-palm thrust `pose 17` firing jagged golden-amber beam `2061/2062`); Vegeta = **Spirit Breaking Cannon** (relentless Saiyan rushdown `1015→1016/1017` + point-blank gut detonation / air dive-rush `1018`). |
 | `3055, 3056` | **R1 + Triangle** (Super Tier) | `hold_z + y` (Ground / Air) | **`-1000`** | **Phase 2.5 Authentic:** Gohan = **Super Kamehameha** (blazing electric cyan-blue beam `2063/2064` + Budokai Eye Cut-In); Vegeta outside Ultra Ego = **Big Bang Attack** (Super Tier! One-arm straight-out open-palm stance `pose 16`, crackling electric-blue sphere `2070`, massive `ampl=-16` screen shake, 480×420 sky-pillar mushroom-dome explosion `2071`, crater `2301`). |
 | `1116, 1118` | **R1 + Circle** (Technical) | `hold_z + b` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Super Dragon Flight** (invulnerable-startup melee rising anti-air uppercut launcher — cancelable on hit into Super Dash/Flight/Air Kamehameha); Vegeta outside Ultra Ego = **Galick Gun** (authentic Saiyan Saga side-coil charge `pose 17` → royal violet-magenta beam `2072/2200` + downward air Galick Gun). |
-| `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan = **Father-Son Kamehameha** (`3060` at all ranges); Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
+| `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan = **Father-Son Kamehameha** (`3060` at all ranges) or SSJ2 forward + R1 + Cross for **Two Blows**; Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
 | `3100, 3105, 3106` | Beam Struggle | Opposing Super/Ultimate beams | 0 | Cosmic speedlines, 9-stage mash meter, white-out detonation. |
 | `3500` | Canon Transformation | `Create`, `R2+L1`, `R1+L1` | `-1000` | Gohan `Base→SSJ→SSJ2`; Vegeta `Base→SSJ→SSJ2→SSG→SSB→Ultra Ego`. Phase 1 adds `var(34)` release latch. |
 
@@ -169,6 +169,21 @@ Base keeps its original bounce and guard. Super Saiyan stays compact and ready t
 In SSJ2, R1 + Cross carries the right-palm pose from the Father-Son Kamehameha cut-in into the playable charge, release and clash. R1 + Square keeps both hands on Masenko. Pose indices 100–118 in groups 200, 1200 and 1700 cover the new SSJ2 movement and attack art across damage levels.
 
 Run the playtest launcher with `cell-practice` for close-range drills or `cell-cpu` to face Ultra Ego Vegeta. Try Square, Square, Down + Triangle, Up, then Square, Cross, Square, Cross, Triangle with a separate press for each hit. To regenerate Gohan's sprites and combat data, run `python3 tools/build_ikemen.py --gohan`, then `python3 tools/verify_phase1.py` and `python3 tools/verify_attacks.py`.
+
+### SSJ2 directional specials and finishers
+
+The [official Cell Games profile](https://en.dragon-ball-official.com/news/01_1166.html) describes two punches against Cell, Gohan countering a huge beam, and his last right-handed Kamehameha. The names, frame data and directional inputs here are gameplay choices. Forward is relative to the opponent. These changes apply on the ground.
+
+| Input | Ki | How to play |
+| --- | ---: | --- |
+| Forward + R1 + Square | 500 | Flash Kick covers a short gap. Tap Up on a clean hit to chase into an air string. A miss or block leaves Gohan grounded. Neutral keeps Masenko. |
+| R1 + Triangle | 1000 | Flash Kamehameha releases on action tick 14 instead of 18. It has higher projectile priority against ordinary shots. It cannot answer an ultimate in a beam struggle. |
+| Forward + R1 + Cross | 2000 | Two Blows starts with a 102-tick cut-in. The first punch is live on ticks 21–31. Its dash stops after 11 ticks and cannot turn around. The second hit on follow-up tick 36 sends a pressure wave across the sky and changes the arena only after contact. |
+| Neutral R1 + Cross | 2000 | Father-Son Kamehameha stays available at any range. SSJ2 charges alone before the camera reveals Goku. The right-hand release stays in the clash victory shot. |
+
+The opponent can time L1 against the first punch. A sufficiently stronger standing guard can brace it and take chip. During an incoming ultimate beam's response window, even a forward input yields to the beam route. The kick and two blows never start a struggle. Super Dragon Flight remains on R1 + Circle. Aerial commands retain their prior behavior.
+
+Use `python3 tools/build_ikemen.py --cell-games` to rebuild the SSJ2 wheel, pressure wave and scripts. Run `python3 tools/verify_phase1.py` and `python3 tools/verify_attacks.py` afterward. Use `cell-cpu` for a match or `cell-practice` to drill confirms.
 
 ### Ultra Ego destruction techniques
 
