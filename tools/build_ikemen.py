@@ -6267,7 +6267,7 @@ anim = 2790 + var(40)
 id = 8720
 postype = left
 pos = 640,360
-facing = facing
+facing = __FORM_FACING__
 sprpriority = 33
 supermovetime = __FORM_MOVETIME__
 removetime = -2
@@ -6281,7 +6281,7 @@ anim = 2780 + var(40)
 id = 8721
 postype = left
 pos = 640,360
-facing = facing
+facing = __FORM_FACING__
 sprpriority = 34
 supermovetime = __FORM_MOVETIME__
 removetime = -2
@@ -6325,30 +6325,17 @@ removetime = 220
 sprpriority = -3
 ownpal = 1
 
-[State 3500, TransformRocksL]
+[State 3500, Air lifts away from the new stance]
 type = Explod
 triggerall = pos y >= -2
-trigger1 = time = 14
-anim = 2302
-pos = -35, -8
+trigger1 = time = 15 || time = 24
+anim = 2355
+pos = 0,-166
 postype = p1
-vel = -7, -13
-accel = 0, 0.72
-removetime = 34
-sprpriority = 4
-ownpal = 1
-
-[State 3500, TransformRocksR]
-type = Explod
-triggerall = pos y >= -2
-trigger1 = time = 14
-anim = 2302
-pos = 35, -8
-postype = p1
-vel = 7, -14
-accel = 0, 0.72
-removetime = 34
-sprpriority = 4
+vel = 0,-5
+scale = ifelse(time = 15,1.15,0.83),1.0
+removetime = -2
+sprpriority = -2
 ownpal = 1
 
 [State 3500, FormAuraPillar]
@@ -11264,7 +11251,8 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__STAND_ACTION__", """trigger3 = anim = 40003 && animtime = 0
 value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundstate = 2, 40003, var(41))""" if is_vegeta else "value = 0 + var(41)")
         .replace("__RELEASE__", "44" if is_vegeta else "38")
-        .replace("__FORM_MOVETIME__", "70" if is_vegeta else awakenings.hold(False) + " + 10")
+        .replace("__FORM_FACING__", "ifelse(var(40) = 5,1,facing)" if is_vegeta else "facing")
+        .replace("__FORM_MOVETIME__", awakenings.hold(is_vegeta) + " + 10")
         .replace("__FORM_HOLD__", awakenings.hold(is_vegeta))
         .replace("__KICK_HOLD__", "" if is_vegeta else " && stateno != 1030")
         .replace("__RUSH_RANGE__", "350" if is_vegeta else "230")
@@ -11517,6 +11505,10 @@ def main():
             bake_attacks()
             bake_portraits()
         return
+    if "--royal-panels" in sys.argv:
+        awakenings.bake_royal(Path(ROOT), replace_sff_sprites)
+        sync_all_fighter_scripts(combat_only=True)
+        return
     if "--awakening" in sys.argv:
         awakenings.bake(Path(sys.argv[sys.argv.index("--awakening")+1]), Path(ROOT), replace_sff_sprites)
         sync_all_fighter_scripts(combat_only=True)
@@ -11524,8 +11516,7 @@ def main():
     if "--cell-games" in sys.argv:
         with tempfile.TemporaryDirectory(prefix="pain-cell-") as tmp:
             folder = Path(tmp)
-            subprocess.run(["swiftc", "-module-cache-path", str(folder/"modules"),
-                            str(Path(ROOT)/"tools/finisher_fx.swift"), "-o", str(folder/"fx")], check=True)
+            awakenings.compile_cinema(Path(ROOT)/"tools",folder,"finisher_fx.swift",folder/"fx")
             subprocess.run([str(folder/"fx"),tmp], check=True)
             cards = render_r1_palette_pngs("teen_gohan", tmp, ssj2=True)
             updates = [dict(grp=k,idx=1,path=v,ax=0,ay=0) for k,v in cards.items()]
@@ -11537,8 +11528,7 @@ def main():
     if "--destruction" in sys.argv:
         with tempfile.TemporaryDirectory(prefix="pain-destruction-") as tmp:
             folder = Path(tmp)
-            subprocess.run(["swiftc", "-O", "-module-cache-path", str(folder/"modules"),
-                            str(Path(ROOT)/"tools/finisher_fx.swift"), "-o", str(folder/"fx")], check=True)
+            awakenings.compile_cinema(Path(ROOT)/"tools",folder,"finisher_fx.swift",folder/"fx")
             subprocess.run([str(folder/"fx"),tmp,str(finishers.ART/"vegeta_hakai.png")], check=True)
             cards = render_r1_palette_pngs("vegeta", tmp, ego=True)
             updates = list(destruction.sprites(folder))
@@ -11571,6 +11561,7 @@ def main():
         bake_arcade_fx()
         return
     manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
+    recorded = awakenings.preserve_recording(Path(ROOT))
     build_stages()
     # Sleek, tall Capcom CPS-3 proportions on 1280x720 localcoord (taller yscale vs xscale kills Funko-Pop proportions!)
     build_fighter("teen_gohan", "Teen Gohan", manifest["gohan"], manifest["gohan_ss"], xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.08)
@@ -11582,6 +11573,8 @@ def main():
     bake_attacks()
     bake_portraits()
     finishers.bake(replace_sff_sprites)
+    awakenings.bake_royal(Path(ROOT),replace_sff_sprites)
+    awakenings.restore_recording(Path(ROOT),replace_sff_sprites,recorded)
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

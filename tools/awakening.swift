@@ -17,10 +17,6 @@ let output = AVAssetReaderTrackOutput(track:stream, outputSettings:[
 output.alwaysCopiesSampleData = false
 reader.add(output)
 let space = CGColorSpaceCreateDeviceRGB()
-let W = 480, H = 270
-let rgb = CGImageAlphaInfo.premultipliedLast.rawValue
-let canvas = CGContext(data:nil,width:W,height:H,bitsPerComponent:8,bytesPerRow:W*4,space:space,bitmapInfo:rgb)!
-canvas.interpolationQuality = .high
 func cel(_ source:CVPixelBuffer, _ index:Int) {
     precondition(CVPixelBufferGetWidth(source)==1180 && CVPixelBufferGetHeight(source)==946, "Recheck crop for this recording")
     CVPixelBufferLockBaseAddress(source,.readOnly)
@@ -29,23 +25,10 @@ func cel(_ source:CVPixelBuffer, _ index:Int) {
         bytesPerRow:CVPixelBufferGetBytesPerRow(source),space:space,
         bitmapInfo:CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)!
     let picture = bitmap.makeImage()!.cropping(to:CGRect(x:62,y:180,width:1056,height:594))!
-    canvas.draw(picture,in:CGRect(x:0,y:0,width:W,height:H))
-    let bytes = canvas.data!.assumingMemoryBound(to:UInt8.self)
-    for y in 0..<H {
-        let scan = y%3 == 2 ? 0.83 : 1.0
-        for x in 0..<W {
-            let n = 4*(y*W+x)
-            // A fixed print screen keeps the grain from crawling on holds.
-            let dot = ((x ^ y)&1)*5 - 2
-            for k in 0..<3 {
-                let v = (Int(bytes[n+k])-112)*110/100+112+dot
-                bytes[n+k] = UInt8(clamping:Int(Double((v/8)*8)*scan))
-            }
-        }
-    }
+    let graded = arcadeGrade(picture)
     let file = out.appendingPathComponent("awakening-\(index).png")
     let dest = CGImageDestinationCreateWithURL(file as CFURL,UTType.png.identifier as CFString,1,nil)!
-    CGImageDestinationAddImage(dest,canvas.makeImage()!,nil)
+    CGImageDestinationAddImage(dest,graded,nil)
     precondition(CGImageDestinationFinalize(dest))
 }
 reader.timeRange = CMTimeRange(start:CMTime(seconds:samples.first!-0.2, preferredTimescale:600),end:try await input.load(.duration))

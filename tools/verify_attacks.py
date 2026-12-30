@@ -45,6 +45,8 @@ def verify(slug):
             assert g in allowed, (slug,"form pose outside its bank",g,j)
         if g < 2000 and 38 <= j <= 119:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
+        if g == 2985 or (g == 2986 and j < 6):
+            assert (w,h,x,y) == (1440,810,720,405), (slug,"Ungraded transformation",g,j)
         if g == 2702 and j != 1:
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Unprocessed cut-in",j)
             if j >= 10:
@@ -211,9 +213,13 @@ def verify(slug):
         assert "AILevel > 0 && var(40) = 5 && var(59) > 0 && ctrl" in cns
     assert "anim = 2790 + var(40)" in cns and "2700 + var(40)*100000" in cns
     for form in range(1,forms+1):
-        hold = 60 if vegeta or form != 2 else awakenings.TICKS
+        hold = {1:120,5:198}.get(form,60) if vegeta else (220 if form == 2 else 60)
         assert actions[2790+form][0] == actions[2780+form][0] == hold
-        if not vegeta and form == 2:
+        if vegeta and form in (1,5):
+            assert all((2986,i) in sprites for i in range(7))
+            assert (66,6) in actions[2785][2]
+            assert "facing = ifelse(var(40) = 5,1,facing)" in cns
+        elif not vegeta and form == 2:
             assert all((2985,i) in sprites for i in range(len(awakenings.GOHAN)))
             assert [j for _,j in actions[2792][2]] == list(range(len(awakenings.GOHAN)))
         else:

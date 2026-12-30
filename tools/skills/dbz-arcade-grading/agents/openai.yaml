@@ -1,0 +1,4 @@
+interface:
+  display_name: "DBZ Arcade Grading"
+  short_description: "Grade fight cinematics and check native cut-ins"
+  default_prompt: "Use $dbz-arcade-grading to match the new cutscenes to the arcade palette and check the transition back into gameplay."

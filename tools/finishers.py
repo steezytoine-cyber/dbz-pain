@@ -501,8 +501,7 @@ def bake(replace, prebuilt=None):
         folder = Path(tmp)
         fx = prebuilt or folder
         if not prebuilt:
-            subprocess.run(["swiftc","-O","-module-cache-path",str(folder/"modules"),
-                            str(ROOT/"tools/finisher_fx.swift"),"-o",str(folder/"fx")],check=True)
+            awakenings.compile_cinema(ROOT/"tools",folder,"finisher_fx.swift",folder/"fx")
             art = [p for slug in rivals.ROSTER for p in sorted(ART.glob(slug+"*.png"))]
             art.extend(sorted(FORMS.glob("*.png")))
             subprocess.run([str(folder/"fx"),str(folder),*map(str,art)],check=True)

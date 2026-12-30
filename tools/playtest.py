@@ -18,6 +18,7 @@ CHOICES += ("Gohan   ·   Finishers vs CPU Vegeta", "Vegeta   ·   Finishers vs 
 CHOICES += ("Gohan   ·   Transform to SSJ2 vs CPU Ultra Ego", "Vegeta   ·   Transform to Ultra Ego vs CPU Gohan")
 CHOICES += ("Ultra Ego Vegeta   ·   Movement practice", "Ultra Ego Vegeta   ·   Fight CPU SSJ2 Gohan")
 CHOICES += ("SSJ2 Gohan   ·   Cell Games practice", "SSJ2 Gohan   ·   Fight CPU Ultra Ego Vegeta")
+CHOICES += ("Vegeta   ·   First Super Saiyan reveal vs CPU Gohan",)
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -51,14 +52,14 @@ def start_form(game, name, form, bank):
 
 
 def prepare(game, mode):
-    fighter = 0 if mode >= 14 else 1 if mode >= 12 else mode % 2
+    fighter = 1 if mode == 16 else 0 if mode >= 14 else 1 if mode >= 12 else mode % 2
     practice = mode in (0, 1, 4, 5, 6, 7, 12, 14)
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:
-        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425, 240, 220, 120, 260)[mode]
+        gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425, 240, 220, 120, 260, 400)[mode]
         text = (game / stage).read_text()
         for n, x in enumerate((-gap, gap), 1):
             text, count = re.subn(rf"(?m)^p{n}startx = .*", f"p{n}startx = {x}", text)
@@ -72,7 +73,7 @@ def prepare(game, mode):
         start_form(game, "vegeta", 5, 40000)
     elif mode == 11:
         start_form(game, "vegeta", 4, 30000)
-    elif mode >= 12:
+    elif 12 <= mode <= 15:
         start_form(game, "vegeta", 5, 40000)
         start_form(game, "teen_gohan", 2, 20000)
     ki = "3000" if mode >= 6 else "1500"
@@ -85,7 +86,7 @@ def prepare(game, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range",
-             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form", "ego-practice", "ego-cpu", "cell-practice", "cell-cpu")
+             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form", "ego-practice", "ego-cpu", "cell-practice", "cell-cpu", "prince-form")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
@@ -94,7 +95,10 @@ def main():
     mode = modes.index(args.mode) if direct else choose(0)
     while mode is not None:
         pad, keys = ROUTES[mode % 2]
-        if mode >= 14:
+        if mode == 16:
+            pad, keys = ROUTES[1]
+            print("Press Create or Return for Vegeta's first Super Saiyan transformation.")
+        elif mode >= 14:
             pad, keys = ROUTES[0]
             print("SSJ2 starts with a body shot and a high cross. Follow with Down + Triangle, then Up.")
             print("R1+Square Masenko    R1+Circle Super Dragon Flight    R1+Triangle Flash Kamehameha")
@@ -115,7 +119,7 @@ def main():
             print("Tap L1 (Q) just before impact to teleport behind the attacker for 250 Ki.")
             if mode in (10, 11):
                 print("Press Create or Return at the start to see the final transformation.")
-            if mode >= 14:
+            if mode in (14, 15):
                 print("R1+Cross fires the one-handed Father-Son Kamehameha.")
                 print("Ultra Ego can brace the beam. Watch for a punish after he commits.")
             elif mode in (11, 12, 13):

@@ -191,6 +191,14 @@ Only SSJ → SSJ2 uses the recording. Base → SSJ keeps its 60-tick hold. The 2
 
 The checked-in fighter banks contain the 53 video-only cels. To rebake them on macOS, pass the supplied 1180 × 946 recording (`ScreenRecording_12-30-2026 01-44-45_1.mov`) to `python3 tools/build_ikemen.py --awakening "/path/to/recording.mov"`. The source video and audio are outside Git. Use `gohan-form` for the test match. The idle rig rolls the rear shoulder forward five source pixels without changing the face, planted boots or palm release.
 
+### Cinematic color and Vegeta’s debuts
+
+The original game panels, the video-only Gohan cels and the new manga prints all use `tools/arcade_grade.swift` at build time. The 480 × 270 lattice, fixed dither, indigo ink, 16 color levels per channel and 3× scan rows are shared. Use `awakenings.compile_cinema` when adding a new opaque cinematic source. Lettering stays on an independent layer. For a complete rebuild preserve the supplied recording cels from the installed bank. No video path is needed at runtime.
+
+Vegeta’s first Super Saiyan reveal takes 120 ticks. It opens with a fist, cuts to the eyes and settles on the armored grin. Ultra Ego takes 198 ticks. The black-and-white spread changes to violet after a one-second original taunt. Its page and speech direction are fixed on either side. SSJ2, God and Blue retain 60 ticks. The [Android arc account](https://en.dragon-ball-official.com/news/01_3878.html) and [Granolah account](https://en.dragon-ball-official.com/news/01_1574.html) inform the two choices. No audience ranking is implied.
+
+Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Transformation holds leave the existing music alone. Future cue behavior and grading checks are documented in `tools/skills/`.
+
 ### Ultra Ego destruction techniques
 
 Only Vegeta in form 5 uses the following kit. His Dragon Ball wheel changes names with the form. The buttons, Ki costs and Scouter layout stay the same.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DBZ Iconic Transformations"
+  short_description: "Research and stage signature IKEMEN form changes"
+  default_prompt: "Use $dbz-iconic-transformations to research and build a form-specific reveal in DBZ Pain."

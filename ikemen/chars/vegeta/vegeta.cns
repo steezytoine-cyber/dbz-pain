@@ -16439,7 +16439,7 @@ elem = 4
 [State 3500, Hold the reveal after the live form has advanced]
 type = SuperPause
 trigger1 = time = 14
-time = 60
+time = ifelse(var(40) = 1,120,ifelse(var(40) = 5,198,60))
 movetime = 0
 darken = 0
 anim = -1
@@ -16473,9 +16473,9 @@ anim = 2790 + var(40)
 id = 8720
 postype = left
 pos = 640,360
-facing = facing
+facing = ifelse(var(40) = 5,1,facing)
 sprpriority = 33
-supermovetime = 70
+supermovetime = ifelse(var(40) = 1,120,ifelse(var(40) = 5,198,60)) + 10
 removetime = -2
 ontop = 1
 ownpal = 1
@@ -16487,9 +16487,9 @@ anim = 2780 + var(40)
 id = 8721
 postype = left
 pos = 640,360
-facing = facing
+facing = ifelse(var(40) = 5,1,facing)
 sprpriority = 34
-supermovetime = 70
+supermovetime = ifelse(var(40) = 1,120,ifelse(var(40) = 5,198,60)) + 10
 removetime = -2
 ontop = 1
 ownpal = 1
@@ -16531,30 +16531,17 @@ removetime = 220
 sprpriority = -3
 ownpal = 1
 
-[State 3500, TransformRocksL]
+[State 3500, Air lifts away from the new stance]
 type = Explod
 triggerall = pos y >= -2
-trigger1 = time = 14
-anim = 2302
-pos = -35, -8
+trigger1 = time = 15 || time = 24
+anim = 2355
+pos = 0,-166
 postype = p1
-vel = -7, -13
-accel = 0, 0.72
-removetime = 34
-sprpriority = 4
-ownpal = 1
-
-[State 3500, TransformRocksR]
-type = Explod
-triggerall = pos y >= -2
-trigger1 = time = 14
-anim = 2302
-pos = 35, -8
-postype = p1
-vel = 7, -14
-accel = 0, 0.72
-removetime = 34
-sprpriority = 4
+vel = 0,-5
+scale = ifelse(time = 15,1.15,0.83),1.0
+removetime = -2
+sprpriority = -2
 ownpal = 1
 
 [State 3500, FormAuraPillar]
