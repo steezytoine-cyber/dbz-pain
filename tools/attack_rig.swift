@@ -392,6 +392,14 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
                 // Bring the knees under the hips, then plant both boot soles.
                 let knee = smooth(d.y/44)*(1-smooth((d.y-46)/46))
                 q.x -= d.x*0.25*smooth(d.y/70) + 13*knee*(d.x < 0 ? -1 : 1)
+                if pose.awakened {
+                    // Tuck the right knee under the belt and taper the loose gi.
+                    // Fade out above the boots so the planted soles stay fixed.
+                    let thigh = smooth(d.y/30)*(1-smooth((d.y-45)/34))
+                    let right = smooth((-d.x-16)/43)
+                    let outer = smooth((d.x-23)/31)
+                    q.x += (6*right - 3*outer)*thigh
+                }
                 q.y -= 5*smooth(d.y/75)
                 if key.support == .plant {
                     q.y += (p.x < pose.hip.x ? 9 : 1)*smooth((d.y-50)/45)
