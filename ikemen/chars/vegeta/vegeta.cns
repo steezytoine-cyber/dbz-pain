@@ -11568,10 +11568,10 @@ time = 14
 ampl = -8
 freq = 90
 
-[State 1116, Travel with the projectile]
+[State 1116, Upper Galick stream]
 type = Explod
 trigger1 = animelem = 2
-anim = 0 + 2600
+anim = ifelse(var(40) = 5,20,0) + 2600
 ID = 7116
 postype = p1
 pos = 110, -208
@@ -11585,6 +11585,19 @@ removeongethit = 1
 type = Explod
 trigger1 = animelem = 2
 anim = 10 + 2600
+ID = 7116
+postype = p1
+pos = 110, -208
+bindtime = 0
+removetime = -2
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+
+[State 1116, Lower Galick stream]
+type = Explod
+trigger1 = animelem = 2 && var(40) = 5
+anim = 40 + 2600
 ID = 7116
 postype = p1
 pos = 110, -208
@@ -11671,10 +11684,10 @@ trigger1 = animelem = 2
 time = 12
 ampl = -7
 
-[State 1118, Travel with the projectile]
+[State 1118, Upper Galick stream]
 type = Explod
 trigger1 = animelem = 2
-anim = 0 + ifelse(p2dist y > 25, 2601, 2602)
+anim = ifelse(var(40) = 5,20,0) + ifelse(p2dist y > 25, 2601, 2602)
 ID = 7118
 postype = p1
 pos = 125, -205
@@ -11688,6 +11701,19 @@ removeongethit = 1
 type = Explod
 trigger1 = animelem = 2
 anim = 10 + ifelse(p2dist y > 25, 2601, 2602)
+ID = 7118
+postype = p1
+pos = 125, -205
+bindtime = 0
+removetime = -2
+sprpriority = 3
+ownpal = 1
+removeongethit = 1
+
+[State 1118, Lower Galick stream]
+type = Explod
+trigger1 = animelem = 2 && var(40) = 5
+anim = 40 + ifelse(p2dist y > 25, 2601, 2602)
 ID = 7118
 postype = p1
 pos = 125, -205
@@ -11802,8 +11828,24 @@ removeongethit = 1
 supermovetime = 999
 
 ; Crackling electric-blue Big Bang plasma sphere condensing right at Vegeta's outstretched open palm!
+[State 3055, Hakai PalmCondenseOrb]
+type = Explod
+triggerall = var(40) = 5
+trigger1 = time = 2
+anim = 2960
+pos = 142, -238
+postype = p1
+bindtime = -1
+removetime = 24
+scale = 0.92, 0.92
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
 [State 3055, PalmCondenseOrb]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 2
 anim = 2075
 pos = 142, -238
@@ -11886,8 +11928,47 @@ removetime = 220
 sprpriority = -3
 ownpal = 1
 
+[State 3055, Hakai BigBangSphereProj]
+type = Projectile
+triggerall = var(40) = 5
+trigger1 = time = 26
+ProjID = 3055
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 1.32, 1.32
+projremove = 1
+projremovetime = 82
+projhits = 1
+projmisstime = 4
+velocity = 30, 0
+velmul = 1.015
+offset = 152, -236
+attr = S, HP
+damage = 130, 6
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -26, -13.5
+air.velocity = -24, -13.5
+fall = 1
+fall.recover = 0
+
 [State 3055, BigBangSphereProj]
 type = Projectile
+triggerall = var(40) != 5
 trigger1 = time = 26
 ProjID = 3055
 projanim = 2070
@@ -11990,8 +12071,24 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 999
 
+[State 3056, Hakai PalmCondenseOrb]
+type = Explod
+triggerall = var(40) = 5
+trigger1 = time = 1
+anim = 2960
+pos = 142, -232
+postype = p1
+bindtime = -1
+removetime = 21
+scale = 0.88, 0.88
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
 [State 3056, PalmCondenseOrb]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 1
 anim = 2075
 pos = 142, -232
@@ -12031,8 +12128,46 @@ time = 32
 ampl = -15
 freq = 105
 
+[State 3056, Hakai AirBigBangSphereProj]
+type = Projectile
+triggerall = var(40) = 5
+trigger1 = time = 22
+ProjID = 3056
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 1.28, 1.28
+projremove = 1
+projremovetime = 78
+projhits = 1
+projmisstime = 4
+velocity = 29, ifelse(p2dist y > 35, 12, 2)
+velmul = 1.015
+offset = 148, -230
+attr = A, HP
+damage = 130, 6
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -24, -12.5
+air.velocity = -24, -12.5
+fall = 1
+fall.recover = 0
+
 [State 3056, AirBigBangSphereProj]
 type = Projectile
+triggerall = var(40) != 5
 trigger1 = time = 22
 ProjID = 3056
 projanim = 2070
@@ -12175,6 +12310,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
+trigger1 = 1
 value = 9510, 8
 channel = 15
 
@@ -12647,6 +12783,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
+trigger1 = var(40) != 5
 value = 9510, 9
 channel = 15
 
@@ -12679,6 +12816,7 @@ supermovetime = 999
 
 [State 3065, PainRushBanner]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 15
 anim = 2092
 ID = 3512
@@ -12851,6 +12989,7 @@ supermovetime = 999
 
 [State 3066, PainRushBannerHold]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 0
 anim = 2092
 ID = 3512
@@ -12873,24 +13012,32 @@ trans = add
 
 [State 3066, BlitzHitCounter]
 type = HitAdd
-trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
-value = 2
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 2 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
+value = ifelse(var(40) = 5, 1, 2)
 
 [State 3066, RapidSnds]
 type = PlaySnd
-trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 4 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 value = 5, 3
 
 [State 3066, RapidShake]
 type = EnvShake
-trigger1 = time >= 4 && time <= 80 && (time % 6 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 6 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 time = 6
 ampl = -7
 freq = 110
 
 [State 3066, RapidSparks]
 type = Explod
-trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 2 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 anim = 2310
 pos = ifelse((time % 4 = 0), 75, 115), -205 + ifelse((time % 6 = 0), -58, ifelse((time % 6 = 2), 10, 48))
 postype = p1
@@ -12930,7 +13077,7 @@ x = -175
 [State 3066, ClimaxExecutionPose]
 type = ChangeAnim
 trigger1 = time = 84
-value = 3100
+value = ifelse(var(40) = 5, 43069, 3100)
 
 [State 3066, ClimaxRoar]
 type = PlaySnd
@@ -12958,8 +13105,31 @@ time = 6
 color = 0
 mul = 25, 25, 25
 
+[State 3066, Hakai collapse]
+type = Explod
+trigger1 = time = 84 && var(40) = 5
+anim = 2960
+postype = p2
+pos = 0,-196
+sprpriority = 5
+ownpal = 1
+removetime = 8
+scale = 1.6,1.6
+
+[State 3066, Hakai fragments]
+type = Explod
+trigger1 = time = 92 && var(40) = 5
+anim = 2961
+postype = p2
+pos = 0,-196
+sprpriority = 6
+ownpal = 1
+removetime = -2
+scale = 3.2,3.2
+
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = [88,121]
 anim = 2850 + (time / 2) % 8
 ID = 3515
@@ -12973,6 +13143,7 @@ removeongethit = 1
 
 [State 3066, ClimaxSkyDomeDetonation]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 92
 anim = 2071
 ID = 3515
@@ -12986,8 +13157,9 @@ ownpal = 1
 
 [State 3066, ClimaxHitCounter]
 type = HitAdd
-trigger1 = time >= 89 && time <= 114 && (time % 2 = 0)
-value = 2
+trigger1 = var(40) != 5 && time >= 89 && time <= 114 && (time % 2 = 0)
+trigger2 = var(40) = 5 && (time = 92 || time = 100 || time = 108)
+value = ifelse(var(40) = 5, 1, 2)
 
 [State 3066, ClimaxMegaCrater]
 type = Explod
@@ -13042,18 +13214,18 @@ value = (enemynear, time)
 [State 3067, FlurryAnim]
 type = ChangeAnim
 trigger1 = time = 0
-trigger2 = var(6) < 88 && var(6) != var(7) && var(6) % 4 = 0
-value = ifelse(var(6) % 8 = 0, 5130, 5131)
+trigger2 = var(6) < 88 && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+value = ifelse(ifelse((enemynear, var(40)) = 5, var(6) % 18 = 4, var(6) % 8 = 0), 5130, 5131)
 
 [State 3067, FlurryShake]
 type = PosAdd
-trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && var(6) % 4 = 0
-x = ifelse(var(6) % 8 = 0, 8, -8)
+trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+x = ifelse(ifelse((enemynear, var(40)) = 5, var(6) % 18 = 4, var(6) % 8 = 0), 8, -8)
 
 [State 3067, ExplicitBlitzDamage]
 type = LifeAdd
-trigger1 = var(6) = [4,80] && var(6) != var(7) && var(6) % 4 = 0
-value = -9
+trigger1 = var(6) = [4,80] && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+value = ifelse((enemynear, var(40)) = 5, -20, -9)
 kill = 0
 
 [State 3067, ExplicitClimaxDamage]
@@ -13085,6 +13257,222 @@ value = var(6)
 type = SelfState
 trigger1 = var(6) >= 114
 value = 5050
+
+[Statedef 3068]
+type = S
+movetype = A
+physics = N
+anim = 43068
+velset = 0,0
+ctrl = 0
+poweradd = -2000
+
+[State 3068, Consume R1]
+type = VarSet
+trigger1 = time = 0
+v = 23
+value = 1
+
+[State 3068, Claim director]
+type = VarSet
+trigger1 = time = 0
+v = 39
+value = 1
+
+[State 3068, Charge protection]
+type = NotHitBy
+trigger1 = time < 50
+value = SCA, NA, SA, NP, SP, NT, ST
+
+
+[State 3060, End the small eye insert before the full-screen portrait]
+type = RemoveExplod
+trigger1 = time = 14
+id = 3510
+
+[State 3060, Clear my label]
+type = RemoveExplod
+trigger1 = time = 14
+id = 2250
+
+[State 3060, Clear opponent label]
+type = RemoveExplod
+trigger1 = time = 14 && numenemy
+redirectid = enemynear, id
+id = 2250
+
+[State 3060, Cinematic charge]
+type = SuperPause
+trigger1 = time = 14
+time = 180
+movetime = 0
+darken = 0
+p2defmul = 1
+anim = -1
+endcmdbuftime = 3
+
+[State 3060, Charge plate]
+type = Explod
+trigger1 = time = 14
+anim = 2962
+id = 8720
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 33
+ontop = 1
+ownpal = 1
+
+
+[State 3060, Wind pressure]
+type = Explod
+trigger1 = time = 14
+anim = 2964
+id = 8721
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 35
+ontop = 1
+ownpal = 1
+
+[State 3060, Gathering energy]
+type = PlaySnd
+trigger1 = time = 14
+value = 9510, 6
+channel = 14
+volumescale = 23
+
+[State 3060, Declaration]
+type = PlaySnd
+trigger1 = time = 14
+trigger1 = 0
+value = 9510, 8
+channel = 15
+
+
+[State 3068, Violet shadow]
+type = BGPalFX
+trigger1 = time = [15,51]
+time = 2
+mul = 134,70,178
+color = 170
+
+[State 3068, Pull fragments into the field]
+type = Explod
+trigger1 = time = [16,44] && time % 4 = 0
+anim = 2355
+postype = p1
+pos = ifelse(time%8, -120, 240), -12
+vel = ifelse(time%8, 9, -9), -21
+removetime = 18
+sprpriority = -1
+ownpal = 1
+removeongethit = 1
+
+[State 3068, Lift and pitch into the throw]
+type = Explod
+trigger1 = time = [15,51]
+anim = 2970+(time/2)%8
+postype = p1
+pos = 6+max(0,time-44)*22, -452+max(0,time-44)*30
+scale = min(2.18,0.40+(time-15)*0.065), min(2.18,0.40+(time-15)*0.065)
+removetime = 1
+sprpriority = ifelse(time < 46,-1,5)
+ownpal = 1
+removeongethit = 1
+
+[State 3068, Collapse]
+type = PlaySnd
+trigger1 = time = 52
+value = 0,4
+
+[State 3068, Compression wave]
+type = EnvShake
+trigger1 = time = 52
+time = 18
+freq = 112
+ampl = -11
+
+[State 3068, Sphere of Destruction]
+type = Projectile
+triggerall = !(fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = time = 52
+ProjID = 3068
+projpriority = 100
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 2.18,2.18
+projremove = 1
+projremovetime = 74
+projhits = 1
+velocity = 34,0
+offset = 182,-208
+attr = S, HP
+damage = 235, 0
+animtype = Heavy
+guardflag =
+hitflag = MAF
+pausetime = 0,16
+sparkno = -1
+hitsound = 5,4
+guardsound = 6,0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 30
+ground.velocity = -33,-16
+air.velocity = -31,-15
+fall = 1
+fall.recover = 0
+; Stronger standing guard still takes damage.
+[State 3068, Sphere of Destruction]
+type = Projectile
+triggerall = (fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = time = 52
+ProjID = 3068
+projpriority = 100
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 2.18,2.18
+projremove = 1
+projremovetime = 74
+projhits = 1
+velocity = 34,0
+offset = 182,-208
+attr = S, HP
+damage = 235, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 30, 88, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 20, 105, 122))
+animtype = Heavy
+guardflag = H
+guard.kill = 1
+guard.pausetime = 0, 9
+guard.hittime = 28
+guard.ctrltime = 28
+guard.slidetime = 22
+guard.velocity = -21
+hitflag = MAF
+pausetime = 0,16
+sparkno = -1
+hitsound = 5,4
+guardsound = 6,0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 30
+ground.velocity = -33,-16
+air.velocity = -31,-15
+fall = 1
+fall.recover = 0
+
+[State 3068, Release]
+type = ChangeState
+trigger1 = time >= 101
+value = 0
+ctrl = 1
 
 [Statedef 211]
 ; F - Driving side kick
@@ -16233,14 +16621,14 @@ value = 0
 [State -2, Arm on release]
 type = VarSet
 trigger1 = roundstate < 2 || (stateno = 3060 && time <= 1)
-trigger2 = (stateno = 3066 || stateno = 3100) && time <= 1
+trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
 [State -2, First clean hit only]
 type = VarSet
 triggerall = roundstate >= 2 && !ishelper && !var(51)
-trigger1 = projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53)) || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))
+trigger1 = projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53)) || projhittime(3068) = [0,1] || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))
 v = 51
 value = 1
 ignorehitpause = 1
@@ -16260,7 +16648,7 @@ ignorehitpause = 1
 
 [State -2, Keep system callouts out of the insert]
 type = AssertSpecial
-trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3500) && time = 14)
+trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3068 || stateno = 3500) && time = 14)
 flag = nobardisplay
 ignorehitpause = 1
 
@@ -16299,7 +16687,7 @@ ignorehitpause = 1
 [State -2, Sky and landscape]
 type = Explod
 trigger1 = var(51) = 1
-anim = ifelse(stateno = 3105, 2700 + var(40)*100000, 2760 + ifelse(stateno = 3066, 10, 0))
+anim = ifelse(stateno = 3068 || (stateno = 3066 && var(40) = 5), 2963, ifelse(stateno = 3105, 2700 + var(40)*100000, 2760 + ifelse(stateno = 3066, 10, 0)))
 ID = 8711
 postype = left
 pos = 640, 360
@@ -16684,7 +17072,7 @@ ignorehitpause = 1
 [State -2, ReleaseDirectorOwnership]
 type = VarSet
 trigger1 = var(39) != 0
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 v = 39
 value = 0
 ignorehitpause = 1
@@ -16692,28 +17080,28 @@ ignorehitpause = 1
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 
 [State -2, CleanCinematicSpeedlines]
 type = RemoveExplod
 trigger1 = NumExplod(3511)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3511
 ignorehitpause = 1
 
 [State -2, CleanCinematicBanner]
 type = RemoveExplod
 trigger1 = NumExplod(3512)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066 && stateno != 3500)
 ID = 3512
 ignorehitpause = 1
 
 [State -2, CleanCinematicLetterbox]
 type = RemoveExplod
 trigger1 = NumExplod(3513)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3513
 ignorehitpause = 1
 
@@ -17221,6 +17609,13 @@ v = 52
 value = max(1, 44 + max(0, floor((abs(p2dist x)-500)/42.0)) - time + 1)
 ignorehitpause = 1
 
+[State -2, Sphere arrival]
+type = VarSet
+trigger1 = stateno = 3068 && (time <= 52 || numprojid(3068))
+v = 52
+value = max(1, 53 + max(0, floor((abs(p2dist x)-435)/34.0)) - time)
+ignorehitpause = 1
+
 [State -2, Rush arrival]
 type = VarSet
 trigger1 = stateno = 3065 && time <= 37
@@ -17484,7 +17879,7 @@ ignorehitpause = 1
 [State -2, Show R1 Palette Base]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
-anim = 2100
+anim = 2100 + ifelse(var(40) = 5,20,0)
 ID = 2100
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -17499,7 +17894,7 @@ pausemovetime = 999
 [State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
-anim = 2101
+anim = 2101 + ifelse(var(40) = 5,20,0)
 ID = 2101
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -17514,7 +17909,7 @@ pausemovetime = 999
 [State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
-anim = 2102
+anim = 2102 + ifelse(var(40) = 5,20,0)
 ID = 2102
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -17529,7 +17924,7 @@ pausemovetime = 999
 [State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
-anim = 2103
+anim = 2103 + ifelse(var(40) = 5,20,0)
 ID = 2103
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -17544,7 +17939,7 @@ pausemovetime = 999
 [State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
-anim = 2104
+anim = 2104 + ifelse(var(40) = 5,20,0)
 ID = 2104
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450

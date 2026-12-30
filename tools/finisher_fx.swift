@@ -421,7 +421,7 @@ for (k,color) in auraColors.enumerated() {
     }
 }
 for file in CommandLine.arguments.dropFirst(2) {
-    if file.contains("/forms/") {
+    if file.contains("/forms/") || file.hasSuffix("vegeta_hakai.png") {
         importForm(file)
     } else {
         let url = URL(fileURLWithPath:file)
@@ -559,5 +559,56 @@ for frame in 0..<8 {
         }
         c.ink(0xffefac);c.disc(0,0,radius*1.2,radius*1.49)
         c.ink(white);c.disc(0,0,radius*1.04,radius*1.36)
+    }
+}
+
+// A dark, rotating mass. Break its rim into independently moving hooks
+// and fragments rather than adding white light over the core.
+for frame in 0..<8 {
+    let u = Double(frame) / 8
+    let angle = u * 2 * Double.pi
+    seed = 3400 + UInt32(frame)
+    beamCel(2960,frame,256,256) { c in
+        c.translateBy(x:128,y:0)
+        let r = 81.0 + sin(2*angle)*2.0
+        c.glow(0,0,128,0xb314ff)
+        c.ink(0x7413ce); c.disc(0,0,r+9,r+9)
+        c.ink(0xff59ff); c.disc(0,0,r+5,r+5)
+        c.ink(white); c.disc(0,0,r+2,r+2)
+        c.ink(0x150524); c.disc(0,0,r,r)
+        for k in 0..<130 {
+            let a = angle + rnd(6.284)
+            let d = 32 + rnd(50)
+            let span = 0.16 + rnd(0.6)
+            let tint = d < 49 ? 0x240634 : (d < 71 ? 0x481077 : 0xba34df)
+            c.ink(tint)
+            c.poly([(cos(a)*d,sin(a)*d),(cos(a+span*0.5)*(d-2),sin(a+span*0.5)*(d-2)),
+                    (cos(a+span)*(d-17),sin(a+span)*(d-17)),(cos(a+span*0.5)*(d-10),sin(a+span*0.5)*(d-10))])
+            if k%2 == 0 {
+                let peak = 88+rnd(33)
+                c.ink(k%3 == 0 ? white : 0xf365ff)
+                c.poly([(84*cos(a),84*sin(a)),(89*cos(a+0.09),89*sin(a+0.09)),(peak*cos(a+0.23),peak*sin(a+0.23))])
+            }
+        }
+        for i in 0..<5 {
+            let a = Double(i)*1.257 + angle
+            c.fork((72*cos(a),72*sin(a)),(116*cos(a+0.55),116*sin(a+0.55)),0xd71eff,1.3)
+        }
+    }
+    beamCel(2961,frame,288,288) { c in
+        c.translateBy(x:144,y:0)
+        let r = 126 * sqrt(u+0.07)
+        c.ink(0xcf2bfa,1-u); c.disc(0,0,r,r)
+        c.ink(frame == 0 ? white : night,1-u); c.disc(0,0,r*0.92,r*0.92)
+        c.ink(white,1-u); c.ring(0,0,r,r,6*(1-u))
+        c.ring(0,0,r*1.13,r*0.20,5*(1-u))
+        for k in 0..<90 {
+            let a = Double(k)*2.4
+            let d = r*0.63+rnd(49)
+            let x = d*cos(a), y = d*sin(a)
+            let w = (1-u)*rnd(11)+1
+            c.ink([0x230439,0x9016aa,0xfeb1ff,white][k%4])
+            c.poly([(x-w,y),(x+2,y+w),(x+w,y-2),(x,y-w*1.3)])
+        }
     }
 }

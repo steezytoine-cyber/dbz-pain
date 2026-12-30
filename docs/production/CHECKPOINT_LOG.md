@@ -90,6 +90,10 @@ The two playable Vegeta definitions now include the unguarded stance, lowered-ha
 
 Live guard, teleport, rush, missed read and beam battle trials. SSJ2 Gohan’s beam at 850 units dealt 85 through a standing Ultra Ego guard and 255 with knockdown against SSJ2 Vegeta. The form table is editable in `tools/power_scale.py`. The Scouter, controller layout and wheel are unchanged.
 
+## Ultra Ego destruction techniques
+
+Vegeta’s fifth form now has Hakai, Double Galick Cannon, a point-blank destruction finisher and a ranged sphere. Forward plus R1 and Cross preserves Final Flash. Verified in IKEMEN against SSJ2 Gohan. The sphere broke guard for 393 damage, a timed L1 avoided it, and the 13-hit palm finish dealt 371 damage. Both the charge and the terrain change have separate triggers. The projectile and sphere share a violet core with an animated disintegration effect.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

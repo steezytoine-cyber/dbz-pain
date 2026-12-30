@@ -61,7 +61,7 @@ def verify(slug):
     profile = "vegeta" if vegeta else "teen_gohan"
     assert power_scale.strength(profile, forms) in cns
     assert "enemynear, var(52) = [1,6]" in path.with_suffix(".cmd").read_text()
-    for state in ((3060,3065) if vegeta else (3060,)):
+    for state in ((3060,3065,3068) if vegeta else (3060,)):
         attack = cns.split(f"[Statedef {state}]")[1].split("[Statedef")[0]
         assert attack.count("guardflag =\n") == attack.count("guardflag = H\n") == 1
         assert attack.count("guard.kill = 1") == 1 and "guard.ctrltime = 28" in attack
@@ -94,7 +94,7 @@ def verify(slug):
             g,j,_,_,duration = map(int,line.split(",")[:5])
             if g == 400 and 100 <= j < 120:
                 assert (g,j) in sprites and 40000 <= index < 46000, (slug,index,g,j)
-            if g in (2702,2703,2800,2801,2802,2803) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
+            if g in (2702,2703,2800,2801,2802,2803,2960,2961,2962) or index % 10000 in (20,21,100,101,102,105,106,107,130,131,132,755,*TIMING,*directional, 215, 410, 605, 1026) or 2357 <= index <= 2360 or 2700 <= index % 10000 <= 2780:
                 assert (g,j) in sprites, (slug,index,g,j)
             keys.append((tick,j))
             if box:
@@ -130,7 +130,10 @@ def verify(slug):
         assert "anim != 40003" in cns and "anim = 40003 && animtime = 0" in cns
         for move in (20,21,100,102,105,755,756,757,768,200,205,210,230,240,600,3066):
             ticks,active,keys = actions[40000+move]
-            assert (ticks,active) == actions[30000+move][:2], (slug,move)
+            if move == 3066:
+                assert ticks == 18 and (4,40) in keys and (10,43) in keys
+            else:
+                assert (ticks,active) == actions[30000+move][:2], (slug,move)
             assert keys != actions[30000+move][2], (slug,"shared movement",move)
         assert actions[40210][2][-1] == (26,100)
     expected = dict(TIMING)
@@ -188,8 +191,19 @@ def verify(slug):
         assert winner[0] == 138 and (4,10*form) in winner[2]
         assert ((24,10*form+2) if vegeta else (50,10*form+3)) in winner[2]
         if vegeta:
-            assert (60,10*form+3) in actions[2750+100000*form][2]
+            assert (60,2 if form == 5 else 10*form+3) in actions[2750+100000*form][2]
             assert actions[2750+100000*form][0] == 102
+    if vegeta:
+        assert actions[2962][0] == actions[2964][0] == 180
+        assert actions[2963][0] == 66 and actions[2961][0] == 24
+        assert (60,1) in actions[2962][2]
+        assert "2962,2," in path.with_suffix(".air").read_text().split("[Begin Action 502750]")[1].split("[Begin Action")[0]
+        assert all((i,1) in sprites for i in range(2100,2105))
+        assert "projhittime(3068)" in cns and "projanim = 2960" in cns
+        assert actions[43068][0] == 101
+        assert "value = 3068" in path.with_suffix(".cmd").read_text()
+        for a in (2620,2621,2622):
+            assert actions[a][0] == actions[a+20][0] == actions[a-20][0]
     assert actions[2700][0] == 138 and actions[2703][0] == 168
     assert "projhittime(3060)" in cns and "[Statedef 3107]" in cns
     assert "value = 768" in path.with_suffix(".cmd").read_text()

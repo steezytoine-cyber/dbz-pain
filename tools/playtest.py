@@ -94,7 +94,8 @@ def main():
     while mode is not None:
         pad, keys = ROUTES[mode % 2]
         if mode >= 12:
-            pad, keys = ROUTES[1]
+            pad = "R1+○  Double Galick Cannon     R1+△  Hakai     R1+×  Destruction"
+            keys = "D+X    D+S    D+Z"
             print("Already in Ultra Ego. Double-tap forward for the shoulder rush.")
             print("After a hit, stay neutral to see the grin or interrupt it with a counter.")
         elif mode >= 6:
@@ -103,11 +104,15 @@ def main():
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
         if mode >= 8:
             print("R1+× (D+Z) starts your ultimate for 2000 Ki. A clean hit breaks the stage.")
-            print("Answer an ultimate within 12 ticks. Tap the face buttons to push your beam.")
-            print("Hold L2 and tap L1 (W + Q) just before contact to slip through.")
+            print("Answer a beam with a beam within 12 ticks. Tap face buttons to win the clash.")
+            print("Tap L1 (Q) just before impact to teleport behind the attacker for 250 Ki.")
             if mode in (10, 11):
                 print("Press Create or Return at the start to see the final transformation.")
-            if mode in (9, 11, 12, 13):
+            if mode in (11, 12, 13):
+                print("Ultra Ego uses the sphere at range and the Hakai rush up close.")
+                print("Hold forward with R1+× (D+Z) for Final Flash at any distance.")
+                print("A clear power lead lets you brace an ultimate with L2, but it still hurts.")
+            elif mode == 9:
                 print("Stay back for Final Flash or close in for Pain Rush.")
         elif mode >= 6:
             print("3000 Ki. Try a beam from here, then close in and try the same input.")

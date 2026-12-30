@@ -9235,6 +9235,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
+trigger1 = 1
 value = 9510, 8
 channel = 15
 
@@ -12743,7 +12744,7 @@ value = 0
 [State -2, Arm on release]
 type = VarSet
 trigger1 = roundstate < 2 || (stateno = 3060 && time <= 1)
-trigger2 = (stateno = 3066 || stateno = 3100) && time <= 1
+trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
@@ -12770,7 +12771,7 @@ ignorehitpause = 1
 
 [State -2, Keep system callouts out of the insert]
 type = AssertSpecial
-trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3500) && time = 14)
+trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3068 || stateno = 3500) && time = 14)
 flag = nobardisplay
 ignorehitpause = 1
 
@@ -13210,7 +13211,7 @@ ignorehitpause = 1
 [State -2, ReleaseDirectorOwnership]
 type = VarSet
 trigger1 = var(39) != 0
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 v = 39
 value = 0
 ignorehitpause = 1
@@ -13218,28 +13219,28 @@ ignorehitpause = 1
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 
 [State -2, CleanCinematicSpeedlines]
 type = RemoveExplod
 trigger1 = NumExplod(3511)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3511
 ignorehitpause = 1
 
 [State -2, CleanCinematicBanner]
 type = RemoveExplod
 trigger1 = NumExplod(3512)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066 && stateno != 3500)
 ID = 3512
 ignorehitpause = 1
 
 [State -2, CleanCinematicLetterbox]
 type = RemoveExplod
 trigger1 = NumExplod(3513)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3513
 ignorehitpause = 1
 
@@ -13747,6 +13748,13 @@ v = 52
 value = max(1, 38 + max(0, floor((abs(p2dist x)-470)/40.0)) - time + 1)
 ignorehitpause = 1
 
+[State -2, Sphere arrival]
+type = VarSet
+trigger1 = stateno = 3068 && (time <= 52 || numprojid(3068))
+v = 52
+value = max(1, 53 + max(0, floor((abs(p2dist x)-435)/34.0)) - time)
+ignorehitpause = 1
+
 [State -2, Rush arrival]
 type = VarSet
 trigger1 = stateno = 3065 && time <= 37
@@ -14010,7 +14018,7 @@ ignorehitpause = 1
 [State -2, Show R1 Palette Base]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
-anim = 2100
+anim = 2100 + 0
 ID = 2100
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -14025,7 +14033,7 @@ pausemovetime = 999
 [State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
-anim = 2101
+anim = 2101 + 0
 ID = 2101
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -14040,7 +14048,7 @@ pausemovetime = 999
 [State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
-anim = 2102
+anim = 2102 + 0
 ID = 2102
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -14055,7 +14063,7 @@ pausemovetime = 999
 [State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
-anim = 2103
+anim = 2103 + 0
 ID = 2103
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -14070,7 +14078,7 @@ pausemovetime = 999
 [State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
-anim = 2104
+anim = 2104 + 0
 ID = 2104
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450

@@ -31,9 +31,9 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `1105, 1106` | Soft Ki Blast (Ground / Air) | Standalone `Circle` (`b`) | 0 | Strictly isolated from `R1 + Circle` (`command != "hold_z"`). |
 | `1115, 1117` | Hard Ki Blast / Air Barrage | `Tap R1` (`var(25) = 1..11`) | `-250` | Ground 2-hit blast (`1115`) / Air 3-shot explosive barrage (`1117`). |
 | `1015/1016, 1018` | **R1 + Square** (Signature 1) | `hold_z + x` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Masenko** (forehead stacked-palm charge `pose 16` + golden spark `2060` → high double-palm thrust `pose 17` firing jagged golden-amber beam `2061/2062`); Vegeta = **Spirit Breaking Cannon** (relentless Saiyan rushdown `1015→1016/1017` + point-blank gut detonation / air dive-rush `1018`). |
-| `3055, 3056` | **R1 + Triangle** (Super Tier) | `hold_z + y` (Ground / Air) | **`-1000`** | **Phase 2.5 Authentic:** Gohan = **Super Kamehameha** (blazing electric cyan-blue beam `2063/2064` + Budokai Eye Cut-In); Vegeta = **Big Bang Attack** (Super Tier! One-arm straight-out open-palm stance `pose 16`, crackling electric-blue sphere `2070`, massive `ampl=-16` screen shake, 480×420 sky-pillar mushroom-dome explosion `2071`, crater `2301`). |
-| `1116, 1118` | **R1 + Circle** (Technical) | `hold_z + b` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Super Dragon Flight** (invulnerable-startup melee rising anti-air uppercut launcher — cancelable on hit into Super Dash/Flight/Air Kamehameha); Vegeta = **Galick Gun** (authentic Saiyan Saga side-coil charge `pose 17` → royal violet-magenta beam `2072/2200` + downward air Galick Gun). |
-| `3065/3066, 3060` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **CD-09 Locked (Full Cinematic Director in Phase 3):** Gohan = **Father-Son Kamehameha** (`3060` at all ranges); Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
+| `3055, 3056` | **R1 + Triangle** (Super Tier) | `hold_z + y` (Ground / Air) | **`-1000`** | **Phase 2.5 Authentic:** Gohan = **Super Kamehameha** (blazing electric cyan-blue beam `2063/2064` + Budokai Eye Cut-In); Vegeta outside Ultra Ego = **Big Bang Attack** (Super Tier! One-arm straight-out open-palm stance `pose 16`, crackling electric-blue sphere `2070`, massive `ampl=-16` screen shake, 480×420 sky-pillar mushroom-dome explosion `2071`, crater `2301`). |
+| `1116, 1118` | **R1 + Circle** (Technical) | `hold_z + b` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Super Dragon Flight** (invulnerable-startup melee rising anti-air uppercut launcher — cancelable on hit into Super Dash/Flight/Air Kamehameha); Vegeta outside Ultra Ego = **Galick Gun** (authentic Saiyan Saga side-coil charge `pose 17` → royal violet-magenta beam `2072/2200` + downward air Galick Gun). |
+| `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan = **Father-Son Kamehameha** (`3060` at all ranges); Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
 | `3100, 3105, 3106` | Beam Struggle | Opposing Super/Ultimate beams | 0 | Cosmic speedlines, 9-stage mash meter, white-out detonation. |
 | `3500` | Canon Transformation | `Create`, `R2+L1`, `R1+L1` | `-1000` | Gohan `Base→SSJ→SSJ2`; Vegeta `Base→SSJ→SSJ2→SSG→SSB→Ultra Ego`. Phase 1 adds `var(34)` release latch. |
 
@@ -161,6 +161,27 @@ Read arrows facing right. Mirror left and right when you switch sides. Press the
 The low attacks are Gohan’s shin kick and Vegeta’s driving punch and sweep. Guard them crouching. Both up-forward attacks, Gohan’s fadeaway heel and Vegeta’s vertical heel require standing guard on the ground. Try Square into a directional heavy, then Down + Triangle on a grounded hit and Up to chase. Missing commits you to the full recovery.
 
 The same point damage now takes about 15% less of a full bar. The ratio is 1100 / 1295. Run `python3 tools/test_heavies.py` on macOS to exercise all nine inputs from both sides against a standing target.
+
+### Ultra Ego destruction techniques
+
+Only Vegeta in form 5 uses the following kit. His Dragon Ball wheel changes names with the form. The buttons, Ki costs and Scouter layout stay the same.
+
+| Input | Ki | Result |
+| --- | ---: | --- |
+| R1 + Square | 500 | Spirit Breaking Cannon |
+| R1 + Triangle | 1000 | Hakai, a single compact destruction projectile on ground or in air |
+| R1 + Circle | 500 | Double Galick Cannon, two streams on one hit timeline on ground or in air |
+| R1 + Cross up close | 2000 | Hakai rush at 320 body units or less, ending in a point-blank collapse |
+| R1 + Cross at range | 2000 | Sphere of Destruction at over 320 body units |
+| Forward + R1 + Cross | 2000 | Final Flash at any ground distance |
+
+An opposing beam in its response window selects Final Flash even without forward. Neither the rush nor the sphere can start a beam clash. Read the palm before the dash, or wait for the sphere to approach and press L1 just before it hits. The 180-tick sphere insert starts on move tick 14. The projectile leaves his hands on tick 52. Only a clean hit breaks the stage.
+
+The close finish uses an 18-tick loop with two attacks per full cycle. Nine impacts after the opener and three pulses at the palm make 13 hits. Confirm against a fresh opponent on the opposite side of the screen to check the mirrored panel and camera. The new inserts use the existing wind and impact effects. Dedicated move dialogue has not been recorded.
+
+The [official Granolah recap](https://en.dragon-ball-official.com/news/01_1272.html) informs the damage-driven form behavior. The [Cell Games recap](https://en.dragon-ball-official.com/news/01_4593.html) informs Gohan’s placement. Move routing, choreography and cross-era ranks are game adaptations.
+
+Use `python3 tools/build_ikemen.py --destruction` to rebuild the four arcade panels, animated projectiles, wheel labels and fighter scripts. Verify with `python3 tools/verify_phase1.py` and `python3 tools/verify_attacks.py`. Launch `./"DBZ Pain Playtest.command" ego-cpu` for Ultra Ego against CPU SSJ2 Gohan.
 
 ## Ultimate direction and arena damage
 

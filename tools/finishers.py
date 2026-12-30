@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import wave
 import rivals
+import destruction
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets" / "aftermath"
@@ -63,7 +64,7 @@ HOLD = {"g": 168, "v": 180, "r": 102}
 AFTER = 66
 
 
-def windup(vegeta, rush=False):
+def windup(vegeta, rush=False, sphere=False):
     duration = HOLD["r" if rush else "v" if vegeta else "g"]
     action = 2750 if rush else 2740
     # The world, combat clock and both player inputs resume together.
@@ -113,7 +114,7 @@ endcmdbuftime = 3
 [State 3060, Charge plate]
 type = Explod
 trigger1 = time = 14
-anim = {action} + var(40)*100000
+anim = {"2962" if sphere else str(action)+" + var(40)*100000"}
 id = 8720
 postype = left
 pos = 640,360
@@ -128,7 +129,7 @@ ownpal = 1
 [State 3060, Wind pressure]
 type = Explod
 trigger1 = time = 14
-anim = {action+1}
+anim = {"2964" if sphere else action+1}
 id = 8721
 postype = left
 pos = 640,360
@@ -149,6 +150,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
+trigger1 = {"0" if sphere else "var(40) != 5" if rush else "1"}
 value = 9510, {9 if rush else 8}
 channel = 15
 """
@@ -157,7 +159,7 @@ channel = 15
 def impact(vegeta):
     contact = "projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53))"
     if vegeta:
-        contact += " || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))"
+        contact += " || projhittime(3068) = [0,1] || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))"
     layers = []
     for i, name in enumerate(("Sky and landscape", "Spirit", "Form", "Blast and cinders")):
         if i == 1 and vegeta:
@@ -173,6 +175,8 @@ def impact(vegeta):
         else:
             # Only the winner of a struggle still needs a character shot.
             condition = " && stateno = 3105"
+        if vegeta and i == 0:
+            anim = f"ifelse(stateno = 3068 || (stateno = 3066 && var(40) = 5), 2963, {anim})"
         layers.append(f"""
 [State -2, {name}]
 type = Explod
@@ -200,7 +204,7 @@ value = 0
 [State -2, Arm on release]
 type = VarSet
 trigger1 = roundstate < 2 || (stateno = 3060 && time <= 1)
-trigger2 = (stateno = 3066 || stateno = 3100) && time <= 1
+trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
@@ -227,7 +231,7 @@ ignorehitpause = 1
 
 [State -2, Keep system callouts out of the insert]
 type = AssertSpecial
-trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3500) && time = 14)
+trigger1 = var(51) = 1 || numexplod(8711) || numexplod(8720) || ((stateno = 3060 || stateno = 3065 || stateno = 3068 || stateno = 3500) && time = 14)
 flag = nobardisplay
 ignorehitpause = 1
 
@@ -282,6 +286,8 @@ def actions(lines, vegeta, banks):
             scale *= 1672/1440
         lines.append(f"{group},{index}, {x},{y}, {ticks}, ,{blend}, {scale:.4f},{scale:.4f}")
 
+    if vegeta:
+        destruction.actions(lines)
     rivals.actions(lines, "vegeta" if vegeta else "teen_gohan")
 
     # Form IDs and pose banks are deliberately separate. Vegeta shares
@@ -320,7 +326,9 @@ def actions(lines, vegeta, banks):
                 frame(2702,10*form,3,0.78+0.31*f,round(-158*f),0 if vegeta else round(76*f))
             if rush:
                 for i in range(14):
-                    if form:
+                    if form == 5:
+                        frame(2962,2,3,0.91+0.016*i,-6*i,2*i)
+                    elif form:
                         frame(2702,10*form+3,3,0.78+0.018*i,-8*i,2*i)
                     else:
                         frame(group,i%13,3)
@@ -494,6 +502,8 @@ def bake(replace, prebuilt=None):
                         str(ROOT/"tools/banter.swift"),"-o",str(folder/"card")],check=True)
         for slug,kinds in (("teen_gohan","g"),("vegeta","vr")):
             sprites = [sprite(2702,0,fx/("arcade-"+slug+".png"),720,405),sprite(2702,1,fx/"clear.png")]
+            if slug == "vegeta":
+                sprites.extend(destruction.sprites(fx))
             sprites.append(sprite(2702,2,fx/("arcade-"+slug+"_focus.png"),720,405))
             if slug == "teen_gohan":
                 sprites.append(sprite(2702,3,fx/"arcade-teen_gohan_charge.png",720,405))

@@ -13,6 +13,7 @@ from typing import NamedTuple
 import finishers
 import rivals
 import power_scale
+import destruction
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -260,7 +261,7 @@ def replace_sff_sprites(sff_path, replacements):
     print(f"Upserted {len(replacements)} sprites ({len(handled)} replaced, {added} added) in {sff_path} (total={new_num_spr})")
 
 
-def render_r1_palette_pngs(pre, out_dir):
+def render_r1_palette_pngs(pre, out_dir, ego=False):
     """Render 4-Star Dragon Ball Radial Special Wheel (480x248: Triangle=Top, Circle=Right, Cross=Bottom, Square=Left)."""
     import subprocess
     os.makedirs(out_dir, exist_ok=True)
@@ -283,6 +284,10 @@ def render_r1_palette_pngs(pre, out_dir):
             ("x",   "bottom", "FATHER-SON KAMEHAMEHA", "",   "ULT 2000"),
         ]
     )
+    if ego:
+        slots[1:] = [("tri","top","HAKAI","","1000"),
+                     ("cir","right","DOUBLE GALICK","CANNON","500"),
+                     ("x","bottom","DESTRUCTION / +F FLASH","","ULT 2000")]
     swift_slots = ", ".join(f'("{k}", "{pos}", "{l1}", "{l2}", "{cost}")' for k, pos, l1, l2, cost in slots)
     swift_src = f'''
 import AppKit
@@ -833,7 +838,7 @@ def energy_actions(lines):
 
 
 def beam_trails(lines, vegeta):
-    def trail(action, palette, width, thickness, vx, vy, lead, hold):
+    def trail(action, palette, width, thickness, vx, vy, lead, hold, arc=0):
         lines.append(f"\n[Begin Action {action}]")
         # The AIR rotation convention is counterclockwise, with stage Y down.
         angle = -math.degrees(math.atan2(vy, vx))
@@ -846,7 +851,8 @@ def beam_trails(lines, vegeta):
             back = front * fade
             length = (front - back) * math.hypot(vx, vy)
             height = thickness * (1 - fade**2) * (1 + .032 * math.sin(tick * 1.8))
-            lines.append(f"{sprite}, {round(back*vx)},{round(back*vy)}, 1, , ,"
+            offset = arc * math.sin(math.pi * min(1,tick/hold))
+            lines.append(f"{sprite}, {round(back*vx)},{round(back*vy+offset)}, 1, , ,"
                          f"{length / width:.5f},{height:.4f},{angle:.4f}")
 
             # Let the glowing base shrink onto the head at the end of release.
@@ -859,6 +865,10 @@ def beam_trails(lines, vegeta):
         trail(2600, 2, 640, .86, 35, 0, 12, 19)
         trail(2601, 2, 640, .79, 33, 16, 0, 10)
         trail(2602, 2, 640, .79, 33, 4, 0, 10)
+        for start, arc in ((2620,-30),(2640,30)):
+            trail(start, 2, 640, .53, 35, 0, 12, 19, arc)
+            trail(start+1, 2, 640, .49, 33, 16, 0, 10, arc)
+            trail(start+2, 2, 640, .49, 33, 4, 0, 10, arc)
         trail(2606, 4, 960, 1.29, 42, 0, 24, 36)
     else:
         trail(2600, 0, 640, .82, 37, 0, 16, 21)
@@ -1102,7 +1112,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
             768: [(115,1),(79,2),(117,2),(76,3),(73,3),(110,4),(100,6)],
             195: [(106,4),(107,8),(108,7),(109,5),(110,6),(100,4)],
             3500: [(77,4),(82,6),(18,4),(14,9),(107,4),(108,4),(109,4),(100,3)],
-            3066: [(39,2),(43,2),(61,2),(45,2),(67,2)]
+            3066: [(38,3),(39,1),(40,2),(41,2),(44,2),(43,2),(42,2),(67,2),(116,2)]
         } if ego else {}
 
         def act(num, frames, clsn2=None, loop=False, clsn1_on=None):
@@ -1339,6 +1349,9 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
         lines.append("Clsn1Default: 1\n Clsn1[0] = -30, -310, 220, -40")
         lines.append("Loopstart")
         lines.append(f"{g},{117 if ego else 11}, 0,0, 4")
+        if ego:
+            act(3068, [(109,7),(18,5),(15,33),(16,7),(13,5,9,0),(16,28),(67,7),(109,9)], hurt_std())
+            act(3069, [(16,5),(13,4,8,0),(16,18),(109,12)], hurt_std())
         act(3066, [(5, 2), (6, 2), (7, 2), (12, 2), (15, 2)], loop=True)
 
         # Standard Hit Reactions & Knockdowns (5000..5300)
@@ -1416,6 +1429,10 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     # Hold-R1 Flush Gradient Special Palette HUD Animations (2100 base + 2101..2104 aura-lit slots)
     for aid, grp in [(2100, 2100), (2101, 2101), (2102, 2102), (2103, 2103), (2104, 2104)]:
         lines.append(f"\n[Begin Action {aid}]\n{grp},0, 0,0, -1")
+
+    if is_vegeta:
+        for aid in range(2100,2105):
+            lines.append(f"\n[Begin Action {aid+20}]\n{aid},1, 0,0, -1")
 
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     def energy_loop(number,group,palette=0,box=None):
@@ -6640,7 +6657,7 @@ ignorehitpause = 1
 [State -2, ReleaseDirectorOwnership]
 type = VarSet
 trigger1 = var(39) != 0
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 v = 39
 value = 0
 ignorehitpause = 1
@@ -6648,28 +6665,28 @@ ignorehitpause = 1
 [State -2, CleanCinematicEye]
 type = RemoveExplod
 trigger1 = NumExplod(3510)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3100 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 730 && stateno != 731 && stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3100 && stateno != 3500)
 ID = 3510
 ignorehitpause = 1
 
 [State -2, CleanCinematicSpeedlines]
 type = RemoveExplod
 trigger1 = NumExplod(3511)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3055 && stateno != 3056 && stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3511
 ignorehitpause = 1
 
 [State -2, CleanCinematicBanner]
 type = RemoveExplod
 trigger1 = NumExplod(3512)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066 && stateno != 3500)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066 && stateno != 3500)
 ID = 3512
 ignorehitpause = 1
 
 [State -2, CleanCinematicLetterbox]
 type = RemoveExplod
 trigger1 = NumExplod(3513)
-trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3065 && stateno != 3066)
+trigger1 = roundstate != 2 || movetype = H || (stateno != 3060 && stateno != 3068 && stateno != 3065 && stateno != 3066)
 ID = 3513
 ignorehitpause = 1
 
@@ -7177,6 +7194,13 @@ v = 52
 value = max(1, __RELEASE__ + max(0, floor((abs(p2dist x)-__REACH__)/__SPEED__.0)) - time + 1)
 ignorehitpause = 1
 
+[State -2, Sphere arrival]
+type = VarSet
+trigger1 = stateno = 3068 && (time <= 52 || numprojid(3068))
+v = 52
+value = max(1, 53 + max(0, floor((abs(p2dist x)-435)/34.0)) - time)
+ignorehitpause = 1
+
 [State -2, Rush arrival]
 type = VarSet
 trigger1 = stateno = 3065 && time <= 37
@@ -7440,7 +7464,7 @@ ignorehitpause = 1
 [State -2, Show R1 Palette Base]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
-anim = 2100
+anim = 2100 + __WHEEL__
 ID = 2100
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -7455,7 +7479,7 @@ pausemovetime = 999
 [State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
-anim = 2101
+anim = 2101 + __WHEEL__
 ID = 2101
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -7470,7 +7494,7 @@ pausemovetime = 999
 [State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
-anim = 2102
+anim = 2102 + __WHEEL__
 ID = 2102
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -7485,7 +7509,7 @@ pausemovetime = 999
 [State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
-anim = 2103
+anim = 2103 + __WHEEL__
 ID = 2103
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -7500,7 +7524,7 @@ pausemovetime = 999
 [State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
-anim = 2104
+anim = 2104 + __WHEEL__
 ID = 2104
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -8076,7 +8100,21 @@ type = ChangeState
 value = 3065
 triggerall = !(enemynear, var(52))
 triggerall = command = "hold_z" && command = "a"
+triggerall = var(40) != 5 || command != "holdfwd"
 triggerall = power >= 2000 && p2bodydist x <= 320 && !(enemynear, stateno = 3060)
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
+
+; Ultra Ego. Neutral at distance, forward reserves Final Flash.
+[State -1, Sphere of Destruction]
+type = ChangeState
+value = 3068
+triggerall = command = "hold_z" && command = "a" && command != "holdfwd"
+triggerall = power >= 2000 && var(40) = 5 && p2bodydist x > 320
+triggerall = !(enemynear, var(52)) && !(enemynear, stateno = 3060)
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -8089,7 +8127,7 @@ type = ChangeState
 value = 3060
 triggerall = !(enemynear, var(52)) || ((enemynear, stateno = 3060) && (enemynear, time <= 12))
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && (p2bodydist x > 320 || (enemynear, stateno = 3060))
+triggerall = power >= 2000 && (p2bodydist x > 320 || (enemynear, stateno = 3060) || (var(40) = 5 && command = "holdfwd"))
 trigger1 = statetype != A && (ctrl || stateno = 720 || stateno = [120,132])
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -9821,8 +9859,24 @@ removeongethit = 1
 supermovetime = 999
 
 ; Crackling electric-blue Big Bang plasma sphere condensing right at Vegeta's outstretched open palm!
+[State 3055, Hakai PalmCondenseOrb]
+type = Explod
+triggerall = var(40) = 5
+trigger1 = time = 2
+anim = 2960
+pos = 142, -238
+postype = p1
+bindtime = -1
+removetime = 24
+scale = 0.92, 0.92
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
 [State 3055, PalmCondenseOrb]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 2
 anim = 2075
 pos = 142, -238
@@ -9905,8 +9959,47 @@ removetime = 220
 sprpriority = -3
 ownpal = 1
 
+[State 3055, Hakai BigBangSphereProj]
+type = Projectile
+triggerall = var(40) = 5
+trigger1 = time = 26
+ProjID = 3055
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 1.32, 1.32
+projremove = 1
+projremovetime = 82
+projhits = 1
+projmisstime = 4
+velocity = 30, 0
+velmul = 1.015
+offset = 152, -236
+attr = S, HP
+damage = 130, 6
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -26, -13.5
+air.velocity = -24, -13.5
+fall = 1
+fall.recover = 0
+
 [State 3055, BigBangSphereProj]
 type = Projectile
+triggerall = var(40) != 5
 trigger1 = time = 26
 ProjID = 3055
 projanim = 2070
@@ -10009,8 +10102,24 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 999
 
+[State 3056, Hakai PalmCondenseOrb]
+type = Explod
+triggerall = var(40) = 5
+trigger1 = time = 1
+anim = 2960
+pos = 142, -232
+postype = p1
+bindtime = -1
+removetime = 21
+scale = 0.88, 0.88
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+
 [State 3056, PalmCondenseOrb]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 1
 anim = 2075
 pos = 142, -232
@@ -10050,8 +10159,46 @@ time = 32
 ampl = -15
 freq = 105
 
+[State 3056, Hakai AirBigBangSphereProj]
+type = Projectile
+triggerall = var(40) = 5
+trigger1 = time = 22
+ProjID = 3056
+projanim = 2960
+projhitanim = 2961
+projremanim = 2961
+projscale = 1.28, 1.28
+projremove = 1
+projremovetime = 78
+projhits = 1
+projmisstime = 4
+velocity = 29, ifelse(p2dist y > 35, 12, 2)
+velmul = 1.015
+offset = 148, -230
+attr = A, HP
+damage = 130, 6
+animtype = Heavy
+guardflag = MA
+hitflag = MAF
+pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
+sparkno = 3
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 24
+ground.hittime = 26
+ground.velocity = -24, -12.5
+air.velocity = -24, -12.5
+fall = 1
+fall.recover = 0
+
 [State 3056, AirBigBangSphereProj]
 type = Projectile
+triggerall = var(40) != 5
 trigger1 = time = 22
 ProjID = 3056
 projanim = 2070
@@ -10481,6 +10628,7 @@ supermovetime = 999
 
 [State 3065, PainRushBanner]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 15
 anim = 2092
 ID = 3512
@@ -10627,6 +10775,7 @@ supermovetime = 999
 
 [State 3066, PainRushBannerHold]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 0
 anim = 2092
 ID = 3512
@@ -10649,24 +10798,32 @@ trans = add
 
 [State 3066, BlitzHitCounter]
 type = HitAdd
-trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
-value = 2
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 2 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
+value = ifelse(var(40) = 5, 1, 2)
 
 [State 3066, RapidSnds]
 type = PlaySnd
-trigger1 = time >= 4 && time <= 80 && (time % 4 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 4 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 value = 5, 3
 
 [State 3066, RapidShake]
 type = EnvShake
-trigger1 = time >= 4 && time <= 80 && (time % 6 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 6 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 time = 6
 ampl = -7
 freq = 110
 
 [State 3066, RapidSparks]
 type = Explod
-trigger1 = time >= 4 && time <= 80 && (time % 2 = 0)
+triggerall = time = [4,80]
+trigger1 = var(40) != 5 && time % 2 = 0
+trigger2 = var(40) = 5 && (time % 18 = 4 || time % 18 = 10)
 anim = 2310
 pos = ifelse((time % 4 = 0), 75, 115), -205 + ifelse((time % 6 = 0), -58, ifelse((time % 6 = 2), 10, 48))
 postype = p1
@@ -10706,7 +10863,7 @@ x = -175
 [State 3066, ClimaxExecutionPose]
 type = ChangeAnim
 trigger1 = time = 84
-value = 3100
+value = ifelse(var(40) = 5, 43069, 3100)
 
 [State 3066, ClimaxRoar]
 type = PlaySnd
@@ -10734,8 +10891,31 @@ time = 6
 color = 0
 mul = 25, 25, 25
 
+[State 3066, Hakai collapse]
+type = Explod
+trigger1 = time = 84 && var(40) = 5
+anim = 2960
+postype = p2
+pos = 0,-196
+sprpriority = 5
+ownpal = 1
+removetime = 8
+scale = 1.6,1.6
+
+[State 3066, Hakai fragments]
+type = Explod
+trigger1 = time = 92 && var(40) = 5
+anim = 2961
+postype = p2
+pos = 0,-196
+sprpriority = 6
+ownpal = 1
+removetime = -2
+scale = 3.2,3.2
+
 [State 3066, ClimaxVioletGoldBeam]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = [88,121]
 anim = 2850 + (time / 2) % 8
 ID = 3515
@@ -10749,6 +10929,7 @@ removeongethit = 1
 
 [State 3066, ClimaxSkyDomeDetonation]
 type = Explod
+triggerall = var(40) != 5
 trigger1 = time = 92
 anim = 2071
 ID = 3515
@@ -10762,8 +10943,9 @@ ownpal = 1
 
 [State 3066, ClimaxHitCounter]
 type = HitAdd
-trigger1 = time >= 89 && time <= 114 && (time % 2 = 0)
-value = 2
+trigger1 = var(40) != 5 && time >= 89 && time <= 114 && (time % 2 = 0)
+trigger2 = var(40) = 5 && (time = 92 || time = 100 || time = 108)
+value = ifelse(var(40) = 5, 1, 2)
 
 [State 3066, ClimaxMegaCrater]
 type = Explod
@@ -10818,18 +11000,18 @@ value = (enemynear, time)
 [State 3067, FlurryAnim]
 type = ChangeAnim
 trigger1 = time = 0
-trigger2 = var(6) < 88 && var(6) != var(7) && var(6) % 4 = 0
-value = ifelse(var(6) % 8 = 0, 5130, 5131)
+trigger2 = var(6) < 88 && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+value = ifelse(ifelse((enemynear, var(40)) = 5, var(6) % 18 = 4, var(6) % 8 = 0), 5130, 5131)
 
 [State 3067, FlurryShake]
 type = PosAdd
-trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && var(6) % 4 = 0
-x = ifelse(var(6) % 8 = 0, 8, -8)
+trigger1 = var(6) > 0 && var(6) <= 80 && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+x = ifelse(ifelse((enemynear, var(40)) = 5, var(6) % 18 = 4, var(6) % 8 = 0), 8, -8)
 
 [State 3067, ExplicitBlitzDamage]
 type = LifeAdd
-trigger1 = var(6) = [4,80] && var(6) != var(7) && var(6) % 4 = 0
-value = -9
+trigger1 = var(6) = [4,80] && var(6) != var(7) && ifelse((enemynear, var(40)) = 5, (var(6) % 18 = 4 || var(6) % 18 = 10), var(6) % 4 = 0)
+value = ifelse((enemynear, var(40)) = 5, -20, -9)
 kill = 0
 
 [State 3067, ExplicitClimaxDamage]
@@ -10878,9 +11060,13 @@ def render_fighter_cmd(is_vegeta):
 
 def beam_effects(match):
     state, element, x, y, action = match.groups()
+    layers = [("Travel with the projectile", "0"), ("Release glow", "10")]
+    if state in ("1116","1118"):
+        layers[0] = ("Upper Galick stream", "ifelse(var(40) = 5,20,0)")
+        layers.append(("Lower Galick stream", "40"))
     return "\n".join(f"""[State {state}, {label}]
 type = Explod
-trigger1 = animelem = {element}
+trigger1 = animelem = {element}{" && var(40) = 5" if offset == "40" else ""}
 anim = {offset} + {action}
 ID = {6000 + int(state)}
 postype = p1
@@ -10890,7 +11076,7 @@ removetime = -2
 sprpriority = 3
 ownpal = 1
 removeongethit = 1
-""" for label, offset in (("Travel with the projectile", 0), ("Release glow", 10)))
+""" for label, offset in layers)
 
 
 def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
@@ -10899,6 +11085,8 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
     p2_block = p2_block.replace("__WINDUP_3065__",finishers.windup(True, rush=True))
     p2_block = re.sub(r"@beam\((\d+), (\d+), (\d+), (-?\d+), (.+)\)", beam_effects, p2_block)
     slug = "vegeta" if is_vegeta else "teen_gohan"
+    if is_vegeta:
+        p2_block += destruction.SPHERE.replace("__SPHERE_WINDUP__",finishers.windup(True, sphere=True))
     p2_block = power_scale.ultimate_guards(p2_block)
     cpu_fallback = "1116" if is_vegeta else "ifelse(power >= 1000, 3055, 1015)"
     clash_self = "stateno = 1116" if is_vegeta else "stateno = 3055 || stateno = 1015"
@@ -10932,6 +11120,7 @@ value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundst
         .replace("__RELEASE__", "44" if is_vegeta else "38")
         .replace("__REACH__", "500" if is_vegeta else "470")
         .replace("__SPEED__", "42" if is_vegeta else "40")
+        .replace("__WHEEL__", "ifelse(var(40) = 5,20,0)" if is_vegeta else "0")
         .replace("__FORM_STRENGTH__", power_scale.strength(slug, max_form))
         .replace("__MAX_FORM__", str(max_form))
         .replace("__START_FORM__", str(start_form))
@@ -11035,6 +11224,9 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
     pal_tmp = os.path.join("/tmp", "dbz_pain_phase2_palettes")
     pal_paths = render_r1_palette_pngs(pre, pal_tmp)
     base_reps = [{"grp": grp, "idx": 0, "path": p, "ax": 0, "ay": 0} for grp, p in sorted(pal_paths.items())]
+    if is_vegeta:
+        ego_cards = render_r1_palette_pngs(pre, os.path.join(pal_tmp,"ego"), ego=True)
+        base_reps.extend(dict(grp=k,idx=1,path=path,ax=0,ay=0) for k,path in ego_cards.items())
     ss_reps = list(base_reps)
 
     p25_manifest_path = "/tmp/dbz_pain_phase25_assets/phase25_manifest.json"
@@ -11164,6 +11356,22 @@ def main():
             bake_reactions()
             bake_attacks()
             bake_portraits()
+        return
+    if "--destruction" in sys.argv:
+        with tempfile.TemporaryDirectory(prefix="pain-destruction-") as tmp:
+            folder = Path(tmp)
+            subprocess.run(["swiftc", "-O", "-module-cache-path", str(folder/"modules"),
+                            str(Path(ROOT)/"tools/finisher_fx.swift"), "-o", str(folder/"fx")], check=True)
+            subprocess.run([str(folder/"fx"),tmp,str(finishers.ART/"vegeta_hakai.png")], check=True)
+            cards = render_r1_palette_pngs("vegeta", tmp, ego=True)
+            updates = list(destruction.sprites(folder))
+            updates.extend(dict(grp=k,idx=1,path=v,ax=0,ay=0) for k,v in cards.items())
+            for slug in ("vegeta", "vegeta_ssj"):
+                target = Path(IKEMEN)/"chars"/slug/(slug+".sff")
+                replace_sff_sprites(target, updates)
+                if target.stat().st_size >= 100*1024**2:
+                    raise ValueError(f"{target} exceeds the GitHub file limit")
+        sync_all_fighter_scripts(combat_only=True)
         return
     if "--finishers" in sys.argv:
         finishers.bake(replace_sff_sprites)

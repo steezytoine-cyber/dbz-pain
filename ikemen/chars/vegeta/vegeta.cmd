@@ -423,7 +423,21 @@ type = ChangeState
 value = 3065
 triggerall = !(enemynear, var(52))
 triggerall = command = "hold_z" && command = "a"
+triggerall = var(40) != 5 || command != "holdfwd"
 triggerall = power >= 2000 && p2bodydist x <= 320 && !(enemynear, stateno = 3060)
+trigger1 = statetype != A && ctrl
+trigger2 = (stateno = [200, 240]) && movecontact
+trigger3 = (stateno = [400, 440]) && movecontact
+trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
+trigger5 = stateno = 1016 && time >= 16
+
+; Ultra Ego. Neutral at distance, forward reserves Final Flash.
+[State -1, Sphere of Destruction]
+type = ChangeState
+value = 3068
+triggerall = command = "hold_z" && command = "a" && command != "holdfwd"
+triggerall = power >= 2000 && var(40) = 5 && p2bodydist x > 320
+triggerall = !(enemynear, var(52)) && !(enemynear, stateno = 3060)
 trigger1 = statetype != A && ctrl
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
@@ -436,7 +450,7 @@ type = ChangeState
 value = 3060
 triggerall = !(enemynear, var(52)) || ((enemynear, stateno = 3060) && (enemynear, time <= 12))
 triggerall = command = "hold_z" && command = "a"
-triggerall = power >= 2000 && (p2bodydist x > 320 || (enemynear, stateno = 3060))
+triggerall = power >= 2000 && (p2bodydist x > 320 || (enemynear, stateno = 3060) || (var(40) = 5 && command = "holdfwd"))
 trigger1 = statetype != A && (ctrl || stateno = 720 || stateno = [120,132])
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
