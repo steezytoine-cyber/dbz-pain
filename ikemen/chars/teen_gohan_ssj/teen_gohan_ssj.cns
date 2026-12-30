@@ -1095,6 +1095,25 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,99 = 1600,99
 
 [RemapPreset form200_d0]
+200,100 = 200,100
+200,101 = 200,101
+200,102 = 200,102
+200,103 = 200,103
+200,104 = 200,104
+200,105 = 200,105
+200,106 = 200,106
+200,107 = 200,107
+200,108 = 200,108
+200,109 = 200,109
+200,110 = 200,110
+200,111 = 200,111
+200,112 = 200,112
+200,113 = 200,113
+200,114 = 200,114
+200,115 = 200,115
+200,116 = 200,116
+200,117 = 200,117
+200,118 = 200,118
 100,0 = 200,0
 100,1 = 200,1
 100,2 = 200,2
@@ -1295,6 +1314,25 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,99 = 200,99
 
 [RemapPreset form200_d1]
+200,100 = 1200,100
+200,101 = 1200,101
+200,102 = 1200,102
+200,103 = 1200,103
+200,104 = 1200,104
+200,105 = 1200,105
+200,106 = 1200,106
+200,107 = 1200,107
+200,108 = 1200,108
+200,109 = 1200,109
+200,110 = 1200,110
+200,111 = 1200,111
+200,112 = 1200,112
+200,113 = 1200,113
+200,114 = 1200,114
+200,115 = 1200,115
+200,116 = 1200,116
+200,117 = 1200,117
+200,118 = 1200,118
 100,0 = 1200,0
 100,1 = 1200,1
 100,2 = 1200,2
@@ -1495,6 +1533,25 @@ down.friction.threshold = .2          ;If the player's speed drops below this th
 200,99 = 1200,99
 
 [RemapPreset form200_d2]
+200,100 = 1700,100
+200,101 = 1700,101
+200,102 = 1700,102
+200,103 = 1700,103
+200,104 = 1700,104
+200,105 = 1700,105
+200,106 = 1700,106
+200,107 = 1700,107
+200,108 = 1700,108
+200,109 = 1700,109
+200,110 = 1700,110
+200,111 = 1700,111
+200,112 = 1700,112
+200,113 = 1700,113
+200,114 = 1700,114
+200,115 = 1700,115
+200,116 = 1700,116
+200,117 = 1700,117
+200,118 = 1700,118
 100,0 = 1700,0
 100,1 = 1700,1
 100,2 = 1700,2
@@ -5355,7 +5412,7 @@ value = 100 + var(41)
 [State 100, Push off and settle]
 type = VelSet
 trigger1 = 1
-x = const(velocity.run.fwd.x) * ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))
+x = const(velocity.run.fwd.x) * ifelse(var(40) = 2, ifelse(time = 0, 0.30, ifelse(time < 5, 1.49, 1.07)), ifelse(var(40) = 1, ifelse(time < 4, 1.10, 1.02), ifelse(time = 0, 0.52, ifelse(time = 1, 0.86, ifelse(time < 6, 1.16, 1.0)))))
 
 [State 100, Approach check]
 type = VelSet
@@ -5409,7 +5466,7 @@ flag = NoWalk
 [State 101, SkidFriction]
 type = VelMul
 trigger1 = 1
-x = ifelse(command = "holdback", 0.30, 0.64)
+x = ifelse(command = "holdback", 0.30, ifelse(var(40) = 2, 0.48, 0.64))
 
 [State 101, SkidDustPuff]
 type = Explod
@@ -5447,7 +5504,7 @@ time = 1
 [State 105, Vel]
 type = VelSet
 trigger1 = time = 0
-x = -23.0
+x = ifelse(var(40) = 2, -28.0, -23.0)
 y = -9.2
 
 [State 105, Fall]
@@ -6113,7 +6170,7 @@ ownpal = 1
 [State 766, Close for a punish]
 type = VelSet
 trigger1 = time < 5
-x = max(0, min(12, (p2dist x - 130) * 0.3))
+x = max(0, min(ifelse(var(40) = 2, 21, 12), (p2dist x - 130) * 0.3))
 
 [State 766, Frame confirmed contact]
 type = VarSet
@@ -7195,7 +7252,7 @@ ownpal = 1
 [State 1116, RisingLaunchVel]
 type = VelSet
 trigger1 = time = 3
-x = 10.5
+x = ifelse(var(40) = 2, 14.5, 10.5)
 y = -21.5
 
 [State 1116, GravityArc]
@@ -7441,7 +7498,7 @@ pos = 0, -210
 [State 3055, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+anim = 2410 + var(40)
 ID = 3510
 pos = 0, -220
 postype = p1
@@ -7616,7 +7673,7 @@ pos = 0, -210
 [State 3056, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 1
-anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+anim = 2410 + var(40)
 ID = 3510
 pos = 0, -220
 postype = p1
@@ -7882,7 +7939,7 @@ supermovetime = 0
 [State 3060, BudokaiEyeCutIn]
 type = Explod
 trigger1 = time = 2
-anim = 2410 + ifelse(var(40) >= 1, 1, 0)
+anim = 2410 + var(40)
 ID = 3510
 pos = 0, -230
 postype = p1
@@ -7963,7 +8020,7 @@ supermovetime = 0
 
 [State 3060, SideCoilCoreOrb]
 type = Explod
-trigger1 = time = 14
+trigger1 = time = 14 && var(40) != 2
 anim = 2075
 ID = 3514
 pos = -55, -176
@@ -7977,6 +8034,19 @@ alpha = 208, 256
 ownpal = 1
 removeongethit = 1
 supermovetime = 999
+
+[State 3060, Charge in the extended right palm]
+type = Explod
+trigger1 = var(40) = 2 && time = [15,37]
+anim = 2930 + (time/2)%8
+ID = 3514
+postype = p1
+pos = 103,-216
+scale = 0.24+(time-15)*0.018,0.24+(time-15)*0.018
+sprpriority = 5
+removetime = 1
+ownpal = 1
+removeongethit = 1
 
 [State 3060, ChargeAuraSurge]
 type = Explod
@@ -8959,7 +9029,7 @@ poweradd = 34
 [State 205, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 22, 10.5, 3.0)
+x = ifelse(p2bodydist x > 22, ifelse(var(40) = 2, 16.0, 10.5), 3.0)
 
 [State 205, Snd]
 type = PlaySnd
@@ -9079,7 +9149,7 @@ type = A
 movetype = I
 physics = N
 anim = 102 + var(41)
-velset = 29.0, -2.0
+velset = ifelse(var(40) = 2, 36.0, 29.0), -2.0
 ctrl = 0
 
 [State 102, Snd]
@@ -9428,7 +9498,7 @@ poweradd = 28
 [State 200, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 22, 9.0, 3.0)
+x = ifelse(p2bodydist x > 22, ifelse(var(40) = 2, 15.0, 9.0), 3.0)
 
 [State 200, Carry dash into the plant]
 type = VelAdd
@@ -9570,7 +9640,7 @@ poweradd = 58
 [State 210, MagnetStep]
 type = VelSet
 trigger1 = time = 0
-x = ifelse(p2bodydist x > 22, 11.5, 3.0)
+x = ifelse(p2bodydist x > 22, ifelse(var(40) = 2, 17.0, 11.5), 3.0)
 
 [State 210, Carry dash into the plant]
 type = VelAdd
@@ -12177,8 +12247,25 @@ value = (1.0 + (var(40) * 0.11) + (var(42) * 0.04)) * ifelse((enemynear, gethitv
 ignorehitpause = 1
 
 ; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
+[State -2, SSJ2 ignition]
+type = Explod
+triggerall = var(40) = 2 && roundstate = 2 && !ishelper
+trigger1 = time = 1 && (stateno = 100 || stateno = 102 || stateno = 605 || stateno = 766)
+trigger2 = time = 0 && (stateno = 205 || stateno = 410)
+anim = 2040
+pos = -15,0
+postype = p1
+bindtime = 2
+removetime = 6
+scale = 1.15,1.10
+sprpriority = -1
+trans = add
+ownpal = 1
+removeongethit = 1
+
 [State -2, HighKiAndSSJFlameAura]
 type = Explod
+triggerall = !(var(40) = 2 && stateno = 0)
 trigger1 = roundstate = 2 && ((var(40) = 0 && power >= 2000) || var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
 anim = 2030
 pos = 0, 12
@@ -12193,7 +12280,7 @@ removeongethit = 1
 
 [State -2, SSJ2ContinuousLightning]
 type = Explod
-trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % 18 = 0)
+trigger1 = roundstate = 2 && ((var(43) = 2 && var(40) = 2) || (var(43) = 5 && var(40) = 2)) && (gametime % ifelse(stateno = 0, 47, 18) = 0)
 anim = 2040
 pos = 0, 0
 postype = p1

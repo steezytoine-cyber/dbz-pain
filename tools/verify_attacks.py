@@ -40,7 +40,8 @@ def verify(slug):
     for i in range(count):
         g, j, w, h, x, y = struct.unpack_from("<HHHHhh", raw, start + i*28)
         if g < 2000 and 100 <= j < 120:
-            assert vegeta and g in (400,1400,1900), (slug,"Ultra Ego pose outside its bank",g,j)
+            allowed = (400,1400,1900) if vegeta else (200,1200,1700)
+            assert g in allowed, (slug,"form pose outside its bank",g,j)
         if g < 2000 and 38 <= j <= 119:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
         if g == 2702 and j != 1:
@@ -119,6 +120,19 @@ def verify(slug):
     assert {2600,2601,2602,2606} <= actions.keys()
     if not vegeta:
         assert {2603,2604,2605} <= actions.keys()
+        for tier in (0,1000,1500):
+            for pose in range(100,119):
+                assert (200+tier,pose) in sprites
+                assert f"200,{pose} = {200+tier},{pose}\n" in cns
+        assert actions[20000][0] == 73
+        assert actions[20000][2][0] == (0,100)
+        assert actions[20100][2][2] == (2,113)
+        assert actions[20755][2] == [(0,110),(13,111)]
+        for action in (800,810,1015,1019,3060,3101):
+            assert all(pose not in (16,17,19,20,21) for _,pose in actions[20000+action][2])
+        assert actions[23060][2][1:4] == [(14,117),(38,116),(42,117)]
+        assert all(2930+i in actions for i in range(8))
+        assert len({tuple(actions[bank*10000][2]) for bank in range(3 - len(banks), 3)}) == len(banks)
     if vegeta:
         # Damaged actors still draw the same choreography through RemapSprite.
         for tier in (0,1000,1500):
@@ -140,12 +154,15 @@ def verify(slug):
     expected.update(directional)
     expected[215] = (4,4,22) if vegeta else (3,6,19)
     expected[410] = (5,6,21) if vegeta else (4,4,20)
-    for bank in range(len(banks)):
+    for bank in sorted({0, *(group // 100 for group in banks)}):
         base = bank*10000
         poses = {tuple(j for tick,j in actions[base+n][2] if tick in actions[base+n][1])
                  for n in (*directional, 210, 410)}
         assert len(poses) == 9, (slug, bank, "Repeated Triangle contact animation")
+        ssj2 = not vegeta and base == 20000
         for action, (first,length,total) in expected.items():
+            if ssj2 and action in (200,205):
+                first = {200:2,205:1}[action]
             ticks,active,keys = actions[base+action]
             assert ticks == total and active == list(range(first,first+length)), (slug,bank,action,ticks,active)
             if action in (600,601,610,630,631):
@@ -161,9 +178,9 @@ def verify(slug):
         assert len(transform) >= 4 and transform[3] == (14,14) and actions[base+3500][0] == 38
         assert transform[2][1] == (18 if vegeta else 3)
         charge = 3061 if vegeta else 3060
-        assert (44 if vegeta else 38, 13) in actions[base+charge][2]
+        assert (44 if vegeta else 38, 116 if ssj2 else 13) in actions[base+charge][2]
         assert actions[base+charge][0] == (96 if vegeta else 88)
-        assert ((11,13) in actions[base+1119][2] if vegeta else (12,17) in actions[base+1015][2])
+        assert ((11,13) in actions[base+1119][2] if vegeta else (12,118 if ssj2 else 17) in actions[base+1015][2])
         if vegeta:
             keys = dict(actions[base+1026][2])
             assert [keys[t] for t in range(3,32,4)] == [65,64,61,39,42,71,66,16]

@@ -33,11 +33,13 @@ func smooth(_ amount:Double) -> Double {
 func mix(_ a:Point,_ b:Point,_ t:Double) -> Point { a+(b-a)*t }
 
 struct Pose {
+    let awakened:Bool
     let image: CGContext
     let armor: Bool
     let hip, shoulder, elbow, neck, knee: Point
     let ground: Double
     init(_ folder:URL, _ id:Int, _ v:Bool, _ ss2:Bool) {
+        awakened = ss2
         armor = v
         let file = folder.appendingPathComponent("\(id).png")
         let src = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(file as CFURL,nil)!,0,nil)!
@@ -48,7 +50,7 @@ struct Pose {
         // Center of belt, driving shoulder, elbow, base of skull, support knee.
         let a:[Double]
         switch id {
-        case 2: a = [64,130,31,91,17,120,66,78,71,180]
+        case 2: a = v ? [64,130,31,91,17,120,66,78,71,180] : [54,128,21,94,11,122,53,78,35,180]
         case 0,8: a = v ? [79,125,51,88,34,112,82,78,43,169] : [79,117,58,78,41,104,80,68,33,165]
         case 3: a = v ? [57,124,85,91,102,114,65,76,32,164] : [68,117,91,82,114,106,75,68,33,163]
         case 4: a = v ? [80,127,43,83,22,77,95,78,44,174] : [82,117,59,74,31,74,94,67,46,166]
@@ -61,7 +63,7 @@ struct Pose {
         case 15: a = v ? [73,126,42,83,28,41,74,79,35,174] : [74,119,50,77,39,43,80,71,36,168]
         default: fatalError("Missing landmarks")
         }
-        let shift = ss2 ? Point(-2,Double(h)-Double([0:222,8:222,3:200,4:221,5:223,6:217,7:235,10:237,11:198,12:241,15:229][id]!)) : .zero
+        let shift = ss2 && id != 2 && id != 12 ? Point(-2,Double(h)-Double([0:222,8:222,3:200,4:221,5:223,6:217,7:235,10:237,11:198,12:241,15:229][id]!)) : .zero
         hip = Point(a[0],a[1])+shift
         shoulder = Point(a[2],a[3])+shift
         elbow = Point(a[4],a[5])+shift
@@ -160,6 +162,69 @@ func attacks(_ v:Bool) -> [Key] {
 
 // Ultra Ego holds his arms below his ribs, offers his chin, then throws from
 // the hip. 2 is the unguarded walking torso. Its hands extend past the belt.
+// Gohan has mastered the first golden form. He stays in guard and lets
+// his lead shoulder start the combination. SSJ2 attacks from rest instead.
+func gohanKeys(_ defaults:[Key], _ second:Bool) -> [Key] {
+    var keys = defaults
+    func set(_ pose:Int, _ key:Key) { keys[pose-38] = key }
+    set(38, Key(4,.plant,-3,4,-3))
+    set(39, Key(5,.plant,7,0,5,-3,-4))
+    set(40, Key(5,.plant,12,1,8,0,2))
+    set(41, Key(5,.plant,1,2,-4,9,-23))
+    set(43, Key(6,.plant,14,3,11,-5,-4))
+    set(45, Key(12,.leap,12,1,11,18,20))
+    set(46, Key(12,.leap,14,-15,4,6,1,8,15))
+    set(51, Key(5,.flight,9,0,8,-8,-11,10,18))
+    set(61, Key(7,.kick,5,0,-7,-7))
+    set(74, Key(11,.leap,7,-3,6,0,0,7,10))
+    set(75, Key(11,.leap,11,-6,10,0,0,15,22))
+    guard second else { return keys }
+
+    // A straight to the solar plexus, short second punch, then no flourish.
+    set(39, Key(5,.plant,12,7,9,11,13))
+    set(40, Key(5,.plant,18,9,12,12,14))
+    set(41, Key(5,.plant,5,5,3,17,-29))
+    set(42, Key(6,.plant,13,0,8,-12,-14))
+    set(43, Key(6,.plant,19,-1,11,-14,-18))
+    set(45, Key(12,.leap,16,3,14,28,31))
+    set(46, Key(12,.leap,18,-22,2,2,-6,10,18))
+    set(47, Key(12,.leap,13,-17,-7,-12,-18,15,21))
+    set(51, Key(5,.flight,15,-1,9,-13,-10,16,24))
+    set(52, Key(5,.flight,17,1,13,4,8,22,26))
+    set(53, Key(6,.flight,16,1,11,8,11,20,32))
+    set(54, Key(7,.floatingKick,9,1,-6,-6,0,34,46))
+    set(55, Key(7,.floatingKick,13,0,-12,-12,0,46,53))
+    set(58, Key(6,.flight,7,-3,16,16,20,10,27))
+    set(59, Key(6,.flight,18,10,36,47,55,24,44))
+    set(61, Key(7,.kick,9,1,-3,2))
+    set(62, Key(7,.kick,12,-1,-13,-18))
+    set(65, Key(5,.plant,17,14,13,16,20))
+    set(66, Key(6,.plant,16,4,11,6,9))
+    set(74, Key(11,.leap,10,0,8,0,0,12,19))
+    set(75, Key(11,.leap,14,-5,15,0,0,20,29))
+    set(76, Key(11,.leap,6,1,4,0,0,6,15))
+    // Keep the neck and hair rigid as the arms and support leg move.
+    keys += [
+        Key(2,.plant,0,0,0,0,0,0),       // 100 still
+        Key(2,.plant,0,-1,0,1,-1,0),
+        Key(2,.plant,0,-2,0,2,-2,-1),
+        Key(2,.plant,0,-1,0,1,0,-1),
+        Key(2,.plant,2,1,3,-3,1,2),      // 104 gather
+        Key(2,.plant,5,4,10,-9,-5,3),
+        Key(2,.plant,-5,0,-9,6,3,-1),    // 106 draw away
+        Key(2,.leadStep,3,-2,2,7,6,0),
+        Key(2,.rearStep,-2,0,-1,-5,-5,1),
+        Key(2,.plant,1,0,1,3,1,1),
+        Key(2,.float,0,-4,0,0,0,0),      // 110 hover
+        Key(2,.float,0,0,2,3,-3,1),
+        Key(2,.surge,7,0,24,22,20,5),    // 112 arms trailing
+        Key(2,.surge,11,0,32,31,30,5),
+        Key(2,.plant,3,6,6,5,-2,1),      // 114 settle
+        Key(2,.plant,-1,2,-2,3,-2,3)
+    ]
+    return keys
+}
+
 func ultraEgoKeys(_ defaults:[Key]) -> [Key] {
     var frames = defaults
     func set(_ index:Int, _ key:Key) { frames[index-38] = key }
@@ -249,7 +314,7 @@ func ultraEgoKeys(_ defaults:[Key]) -> [Key] {
 }
 
 enum Layer { case all, chest, legs, jab, openChest }
-func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool = false) {
+func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool = false, palms:Int = 0) {
     let pixels = pose.image.data!.assumingMemoryBound(to:UInt32.self)
     let w = pose.image.width, h = pose.image.height
     let hip = pose.hip
@@ -261,7 +326,8 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
     let shoulder = Joint(pose.shoulder,spine(hip + Point(20,-41)),key.arm)
     let glove = Joint(pose.elbow,shoulder(pose.elbow),key.forearm)
     let neck = Joint(pose.neck,spine(pose.neck),jab ? 3 : relaxed ? key.trailing : key.lean*0.58)
-    let front = Joint(Point(94,91),spine(Point(94,91)),key.forearm)
+    let frontPivot = pose.armor ? Point(94,91) : Point(75,97)
+    let front = Joint(frontPivot,spine(frontPivot),key.forearm)
     let arm = Joint(pose.shoulder,spine(pose.shoulder),key.arm)
     let fore = Joint(pose.elbow,arm(pose.elbow),key.forearm)
     let rear = Joint(hip,root,relaxed ? (key.support == .surge ? 12 : 0) : key.trailing)
@@ -286,7 +352,8 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
         if uppercut || key.source == 5 || key.source == 6 {
             let elbow = uppercut ? pose.elbow.y-p.y : p.x-pose.elbow.x
             let strike = mix(arm(p),fore(p),smooth((elbow+9)/18))
-            let weight = smooth((p.x-pose.shoulder.x+3)/22)
+            let weight = uppercut && pose.awakened
+                ? smooth((p.x-77)/14) : smooth((p.x-pose.shoulder.x+3)/22)
             body = mix(body,strike,weight)
         }
         let bend = smooth((p.y-pose.knee.y+15)/30)
@@ -319,6 +386,18 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
             let lock = smooth((p.y-pose.ground+68)/46)
             q = mix(q,origin+d-Point(0,heightAboveGround),lock)
         }
+        if relaxed && !pose.armor && layer == .legs {
+            let stance = key.support == .plant || key.support == .leadStep || key.support == .rearStep
+            if stance {
+                // Bring the knees under the hips, then plant both boot soles.
+                let knee = smooth(d.y/44)*(1-smooth((d.y-46)/46))
+                q.x -= d.x*0.25*smooth(d.y/70) + 13*knee*(d.x < 0 ? -1 : 1)
+                q.y -= 5*smooth(d.y/75)
+                if key.support == .plant {
+                    q.y += (p.x < pose.hip.x ? 9 : 1)*smooth((d.y-50)/45)
+                }
+            }
+        }
         return q
     }
     let width=result.width, height=result.height
@@ -342,7 +421,12 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
                 if layer == .jab && (tx < 110 || ty > 103 || ty < 74) {continue}
                 if layer == .openChest && ty >= 84 && tx > 93 + min(8,(ty-84)/3) {continue}
                 if layer == .openChest && ty >= 97 && tx > 87 - (ty-97)/3 {continue}
-                if relaxed && (layer == .chest || layer == .openChest) && ty > 134 && (36...93).contains(tx) {continue}
+                if relaxed && (layer == .chest || layer == .openChest) {
+                    if pose.armor && ty > 134 && (36...93).contains(tx) {continue}
+                    if !pose.armor && ty > 131 && (22...79).contains(tx) {continue}
+                    if palms > 0 && ((ty > 88 && tx < 20) || (ty > 99 && tx < 31)) {continue}
+                    if palms == 2 && ty > 96 && tx > 74 {continue}
+                }
                 if relaxed && layer == .legs && key.support == .surge && tx>128 && ty<135 {continue}
                 if tx>=0 && ty>=0 && tx<w && ty<h && pixels[ty*w+tx] != 0 { out[y*width+x] = pixels[ty*w+tx] }
             }
@@ -387,12 +471,46 @@ func clearFragments(_ image:CGContext) {
     }
 }
 
+// The finishing hand is Gohan’s own right palm. The far arm hangs by
+// his side on the final beam. Lift both arms only for the two-hand shot.
+func thrust(_ folder:URL, _ result:CGContext, both:Bool, recoil:Int) {
+    let file = folder.appendingPathComponent("17.png")
+    let src = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(file as CFURL,nil)!,0,nil)!
+    let arm = canvas(src.width,src.height)
+    arm.draw(src,in:CGRect(x:0,y:0,width:src.width,height:src.height))
+    let pixels = arm.data!.assumingMemoryBound(to:UInt32.self)
+    let dst = result.data!.assumingMemoryBound(to:UInt32.self)
+    let width = result.width
+    // Clip along the sleeve, bicep and cuff. Ignore the second hand
+    // immediately beyond the first three fingertips on a single thrust.
+    precondition(arm.width >= 174 && arm.height > 96)
+    for x in 50..<(both ? 174 : 154) {
+        let top = x < 79 ? 68+(x-53)/3 : x < 111 ? 79 : x < 132 ? 74 : 55
+        let bottom = x < 68 ? 92 : 96
+        for y in top...bottom {
+            if !both && ((x >= 149 && y > 76) || (x >= 151 && y > 69)) {continue}
+            if !both && x < 62 && y > 88 {continue}
+            let color = pixels[y*arm.width+x]
+            if color == 0 {continue}
+            let tx = 133 + (x-53) + recoil*(x-53)/100
+            let ty = 173 + (y-70) - (x-53)/24
+            dst[ty*width+tx] = color
+        }
+    }
+}
+
 func render(_ folder:URL) {
     let name = folder.lastPathComponent
     let v = name.hasPrefix("vegeta")
-    let second = !v && Int(name.split(separator:"_").last!)! % 500 == 200
-    let ego = v && Int(name.split(separator:"_").last!)! % 500 == 400
-    let keys = ego ? ultraEgoKeys(attacks(v)) : attacks(v)
+    let group = Int(name.split(separator:"_").last!)! % 500
+    let second = !v && group == 200
+    let ego = v && group == 400
+    var keys = attacks(v)
+    if ego { keys = ultraEgoKeys(keys) }
+    if !v && group > 0 { keys = gohanKeys(keys,second) }
+    if second {
+        keys += [Key(2,.plant,0,0,0), Key(2,.plant,0,0,0), Key(2,.plant,0,0,0)]
+    }
     let sources = Dictionary(uniqueKeysWithValues:Set(keys.map{$0.source}).map {
         ($0,Pose(folder,$0,v,second))
     })
@@ -405,12 +523,16 @@ func render(_ folder:URL) {
         } else if key.source == 2 {
             let legs = key.support == .stride ? 2 : key.support == .surge ? 11 : key.support == .float ? 10 : 0
             paint(sources[legs]!,key,.legs,result)
-            paint(sources[2]!,key,.chest,result,ego:ego)
+            let hands = second && i+38 >= 116 ? (i+38 == 118 ? 2 : 1) : 0
+            paint(sources[2]!,key,.chest,result,ego:ego,palms:hands)
         } else if key.support == .flight {
             paint(sources[10]!,key,.legs,result)
             paint(sources[key.source]!,key,.chest,result,ego:ego)
         } else {
             paint(sources[key.source]!,key,.all,result,ego:ego)
+        }
+        if second && i+38 >= 116 {
+            thrust(folder,result,both:i+38 == 118,recoil:i+38 == 117 ? -5 : 0)
         }
         clearFragments(result)
         let file = folder.appendingPathComponent("\(38+i).png")

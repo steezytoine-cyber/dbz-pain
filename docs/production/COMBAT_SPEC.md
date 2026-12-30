@@ -162,6 +162,14 @@ The low attacks are Gohan’s shin kick and Vegeta’s driving punch and sweep. 
 
 The same point damage now takes about 15% less of a full bar. The ratio is 1100 / 1295. Run `python3 tools/test_heavies.py` on macOS to exercise all nine inputs from both sides against a standing target.
 
+### Gohan at the Cell Games
+
+Base keeps its original bounce and guard. Super Saiyan stays compact and ready to intercept. SSJ2 settles into a 73-tick low-hand stance with intermittent lightning. The first two standing punches connect one tick earlier, while a miss still commits Gohan to recovery. He gathers for one tick before accelerating into a dash. The air dash, launcher follow-up and Super Dragon Flight emphasize sudden acceleration. The [official Gohan profile](https://en.dragon-ball-official.com/news/01_1166.html) informed the contrast between restraint and a decisive attack.
+
+In SSJ2, R1 + Cross carries the right-palm pose from the Father-Son Kamehameha cut-in into the playable charge, release and clash. R1 + Square keeps both hands on Masenko. Pose indices 100–118 in groups 200, 1200 and 1700 cover the new SSJ2 movement and attack art across damage levels.
+
+Run the playtest launcher with `cell-practice` for close-range drills or `cell-cpu` to face Ultra Ego Vegeta. Try Square, Square, Down + Triangle, Up, then Square, Cross, Square, Cross, Triangle with a separate press for each hit. To regenerate Gohan's sprites and combat data, run `python3 tools/build_ikemen.py --gohan`, then `python3 tools/verify_phase1.py` and `python3 tools/verify_attacks.py`.
+
 ### Ultra Ego destruction techniques
 
 Only Vegeta in form 5 uses the following kit. His Dragon Ball wheel changes names with the form. The buttons, Ki costs and Scouter layout stay the same.

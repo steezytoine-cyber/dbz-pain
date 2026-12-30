@@ -96,6 +96,10 @@ Vegeta’s fifth form now has Hakai, Double Galick Cannon, a point-blank destruc
 
 The creator approved Ultra Ego Vegeta at `3c16cf8` after the reverse matchup and beam struggle drill. The drill temporarily made Vegeta answer Gohan’s beam automatically. Regular matches use the standard CPU response window.
 
+## Teen Gohan at the Cell Games
+
+Retained base Gohan's rhythm, tightened Super Saiyan's guard and gave SSJ2 a quiet stance, explosive pursuit and one-handed ultimate release. In native IKEMEN tests, the same eight-hit launcher route against SSJ2 Vegeta dealt 310, 345 and 379 damage respectively. Additional trials covered the transformation into Masenko, dash pressure, Super Dragon Flight and the Father-Son Kamehameha against Ultra Ego. The launcher now offers both SSJ2 practice and a CPU fight.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash
