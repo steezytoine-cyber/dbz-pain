@@ -3,6 +3,7 @@ from pathlib import Path
 import math
 import re
 import struct
+import power_scale
 
 CHARS = Path(__file__).resolve().parents[1] / "ikemen/chars"
 # First active tick (zero based), number of active ticks, total duration.
@@ -57,6 +58,14 @@ def verify(slug):
     assert len(banks) == (5 if vegeta else 3) - slug.endswith("_ssj")
     cns = path.with_suffix(".cns").read_text()
     forms = 5 if vegeta else 2
+    profile = "vegeta" if vegeta else "teen_gohan"
+    assert power_scale.strength(profile, forms) in cns
+    assert "enemynear, var(52) = [1,6]" in path.with_suffix(".cmd").read_text()
+    for state in ((3060,3065) if vegeta else (3060,)):
+        attack = cns.split(f"[Statedef {state}]")[1].split("[Statedef")[0]
+        assert attack.count("guardflag =\n") == attack.count("guardflag = H\n") == 1
+        assert attack.count("guard.kill = 1") == 1 and "guard.ctrltime = 28" in attack
+        assert attack.count("(enemynear, fvar(12)) - fvar(12)") >= 4
     # No duplicate portraits or poses hiding behind different form IDs.
     assert len(panels) == forms*4
     assert all((2702,form*10+cell) in sprites for form in range(1,forms+1) for cell in range(4))

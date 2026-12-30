@@ -86,6 +86,10 @@ All seven transformations have a dedicated reveal, solo charge and struggle winn
 
 The two playable Vegeta definitions now include the unguarded stance, lowered-hand sprint, contact and return keys, and the interruptible recovery grin. The two direct Ultra Ego tester entries use a temporary save. The neutral and movement keys are baked into groups 400, 1400 and 1900. Changes to Gohan and other Vegeta forms are outside this checkpoint.
 
+## Ultimate defense and form strength
+
+Live guard, teleport, rush, missed read and beam battle trials. SSJ2 Gohan’s beam at 850 units dealt 85 through a standing Ultra Ego guard and 255 with knockdown against SSJ2 Vegeta. The form table is editable in `tools/power_scale.py`. The Scouter, controller layout and wheel are unchanged.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

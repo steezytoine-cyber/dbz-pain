@@ -174,11 +174,17 @@ Use the finisher fights in the playtest menu for a 3000 Ki start against a CPU w
 
 A clean hit plays the 66-tick destruction insert. No damage bonus is attached to the insert. Both arenas swap to a second parallax landscape with drifting cinders. The swap survives the rest of the round and resets during the next introduction. Collision and camera limits stay in place.
 
-Hold L2 and tap L1 while free to act, in normal guard or in flight. The forward slip passes through hits for eight ticks and clears projectile tails through tick 11. It ends after 21 ticks. The 44-tick lockout prevents repeated invincibility. A confirmed grab or rush must be avoided at its opener.
+### Guard and cross-era strength
+
+R1 specials leave 12 ticks of block stun with roughly 5% chip per contact. Ordinary slips do not bypass ultimate hits. Tap L1 for 250 Ki during the last six predicted ticks before impact, even while holding L2. A successful read crosses behind the attacker. An early read is vulnerable and consumes the attempt. Evade a rush at its opener.
+
+Use `tools/power_scale.py` for matchup balance. A fighter needs at least a 12-point lead and a standing guard to brace an ultimate. A smaller lead, equal strength, or a weaker defender means full damage and guard break. A successful brace still takes potentially lethal damage, slams the fighter back and locks them in guard stun for 28 ticks after the last hit. Wider leads at 20 and 30 reduce that damage in steps. No clean-hit insert plays on a brace.
+
+Ranks are tuning values, independent of attack scaling and body banks. Register each fighter and era separately and list forms in var(40) order. The current scale puts Cell Games SSJ2 Gohan just above SSJ2 Vegeta and a full bracket below God. Base Vegeta cannot brace that attack. For new entries test the same attack unguarded, against a peer, and across each threshold on both sides. Rebuild with `python3 tools/build_ikemen.py --combat-only`.
 
 ### Struggle rules
 
-Start two ultimates within 12 live ticks of each other, including a close-range Pain Rush. Tap any face button from struggle ticks 4 to 153. One fresh press per tick counts. The CPU competes every nine ticks. The verdict at 156 awards one win or separates both fighters on equal scores. Only the winner of an ultimate struggle gets the full character insert and landscape break. Regular beam clashes use their own startup checks.
+Start two beam ultimates within 12 live ticks. A timely response selects Final Flash even up close. Rushes and spheres cannot enter a beam battle. Tap any face button from struggle ticks 4 to 153. One fresh press per tick counts. The CPU competes every nine ticks. The verdict at 156 awards one win or separates both fighters on equal scores. Only the winner of an ultimate struggle gets the full character insert and landscape break. Regular beam clashes use their own startup checks.
 
 ### Adding a rival and a cut-in
 
@@ -188,6 +194,6 @@ Start two ultimates within 12 live ticks of each other, including a close-range 
 
 ### Energy animation
 
-All beam trails, heads and palm bursts cycle eight cels. Sprite groups 2800 through 2803 hold the shaft, leading edge, hand flare and clash. The struggle reads the original attack once on entry. A simultaneous ultimate uses Gohan's blue-white energy against Vegeta's gold. Regular struggles use Masenko amber, Kamehameha cyan, Galick violet or Big Bang blue. The hit-confirmed Pain Rush finish has a violet and gold beam.
+All beam trails, heads and palm bursts cycle eight cels. Sprite groups 2800 through 2803 hold the shaft, leading edge, hand flare and clash. The struggle reads the original attack once on entry. A simultaneous ultimate uses Gohan's blue-white energy against Vegeta's gold. Regular struggles use Masenko amber, Kamehameha cyan, Galick violet. The hit-confirmed Pain Rush finish has a violet and gold beam.
 
 Use the existing projectile velocity, facing, angle and start offset for travel. Each trail keeps its head aligned to the projectile and retracts at the palm. The shared clash uses one animated center, owned by Player 1. Both beams scale against the live score and separation. The visual effects have no independent attack boxes.

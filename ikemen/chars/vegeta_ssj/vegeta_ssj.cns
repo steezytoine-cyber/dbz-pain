@@ -8532,9 +8532,17 @@ movetype = H
 physics = N
 velset = 0,0
 
+[State 150, Brace under ultimate]
+type = EnvShake
+trigger1 = time = 0 && (enemynear, var(52) > 0)
+time = 16
+freq = 92
+ampl = -6
+persistent = 0
+
 [State 150, Anim]
 type = ChangeAnim
-trigger1 = 1
+trigger1 = time = 0
 value = 150 + var(41)
 
 [State 150, HiToLo]
@@ -8758,6 +8766,23 @@ velset = 0,0
 ctrl = 0
 poweradd = -250
 
+[State 740, Consume read]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+
+[State 740, One read per attack]
+type = VarSet
+trigger1 = time = 0 && (enemynear, var(52) > 0)
+v = 54
+value = 44
+
+[State 740, Pass through]
+type = PlayerPush
+trigger1 = time < 6
+value = 0
+
 [State 740, AirTypeIfAir]
 type = StateTypeSet
 trigger1 = time = 0 && pos y < -10
@@ -8825,7 +8850,34 @@ trigger1 = time >= 8
 value = ifelse(pos y < -25, 755, 0)
 ctrl = 1
 
-; Three active ticks. Missing the read leaves a vulnerable recovery.
+; Early read. Stay tangible for the entire recovery.
+[Statedef 769]
+type = U
+movetype = I
+physics = N
+velset = 0,0
+anim = 768 + var(41)
+ctrl = 0
+
+[State 769, Consume L1]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = 1
+
+[State 769, No second attempt]
+type = VarSet
+trigger1 = time = 0
+v = 54
+value = 55
+
+[State 769, End]
+type = ChangeState
+trigger1 = time >= 15
+value = ifelse(pos y < -25, 755, 0)
+ctrl = 1
+
+; Normal slip. No invulnerability against ultimate attacks.
 [Statedef 768]
 type = U
 movetype = I
@@ -8849,14 +8901,14 @@ value = 44
 [State 768, Commit]
 type = NotHitBy
 trigger1 = time < 8
-value = SCA
+value = SCA, NA, SA, NP, SP, NT, ST
 time = 1
 
 ; Let wide projectile tails clear the player after the strike window closes.
 [State 768, Clear projectile tail]
 type = NotHitBy
 trigger1 = time = [8,11]
-value = , NP, SP, HP
+value = , NP, SP
 time = 1
 
 [State 768, Pass through]
@@ -9053,7 +9105,7 @@ removeongethit = 1
 [State 745, CounterBreakerReversal]
 type = ReversalDef
 trigger1 = time = [0, 24]
-reversal.attr = SCA, AA, AT
+reversal.attr = SCA, NA, SA, NT, ST
 pausetime = 16, 22
 sparkno = 3
 sparkxy = 25, -210
@@ -9354,7 +9406,7 @@ poweradd = 120
 [State 746, Invuln]
 type = NotHitBy
 trigger1 = time < 10
-value = SCA
+value = SCA, NA, SA, NP, SP, NT, ST
 
 [State 746, SuperFlash]
 type = Pause
@@ -9770,7 +9822,7 @@ value = 0, 3
 type = HitDef
 trigger1 = animelem = 3
 attr = S, SA
-damage = 32, 6
+damage = 32, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
@@ -9993,11 +10045,15 @@ value = 1016 + var(41)
 type = HitDef
 trigger1 = time = 2 || time = 6 || time = 10 || time = 14
 attr = A, SA
-damage = 24, 4
+damage = 24, 1
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 6, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -185
 hitsound = 5, 3
@@ -10013,11 +10069,15 @@ fall = 0
 type = HitDef
 trigger1 = time = 18
 attr = A, SA
-damage = 40, 8
+damage = 40, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 10, 16
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -185
 hitsound = 5, 4
@@ -10150,11 +10210,15 @@ projmisstime = 3
 velocity = 35, 0
 offset = 165, -208
 attr = S, SP
-damage = 42, 8
+damage = 42, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 0, 10
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
@@ -10249,11 +10313,15 @@ projmisstime = 3
 velocity = 33, ifelse(p2dist y > 25, 16, 4)
 offset = 152, -192
 attr = A, SP
-damage = 38, 8
+damage = 38, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 0, 10
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
@@ -10434,11 +10502,15 @@ velocity = 22, 0
 velmul = 1.045
 offset = 152, -236
 attr = S, HP
-damage = 52, 11
+damage = 52, 3
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 sparkxy = 0, 0
 hitsound = 5, 4
@@ -10575,11 +10647,15 @@ velocity = 21, ifelse(p2dist y > 35, 12, 2)
 velmul = 1.04
 offset = 148, -230
 attr = A, HP
-damage = 50, 10
+damage = 50, 2
 animtype = Heavy
 guardflag = MA
 hitflag = MAF
 pausetime = 0, 14
+guard.pausetime = 3, 6
+guard.hittime = 12
+guard.ctrltime = 12
+guard.velocity = -6
 sparkno = 3
 hitsound = 5, 4
 guardsound = 6, 0
@@ -10631,7 +10707,7 @@ ignorehitpause = 1
 [State 3060, IgnitionInvuln]
 type = NotHitBy
 trigger1 = time < 42
-value = SCA
+value = SCA, NA, SA, NP, SP, NT, ST
 
 
 [State 3060, End the small eye insert before the full-screen portrait]
@@ -10975,8 +11051,10 @@ removeongethit = 1
 
 [State 3060, FinalFlashBeamProj]
 type = Projectile
+triggerall = !(fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
 trigger1 = animelem = 2
 ProjID = 3060
+projpriority = 100
 projanim = 2085
 projhitanim = 2320
 projremanim = 2320
@@ -10988,9 +11066,49 @@ projmisstime = 3
 velocity = 42, 0
 offset = 205, -214
 attr = S, HP
-damage = 44, 9
+damage = 44, 0
 animtype = Heavy
-guardflag = MA
+guardflag =
+hitflag = MAF
+pausetime = 0, 12
+sparkno = 3
+sparkxy = 0, 0
+hitsound = 5, 4
+guardsound = 6, 0
+ground.type = High
+ground.slidetime = 26
+ground.hittime = 28
+ground.velocity = -30, -14.0
+air.velocity = -28, -14.0
+fall = 1
+fall.recover = 0
+; Stronger standing guard still takes damage.
+[State 3060, FinalFlashBeamProj]
+type = Projectile
+triggerall = (fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = animelem = 2
+ProjID = 3060
+projpriority = 100
+projanim = 2085
+projhitanim = 2320
+projremanim = 2320
+projscale = 1.56, 1.44
+projremove = 1
+projremovetime = 86
+projhits = 10
+projmisstime = 3
+velocity = 42, 0
+offset = 205, -214
+attr = S, HP
+damage = 44, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 30, 14, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 20, 17, 20))
+animtype = Heavy
+guardflag = H
+guard.kill = 1
+guard.pausetime = 0, 9
+guard.hittime = 28
+guard.ctrltime = 28
+guard.slidetime = 22
+guard.velocity = -21
 hitflag = MAF
 pausetime = 0, 12
 sparkno = 3
@@ -11199,12 +11317,13 @@ value = 0, 4
 
 [State 3065, BlitzOpenerHit]
 type = HitDef
+triggerall = !(fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
 trigger1 = time = [21, 37]
 persistent = 0
 attr = S, HA
-damage = 28, 10
+damage = 28, 0
 animtype = Heavy
-guardflag = MA
+guardflag =
 hitflag = MAF
 pausetime = 10, 14
 sparkno = 3
@@ -11214,6 +11333,37 @@ guardsound = 6, 0
 ground.velocity = -2, 0
 p1stateno = 3066
 p2stateno = 3067
+; Stronger standing guard still takes damage.
+[State 3065, BlitzOpenerHit]
+type = HitDef
+triggerall = (fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
+trigger1 = time = [21, 37]
+persistent = 0
+attr = S, HA
+damage = 28, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 30, 84, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 20, 100, 120))
+animtype = Heavy
+guardflag = H
+guard.kill = 1
+guard.pausetime = 0, 9
+guard.hittime = 28
+guard.ctrltime = 28
+guard.slidetime = 22
+guard.velocity = -21
+hitflag = MAF
+pausetime = 10, 14
+sparkno = 3
+sparkxy = 0, -200
+hitsound = 5, 4
+guardsound = 6, 0
+ground.velocity = -2, 0
+p1stateno = 3066
+p2stateno = 3067
+
+[State 3065, Recoil from a superior guard]
+type = VelSet
+trigger1 = moveguarded
+x = ifelse(time < 31, -6, 0)
+y = 0
 
 [State 3065, StopIfWhiff]
 type = VelMul
@@ -13680,7 +13830,7 @@ y = 0
 [State 748, Invuln]
 type = NotHitBy
 trigger1 = time < 18
-value = SCA
+value = SCA, NA, SA, NP, SP, NT, ST
 
 [State 748, SuperFlash]
 type = SuperPause
@@ -14004,7 +14154,7 @@ ID = 3510
 type = VarSet
 trigger1 = time = 0
 v = 53
-value = prevstateno = 3060 || prevstateno = 3065
+value = prevstateno = 3060
 
 [State 3100, Palette of the move that entered the struggle]
 type = VarSet
@@ -14415,7 +14565,7 @@ statetype = A
 [State 3500, Invuln]
 type = NotHitBy
 trigger1 = 1
-value = SCA
+value = SCA, NA, SA, NP, SP, NT, ST
 
 [State 3500, LatchTransformHold]
 type = VarSet
@@ -15618,7 +15768,7 @@ ignorehitpause = 1
 type = ChangeState
 value = 748
 trigger1 = !AILevel && roundstate = 2
-trigger1 = command = "d" && power >= 1000
+trigger1 = command = "d" && power >= 1000 && !(enemynear, var(52))
 trigger1 = movetype = H && (stateno = [5000, 5070])
 trigger1 = gethitvar(hitcount) >= 2 || stateno = 5050
 
@@ -15648,25 +15798,68 @@ trigger1 = p2bodydist x <= 145 && abs(p2dist y) <= 95
 trigger1 = (stateno != [745, 769]) && (enemynear, stateno != [745, 769])
 trigger1 = (stateno != [3050, 3110]) && (enemynear, stateno != [3050, 3110])
 
+[State -2, Current matchup strength]
+type = VarSet
+trigger1 = !ishelper
+fv = 12
+value = ifelse(var(40) = 0, 10, ifelse(var(40) = 1, 20, ifelse(var(40) = 2, 30, ifelse(var(40) = 3, 45, ifelse(var(40) = 4, 55, ifelse(var(40) = 5, 65, 0))))))
+ignorehitpause = 1
+
+; 52 is zero outside an ultimate. Inside it, publish live ticks to contact
+; plus one. Recalculate distance during flight so moving changes the read.
+[State -2, Clear threat]
+type = VarSet
+trigger1 = 1
+v = 52
+value = 0
+ignorehitpause = 1
+
+[State -2, Beam arrival]
+type = VarSet
+trigger1 = stateno = 3060 && time <= 44 + 46
+v = 52
+value = max(1, 44 + max(0, floor((abs(p2dist x)-500)/42.0)) - time + 1)
+ignorehitpause = 1
+
+[State -2, Rush arrival]
+type = VarSet
+trigger1 = stateno = 3065 && time <= 37
+v = 52
+value = max(1, 21 - time + max(0, floor((abs(p2dist x)-350)/38.0)) + 1)
+ignorehitpause = 1
+
+[State -2, Guard shatters]
+type = Explod
+triggerall = time = 0 && (prevstateno = [120,155] || prevstateno = 720)
+trigger1 = movetype = H && !gethitvar(guarded) && (enemynear, var(52) > 0)
+anim = 2352
+pos = 24,-190
+postype = p1
+scale = 1.8,1.6
+sprpriority = 7
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+
 ; Ultimates have twelve live ticks before the dramatic hold.
 [State -2, Advertise regular beam startup]
 type = VarSet
 trigger1 = 1
 v = 55
-value = (stateno = 3055 || stateno = 1116) && time = [0,8]
+value = (stateno = 1116) && time = [0,8]
 
 [State -2, CPU accepts ultimate]
 type = ChangeState
 triggerall = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && power >= 2000
-trigger1 = (enemynear, stateno = 3060 || enemynear, stateno = 3065)
+trigger1 = (enemynear, stateno = 3060)
 trigger1 = (enemynear, time = [2, 10]) && random < 20 + AILevel * 5
 value = 3060
 
 [State -2, CPU Beam Clash Response]
 type = ChangeState
-value = ifelse(power >= 1000, 3055, 1116)
+value = 1116
 trigger1 = AILevel > 0 && roundstate = 2 && ctrl && statetype != A && var(29) = 0
-trigger1 = power >= 500 && (enemynear, stateno = 3055) && (enemynear, time = [2, 8])
+trigger1 = power >= 500 && (enemynear, var(55)) && (enemynear, time = [2, 8])
 trigger1 = random < 80
 
 [State -2, TriggerBeamStruggle]
@@ -15674,12 +15867,12 @@ type = ChangeState
 value = 3100
 triggerall = roundstate = 2 && alive && numenemy && (enemynear, alive)
 triggerall = stateno != [3100,3107]
-trigger1 = (stateno = 3060 || stateno = 3065) && time = [1,13]
-trigger1 = (enemynear, stateno = 3060 || enemynear, stateno = 3065) && (enemynear, time <= 13)
+trigger1 = stateno = 3060 && time = [1,13]
+trigger1 = (enemynear, stateno = 3060) && (enemynear, time <= 13)
 trigger2 = (enemynear, stateno = 3100) && (enemynear, time <= 3)
-trigger2 = stateno = 3060 || stateno = 3065 || (stateno = 3055 || stateno = 1116)
-trigger3 = var(29) = 0 && (stateno = 3055 || stateno = 1116) && time = [1,8]
-trigger3 = (enemynear, stateno = 3055 || enemynear, var(55) = 1)
+trigger2 = (stateno = 3060 && time <= 13 && (enemynear, var(53))) || ((stateno = 1116) && !(enemynear, var(53)) && time <= 8)
+trigger3 = var(29) = 0 && (stateno = 1116) && time = [1,8]
+trigger3 = (enemynear, var(55) = 1)
 trigger3 = (enemynear, time <= 8) && (enemynear, var(29) = 0)
 
 ; --- SYSTEMIC GROUND CRATERS & FLYING ROCKS ON HEAVY KNOCKDOWN SLAM (State 5100!) ---

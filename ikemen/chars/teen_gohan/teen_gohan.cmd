@@ -257,9 +257,21 @@ buffer.time = 1
 [Statedef -1]
 
 ; --- DBZ Pain Zero-Duplicate Priority Actions ---
+; A fresh L1 during an ultimate commits to a read, even from held guard.
+; The attacker's clock stops in the cinematic. A bad read cannot queue
+; a delayed ordinary teleport when L1 is released.
+[State -1, Read the incoming ultimate]
+type = ChangeState
+value = ifelse((enemynear, var(52) = [1,6]) && power >= 250, 740, 769)
+triggerall = roundstate = 2 && alive && numenemy && command = "fresh_d"
+triggerall = (enemynear, var(52) > 0) && !var(54)
+trigger1 = ctrl || stateno = 720 || stateno = 755 || stateno = 100
+trigger2 = stateno = [120,132]
+
 ; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
+triggerall = !(enemynear, var(52))
 value = 3500
 triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
@@ -279,6 +291,7 @@ trigger1 = stateno != 605 || time >= 8
 ; Guard plus a fresh L1 press slips through the incoming attack.
 [State -1, Slip]
 type = ChangeState
+triggerall = !(enemynear, var(52))
 value = 768
 triggerall = roundstate = 2 && alive && !var(54) && command != "hold_z"
 triggerall = command = "hold_w" && command = "fresh_d"
@@ -289,6 +302,7 @@ trigger1 = ctrl || stateno = 720 || stateno = 755
 ; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
 [State -1, DBZ Tap-Then-Hold L1 Close Counter Breaker]
 type = ChangeState
+triggerall = !(enemynear, var(52))
 value = 745
 triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 6
 triggerall = p2bodydist x <= 165
@@ -300,6 +314,7 @@ trigger3 = (stateno = [120, 155])
 ; Pure long hold does NOTHING; continuing to hold after triggering does NOTHING (var(21)=1 latch)!
 [State -1, DBZ Tap-Then-Hold L1 Mid/Far Ki Blast Deflect]
 type = ChangeState
+triggerall = !(enemynear, var(52))
 value = 749
 triggerall = command = "hold_d" && var(38) = 1 && !var(21) && var(20) >= 6
 triggerall = p2bodydist x > 165
@@ -310,6 +325,7 @@ trigger3 = (stateno = [120, 155])
 ; SINGLE / RAPID TAP L1 (d): Effortless Instant Transmission / Z-Vanish Counter (250 Ki — chainable Ground, Air, Flight, Dash, Guard & Normals!)
 [State -1, DBZ Tap-L1 Instant Transmission Counter]
 type = ChangeState
+triggerall = !(enemynear, var(52))
 value = 740
 triggerall = var(24) = 1
 triggerall = power >= 250
@@ -404,9 +420,10 @@ trigger4 = stateno = 750 && movecontact
 [State -1, Gohan R1+Cross Father-Son Kamehameha]
 type = ChangeState
 value = 3060
+triggerall = !(enemynear, var(52)) || ((enemynear, stateno = 3060) && (enemynear, time <= 12))
 triggerall = command = "hold_z" && command = "a"
 triggerall = power >= 2000
-trigger1 = statetype != A && ctrl
+trigger1 = statetype != A && (ctrl || stateno = 720 || stateno = [120,132])
 trigger2 = (stateno = [200, 240]) && movecontact
 trigger3 = (stateno = [400, 440]) && movecontact
 trigger4 = (stateno = 1000 || stateno = 1200) && movecontact
