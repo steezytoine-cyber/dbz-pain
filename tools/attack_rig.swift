@@ -347,7 +347,14 @@ func paint(_ pose:Pose, _ key:Key, _ layer:Layer, _ result:CGContext, ego:Bool =
             if jab {return body}
             let hinge = smooth((p.y-87)/27)
             let outer = smooth((abs(d.x)-20)/16)
-            return mix(body, d.x<0 ? arm(p) : front(p), hinge*outer)
+            var upper = mix(body, d.x<0 ? arm(p) : front(p), hinge*outer)
+            if pose.awakened && palms == 0 {
+                // Roll the trailing shoulder forward. Leave the jaw and belt anchored.
+                let shoulder = smooth((-d.x-5)/23)*smooth((p.y-75)/14)
+                let settle = 1-smooth((p.y-101)/57)
+                upper += Point(5,2)*shoulder*settle
+            }
+            return upper
         }
         if uppercut || key.source == 5 || key.source == 6 {
             let elbow = uppercut ? pose.elbow.y-p.y : p.x-pose.elbow.x

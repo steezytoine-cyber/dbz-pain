@@ -10,6 +10,7 @@ import wave
 import rivals
 import destruction
 import cell_games
+import awakenings
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets" / "aftermath"
@@ -304,6 +305,8 @@ def actions(lines, vegeta, banks):
     # bank 100 across both golden forms but has different cut-in drawings.
     forms = range(1,6 if vegeta else 3)
     for form in forms:
+        if awakenings.custom(action,frame,vegeta,form):
+            continue
         action(2790+form)
         frame(2700,59,2)
         for i in range(9):

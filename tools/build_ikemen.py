@@ -15,6 +15,7 @@ import rivals
 import power_scale
 import destruction
 import cell_games
+import awakenings
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -6232,7 +6233,7 @@ elem = 4
 [State 3500, Hold the reveal after the live form has advanced]
 type = SuperPause
 trigger1 = time = 14
-time = 60
+time = __FORM_HOLD__
 movetime = 0
 darken = 0
 anim = -1
@@ -6268,7 +6269,7 @@ postype = left
 pos = 640,360
 facing = facing
 sprpriority = 33
-supermovetime = 70
+supermovetime = __FORM_MOVETIME__
 removetime = -2
 ontop = 1
 ownpal = 1
@@ -6282,7 +6283,7 @@ postype = left
 pos = 640,360
 facing = facing
 sprpriority = 34
-supermovetime = 70
+supermovetime = __FORM_MOVETIME__
 removetime = -2
 ontop = 1
 ownpal = 1
@@ -11263,6 +11264,8 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         .replace("__STAND_ACTION__", """trigger3 = anim = 40003 && animtime = 0
 value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundstate = 2, 40003, var(41))""" if is_vegeta else "value = 0 + var(41)")
         .replace("__RELEASE__", "44" if is_vegeta else "38")
+        .replace("__FORM_MOVETIME__", "70" if is_vegeta else awakenings.hold(False) + " + 10")
+        .replace("__FORM_HOLD__", awakenings.hold(is_vegeta))
         .replace("__KICK_HOLD__", "" if is_vegeta else " && stateno != 1030")
         .replace("__RUSH_RANGE__", "350" if is_vegeta else "230")
         .replace("__REACH__", "500" if is_vegeta else "470")
@@ -11513,6 +11516,10 @@ def main():
             bake_reactions()
             bake_attacks()
             bake_portraits()
+        return
+    if "--awakening" in sys.argv:
+        awakenings.bake(Path(sys.argv[sys.argv.index("--awakening")+1]), Path(ROOT), replace_sff_sprites)
+        sync_all_fighter_scripts(combat_only=True)
         return
     if "--cell-games" in sys.argv:
         with tempfile.TemporaryDirectory(prefix="pain-cell-") as tmp:

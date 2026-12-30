@@ -185,6 +185,12 @@ The opponent can time L1 against the first punch. A sufficiently stronger standi
 
 Use `python3 tools/build_ikemen.py --cell-games` to rebuild the SSJ2 wheel, pressure wave and scripts. Run `python3 tools/verify_phase1.py` and `python3 tools/verify_attacks.py` afterward. Use `cell-cpu` for a match or `cell-practice` to drill confirms.
 
+### Gohan’s SSJ2 awakening
+
+Only SSJ → SSJ2 uses the recording. Base → SSJ keeps its 60-tick hold. The 220-tick insert spans the bird crossing the eye, the pause against black, the red snap, release and stillness. The fighters freeze together. The live form changes at state 3500 tick 14 before the full-screen cover, so on return the portrait and remap already match. Gameplay costs and live startup are unchanged.
+
+The checked-in fighter banks contain the 53 video-only cels. To rebake them on macOS, pass the supplied 1180 × 946 recording (`ScreenRecording_12-30-2026 01-44-45_1.mov`) to `python3 tools/build_ikemen.py --awakening "/path/to/recording.mov"`. The source video and audio are outside Git. Use `gohan-form` for the test match. The idle rig rolls the rear shoulder forward five source pixels without changing the face, planted boots or palm release.
+
 ### Ultra Ego destruction techniques
 
 Only Vegeta in form 5 uses the following kit. His Dragon Ball wheel changes names with the form. The buttons, Ki costs and Scouter layout stay the same.

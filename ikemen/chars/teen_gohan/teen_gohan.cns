@@ -13091,7 +13091,7 @@ elem = 4
 [State 3500, Hold the reveal after the live form has advanced]
 type = SuperPause
 trigger1 = time = 14
-time = 60
+time = ifelse(var(40) = 2,220,60)
 movetime = 0
 darken = 0
 anim = -1
@@ -13127,7 +13127,7 @@ postype = left
 pos = 640,360
 facing = facing
 sprpriority = 33
-supermovetime = 70
+supermovetime = ifelse(var(40) = 2,220,60) + 10
 removetime = -2
 ontop = 1
 ownpal = 1
@@ -13141,7 +13141,7 @@ postype = left
 pos = 640,360
 facing = facing
 sprpriority = 34
-supermovetime = 70
+supermovetime = ifelse(var(40) = 2,220,60) + 10
 removetime = -2
 ontop = 1
 ownpal = 1

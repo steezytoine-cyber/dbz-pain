@@ -4,6 +4,7 @@ import math
 import re
 import struct
 import power_scale
+import awakenings
 
 CHARS = Path(__file__).resolve().parents[1] / "ikemen/chars"
 # First active tick (zero based), number of active ticks, total duration.
@@ -204,14 +205,19 @@ def verify(slug):
             for i in range(len(banks)):
                 assert actions[base+2+10000*i][0] == length
     assert cns.index("[State 3500, AdvanceForm]") < cns.index("[State 3500, Form reveal]")
-    assert "time = 60\nmovetime = 0" in cns
+    assert "time = " + awakenings.hold(vegeta) + "\nmovetime = 0" in cns
     if vegeta:
         assert "max(0, var(57)-life)" in cns and "var(58) > 0 && var(42) < 8" in cns
         assert "AILevel > 0 && var(40) = 5 && var(59) > 0 && ctrl" in cns
     assert "anim = 2790 + var(40)" in cns and "2700 + var(40)*100000" in cns
     for form in range(1,forms+1):
-        assert actions[2790+form][0] == actions[2780+form][0] == 60
-        assert (20,10*form+1) in actions[2790+form][2]
+        hold = 60 if vegeta or form != 2 else awakenings.TICKS
+        assert actions[2790+form][0] == actions[2780+form][0] == hold
+        if not vegeta and form == 2:
+            assert all((2985,i) in sprites for i in range(len(awakenings.GOHAN)))
+            assert [j for _,j in actions[2792][2]] == list(range(len(awakenings.GOHAN)))
+        else:
+            assert (20,10*form+1) in actions[2790+form][2]
         assert (60,10*form+2) in actions[2740+100000*form][2]
         assert actions[2740+100000*form][0] == (180 if vegeta else 168)
         winner = actions[2700+100000*form]

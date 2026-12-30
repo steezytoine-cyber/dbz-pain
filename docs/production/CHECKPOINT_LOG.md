@@ -106,6 +106,10 @@ Forward + R1 + Square launches into a manual Up chase. Forward + R1 + Cross star
 
 In a native IKEMEN match against Ultra Ego Vegeta, standing guard braced the opener for 102 damage. The next, unguarded attempt dealt 88 then 221 damage. The second hit triggered the pressure-wave shot and arena damage. A subsequent neutral ultimate used the Father-Son sequence. The attacks use the current sound bank. No new dialogue was recorded.
 
+## SSJ2 awakening
+
+Verified the 220-tick awakening in IKEMEN. With SSJ Gohan starting in state 3500 at lab frame 64, control returned at 322 and Masenko connected three times after the reveal. The capture showed the bird, red line, final stare and SSJ2 portrait. The visual source is the creator’s recording. No music was embedded.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash
