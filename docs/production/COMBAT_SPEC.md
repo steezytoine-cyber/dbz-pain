@@ -197,7 +197,24 @@ The original game panels, the video-only Gohan cels and the new manga prints all
 
 Vegeta’s first Super Saiyan reveal takes 120 ticks. It opens with a fist, cuts to the eyes and settles on the armored grin. Ultra Ego takes 198 ticks. The black-and-white spread changes to violet after a one-second original taunt. Its page and speech direction are fixed on either side. SSJ2, God and Blue retain 60 ticks. The [Android arc account](https://en.dragon-ball-official.com/news/01_3878.html) and [Granolah account](https://en.dragon-ball-official.com/news/01_1574.html) inform the two choices. No audience ranking is implied.
 
-Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Transformation holds leave the existing music alone. Future cue behavior and grading checks are documented in `tools/skills/`.
+Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Press Create or Return at 1000 Ki to trigger the change.
+
+### Match music
+
+IKEMEN discovers `external/mods/dbz_score.lua` in the menu build. Direct matches start before mod discovery, so `tools/playtest.py` loads that same module in the test copy of CommonLua. Leave the controller config in the checkout untouched. Use the playtest launcher for quick matches.
+
+The playlist opens on the first active round tick. Vegeta in player one, Sunset Overpass, or an Ultra Ego opponent at spawn selects Abyss followed by Iron. Other Rocky Wasteland matches open with Canyon followed by Iron. The playlist is chosen once each round.
+
+| Change | Music entry | Return to play |
+| --- | --- | --- |
+| Teen Gohan SSJ to SSJ2 | Fracture at the red snap, hold tick 116 | Continue under player control |
+| Vegeta base to SSJ | Pride at the gold flash, hold tick 60 | Continue under player control |
+| Vegeta Blue to Ultra Ego | Keep the active stream and gain | Continue from the same playhead |
+| Other changes or already transformed at spawn | No cue | Continue the active track |
+
+One native music stream follows the match mixer. Another scored reveal takes over immediately. A tie on the same tick goes to P1. At natural completion, the decoder playhead advances the playlist. Missing cue files leave the current track alone. When adding forms, match the previous and new logical form in state 3500. Count from the first held tick and verify against the animation. Never infer a transition from a sprite bank alone.
+
+Run `python3 -B tools/verify_score.py` on the Mac for two disposable matches with the game mixer muted. It checks both cue offsets, interrupted and uninterrupted themes, and the handoff to Iron. Also listen with the audio on after changing a mix.
 
 ### Ultra Ego destruction techniques
 

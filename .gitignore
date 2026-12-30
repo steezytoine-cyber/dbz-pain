@@ -23,7 +23,10 @@ ikemen/data/gofx.sff
 ikemen/data/gofx.snd
 ikemen/data/glyphs.sff
 ikemen/data/common.snd
-ikemen/external/
+ikemen/external/*
+!ikemen/external/mods/
+ikemen/external/mods/*
+!ikemen/external/mods/dbz_score.lua
 ikemen/font/
 ikemen/sound/
 ikemen/stages/kfm.*

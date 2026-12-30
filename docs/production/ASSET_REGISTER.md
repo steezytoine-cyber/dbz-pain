@@ -28,4 +28,11 @@
 
 - `assets/aftermath/*.png` contains authored stills generated with Imagegen using this project's fighter and environment references. The charge and struggle shots have separate Gohan compositions. These are the base-form illustrations.
 - `tools/finisher_fx.swift` applies the shared arcade palette and screen texture. It also draws the original energy, planet, debris and ember sequences. `tools/banter.swift` renders unmirrored dialogue plates.
-- `assets/aftermath/*.wav` contains five edited Sound voice performances. These are new readings of original lines. No actor recordings or music were extracted from the references. `tools/finishers.py` builds the impact and charge effects and packages the voices in group 9510.
+- `assets/aftermath/*.wav` contains five edited Sound voice performances. These are new readings of original lines. These finisher voices use no reference recordings. `tools/finishers.py` builds the impact and charge effects and packages the voices in group 9510.
+
+## Match music
+
+The game reads stereo 44.1 kHz MP3s from `ikemen/data/dbzpain/music/`. Keep the full-resolution sessions and isolated voice stems outside the game.
+
+- Abyss and Iron are original Sound instrumentals for Vegeta’s stage rotation. Canyon is the original Rocky Wasteland opener. Pride is an original first Super Saiyan theme.
+- Fracture is an 18.4-second edit of the creator-supplied December 30 awakening recording. The snap at 28.075–28.56 seconds overlaps the section at 47.22–65.27 seconds by 100 ms. Local six-stem Demucs separation removes the vocal stem. Four short edits reduce reactions in the effects stem. The mix cuts low mids and lifts the upper register. It ends before the narrator. Keep this reference edit in the private build and review clearance before any public release.

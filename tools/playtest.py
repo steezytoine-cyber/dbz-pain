@@ -1,5 +1,6 @@
 """Quick matches with the installed IKEMEN build and a disposable save."""
 import argparse
+import json
 from pathlib import Path
 import re
 import shutil
@@ -51,11 +52,21 @@ def start_form(game, name, form, bank):
     path.write_text(code)
 
 
+def load_score(game):
+    # Command-line matches start before IKEMEN discovers external/mods.
+    # Load the same hook on the disposable copy, leaving the real save intact.
+    path = game / "save/config.json"
+    config = json.loads(path.read_text())
+    config["CommonLua"].insert(0, "require('external.mods.dbz_score')")
+    path.write_text(json.dumps(config, indent=2))
+
+
 def prepare(game, mode):
     fighter = 1 if mode == 16 else 0 if mode >= 14 else 1 if mode >= 12 else mode % 2
     practice = mode in (0, 1, 4, 5, 6, 7, 12, 14)
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
+    load_score(game)
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:
