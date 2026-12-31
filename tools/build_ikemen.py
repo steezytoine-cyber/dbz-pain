@@ -16,6 +16,7 @@ import power_scale
 import destruction
 import cell_games
 import awakenings
+import combat_audio
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -11355,12 +11356,12 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
 
     cns_base = cns_raw.replace("[Quotes]", build_remap_presets(False) + "\n[Quotes]", 1) + "\n" + render_fighter_cns(is_vegeta, max_form, 0, 0)
     with open(os.path.join(char_dir, f"{slug}.cns"), "w") as f:
-        f.write(cns_base)
+        f.write(combat_audio.bind(cns_base, is_vegeta))
 
     ss_cns = re.sub(r"(?m)^attack\s*=\s*\d+", f"attack = {int(attack_power * 1.12)}", cns_raw, count=1).replace("[Quotes]", build_remap_presets(True) + "\n[Quotes]", 1) + "\n" + \
              render_fighter_cns(is_vegeta, max_form, 1, 10000)
     with open(os.path.join(ss_dir, f"{ss_slug}.cns"), "w") as f:
-        f.write(ss_cns)
+        f.write(combat_audio.bind(ss_cns, is_vegeta))
 
     if combat_only:
         return
@@ -11493,6 +11494,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
 def sync_all_fighter_scripts(*, combat_only=False):
     write_fighter_scripts("teen_gohan", xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.10, jump_vel=-30.2, combat_only=combat_only)
     write_fighter_scripts("vegeta", xscale=1.46, yscale=1.66, attack_power=108, speed_mult=1.03, jump_vel=-28.5, combat_only=combat_only)
+    combat_audio.meter_bank(Path(IKEMEN))
     print("DBZ PAIN PHASE 2 FIGHTER SPLIT COMPLETE (protected HUD, config, and fighter sprites untouched).")
 
 

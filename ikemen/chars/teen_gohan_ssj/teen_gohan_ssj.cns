@@ -3069,8 +3069,8 @@ guardflag = MA
 pausetime = 12,12
 sparkno = 1
 sparkxy = -40,-240
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -3131,8 +3131,8 @@ guardflag = L
 pausetime = 10,11
 sparkno = 0
 sparkxy = -40,-168
-hitsound   = 5,0
-guardsound = 6,0
+hitsound = S9520, 0
+guardsound = S9520, 5
 ground.type = Low
 ground.slidetime = 6
 ground.hittime  = 9
@@ -3184,8 +3184,8 @@ guardflag = L
 pausetime = 12,12
 sparkno = 0
 sparkxy = -40,-32
-hitsound   = 5,1
-guardsound = 6,0
+hitsound = S9520, 1
+guardsound = S9520, 5
 ground.type = Low
 ground.slidetime = 8
 ground.hittime  = 10
@@ -3233,8 +3233,8 @@ guardflag = L
 pausetime = 12,12
 sparkno = 1
 sparkxy = -20,-40
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Trip
 ground.slidetime = 12
 ground.hittime  = 17
@@ -3277,8 +3277,8 @@ priority = 4
 pausetime = 12,12
 sparkno = 1
 sparkxy = -40,-160
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 animtype = Med
 ground.type = High
 ground.slidetime = 14
@@ -3395,8 +3395,8 @@ priority  = 5
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -3415,8 +3415,8 @@ priority  = 4
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -3485,8 +3485,8 @@ priority  = 5
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -3505,8 +3505,8 @@ priority  = 4
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -3606,8 +3606,8 @@ priority  = 4
 guardflag = MA
 pausetime = 8,7
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 22
 ground.hittime  = 22
@@ -3846,8 +3846,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = -40,-280
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 22
 ground.hittime  = 22
@@ -3982,8 +3982,8 @@ priority  = 4
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-360
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 17
 ground.hittime  = 18
@@ -4063,8 +4063,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = -40,-280
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 22
 ground.hittime  = 22
@@ -4171,8 +4171,8 @@ hitflag   = MA
 guardflag = MA
 pausetime = 8,7
 sparkxy = -40,-280
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 20
 ground.hittime  = 20
@@ -4230,8 +4230,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = -40,-280
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 20
 ground.hittime  = 20
@@ -4311,8 +4311,8 @@ priority  = 4
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-360
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 17
 ground.hittime  = 20
@@ -4372,8 +4372,8 @@ priority  = 5
 guardflag = MA
 pausetime = 4,8
 sparkxy = 0,-192
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 17
 ground.hittime  = 20
@@ -4394,8 +4394,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-440
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 17
 ground.hittime  = 20
@@ -4447,8 +4447,8 @@ priority  = 5
 guardflag = MA
 pausetime = 4,8
 sparkxy = 0,-192
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 17
 ground.hittime  = 20
@@ -4469,8 +4469,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-440
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 17
 ground.hittime  = 20
@@ -4549,8 +4549,8 @@ priority  = 5
 guardflag = MA
 pausetime = 6,10
 sparkxy = 0, ifelse(Time = 0, -192, -220)
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 20
 ground.hittime  = 23
@@ -4572,8 +4572,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-440
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 20
 ground.hittime  = 23
@@ -4640,8 +4640,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-260
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 20
 ground.hittime  = 22
@@ -4729,8 +4729,8 @@ priority  = 5
 guardflag = MA
 pausetime = 15,15
 sparkxy = 0,-260
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 22
 ground.hittime  = 32
@@ -4787,8 +4787,8 @@ priority  = 4
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-260
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -4856,8 +4856,8 @@ priority  = 4
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-260
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 14
 ground.hittime  = 17
@@ -4951,8 +4951,8 @@ priority  = 4
 guardflag = MA
 pausetime = 9,9
 sparkxy = -60,-180
-hitsound   = 5,2
-guardsound = 6,0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 24
 ground.hittime  = 24
@@ -4973,8 +4973,8 @@ priority  = 5
 guardflag = MA
 pausetime = 12,12
 sparkxy = 0,-260
-hitsound   = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 24
 ground.hittime  = 24
@@ -5108,8 +5108,8 @@ priority  = 6
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 32
 ground.hittime  = 32
@@ -5130,8 +5130,8 @@ priority  = 5
 guardflag = MA
 pausetime = 15,15
 sparkxy = -40,-240
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 32
 ground.hittime  = 32
@@ -5219,8 +5219,8 @@ guardflag = MA
 pausetime = 30,30
 sparkno = 3
 sparkxy = 0,-440
-hitsound   = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 28
 ground.hittime  = 28
@@ -5404,6 +5404,14 @@ physics = N
 ctrl = 1
 sprpriority = 1
 
+
+[State 100, Air displacement]
+type = PlaySnd
+trigger1 = time = 0
+value = 9520, 15
+channel = 6
+volumescale = 100
+
 [State 100, DashAnim]
 type = ChangeAnim
 trigger1 = anim != (100 + var(41))
@@ -5494,6 +5502,14 @@ physics = N
 ctrl = 0
 sprpriority = 1
 anim = 105 + var(41)
+
+
+[State 105, Air displacement]
+type = PlaySnd
+trigger1 = time = 0
+value = 9520, 15
+channel = 6
+volumescale = 100
 
 [State 105, Slip]
 type = NotHitBy
@@ -5934,6 +5950,14 @@ velset = 0,0
 ctrl = 0
 poweradd = -250
 
+
+[State 740, Reappear behind opponent]
+type = PlaySnd
+trigger1 = time = 4
+value = 9520, 14
+channel = 7
+volumescale = 100
+
 [State 740, Consume read]
 type = VarSet
 trigger1 = time = 0
@@ -5982,7 +6006,8 @@ ownpal = 1
 [State 740, Snd]
 type = PlaySnd
 trigger1 = time = 1
-value = 0, 1
+value = 9520, 13
+channel = 6
 
 [State 740, AfterImage]
 type = AfterImage
@@ -6100,7 +6125,8 @@ trans = add
 [State 768, Snap]
 type = PlaySnd
 trigger1 = time = 0
-value = 0,1
+value = 9520, 13
+channel = 6
 
 [State 768, Plant]
 type = VelSet
@@ -6138,7 +6164,7 @@ reversal.attr = SCA, NA
 pausetime = 0, 0
 sparkno = S2352
 sparkxy = 0, -205
-hitsound = 6, 0
+hitsound = S9520, 17
 p1stateno = 766
 p2stateno = 767
 
@@ -6277,7 +6303,7 @@ reversal.attr = SCA, NA, SA, NT, ST
 pausetime = 16, 22
 sparkno = 3
 sparkxy = 25, -210
-hitsound = 5, 4
+hitsound = S9520, 17
 p1stateno = 746
 p2stateno = 747
 
@@ -6322,7 +6348,8 @@ ignorehitpause = 1
 [State 749, DeflectSnd]
 type = PlaySnd
 trigger1 = time = 1
-value = 0, 2
+value = 9520, 15
+channel = 6
 
 [State 749, DeflectGlow]
 type = PalFX
@@ -6419,7 +6446,8 @@ value = SCA
 [State 810, GrabLatchSnd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 3
+value = 9520, 5
+channel = 6
 
 ; Phase 1 (time 0..7): Hands visibly latched onto opponent's collar/shoulders [pose 19]
 [State 810, ClinchBind1]
@@ -6437,7 +6465,8 @@ pos = ifelse(var(43) = 5, 92, 76), ifelse(var(43) = 5, -56, -24)
 [State 810, GohanKneeHitSnd]
 type = PlaySnd
 trigger1 = var(43) != 5 && time = 10
-value = 5, 2
+value = 9520, 2
+channel = 6
 
 [State 810, GohanKneeShake]
 type = EnvShake
@@ -6474,7 +6503,8 @@ pos = ifelse(var(43) = 5, 108, 112), ifelse(var(43) = 5, -36, -54)
 [State 810, FinishImpactSnd]
 type = PlaySnd
 trigger1 = time = 21
-value = 5, 4
+value = 9520, 4
+channel = 6
 
 [State 810, FinishImpactShake]
 type = EnvShake
@@ -6585,7 +6615,8 @@ movetime = 4
 [State 746, BurstSnd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 4
+value = 9520, 18
+channel = 6
 
 [State 746, Shake]
 type = EnvShake
@@ -6671,10 +6702,33 @@ anim = 730
 velset = 0,0
 ctrl = 0
 
+
+[State 730, Charge pulse]
+type = PlaySnd
+trigger1 = time % 45 = 12
+value = 9520, 20
+channel = 9
+volumescale = 100
+
+[State 730, Charge arcs]
+type = PlaySnd
+trigger1 = time % 42 = 2 && (var(40) >= 2 || power >= 1800)
+value = 9520, 23
+channel = 8
+volumescale = 100
+
+[State 730, Sustained exertion]
+type = PlaySnd
+trigger1 = time = 24 && power < powermax
+value = 9521, 6
+channel = 10
+volumescale = 62
+
 [State 730, PlaySnd]
 type = PlaySnd
 trigger1 = time = 1
-value = 0, 3
+value = 9520, 19
+channel = 6
 
 [State 730, Aura Explod]
 type = Explod
@@ -6747,6 +6801,28 @@ anim = 730
 velset = 0, 0
 ctrl = 0
 
+
+[State 731, Charge pulse]
+type = PlaySnd
+trigger1 = time % 45 = 12
+value = 9520, 20
+channel = 9
+volumescale = 100
+
+[State 731, Charge arcs]
+type = PlaySnd
+trigger1 = time % 42 = 2 && (var(40) >= 2 || power >= 1800)
+value = 9520, 23
+channel = 8
+volumescale = 100
+
+[State 731, Sustained exertion]
+type = PlaySnd
+trigger1 = time = 24 && power < powermax
+value = 9521, 6
+channel = 10
+volumescale = 62
+
 [State 731, AddPower]
 type = PowerAdd
 trigger1 = 1
@@ -6754,8 +6830,9 @@ value = 16
 
 [State 731, ChargeSnd]
 type = PlaySnd
-trigger1 = time = 1 || (time > 1 && time % 28 = 0)
-value = 0, 4
+trigger1 = time = 1
+value = 9520, 19
+channel = 6
 
 [State 731, HoverDrift]
 type = VelSet
@@ -6836,7 +6913,8 @@ poweradd = 25
 [State 1105, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
-value = 0, 2
+value = 9520, 27
+channel = 6
 
 [State 1105, Projectile]
 type = Projectile
@@ -6858,8 +6936,8 @@ hitflag = MAF
 pausetime = 0, 10
 sparkno = 2
 sparkxy = 0, 0
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 14
 ground.hittime = 16
@@ -6885,7 +6963,8 @@ poweradd = -250
 [State 1115, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
-value = 0, 3
+value = 9520, 28
+channel = 6
 
 [State 1115, Shake]
 type = EnvShake
@@ -6915,8 +6994,8 @@ hitflag = MAF
 pausetime = 0, 12
 sparkno = 3
 sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 20
 ground.hittime = 22
@@ -6949,6 +7028,20 @@ anim = 1015
 velset = 0, 0
 ctrl = 0
 poweradd = -500
+
+
+[State 1015, Masenko call]
+type = PlaySnd
+trigger1 = time = 0 && var(32) = 0
+value = 9521, 5
+channel = 3
+volumescale = 100
+
+[State 1015, Space out calls]
+type = VarSet
+trigger1 = time = 0 && var(32) = 0
+v = 32
+value = 138
 
 [State 1015, MarkR1Used]
 type = VarSet
@@ -6994,7 +7087,8 @@ ownpal = 1
 [State 1015, MasenkoSnd]
 type = PlaySnd
 trigger1 = animelem = 2
-value = 0, 3
+value = 9520, 30
+channel = 6
 
 [State 1015, MasenkoShake]
 type = EnvShake
@@ -7057,8 +7151,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 20
 ground.hittime = 22
@@ -7082,6 +7176,20 @@ anim = 1019
 velset = -3.2, -2.2
 ctrl = 0
 poweradd = -500
+
+
+[State 1018, Masenko call]
+type = PlaySnd
+trigger1 = time = 0 && var(32) = 0
+value = 9521, 5
+channel = 3
+volumescale = 100
+
+[State 1018, Space out calls]
+type = VarSet
+trigger1 = time = 0 && var(32) = 0
+v = 32
+value = 138
 
 [State 1018, MarkR1Used]
 type = VarSet
@@ -7113,7 +7221,8 @@ add = 125, 92, -25
 [State 1018, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
-value = 0, 3
+value = 9520, 30
+channel = 6
 
 [State 1018, Shake]
 type = EnvShake
@@ -7173,8 +7282,8 @@ guard.hittime = 12
 guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 20
@@ -7285,8 +7394,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -210
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -7310,8 +7419,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -240
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -7335,8 +7444,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -260
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 22
 ground.hittime = 26
@@ -7429,8 +7538,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = -10, -230
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -7588,7 +7697,8 @@ add = 30, 95, 130
 [State 3055, Snd]
 type = PlaySnd
 trigger1 = animelem = 3
-value = 0, 4
+value = 9520, 31
+channel = 6
 
 [State 3055, Shake]
 type = EnvShake
@@ -7651,8 +7761,8 @@ guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
 sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 22
 ground.hittime = 24
@@ -7751,7 +7861,8 @@ add = 30, 95, 130
 [State 3056, Snd]
 type = PlaySnd
 trigger1 = animelem = 3
-value = 0, 4
+value = 9520, 31
+channel = 6
 
 [State 3056, Shake]
 type = EnvShake
@@ -7812,8 +7923,8 @@ guard.hittime = 12
 guard.ctrltime = 12
 guard.velocity = -6
 sparkno = 3
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 22
 ground.hittime = 24
@@ -8181,7 +8292,8 @@ ownpal = 1
 [State 3060, ReleaseRoarSnd]
 type = PlaySnd
 trigger1 = animelem = 3
-value = 0, 4
+value = 9520, 33
+channel = 6
 
 [State 3060, CataclysmicReleaseShake]
 type = EnvShake
@@ -8241,8 +8353,8 @@ hitflag = MAF
 pausetime = 0, 11
 sparkno = 3
 sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 7
 ground.type = High
 ground.slidetime = 26
 ground.hittime = 28
@@ -8281,8 +8393,8 @@ hitflag = MAF
 pausetime = 0, 11
 sparkno = 3
 sparkxy = 0, 0
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 8
+guardsound = S9520, 7
 ground.type = High
 ground.slidetime = 26
 ground.hittime = 28
@@ -8312,6 +8424,20 @@ anim = 21030
 velset = 0,0
 ctrl = 0
 poweradd = -500
+
+
+[State 1030, Cold challenge]
+type = PlaySnd
+trigger1 = time = 1 && var(40) = 2 && var(32) = 0
+value = 9521, 3
+channel = 3
+volumescale = 100
+
+[State 1030, Space out calls]
+type = VarSet
+trigger1 = time = 1 && var(40) = 2 && var(32) = 0
+v = 32
+value = 138
 
 [State 1030, Consume R1]
 type = VarSet
@@ -8378,8 +8504,8 @@ guard.ctrltime = 10
 guard.velocity = -12
 sparkno = 3
 sparkxy = -8,-210
-hitsound = 5,3
-guardsound = 6,0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = High
 ground.hittime = 26
 ground.velocity = -5,-24
@@ -8401,6 +8527,20 @@ anim = 23065
 velset = 0,0
 ctrl = 0
 poweradd = -2000
+
+
+[State 3065, Cold challenge]
+type = PlaySnd
+trigger1 = time = 1 && var(40) = 2 && var(32) = 0
+value = 9521, 4
+channel = 3
+volumescale = 100
+
+[State 3065, Space out calls]
+type = VarSet
+trigger1 = time = 1 && var(40) = 2 && var(32) = 0
+v = 32
+value = 138
 
 [State 3065, Consume R1]
 type = VarSet
@@ -8555,8 +8695,8 @@ hitflag = MAF
 pausetime = 8,8
 sparkno = 3
 sparkxy = -8,-175
-hitsound = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 7
 ground.velocity = 0,0
 p1stateno = 3066
 p2stateno = 3067
@@ -8580,8 +8720,8 @@ hitflag = MAF
 pausetime = 8,8
 sparkno = 3
 sparkxy = -8,-175
-hitsound = 5,4
-guardsound = 6,0
+hitsound = S9520, 4
+guardsound = S9520, 7
 ground.velocity = 0,0
 p1stateno = 3066
 p2stateno = 3067
@@ -8688,7 +8828,7 @@ hitflag = MAF
 pausetime = 10,14
 sparkno = 3
 sparkxy = -8,-245
-hitsound = 5,4
+hitsound = S9520, 4
 ground.type = High
 ground.hittime = 30
 ground.velocity = -34,-17
@@ -8800,8 +8940,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -218
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 16
@@ -8886,8 +9026,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -250
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 16
@@ -8972,8 +9112,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -103
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 18
 ground.hittime = 16
@@ -9058,8 +9198,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -157
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 18
 ground.hittime = 16
@@ -9144,8 +9284,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -321
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 16
@@ -9230,8 +9370,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -208
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 16
@@ -9316,8 +9456,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -260
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 16
@@ -9365,7 +9505,8 @@ ignorehitpause = 1
 [State 1117, Snd]
 type = PlaySnd
 trigger1 = time = 3 || time = 9 || time = 15
-value = 0, 2
+value = 9520, 28
+channel = 6
 
 [State 1117, BarrageBlast1]
 type = Projectile
@@ -9386,8 +9527,8 @@ guardflag = MA
 hitflag = MAF
 pausetime = 0, 10
 sparkno = 2
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 16
 ground.hittime = 20
@@ -9413,8 +9554,8 @@ guardflag = MA
 hitflag = MAF
 pausetime = 0, 10
 sparkno = 2
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 16
 ground.hittime = 20
@@ -9440,8 +9581,8 @@ guardflag = MA
 hitflag = MAF
 pausetime = 0, 12
 sparkno = 3
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -9520,8 +9661,8 @@ guard.velocity = -10
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -10, -205
-hitsound = 5, 1
-guardsound = 6, 0
+hitsound = S9520, 1
+guardsound = S9520, 5
 ground.type = Low
 ground.slidetime = 16
 ground.hittime = 12
@@ -9587,8 +9728,8 @@ guard.velocity = -12
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -10, -210
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 14
@@ -9614,7 +9755,8 @@ ctrl = 0
 [State 102, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 1
+value = 9520, 15
+channel = 6
 
 [State 102, AfterImage]
 type = AfterImage
@@ -9663,7 +9805,8 @@ ctrl = 0
 [State 107, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 1
+value = 9520, 15
+channel = 6
 
 [State 107, AfterImage]
 type = AfterImage
@@ -9712,7 +9855,8 @@ poweradd = 25
 [State 750, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 3
+value = 9520, 16
+channel = 6
 
 [State 750, AfterImage]
 type = AfterImage
@@ -9757,8 +9901,8 @@ hitflag = MAF
 pausetime = 10, 14
 sparkno = 2
 sparkxy = -10, -180
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 16
 ground.hittime = 22
@@ -9812,7 +9956,8 @@ ownpal = 1
 [State 754, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 3
+value = 9520, 16
+channel = 6
 
 [State 754, AfterImage]
 type = AfterImage
@@ -9904,7 +10049,8 @@ poweradd = 22
 [State 1106, Snd]
 type = PlaySnd
 trigger1 = animelem = 2
-value = 0, 2
+value = 9520, 27
+channel = 6
 
 [State 1106, AirProjectile]
 type = Projectile
@@ -9925,8 +10071,8 @@ guardflag = MA
 hitflag = MAF
 pausetime = 0, 10
 sparkno = 2
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 41
+guardsound = S9520, 9
 ground.type = High
 ground.slidetime = 14
 ground.hittime = 16
@@ -9994,8 +10140,8 @@ guard.velocity = -9
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -10, -220
-hitsound = 5, 0
-guardsound = 6, 0
+hitsound = S9520, 0
+guardsound = S9520, 5
 ground.type = High
 ground.slidetime = 14
 ground.hittime = 12
@@ -10071,8 +10217,8 @@ guard.velocity = -10
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -10, -195
-hitsound = 5, 1
-guardsound = 6, 0
+hitsound = S9520, 1
+guardsound = S9520, 5
 ground.type = Low
 ground.slidetime = 16
 ground.hittime = 12
@@ -10095,6 +10241,14 @@ velset = 0, 0
 ctrl = 0
 anim = 210 + var(41)
 poweradd = 58
+
+
+[State 210, Heavy effort]
+type = PlaySnd
+trigger1 = time = 1 && var(19) = 0 && var(40) != 2
+value = 9521, 0
+channel = 3
+volumescale = 100
 
 [State 210, MagnetStep]
 type = VelSet
@@ -10136,8 +10290,8 @@ guard.velocity = -13
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -210
-hitsound = 5, 2
-guardsound = 6, 0
+hitsound = S9520, 2
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 20
 ground.hittime = 16
@@ -10218,8 +10372,8 @@ guard.velocity = -18
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -200
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 3
+guardsound = S9520, 6
 ground.type = Low
 ground.slidetime = 22
 ground.hittime = 16
@@ -10243,6 +10397,14 @@ velset = 0, 0
 ctrl = 0
 anim = 218 + var(41)
 poweradd = 78
+
+
+[State 218, Heavy effort]
+type = PlaySnd
+trigger1 = time = 1 && var(19) = 0
+value = 9521, 1
+channel = 3
+volumescale = 100
 
 [State 218, MagnetLunge]
 type = VelSet
@@ -10287,8 +10449,8 @@ guard.velocity = -20
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -205
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 4
+guardsound = S9520, 7
 ground.type = Low
 ground.slidetime = 24
 ground.hittime = 18
@@ -10362,8 +10524,8 @@ guard.velocity = -15
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -10, -205
-hitsound = 5, 1
-guardsound = 6, 0
+hitsound = S9520, 1
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 10
 ground.hittime = 12
@@ -10449,8 +10611,8 @@ guard.velocity = -16
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -10, -260
-hitsound = 5, 3
-guardsound = 6, 0
+hitsound = S9520, 3
+guardsound = S9520, 7
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -10484,7 +10646,8 @@ ctrl = 0
 [State 605, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 1
+value = 9520, 16
+channel = 6
 
 [State 605, AfterImage]
 type = AfterImage
@@ -10558,8 +10721,8 @@ guard.velocity = -8
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -15, -220
-hitsound = 5, 0
-guardsound = 6, 0
+hitsound = S9520, 0
+guardsound = S9520, 5
 ground.type = High
 ground.slidetime = 12
 ground.hittime = 16
@@ -10618,8 +10781,8 @@ guard.velocity = -10
 sparkno = S2350
 guard.sparkno = S2352
 sparkxy = -46, ifelse(var(13), -194, -244)
-hitsound = 5, 1
-guardsound = 6, 0
+hitsound = S9520, 1
+guardsound = S9520, 5
 ground.type = High
 ground.slidetime = 14
 ground.hittime = 18
@@ -10645,6 +10808,14 @@ juggle = 2
 ctrl = 0
 anim = 610 + var(41)
 poweradd = 58
+
+
+[State 610, Heavy effort]
+type = PlaySnd
+trigger1 = time = 1 && var(19) = 0
+value = 9521, 1
+channel = 3
+volumescale = 100
 
 [State 610, Shoulder follows air step]
 type = VelSet
@@ -10690,8 +10861,8 @@ guard.velocity = -15
 sparkno = S2351
 guard.sparkno = S2352
 sparkxy = -39, -142
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 4
+guardsound = S9520, 6
 ground.type = High
 ground.slidetime = 18
 ground.hittime = 22
@@ -10718,6 +10889,14 @@ ctrl = 0
 anim = 1200
 poweradd = 65
 
+
+[State 1200, Heavy effort]
+type = PlaySnd
+trigger1 = time = 1 && var(19) = 0
+value = 9521, 0
+channel = 3
+volumescale = 100
+
 [State 1200, Snd]
 type = PlaySnd
 trigger1 = animelem = 1
@@ -10743,8 +10922,8 @@ hitflag = MAF
 pausetime = 15, 18
 sparkno = 3
 sparkxy = -10, -210
-hitsound = 5, 4
-guardsound = 6, 0
+hitsound = S9520, 4
+guardsound = S9520, 7
 ground.type = High
 ground.slidetime = 20
 ground.hittime = 24
@@ -10794,7 +10973,8 @@ freq = 95
 [State 770, WallSound]
 type = PlaySnd
 trigger1 = time >= 3 && backedgebodydist <= 18
-value = 5, 4
+value = 9520, 4
+channel = 6
 
 [State 770, FloorGuard]
 type = PosSet
@@ -10896,7 +11076,8 @@ darken = 1
 [State 748, Snd]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 4
+value = 9520, 18
+channel = 6
 
 [State 748, Shake]
 type = EnvShake
@@ -10972,7 +11153,7 @@ hitflag = MAF
 pausetime = 8, 12
 sparkno = 3
 sparkxy = 0, -190
-hitsound = 5, 4
+hitsound = S9520, 4
 ground.type = High
 ground.velocity = -22, -10
 air.velocity = -22, -10
@@ -11022,8 +11203,10 @@ movetime = 0
 
 [State 760, ClashSnd]
 type = PlaySnd
+triggerall = teamside = 1
 trigger1 = time = 0
-value = 5, 4
+value = 9520, ifelse(var(40) >= 2 && (enemynear, var(40)) >= 2, 12, ifelse(statetype = A || pos y < -10 || var(40) >= 2 || (enemynear, var(40)) >= 2, 11, 10))
+channel = 6
 
 [State 760, ClashShake]
 type = EnvShake
@@ -11118,8 +11301,10 @@ movetime = 0
 
 [State 761, ClashSnd]
 type = PlaySnd
+triggerall = teamside = 1
 trigger1 = time = 0
-value = 5, 4
+value = 9520, ifelse(var(40) >= 2 && (enemynear, var(40)) >= 2, 12, ifelse(statetype = A || pos y < -10 || var(40) >= 2 || (enemynear, var(40)) >= 2, 11, 10))
+channel = 6
 
 [State 761, Rumble]
 type = EnvShake
@@ -11261,8 +11446,10 @@ freq = 85
 
 [State 3100, ClashRoar]
 type = PlaySnd
+triggerall = teamside = 1
 trigger1 = time = 1 || time = 45 || time = 90
-value = 0, 4
+value = 9520, 35
+channel = 11
 
 ; --- HUMAN BUTTON MASHING (Square / Triangle / Circle / Cross!) ---
 [State 3100, HumanMash]
@@ -11283,7 +11470,8 @@ add = 90, 80, 45
 type = PlaySnd
 trigger1 = !AILevel && time = [4,153]
 trigger1 = command = "fresh_x" || command = "fresh_y" || command = "fresh_a" || command = "fresh_b"
-value = 0, 2
+value = 9520, 8
+channel = 7
 
 ; --- CPU RIVAL MASHING (Balanced thrilling tug-of-war!) ---
 [State 3100, CpuMash]
@@ -11484,7 +11672,8 @@ darken = 1
 [State 3105, Roar]
 type = PlaySnd
 trigger1 = time = 0
-value = 0, 4
+value = 9520, 36
+channel = 6
 
 [State 3105, MegaShake]
 type = EnvShake
@@ -11777,7 +11966,8 @@ sinadd = -220, -220, -220, 48
 [State 3500, RoarSnd]
 type = PlaySnd
 trigger1 = time = 14
-value = 0, 4
+value = 9520, ifelse(var(40) = 5, 39, ifelse(var(40) = 1, 37, 38))
+channel = 12
 
 [State 3500, Quake]
 type = EnvShake
@@ -11864,6 +12054,57 @@ ctrl = 1
 ;   - Live DBZ Scouter Power-Level Readout + Systemic Ground Craters & Debris
 ;===========================================================================
 [Statedef -2]
+
+
+[State -2, Gold aura breath]
+type = PlaySnd
+trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (stateno != [3050,3110]) && (stateno != [730,731]) && var(40) = 1 && gametime % 94 = 0
+value = 9520, 21
+channel = 8
+volumescale = 100
+
+[State -2, SSJ2 arc]
+type = PlaySnd
+trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (stateno != [3050,3110]) && (stateno != [730,731]) && var(40) = 2 && ifelse(stateno = 0, gametime % 47 = 0, gametime % 54 = 0)
+value = 9520, 22 + floor(gametime / 7) % 2
+channel = 8
+volumescale = 76 + (gametime % 29)
+
+[State -2, Cut the charge on release or interruption]
+type = StopSnd
+trigger1 = stateno != 730 && stateno != 731
+channel = 9
+
+[State -2, Release the power up voice]
+type = StopSnd
+trigger1 = stateno != 730 && stateno != 731
+channel = 10
+
+[State -2, Clear ambient channel before cinema]
+type = StopSnd
+trigger1 = roundstate != 2 || stateno = 3500 || (stateno = [3050,3110])
+channel = 8
+
+[State -2, Special voice timer]
+type = VarSet
+trigger1 = 1
+v = 32
+value = ifelse(roundstate = 2, max(0, var(32)-1), 0)
+
+[State -2, Recovery voice timer]
+type = VarSet
+trigger1 = 1
+v = 19
+value = ifelse(roundstate = 2, max(0, var(19)-1), 0)
+
+[State -2, Shattered guard]
+type = PlaySnd
+triggerall = time = 0 && (prevstateno = [120,155] || prevstateno = 720)
+trigger1 = movetype = H && !gethitvar(guarded) && (enemynear, var(52) > 0)
+value = 9520, 40
+channel = 7
+ignorehitpause = 1
+persistent = 0
 
 [State -2, Reset the arena during introductions]
 type = ModifyBGCtrl
@@ -12435,7 +12676,8 @@ ignorehitpause = 1
 [State -2, ClothTearSnd]
 type = PlaySnd
 trigger1 = roundstate = 2 && var(46) > var(48)
-value = 5, 2
+value = 9520, 42
+channel = 7
 ignorehitpause = 1
 
 [State -2, ClothTearShake]
@@ -12651,6 +12893,20 @@ trigger1 = var(58) > 0
 v = 59
 value = 24
 ignorehitpause = 1
+
+
+[State -2, Clean hit breath]
+type = PlaySnd
+trigger1 = roundstate = 2 && alive && movetype = H && time = 0 && !gethitvar(guarded) && gethitvar(damage) > 0 && var(19) = 0 && (enemynear, stateno != [3060,3106])
+value = 9521, 2
+channel = 3
+volumescale = 100
+
+[State -2, One reaction per flurry]
+type = VarSet
+trigger1 = roundstate = 2 && alive && movetype = H && time = 0 && !gethitvar(guarded) && gethitvar(damage) > 0 && var(19) = 0 && (enemynear, stateno != [3060,3106])
+v = 19
+value = 57
 
 [State -2, First free movement after a real hit]
 type = Explod

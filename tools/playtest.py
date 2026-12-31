@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import tempfile
 
+import combat_audio
+
 ENGINE = Path(__file__).resolve().parents[1] / "ikemen"
 BINARY = "Ikemen_GO_MacOS"
 FIGHTERS = ("teen_gohan", "vegeta")
@@ -67,6 +69,7 @@ def prepare(game, mode):
     # Reload a fresh checkout for each round of testing, including live edits.
     shutil.copytree(ENGINE, game, ignore=shutil.ignore_patterns("replays", "*.log", "ikemen*.png"))
     load_score(game)
+    combat_audio.meter_bank(game)
     (game / "save/replays").mkdir(exist_ok=True)
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:

@@ -118,6 +118,12 @@ Routed the Gohan awakening, ultimate art and Vegeta’s print panels through one
 
 Added two stage rotations and a single-stream score hook. Vegeta opens with heavy guitar and follows with industrial percussion. The first gold flash triggers Pride. Gohan’s red snap triggers the cleaned excerpt of the supplied awakening recording. Ultra Ego keeps the current stream. In the native automated match, Gohan took over from Vegeta on the correct tick and his music also played through a separate Ultra Ego reveal. Both runs advanced to Iron when the cue ended. See `tools/verify_score.py` and the music section of `COMBAT_SPEC.md`.
 
+## Combat effects and voices
+
+Added form-aware pulses, charge and transformation voices, close-range clash rings, impacts, blocks, movement, projectiles, and beam effects. Gohan’s idle SSJ2 sparks follow the 47-tick visual. Ultra Ego reacts on recovery from a clean hit. Physical clash states emit one shared cue. Var 19 spaces recovery reactions and var 32 spaces special calls. Neither controls an attack.
+
+Native tests reached the paired 761 clash, a blocked jab, a clean heavy, Ultra Ego recovery, Hakai, Galick Gun, SSJ2 awakening, charge, vanish and repeated Masenko. Listening to the game output caught the stock level chime covering calls. A second recording verified the quieter meter pulse.
+
 ## Recovery Procedure
 To restore any verified checkpoint non-destructively (never force-push or rewrite history):
 ```bash

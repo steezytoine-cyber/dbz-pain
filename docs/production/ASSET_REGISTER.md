@@ -11,7 +11,7 @@
 | `ikemen/chars/teen_gohan_ssj/teen_gohan_ssj.sff` | Compiled Fighter SFF v2 (585 sprites) | Project-authored SSJ/SSJ2 sprites + battle damage + FX | Active |
 | `ikemen/chars/vegeta/vegeta.sff` | Compiled Fighter SFF v2 (1239 sprites) | Project-authored Base/SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
 | `ikemen/chars/vegeta_ssj/vegeta_ssj.sff` | Compiled Fighter SFF v2 (1023 sprites) | Project-authored SSJ/SSG/SSB/UE sprites + battle damage + FX | Active |
-| `ikemen/chars/*/teen_gohan.snd`, `vegeta.snd` | Sound archives | Stock effects plus original nonverbal Sound recordings in group 9500, mono PCM at 24 kHz. Gohan uses 0 for his attack. Vegeta uses 0 for his strike and 1 for his burst. | Initial combat vocals only. Dialogue and remaining effects pending. |
+| `ikemen/chars/*/teen_gohan.snd`, `vegeta.snd` | Sound archives | Stock effects plus original nonverbal Sound recordings in group 9500, mono PCM at 24 kHz. Gohan uses 0 for his attack. Vegeta uses 0 for his strike and 1 for his burst. | Combat sound groups and dialogue are listed below. |
 | `tools/form_palette.swift` | Vegeta indices 0–21 | Pose-specific hair boundaries for God, Blue, Ultra Ego and the three base grapple frames. Reuses each damage tier’s gold drawing. | Active |
 | `tools/reaction_rig.swift` | Fighter indices 22–37 | Sixteen poses with eight expressions per appearance, including damaged variants and standalone transformed fighters. | Active |
 | `tools/attack_rig.swift` | Fighter indices 38–99 | 46 attack and 16 movement keys per appearance. Uses the original punches, kicks, flight and takeoff artwork in the supplied fighter archives. | Active |
@@ -36,3 +36,9 @@ The game reads stereo 44.1 kHz MP3s from `ikemen/data/dbzpain/music/`. Keep the 
 
 - Abyss and Iron are original Sound instrumentals for Vegeta’s stage rotation. Canyon is the original Rocky Wasteland opener. Pride is an original first Super Saiyan theme.
 - Fracture is an 18.4-second edit of the creator-supplied December 30 awakening recording. The snap at 28.075–28.56 seconds overlaps the section at 47.22–65.27 seconds by 100 ms. Local six-stem Demucs separation removes the vocal stem. Four short edits reduce reactions in the effects stem. The mix cuts low mids and lifts the upper register. It ends before the narrator. Keep this reference edit in the private build and review clearance before any public release.
+
+## Fighter sound banks
+
+Each fighter and its Super Saiyan variant carry group 9520 (45 effects and layered cues) and 9521 (eight original vocal takes). The voice sessions continue the established Sound finisher performances. Sound provided the raw contact, electricity and beam material. The mix uses edited transients, synthesized pressure waves, pitch sweeps, and short echoes. The in-game masters are mono 24 kHz PCM in the checked-in SNDs.
+
+`tools/combat_audio.py` binds the cues during `--combat-only`. Both the builder and playtester derive the local meter sound bank from the installed announcer file and replace level chime 21,0 with 9520,43. The original source bank remains available for rebuilds.

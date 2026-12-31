@@ -5,6 +5,7 @@ import re
 import struct
 import power_scale
 import awakenings
+import combat_audio
 
 CHARS = Path(__file__).resolve().parents[1] / "ikemen/chars"
 # First active tick (zero based), number of active ticks, total duration.
@@ -258,6 +259,14 @@ def verify(slug):
             assert pos+16+size <= len(data)
             clips.add(idx)
         pos = nxt
+    # Keep the audio in both the base and alternate fighter archives.
+    bank = dict(combat_audio.samples(data))
+    for group, size in ((9520, 45), (9521, 8)):
+        for index in range(size):
+            assert len(bank[group, index]) > 44, (slug, group, index)
+    for state in (200, 400, 430, 410, 610, 1105, 1015, 3055, 3060):
+        block = cns.split(f"[Statedef {state}]")[1].split("[Statedef ")[0]
+        assert "hitsound = S9520," in block, (slug, state)
     assert {0,2,3,4,6,8} <= clips
     if vegeta:
         assert {5,7,9} <= clips
