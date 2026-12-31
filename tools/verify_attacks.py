@@ -261,7 +261,7 @@ def verify(slug):
         pos = nxt
     # Keep the audio in both the base and alternate fighter archives.
     bank = dict(combat_audio.samples(data))
-    for group, size in ((9520, 45), (9521, 8)):
+    for group, size in ((9520, 49), (9521, 8), (9522, 15)):
         for index in range(size):
             assert len(bank[group, index]) > 44, (slug, group, index)
     for state in (200, 400, 430, 410, 610, 1105, 1015, 3055, 3060):

@@ -10944,10 +10944,31 @@ volumescale = 100
 
 [State 730, Charge arcs]
 type = PlaySnd
-trigger1 = time % 42 = 2 && (var(40) >= 2 || power >= 1800)
-value = 9520, 23
+trigger1 = time % 42 = 2 && var(40) = 2
+value = 9520, 22 + floor(time / 42) % 2
 channel = 8
 volumescale = 100
+
+[State 730, God heat]
+type = PlaySnd
+trigger1 = time % 54 = 2 && var(40) = 3
+value = 9520, 45
+channel = 8
+volumescale = 100
+
+[State 730, Blue pressure]
+type = PlaySnd
+trigger1 = time % 48 = 2 && var(40) = 4
+value = 9520, 46
+channel = 8
+volumescale = 100
+
+[State 730, Destruction arcs]
+type = PlaySnd
+trigger1 = time % 42 = 2 && var(40) = 5
+value = 9520, 26
+channel = 8
+volumescale = 90 + 4 * var(42)
 
 [State 730, Sustained exertion]
 type = PlaySnd
@@ -11043,10 +11064,31 @@ volumescale = 100
 
 [State 731, Charge arcs]
 type = PlaySnd
-trigger1 = time % 42 = 2 && (var(40) >= 2 || power >= 1800)
-value = 9520, 23
+trigger1 = time % 42 = 2 && var(40) = 2
+value = 9520, 22 + floor(time / 42) % 2
 channel = 8
 volumescale = 100
+
+[State 731, God heat]
+type = PlaySnd
+trigger1 = time % 54 = 2 && var(40) = 3
+value = 9520, 45
+channel = 8
+volumescale = 100
+
+[State 731, Blue pressure]
+type = PlaySnd
+trigger1 = time % 48 = 2 && var(40) = 4
+value = 9520, 46
+channel = 8
+volumescale = 100
+
+[State 731, Destruction arcs]
+type = PlaySnd
+trigger1 = time % 42 = 2 && var(40) = 5
+value = 9520, 26
+channel = 8
+volumescale = 90 + 4 * var(42)
 
 [State 731, Sustained exertion]
 type = PlaySnd
@@ -11113,8 +11155,8 @@ removeongethit = 1
 
 [State 731, AirChargeLightning]
 type = Explod
-trigger1 = (var(40) >= 2 || power >= 1800) && (time % 14 = 2)
-anim = 2040
+trigger1 = (var(40) = 2 || var(40) = 5) && (time % 14 = 2)
+anim = ifelse(var(40) = 5, 2044, 2040)
 pos = 0, 0
 postype = p1
 bindtime = -1
@@ -12570,6 +12612,7 @@ supermovetime = 999
 
 [State 3060, ChargeBioLightning]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 6 || time = 20 || time = 34
 anim = 2040
 pos = 0, -10
@@ -14749,6 +14792,21 @@ trigger1 = time >= 10 && command = "hold_w"
 value = 50
 ctrl = 1
 
+; Challenge uses the current pose bank. No armor or freeze during a taunt.
+[Statedef 795]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 195 + var(41)
+velset = 0,0
+
+[State 795, Recover]
+type = ChangeState
+trigger1 = animtime = 0 || time >= 34
+value = 0
+ctrl = 1
+
 ;--- Aerial Soft Ki Blast (Circle in Mid-Air or Flight!) ---
 [Statedef 1106]
 type = A
@@ -16679,7 +16737,7 @@ sinadd = -220, -220, -220, 48
 [State 3500, RoarSnd]
 type = PlaySnd
 trigger1 = time = 14
-value = 9520, ifelse(var(40) = 5, 39, ifelse(var(40) = 1, 37, 38))
+value = 9520, ifelse(var(40) = 5, 39, ifelse(var(40) = 1, 37, ifelse(var(40) = 2, 38, 44 + var(40))))
 channel = 12
 
 [State 3500, Quake]
@@ -16728,8 +16786,8 @@ ownpal = 1
 
 [State 3500, BioLightningBurst]
 type = Explod
-trigger1 = time = 14 && var(40) >= 2
-anim = 2040
+trigger1 = time = 14 && (var(40) = 2 || var(40) = 5)
+anim = ifelse(var(40) = 5, 2044, 2040)
 pos = 0, 0
 postype = p1
 bindtime = -1
@@ -16783,10 +16841,17 @@ value = 9520, 22 + floor(gametime / 7) % 2
 channel = 8
 volumescale = 76 + (gametime % 29)
 
-[State -2, Divine wind]
+[State -2, God convection]
 type = PlaySnd
-trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (stateno != [3050,3110]) && (stateno != [730,731]) && (var(40) = [3,4]) && gametime % 84 = 0
-value = 9520, 21 + var(40)
+trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (stateno != [3050,3110]) && (stateno != [730,731]) && var(40) = 3 && gametime % 84 = 0
+value = 9520, 24
+channel = 8
+volumescale = 100
+
+[State -2, Blue current]
+type = PlaySnd
+trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (stateno != [3050,3110]) && (stateno != [730,731]) && var(40) = 4 && gametime % 72 = 0
+value = 9520, 25
 channel = 8
 volumescale = 100
 
@@ -16796,6 +16861,14 @@ trigger1 = roundstate = 2 && alive && movetype != H && stateno != 3500 && (state
 value = 9520, ifelse(gametime % 120 = 0, 26, 44)
 channel = 8
 volumescale = 78 + 4 * var(42)
+
+[State -2, Speech yields to damage, charging, attacks and cinematics]
+type = StopSnd
+trigger1 = roundstate != 2 || movetype = H || stateno = 3500 || (stateno = [730,731])
+trigger2 = (stateno = [1000,3499]) || (time = 0 && (stateno = 210 || stateno = 218 || stateno = 610))
+trigger3 = numenemy && ((enemynear, stateno = 3500) || (enemynear, stateno = [3050,3110]))
+channel = 13
+ignorehitpause = 1
 
 [State -2, Cut the charge on release or interruption]
 type = StopSnd
@@ -17221,7 +17294,7 @@ ignorehitpause = 1
 [State -2, ClearTransformLatchOnRelease]
 type = VarSet
 trigger1 = var(34) > 0 && stateno != 3500
-trigger1 = command != "dbz_transform" && !(command = "hold_c" && command = "hold_d") && !(command = "hold_z" && command = "hold_d")
+trigger1 = command != "hold_c" || command != "hold_d"
 v = 34
 value = 0
 ignorehitpause = 1
@@ -17675,7 +17748,7 @@ ignorehitpause = 1
 ; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
 [State -2, HighKiAndSSJFlameAura]
 type = Explod
-trigger1 = roundstate = 2 && ((var(40) = 0 && power >= 2000) || var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
+trigger1 = roundstate = 2 && (var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
 anim = 2030
 pos = 0, 12
 postype = p1

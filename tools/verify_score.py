@@ -23,7 +23,8 @@ value = 1
 [State -2, transform]
 type = AssertInput
 trigger1 = var(17) = {tick}
-flag = s
+flag = c
+flag2 = d
 """
     path.write_text(code.replace(marker, marker + lab))
 

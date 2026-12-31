@@ -6,13 +6,13 @@ buffer.time = 1
 
 [Command]
 name = "TagShiftBack"
-command = d
+command = /$D, s
 time = 1
 buffer.time = 1
 
 [Command]
 name = "TagShiftFwd"
-command = w
+command = s
 time = 1
 buffer.time = 1
 

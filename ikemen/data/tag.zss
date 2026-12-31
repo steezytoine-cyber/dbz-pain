@@ -29,7 +29,7 @@ if $partnerCnt >= numPartner {
 [Function TagAISwitch(nextPartnerId, previousPartnerId) partnerId]
 let partnerId = 0;
 if const(TagCommandAIChance) >= randomRange(1, 100) {
-	if command = "TagShiftFwd" {
+	if command = "TagShiftFwd" && command != "TagShiftBack" {
 		let partnerId = $nextPartnerId;
 	} else if command = "TagShiftBack" {
 		let partnerId = $previousPartnerId;
@@ -282,7 +282,7 @@ if !const(Default.Enable.Tag) || isHelper || teamSide = 0 {
 							map(_iksys_tagPartnerId) := $partnerId;
 						}
 						let partnerId = map(_iksys_tagPartnerId);
-					} else if command = "TagShiftFwd" {
+					} else if command = "TagShiftFwd" && command != "TagShiftBack" {
 						let partnerId = $nextPartnerId;
 					} else if command = "TagShiftBack" {
 						let partnerId = $previousPartnerId;

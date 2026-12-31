@@ -167,11 +167,6 @@ time = 12
 buffer.time = 1
 
 [Command]
-name = "dbz_transform"
-command = s
-time = 1
-
-[Command]
 name = "dbz_up_tap"
 command = U
 time = 1
@@ -268,6 +263,12 @@ triggerall = (enemynear, var(52) > 0) && !var(54)
 trigger1 = ctrl || stateno = 720 || stateno = 755 || stateno = 100
 trigger2 = stateno = [120,132]
 
+[State -1, Manual challenge]
+type = ChangeState
+value = 795
+triggerall = roundstate = 2 && ctrl && statetype = S && stateno = 0
+trigger1 = map(pain_taunt) = 1
+
 ; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
@@ -276,16 +277,14 @@ value = 3500
 triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
 triggerall = (ctrl || stateno = 730 || stateno = 731 || stateno = 720 || stateno = 755)
-trigger1 = command = "dbz_transform"
-trigger2 = command = "hold_c" && command = "hold_d"
-trigger3 = command = "hold_z" && command = "hold_d"
+trigger1 = command = "hold_c" && command = "hold_d"
 
 ; EFFORTLESS DOUBLE-JUMP -> FREE 8-WAY DBZ FLIGHT (Tap Up in mid-air to float & fly anywhere around the stage!)
 [State -1, DBZ Effortless Mid-Air Flight]
 type = ChangeState
 value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
-trigger1 = command = "dbz_up_tap"
+trigger1 = command = "dbz_up_tap" || (command = "holdup" && time >= 10)
 trigger1 = stateno != 605 || time >= 8
 
 ; Guard plus a fresh L1 press slips through the incoming attack.
@@ -494,7 +493,7 @@ trigger5 = (stateno = 1000 || stateno = 1200) && movecontact
 type = ChangeState
 value = 755
 trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
-trigger1 = command = "dbz_up_tap"
+trigger1 = command = "dbz_up_tap" || (command = "holdup" && time >= 10)
 
 
 ; Square + Cross (x+a, not holding R1): Dedicated Authentic DBZ Grapple / Throw!

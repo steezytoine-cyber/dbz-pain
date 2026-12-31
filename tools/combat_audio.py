@@ -72,7 +72,7 @@ def replace_sounds(state, body, vegeta):
             block = block.replace("trigger1 =", "triggerall = teamside = 1\ntrigger1 =", 1)
             index = "ifelse(var(40) >= 2 && (enemynear, var(40)) >= 2, 12, ifelse(statetype = A || pos y < -10 || var(40) >= 2 || (enemynear, var(40)) >= 2, 11, 10))"
         elif state == 3500:
-            index = "ifelse(var(40) = 5, 39, ifelse(var(40) = 1, 37, 38))"
+            index = "ifelse(var(40) = 5, 39, ifelse(var(40) = 1, 37, ifelse(var(40) = 2, 38, 44 + var(40))))"
             channel = 12
         elif state == 3100 and "ClashRoar" in block:
             block = block.replace("trigger1 =", "triggerall = teamside = 1\ntrigger1 =", 1)
@@ -114,7 +114,10 @@ def start_cues(state, vegeta):
         return cue(state, "Reappear behind opponent", "time = 4", 14, 7)
     if state in (730,731):
         return (cue(state, "Charge pulse", "time % 45 = 12", 20, 9)
-                + cue(state, "Charge arcs", "time % 42 = 2 && (var(40) >= 2 || power >= 1800)", 23, 8)
+                + cue(state, "Charge arcs", "time % 42 = 2 && var(40) = 2", "22 + floor(time / 42) % 2", 8)
+                + cue(state, "God heat", "time % 54 = 2 && var(40) = 3", 45, 8)
+                + cue(state, "Blue pressure", "time % 48 = 2 && var(40) = 4", 46, 8)
+                + cue(state, "Destruction arcs", "time % 42 = 2 && var(40) = 5", 26, 8, volume="90 + 4 * var(42)")
                 + cue(state, "Sustained exertion", "time = 24 && power < powermax", 6, 10, voice=True, volume=62))
     if state in (1015,1018) and not vegeta:
         return callout(state, "Masenko call", "time = 0", 5)
@@ -140,11 +143,19 @@ def atmosphere(vegeta):
     sounds += cue(-2, "SSJ2 arc", active + " && var(40) = 2 && " + arc,
                   "22 + floor(gametime / 7) % 2", 8, volume="76 + (gametime % 29)")
     if vegeta:
-        sounds += cue(-2, "Divine wind", active + " && (var(40) = [3,4]) && gametime % 84 = 0",
-                      "21 + var(40)", 8)
+        sounds += cue(-2, "God convection", active + " && var(40) = 3 && gametime % 84 = 0", 24, 8)
+        sounds += cue(-2, "Blue current", active + " && var(40) = 4 && gametime % 72 = 0", 25, 8)
         sounds += cue(-2, "Destruction pulse", active + " && var(40) = 5 && gametime % 60 = 0",
                       "ifelse(gametime % 120 = 0, 26, 44)", 8, volume="78 + 4 * var(42)")
     return sounds + """
+[State -2, Speech yields to damage, charging, attacks and cinematics]
+type = StopSnd
+trigger1 = roundstate != 2 || movetype = H || stateno = 3500 || (stateno = [730,731])
+trigger2 = (stateno = [1000,3499]) || (time = 0 && (stateno = 210 || stateno = 218 || stateno = 610))
+trigger3 = numenemy && ((enemynear, stateno = 3500) || (enemynear, stateno = [3050,3110]))
+channel = 13
+ignorehitpause = 1
+
 [State -2, Cut the charge on release or interruption]
 type = StopSnd
 trigger1 = stateno != 730 && stateno != 731

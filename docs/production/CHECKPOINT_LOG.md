@@ -134,3 +134,7 @@ git checkout -b inspect-<hash> <hash>
 # Or revert a specific commit cleanly on main:
 git revert <commit-hash>
 ```
+
+## Controller and rival dialogue
+
+VS CPU selection, stick plus hat, manual team tag, touchpad taunt, visible pause, contextual replies and separate aura rules. See [controls](INPUT_LOCK.md) and [form direction](FORM_DIRECTION.md). Use verify_controls.py and verify_score.py for native smoke tests on Mac. Confirm physical button feel and OS capture shortcuts by hand.

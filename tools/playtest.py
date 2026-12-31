@@ -22,6 +22,7 @@ CHOICES += ("Gohan   ·   Transform to SSJ2 vs CPU Ultra Ego", "Vegeta   ·   Tr
 CHOICES += ("Ultra Ego Vegeta   ·   Movement practice", "Ultra Ego Vegeta   ·   Fight CPU SSJ2 Gohan")
 CHOICES += ("SSJ2 Gohan   ·   Cell Games practice", "SSJ2 Gohan   ·   Fight CPU Ultra Ego Vegeta")
 CHOICES += ("Vegeta   ·   First Super Saiyan reveal vs CPU Gohan",)
+CHOICES += ("Select your fighter and CPU   ·   VS CPU",)
 ROUTES = (
     ("□  □  ↓△  ↑  □  ×  ·  □  ×  △", "A  A  ↓S  ↑  A  Z  ·  A  Z  S"),
     ("□  □  △  △  ·  □  □  △  △  R1+□", "A  A  S  S  ·  A  A  S  S  D+A"),
@@ -59,7 +60,8 @@ def load_score(game):
     # Load the same hook on the disposable copy, leaving the real save intact.
     path = game / "save/config.json"
     config = json.loads(path.read_text())
-    config["CommonLua"].insert(0, "require('external.mods.dbz_score')")
+    for module in ("dbz_score", "dbz_controls", "dbz_banter"):
+        config["CommonLua"].insert(0, f"require('external.mods.{module}')")
     path.write_text(json.dumps(config, indent=2))
 
 
@@ -71,6 +73,8 @@ def prepare(game, mode):
     load_score(game)
     combat_audio.meter_bank(game)
     (game / "save/replays").mkdir(exist_ok=True)
+    if mode == 17:
+        return ["./"+BINARY, "-dbzselect", "1", "-AppleMagnifiedMode", "YES"]
     stage = Path("stages") / (STAGES[fighter] + ".def")
     if practice or mode >= 8:
         gap = (120, 110, None, None, 320, 320, 565, 565, 425, 425, 425, 425, 240, 220, 120, 260, 400)[mode]
@@ -100,18 +104,20 @@ def prepare(game, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = ("gohan", "vegeta", "gohan-cpu", "vegeta-cpu", "gohan-move", "vegeta-move", "gohan-range", "vegeta-range",
-             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form", "ego-practice", "ego-cpu", "cell-practice", "cell-cpu", "prince-form")
+             "gohan-finish", "vegeta-finish", "gohan-form", "vegeta-form", "ego-practice", "ego-cpu", "cell-practice", "cell-cpu", "prince-form", "select")
     parser.add_argument("mode", nargs="?", choices=modes)
     args = parser.parse_args()
     if not (ENGINE / BINARY).is_file():
         parser.error(f"Missing local engine at {ENGINE / BINARY}")
     direct = args.mode is not None
-    mode = modes.index(args.mode) if direct else choose(0)
+    mode = modes.index(args.mode) if direct else choose(17)
     while mode is not None:
         pad, keys = ROUTES[mode % 2]
-        if mode == 16:
+        if mode == 17:
+            pad, keys = "D-pad or stick, Cross to select", "Arrows, Z to select"
+        elif mode == 16:
             pad, keys = ROUTES[1]
-            print("Press Create or Return for Vegeta's first Super Saiyan transformation.")
+            print("Press R2 + L1 or C + Q for Vegeta's first Super Saiyan transformation.")
         elif mode >= 14:
             pad, keys = ROUTES[0]
             print("SSJ2 starts with a body shot and a high cross. Follow with Down + Triangle, then Up.")
@@ -127,12 +133,14 @@ def main():
             pad, keys = (("R1+□  Masenko     R1+△  Kamehameha     R1+×  Father-Son", "D+A    D+S    D+Z"),
                          ("R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"))[mode%2]
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
-        if mode >= 8:
+        if mode == 17:
+            print("Pick P1, CPU, then stage. Create tags in team fights.")
+        elif mode >= 8:
             print("R1+× (D+Z) starts your ultimate for 2000 Ki. A clean hit breaks the stage.")
             print("Answer a beam with a beam within 12 ticks. Tap face buttons to win the clash.")
             print("Tap L1 (Q) just before impact to teleport behind the attacker for 250 Ki.")
             if mode in (10, 11):
-                print("Press Create or Return at the start to see the final transformation.")
+                print("Press R2 + L1 or C + Q at the start to see the final transformation.")
             if mode in (14, 15):
                 print("R1+Cross fires the one-handed Father-Son Kamehameha.")
                 print("Ultra Ego can brace the beam. Watch for a punish after he commits.")
@@ -150,9 +158,9 @@ def main():
         else:
             print("At the dot, wait for contact and tap the next light as the pause ends.")
         if mode < 12:
-            print("Create or Return transforms at 1000 Ki.")
+            print("R2 + L1 or C + Q transforms at 1000 Ki.")
         print("Hold R2 or C to charge.")
-        print("L2 or W guards. Esc exits the match.\n", flush=True)
+        print("L2 or W guards. Options or Esc pauses. Touchpad or T taunts.\n", flush=True)
         with tempfile.TemporaryDirectory(prefix="pain-playtest-") as temp:
             game = Path(temp) / "ikemen"
             command = prepare(game, mode)

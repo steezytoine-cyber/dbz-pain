@@ -42,3 +42,7 @@ The game reads stereo 44.1 kHz MP3s from `ikemen/data/dbzpain/music/`. Keep the 
 Each fighter and its Super Saiyan variant carry group 9520 (45 effects and layered cues) and 9521 (eight original vocal takes). The voice sessions continue the established Sound finisher performances. Sound provided the raw contact, electricity and beam material. The mix uses edited transients, synthesized pressure waves, pitch sweeps, and short echoes. The in-game masters are mono 24 kHz PCM in the checked-in SNDs.
 
 `tools/combat_audio.py` binds the cues during `--combat-only`. Both the builder and playtester derive the local meter sound bank from the installed announcer file and replace level chime 21,0 with 9520,43. The original source bank remains available for rebuilds.
+
+## Rival speech and aura extensions
+
+Group 9522 has 15 original English Sound performances per fighter in both starting archives. The new takes continue the existing generated voices. Entry 2 names the opponent. Entries 9520/24–25 and 45–48 cover God and Blue idle, charge and reveal. The effects use filtered air, transients and the existing original reveal vocal. No show recordings were added.

@@ -35,7 +35,7 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `1116, 1118` | **R1 + Circle** (Technical) | `hold_z + b` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Super Dragon Flight** (invulnerable-startup melee rising anti-air uppercut launcher — cancelable on hit into Super Dash/Flight/Air Kamehameha); Vegeta outside Ultra Ego = **Galick Gun** (authentic Saiyan Saga side-coil charge `pose 17` → royal violet-magenta beam `2072/2200` + downward air Galick Gun). |
 | `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan = **Father-Son Kamehameha** (`3060` at all ranges) or SSJ2 forward + R1 + Cross for **Two Blows**; Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
 | `3100, 3105, 3106` | Beam Struggle | Opposing Super/Ultimate beams | 0 | Cosmic speedlines, 9-stage mash meter, white-out detonation. |
-| `3500` | Canon Transformation | `Create`, `R2+L1`, `R1+L1` | `-1000` | Gohan `Base→SSJ→SSJ2`; Vegeta `Base→SSJ→SSJ2→SSG→SSB→Ultra Ego`. Phase 1 adds `var(34)` release latch. |
+| `3500` | Canon Transformation | `R2+L1` | `-1000` | Gohan `Base→SSJ→SSJ2`; Vegeta `Base→SSJ→SSJ2→SSG→SSB→Ultra Ego`. Phase 1 adds `var(34)` release latch. |
 
 ---
 
@@ -101,7 +101,7 @@ The launcher, spike, timed reversal and Cannon detonation can trigger a 12-tick 
 
 ## Scouter portraits
 
-Create or Return spends 1000 Ki to transform. R2 or C charges. The small portrait follows the current form on either side. Vegeta's two golden forms share body art and SSJ2 gains blue electrical accents in the portrait. The original small and large faces stay in slots 9000,0 and 9000,1. Run `python3 tools/build_ikemen.py --portraits` after changing form art. The damage remaps reset sprite mappings, so the portrait is reapplied after every tier change. The native engine clears form mappings at the round boundary.
+R2 + L1 or C + Q spends 1000 Ki to transform. R2 or C charges. The small portrait follows the current form on either side. Vegeta's two golden forms share body art and SSJ2 gains blue electrical accents in the portrait. The original small and large faces stay in slots 9000,0 and 9000,1. Run `python3 tools/build_ikemen.py --portraits` after changing form art. The damage remaps reset sprite mappings, so the portrait is reapplied after every tier change. The native engine clears form mappings at the round boundary.
 
 To check this visually, transform both players in practice, take damage through a clothing change, finish the round and check the opening portraits. Repeat with Vegeta as P1 to check the opposite side.
 
@@ -125,7 +125,7 @@ The [Granolah arc recap](https://en.dragon-ball-official.com/news/01_1272.html) 
 
 - When Vegeta loses life in hit stun outside guard, add twice the life lost as Ki, capped at 95 per tick. Add one stack per damaging tick, up to eight. Each adds 0.04 to the attack multiplier before combo scaling. Health and hit stun still apply. Variables 57 and 58 track life and the current loss.
 - The first frame back in control shows a violet flare. Variable 59 gives the CPU a short chance to retaliate at close range, expiring on attack or after 24 controllable ticks. Human players retain control.
-- Use `vegeta-form` in the playtest launcher for Blue against CPU Gohan, or `gohan-form` for SSJ Gohan against CPU Ultra Ego. Press Create or Return to transform, then R1 + Cross or D + Z to spend the remaining 2000 Ki. The launcher changes only the temporary fighter definitions.
+- Use `vegeta-form` in the playtest launcher for Blue against CPU Gohan, or `gohan-form` for SSJ Gohan against CPU Ultra Ego. Press R2 + L1 or C + Q to transform, then R1 + Cross or D + Z to spend the remaining 2000 Ki. The launcher changes only the temporary fighter definitions.
 
 #### Ultra Ego movement and expressions
 
@@ -197,7 +197,7 @@ The original game panels, the video-only Gohan cels and the new manga prints all
 
 Vegeta’s first Super Saiyan reveal takes 120 ticks. It opens with a fist, cuts to the eyes and settles on the armored grin. Ultra Ego takes 198 ticks. The black-and-white spread changes to violet after a one-second original taunt. Its page and speech direction are fixed on either side. SSJ2, God and Blue retain 60 ticks. The [Android arc account](https://en.dragon-ball-official.com/news/01_3878.html) and [Granolah account](https://en.dragon-ball-official.com/news/01_1574.html) inform the two choices. No audience ranking is implied.
 
-Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Press Create or Return at 1000 Ki to trigger the change.
+Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Press R2 + L1 or C + Q at 1000 Ki to trigger the change.
 
 ### Match music
 

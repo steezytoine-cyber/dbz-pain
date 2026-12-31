@@ -1827,11 +1827,6 @@ time = 12
 buffer.time = 1
 
 [Command]
-name = "dbz_transform"
-command = s
-time = 1
-
-[Command]
 name = "dbz_up_tap"
 command = U
 time = 1
@@ -1856,6 +1851,12 @@ triggerall = (enemynear, var(52) > 0) && !var(54)
 trigger1 = ctrl || stateno = 720 || stateno = 755 || stateno = 100
 trigger2 = stateno = [120,132]
 
+[State -1, Manual challenge]
+type = ChangeState
+value = 795
+triggerall = roundstate = 2 && ctrl && statetype = S && stateno = 0
+trigger1 = map(pain_taunt) = 1
+
 ; MID-MATCH CANON TRANSFORMATION (Works on Ground, Mid-Air, Flight, Guard, OR directly out of Hold-R2 Ki Charge — var(34) prevents double-trigger!)
 [State -1, DBZ Canon Transformation]
 type = ChangeState
@@ -1864,16 +1865,14 @@ value = 3500
 triggerall = roundstate = 2 && power >= 1000
 triggerall = var(40) < var(43) && var(34) = 0
 triggerall = (ctrl || stateno = 730 || stateno = 731 || stateno = 720 || stateno = 755)
-trigger1 = command = "dbz_transform"
-trigger2 = command = "hold_c" && command = "hold_d"
-trigger3 = command = "hold_z" && command = "hold_d"
+trigger1 = command = "hold_c" && command = "hold_d"
 
 ; EFFORTLESS DOUBLE-JUMP -> FREE 8-WAY DBZ FLIGHT (Tap Up in mid-air to float & fly anywhere around the stage!)
 [State -1, DBZ Effortless Mid-Air Flight]
 type = ChangeState
 value = 755
 trigger1 = roundstate = 2 && statetype = A && ctrl && pos y < -45 && stateno != 755
-trigger1 = command = "dbz_up_tap"
+trigger1 = command = "dbz_up_tap" || (command = "holdup" && time >= 10)
 trigger1 = stateno != 605 || time >= 8
 
 ; Guard plus a fresh L1 press slips through the incoming attack.
@@ -3773,8 +3772,8 @@ removeongethit = 1
 
 [State 731, AirChargeLightning]
 type = Explod
-trigger1 = (var(40) >= 2 || power >= 1800) && (time % 14 = 2)
-anim = 2040
+trigger1 = (var(40) = 2 || var(40) = 5) && (time % 14 = 2)
+anim = ifelse(var(40) = 5, 2044, 2040)
 pos = 0, 0
 postype = p1
 bindtime = -1
@@ -4449,6 +4448,21 @@ ctrl = 1
 type = ChangeState
 trigger1 = time >= 10 && command = "hold_w"
 value = 50
+ctrl = 1
+
+; Challenge uses the current pose bank. No armor or freeze during a taunt.
+[Statedef 795]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 195 + var(41)
+velset = 0,0
+
+[State 795, Recover]
+type = ChangeState
+trigger1 = animtime = 0 || time >= 34
+value = 0
 ctrl = 1
 
 ;--- Aerial Soft Ki Blast (Circle in Mid-Air or Flight!) ---
@@ -6354,8 +6368,8 @@ ownpal = 1
 
 [State 3500, BioLightningBurst]
 type = Explod
-trigger1 = time = 14 && var(40) >= 2
-anim = 2040
+trigger1 = time = 14 && (var(40) = 2 || var(40) = 5)
+anim = ifelse(var(40) = 5, 2044, 2040)
 pos = 0, 0
 postype = p1
 bindtime = -1
@@ -6655,7 +6669,7 @@ ignorehitpause = 1
 [State -2, ClearTransformLatchOnRelease]
 type = VarSet
 trigger1 = var(34) > 0 && stateno != 3500
-trigger1 = command != "dbz_transform" && !(command = "hold_c" && command = "hold_d") && !(command = "hold_z" && command = "hold_d")
+trigger1 = command != "hold_c" || command != "hold_d"
 v = 34
 value = 0
 ignorehitpause = 1
@@ -7081,7 +7095,7 @@ ignorehitpause = 1
 ; --- M4.2 UNIVERSAL CHARGED-KI & CANON FORM ADDITIVE FLAME AURAS (BEHIND FIGHTER!) + SSJ2 BIO-LIGHTNING ---
 __SSJ2_IGNITION__[State -2, HighKiAndSSJFlameAura]
 type = Explod
-__STILL_AURA__trigger1 = roundstate = 2 && ((var(40) = 0 && power >= 2000) || var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
+__STILL_AURA__trigger1 = roundstate = 2 && (var(40) = 1 || var(40) = 2) && (gametime % 14 = 0)
 anim = 2030
 pos = 0, 12
 postype = p1
@@ -8122,7 +8136,7 @@ trigger5 = (stateno = 1000 || stateno = 1200) && movecontact
 type = ChangeState
 value = 755
 trigger1 = (stateno = 1116 || stateno = 1118) && movehit && time >= 12
-trigger1 = command = "dbz_up_tap"
+trigger1 = command = "dbz_up_tap" || (command = "holdup" && time >= 10)
 """
 
 VEGETA_CMD_R1_SPECIALS = """
@@ -9229,6 +9243,7 @@ supermovetime = 999
 
 [State 3060, SSJ2SpiritLightning]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 6 || time = 20 || time = 34
 anim = 2040
 pos = 0, -10
@@ -10527,6 +10542,7 @@ supermovetime = 999
 
 [State 3060, ChargeBioLightning]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 6 || time = 20 || time = 34
 anim = 2040
 pos = 0, -10

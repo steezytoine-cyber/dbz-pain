@@ -28,6 +28,8 @@ ikemen/external/*
 !ikemen/external/mods/
 ikemen/external/mods/*
 !ikemen/external/mods/dbz_score.lua
+!ikemen/external/mods/dbz_controls.lua
+!ikemen/external/mods/dbz_banter.lua
 ikemen/font/
 ikemen/sound/
 ikemen/stages/kfm.*
