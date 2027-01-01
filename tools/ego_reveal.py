@@ -70,7 +70,12 @@ def panels(action,frame):
                 zoom += .17*t/duration
             elif start >= 587:
                 zoom += .16*(start+t-587)/133
-            frame(2986,3+TIMES.index(src),min(3,duration-t),zoom)
+            # Keep source lettering outside the camera. The original art and
+            # attribution in COMBAT_SPEC remain intact. Favor the ear in profile.
+            zoom += .55
+            left = round(240*zoom-640)
+            pan = max(125, left-64)
+            frame(2986,3+TIMES.index(src),min(3,duration-t),zoom,pan)
     action(2785)
     frame(2702,1,HIT)
     for i in range(8):
