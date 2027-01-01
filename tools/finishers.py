@@ -337,6 +337,7 @@ def actions(lines, vegeta, banks):
         lines.append(f"{group},{index}, {x},{y}, {ticks}, ,{blend}, {scale:.4f},{scale:.4f}")
 
     last_blow.actions(action,frame,banks,vegeta)
+    awakenings.ego_reveal.strikers(action,frame,banks,vegeta)
     if vegeta:
         destruction.actions(lines)
     else:

@@ -239,11 +239,18 @@ def replace_sff_sprites(sff_path, replacements):
                     and struct.unpack_from("<I", spr_bytes, i+20)[0] > 4
                     for i in range(0, len(spr_bytes), 28))):
         packed = ldata[:1024]
+        # Byte-identical PNGs may share a data offset without linking pose IDs.
+        # Every sprite still owns its own dimensions, pivot and remap.
+        positions = {}
         for i in range(0, len(spr_bytes), 28):
             pos, size = struct.unpack_from("<II", spr_bytes, i+16)
             assert pos >= 1024 and pos + size <= len(ldata)
-            struct.pack_into("<I", spr_bytes, i+16, len(packed))
-            packed.extend(ldata[pos:pos+size])
+            chunk = bytes(ldata[pos:pos+size])
+            struct.pack_into("<I", spr_bytes, i+16, positions.get(chunk,len(packed)))
+            if chunk in positions:
+                continue
+            positions[chunk] = len(packed)
+            packed.extend(chunk)
             packed.extend(bytes(-len(packed) % 4))
         ldata = packed
     new_pal_off = 512
@@ -6299,7 +6306,7 @@ facing = __FORM_FACING__
 sprpriority = 33
 supermovetime = __FORM_MOVETIME__
 removetime = -2
-ontop = 1
+ontop = __FORM_TOP__
 ownpal = 1
 
 [State 3500, Rising pressure]
@@ -6310,13 +6317,13 @@ id = 8721
 postype = left
 pos = 640,360
 facing = __FORM_FACING__
-sprpriority = 34
+sprpriority = __FORM_PRIORITY__
 supermovetime = __FORM_MOVETIME__
 removetime = -2
-ontop = 1
+ontop = __FORM_TOP__
 ownpal = 1
 
-[State 3500, FullScreenWhiteOut]
+__EGO_CAST__[State 3500, FullScreenWhiteOut]
 type = BGPalFX
 trigger1 = time = 14
 time = 8
@@ -11313,6 +11320,9 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
 value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundstate = 2, 40003, var(41))""" if is_vegeta else "value = 0 + var(41)")
         .replace("__RELEASE__", "44" if is_vegeta else "38")
         .replace("__FORM_FACING__", "ifelse(var(40) = 5,1,facing)" if is_vegeta else "facing")
+        .replace("__FORM_PRIORITY__", "36" if is_vegeta else "34")
+        .replace("__FORM_TOP__", "var(40) != 5" if is_vegeta else "1")
+        .replace("__EGO_CAST__", awakenings.ego_reveal.cast() if is_vegeta else "")
         .replace("__FORM_MOVETIME__", awakenings.hold(is_vegeta) + " + 10")
         .replace("__FORM_HOLD__", awakenings.hold(is_vegeta))
         .replace("__KICK_HOLD__", "" if is_vegeta else " && stateno != 1030")
@@ -11577,6 +11587,10 @@ def main():
             bake_attacks()
             bake_portraits()
         return
+    if "--ego-film" in sys.argv:
+        awakenings.bake_royal(Path(ROOT), replace_sff_sprites, source=sys.argv[sys.argv.index("--ego-film")+1])
+        sync_all_fighter_scripts(combat_only=True)
+        return
     if "--royal-panels" in sys.argv:
         awakenings.bake_royal(Path(ROOT), replace_sff_sprites)
         sync_all_fighter_scripts(combat_only=True)
@@ -11634,6 +11648,7 @@ def main():
         return
     manifest = json.load(open(os.path.join(SLICES, "manifest.json")))
     recorded = awakenings.preserve_recording(Path(ROOT))
+    ego_art = awakenings.ego_reveal.preserve(Path(ROOT))
     build_stages()
     # Sleek, tall Capcom CPS-3 proportions on 1280x720 localcoord (taller yscale vs xscale kills Funko-Pop proportions!)
     build_fighter("teen_gohan", "Teen Gohan", manifest["gohan"], manifest["gohan_ss"], xscale=1.42, yscale=1.60, attack_power=100, speed_mult=1.08)
@@ -11645,7 +11660,7 @@ def main():
     bake_attacks()
     bake_portraits()
     finishers.bake(replace_sff_sprites)
-    awakenings.bake_royal(Path(ROOT),replace_sff_sprites)
+    awakenings.bake_royal(Path(ROOT),replace_sff_sprites,ego_art)
     awakenings.restore_recording(Path(ROOT),replace_sff_sprites,recorded)
     ultimate_forms.bake(ROOT, render_r1_palette_pngs, replace_sff_sprites)
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")

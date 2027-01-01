@@ -6,7 +6,7 @@ local stages = {['Rocky Wasteland'] = canyon, ['Sunset Overpass'] = prince}
 local function playlist()
     local list = stages[stagevar('info.name')]
     if not list then return nil end
-    -- Choose only at round entry. Never change the bed on a Blue -> Ego reveal.
+    -- Choose the stage playlist at round entry. Cues below can interrupt it.
     for side = 1, 2 do
         if player(side) and (name() == 'Vegeta' or name() == 'SSJ Vegeta') then
             if side == 1 or var(40) == 5 then list = prince end
@@ -18,12 +18,18 @@ end
 -- Logical var(40) transitions. Vegeta's first two gold forms share an art bank.
 -- Offsets from the first frozen frame of state 3500, in simulation ticks.
 local gohan = {[1] = {[2] = {tick = 116, track = 'fracture'}}}
-local vegeta = {[0] = {[1] = {tick = 60, track = 'pride'}}}
+local vegeta = {
+    [0] = {[1] = {tick = 60, track = 'pride'}},
+}
+for from = 0,4 do
+    vegeta[from] = vegeta[from] or {}
+    vegeta[from][5] = {tick = 456, track = 'ultra-ego'}
+end
 local cues = {
     ['Teen Gohan'] = gohan, ['SSJ Teen Gohan'] = gohan,
     ['Vegeta'] = vegeta, ['SSJ Vegeta'] = vegeta,
 }
--- Blue -> Ultra Ego deliberately has no cue. Leave even a rival's theme alone.
+-- The Ultra Ego theme is optional. A missing cue leaves the decoder untouched.
 local function play(track)
     local file = 'data/dbzpain/music/' .. track .. '.mp3'
     if not main.f_fileExists(file) then return nil end

@@ -9,6 +9,7 @@ import last_blow
 import wave
 import io
 import awakenings
+import ego_reveal
 import combat_audio
 
 CHARS = Path(__file__).resolve().parents[1] / "ikemen/chars"
@@ -52,8 +53,10 @@ def verify(slug):
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
         if g == 2800:
             assert (w,h) == ((960,300) if j >= 30 else (640,192)), (slug,j)
-        if g == 2985 or (g == 2986 and j < 6):
+        if g == 2985 or (g == 2986 and j <= 2):
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Ungraded transformation",g,j)
+        if g == 2986 and j > 2:
+            assert (w,h,x,y) == (480,270,240,135)
         if g == 2702 and j != 1:
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Unprocessed cut-in",j)
             if j >= 10:
@@ -235,11 +238,17 @@ def verify(slug):
         assert "AILevel > 0 && var(40) = 5 && var(59) > 0 && ctrl" in cns
     assert "anim = 2790 + var(40)" in cns and "2700 + var(40)*100000" in cns
     for form in range(1,forms+1):
-        hold = {1:120,5:198}.get(form,60) if vegeta else (220 if form == 2 else 60)
+        hold = {1:120,5:ego_reveal.HOLD}.get(form,60) if vegeta else (220 if form == 2 else 60)
         assert actions[2790+form][0] == actions[2780+form][0] == hold
         if vegeta and form in (1,5):
-            assert all((2986,i) in sprites for i in range(7))
-            assert (66,6) in actions[2785][2]
+            assert all((2986,i) in sprites for i in range(3+len(ego_reveal.TIMES)))
+            assert (ego_reveal.CUT,ego_reveal.RASTER) in actions[2785][2]
+            assert actions[ego_reveal.RECEIVE][0] == ego_reveal.CUT
+            assert "anim = 2994 + (enemynear, var(41))" in cns
+            assert "triggerall = time = 14 && var(40) = 5 && numenemy" in cns
+            assert all((t,3+ego_reveal.TIMES.index(src)) in actions[2795][2] for t,src in ego_reveal.CUTS)
+            assert all((2987,i) in sprites for i in range(4))
+            assert "2987,1," in path.with_suffix(".air").read_text().split("[Begin Action 2995]")[1].split("[Begin Action")[0]
             assert "facing = ifelse(var(40) = 5,1,facing)" in cns
         elif not vegeta and form == 2:
             assert all((2985,i) in sprites for i in range(len(awakenings.GOHAN)))
@@ -294,7 +303,14 @@ def verify(slug):
         assert "enemynear, life <= 0" in cns and "anim = 2992 + (enemynear, var(41))" in cns
         assert "projhittime(3060) = [0,1] && (enemynear, movetype = H)" in cns
     # Keep the audio in both the base and alternate fighter archives.
+    for i in range(len(banks)):
+        strike = actions[ego_reveal.STRIKE+i*10000]
+        assert strike[0] == ego_reveal.CUT and (ego_reveal.HIT,40) in strike[2]
     bank = dict(combat_audio.samples(data))
+    if vegeta:
+        assert bank[9520,39] == (CHARS.parents[1]/'assets/aftermath/vegeta_ego.wav').read_bytes()
+        with wave.open(io.BytesIO(bank[9520,39])) as cue:
+            assert cue.getframerate() == 24000 and cue.getnframes() == ego_reveal.HOLD*400
     if not vegeta:
         for index,ticks in [(8,189),(10,last_blow.TOTAL)]:
             with wave.open(io.BytesIO(bank[9510,index])) as cue:

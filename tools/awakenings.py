@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import tempfile
+import ego_reveal
 
 
 def compile_cinema(tools, folder, source, program):
@@ -39,7 +40,7 @@ def bake(source, root, replace):
 
 def hold(vegeta):
     if vegeta:
-        return "ifelse(var(40) = 1,120,ifelse(var(40) = 5,198,60))"
+        return f"ifelse(var(40) = 1,120,ifelse(var(40) = 5,{ego_reveal.HOLD},60))"
     return f"ifelse(var(40) = 2,{TICKS},60)"
 
 
@@ -63,27 +64,7 @@ def custom(action, frame, vegeta, form):
             frame(2703,10+i%10,3)
         return True
     if vegeta and form == 5:
-        action(2795)
-        for i in range(9):
-            frame(2986,2,3,0.91+0.025*i,-11*i,4*i)
-        frame(2700,58,3)
-        for i in range(10):
-            frame(2986,4,3,1.22-i*0.035,0,round(112*(1-i/9)))
-        frame(2986,5,66,0.90)
-        for i in range(6):
-            frame(2986,3,3,1.02+0.04*i,-12*i,3*i)
-        frame(2700,59,3)
-        for i in range(11):
-            t = i/10
-            frame(2702,51,3,0.80+0.32*(1-t)**2,0,round(106*(1-t)**2))
-        for i in range(6):
-            frame(2962,0,3,0.92+i*0.032,-9*i,0)
-        action(2785)
-        frame(2702,1,66)
-        frame(2986,6,60,2.0,-16,232)
-        frame(2702,1,18)
-        for i in range(18):
-            frame(2703,50+i%10,3)
+        ego_reveal.panels(action,frame)
         return True
     if vegeta or form != 2:
         return False
@@ -97,12 +78,7 @@ def custom(action, frame, vegeta, form):
     return True
 
 
-def royal_sprites(folder):
-    for i in range(7):
-        yield dict(grp=2986,idx=i,path=folder/f"royal-{i}.png",ax=320 if i==6 else 720,ay=180 if i==6 else 405)
-
-
-def bake_royal(root, replace):
+def bake_royal(root, replace, art=None, source=None):
     import struct
     # Work from the already inked project cels. Keep the original banks intact.
     with tempfile.TemporaryDirectory(prefix="pain-ink-") as tmp:
@@ -110,8 +86,15 @@ def bake_royal(root, replace):
         chars = root/"ikemen/chars"
         raw = (chars/"vegeta/vegeta.sff").read_bytes()
         off,n,_,_,data = struct.unpack_from("<5I",raw,36)
-        use = {(2702,11):"first",(2702,10):"eye",(2702,40):"before",
-               (2962,0):"grin",(2702,51):"rise"}
+        if source:
+            compile_cinema(root/"tools",folder,"ego_cels.swift",folder/"film")
+            subprocess.run([str(folder/"film"),source,tmp,*map(str,ego_reveal.TIMES)],check=True)
+            art = {2:(folder/"raster.png").read_bytes()}
+            for i in range(len(ego_reveal.TIMES)):
+                art[3+i] = ego_reveal.encode((folder/f"cel-{i:02d}.rgb").read_bytes())
+        if art is None:
+            art = ego_reveal.preserve(root)
+        use = {(2702,11):"first",(2702,10):"eye"}
         for i in range(n):
             at = off+i*28
             key = struct.unpack_from("<HH",raw,at)
@@ -119,16 +102,21 @@ def bake_royal(root, replace):
                 pos,length = struct.unpack_from("<II",raw,at+16)
                 (folder/(use[key]+".png")).write_bytes(raw[data+pos+4:data+pos+length])
         compile_cinema(root/"tools",folder,"royal_panels.swift",folder/"ink")
-        subprocess.run([str(folder/"ink"),tmp],check=True)
+        subprocess.run([str(folder/"ink"),tmp,str(root/"assets/aftermath/ego_body.png")],check=True)
         for slug in ("vegeta","vegeta_ssj"):
             target = chars/slug/(slug+".sff")
             # Check the final size before replacing a working bank.
             trial = folder/target.name
             trial.write_bytes(target.read_bytes())
-            replace(trial,list(royal_sprites(folder)))
+            gold = [dict(grp=2986,idx=i,path=folder/f"royal-{i}.png",ax=720,ay=405) for i in range(2)]
+            body = [dict(grp=2987,idx=i,path=folder/f"actor-{i}.png",ax=120,ay=y)
+                    for i,y in enumerate((232,234,222,232))]
+            replace(trial,gold+body+list(ego_reveal.sprites(folder,art)))
             if trial.stat().st_size >= 100*1024**2:
                 raise ValueError("Check archive size before adding the manga panels")
             target.write_bytes(trial.read_bytes())
+        ego_reveal.sound(root)
+
 
 def preserve_recording(root):
     """Retain the approved video-only cels across a full rebuild without the MOV."""

@@ -195,7 +195,7 @@ The checked-in fighter banks contain the 53 video-only cels. To rebake them on m
 
 The original game panels, the video-only Gohan cels and the new manga prints all use `tools/arcade_grade.swift` at build time. The 480 × 270 lattice, fixed dither, indigo ink, 16 color levels per channel and 3× scan rows are shared. Use `awakenings.compile_cinema` when adding a new opaque cinematic source. Lettering stays on an independent layer. For a complete rebuild preserve the supplied recording cels from the installed bank. No video path is needed at runtime.
 
-Vegeta’s first Super Saiyan reveal takes 120 ticks. It opens with a fist, cuts to the eyes and settles on the armored grin. Ultra Ego takes 198 ticks. The black-and-white spread changes to violet after a one-second original taunt. Its page and speech direction are fixed on either side. SSJ2, God and Blue retain 60 ticks. The [Android arc account](https://en.dragon-ball-official.com/news/01_3878.html) and [Granolah account](https://en.dragon-ball-official.com/news/01_1574.html) inform the two choices. No audience ranking is implied.
+Vegeta’s first Super Saiyan reveal takes 120 ticks. It opens with a fist, cuts to the eyes and settles on the armored grin. Ultra Ego takes 720 ticks. The active opponent supplies action 2994 plus their form offset. Vegeta supplies action 2995 from dedicated group 2987 in black hair and compact chest armor without a scouter, tail, hip flaps or shoulder guards irrespective of the live form. The screen-space hit at tick 18 changes neither health nor position. The wound appears at 54, the laugh at 81 and the line at 155. The roar starts at 299. The guitar cue starts at 456, the ear close-up at 504 and the last smirk at 706. Screen direction remains fixed on both sides. SSJ2, God and Blue retain 60 ticks. The [Android arc account](https://en.dragon-ball-official.com/news/01_3878.html) and [Granolah account](https://en.dragon-ball-official.com/news/01_1574.html) inform the two choices. No audience ranking is implied.
 
 Use `python3 tools/build_ikemen.py --royal-panels` to rebuild the Vegeta panels. Use `prince-form`, `vegeta-form` and `gohan-form` in the launcher to test SSJ, Ultra Ego and SSJ2 respectively. Press R2 + L1 or C + Q at 1000 Ki to trigger the change.
 
@@ -209,12 +209,18 @@ The playlist opens on the first active round tick. Vegeta in player one, Sunset 
 | --- | --- | --- |
 | Teen Gohan SSJ to SSJ2 | Fracture at the red snap, hold tick 116 | Continue under player control |
 | Vegeta base to SSJ | Pride at the gold flash, hold tick 60 | Continue under player control |
-| Vegeta Blue to Ultra Ego | Keep the active stream and gain | Continue from the same playhead |
+| Vegeta entering Ultra Ego | At tick 456 play `ultra-ego.mp3` from the stage music folder | Without that file the current track continues from the same playhead |
 | Other changes or already transformed at spawn | No cue | Continue the active track |
 
 One native music stream follows the match mixer. Another scored reveal takes over immediately. A tie on the same tick goes to P1. At natural completion, the decoder playhead advances the playlist. Missing cue files leave the current track alone. When adding forms, match the previous and new logical form in state 3500. Count from the first held tick and verify against the animation. Never infer a transition from a sprite bank alone.
 
-Run `python3 -B tools/verify_score.py` on the Mac for two disposable matches with the game mixer muted. It checks both cue offsets, interrupted and uninterrupted themes, and the handoff to Iron. Also listen with the audio on after changing a mix.
+Run `python3 -B tools/verify_score.py` on the Mac for three disposable matches with the game mixer muted. It checks the cue offsets, interrupted and uninterrupted themes, and the handoff to Iron. Also listen with the audio on after changing a mix.
+
+### Ultra Ego reveal assets
+
+Run `python3 tools/build_ikemen.py --ego-film "/path/to/ScreenRecording_01-01-2027 5.mov"` to import the supplied 1180 × 628 fan animation. Use `--royal-panels` without the movie to preserve the installed film cels. The source is the user's recording of [Renan Roque’s fan animation](https://youtu.be/PH71ZLSGNdE). The recording stays outside Git. Only the solo shots selected in `tools/ego_reveal.py` enter group 2986. Each uses the shared arcade grade at 480 × 270 with one reusable 1440 × 810 scanline overlay. New opponents must supply action 2994 per bank, with a screen-left windup and contact on tick 18.
+
+The twelve-second cue in `assets/aftermath/vegeta_ego.wav` combines approved efforts B01, B02 and T04 with the recording's isolated laugh and two lines. The separate 22.15-second theme in `ikemen/data/dbzpain/music/ultra-ego.mp3` comes from the same upload (151.87–174.02 s). The mix compensates for volume changes under dialogue. After the excerpt, the round playlist advances. Verify with `python3 tools/verify_score.py` on macOS. Use the `vegeta-form` tester and R2 + L1 to play the transition.
 
 ### Ultra Ego destruction techniques
 
