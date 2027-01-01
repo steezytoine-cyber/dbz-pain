@@ -15520,6 +15520,7 @@ trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
+
 [State -2, First clean hit only]
 type = VarSet
 triggerall = roundstate >= 2 && !ishelper && !var(51)
@@ -16638,13 +16639,13 @@ ignorehitpause = 1
 
 [State -2, HideScouterPL]
 type = RemoveExplod
-trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720)) && NumExplod(2250)
+trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720) || numexplod(8790) || numexplod(8791)) && NumExplod(2250)
 ID = 2250
 ignorehitpause = 1
 
 [State -2, ShowScouterPL]
 type = Explod
-trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720)
+trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720) && !numexplod(8790) && !numexplod(8791)
 trigger1 = !numenemy || (!(enemynear, numexplod(8711)) && !(enemynear, numexplod(8720)))
 anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
 ID = 2250

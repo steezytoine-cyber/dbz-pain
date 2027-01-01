@@ -13635,10 +13635,131 @@ trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
+
+[State -2, Let the damage settle before KO]
+type = AssertSpecial
+triggerall = !ishelper && alive && var(40) = 2
+trigger1 = projhittime(3060) = [0,1]
+trigger2 = stateno = 3105 && var(53) && time = [0,5]
+flag = nokoslow
+flag2 = noko
+ignorehitpause = 1
+
+[State -2, Lethal direct hit or won ultimate struggle]
+type = VarSet
+triggerall = !ishelper && alive && var(40) = 2 && var(51) != 3
+triggerall = numenemy && (enemynear, life <= 0) && (enemynear, animexist(2992 + var(41)))
+trigger1 = projhittime(3060) = [0,1] && (enemynear, movetype = H)
+trigger2 = stateno = 3105 && var(53) && time = [2,6] && (enemynear, stateno = 3106)
+v = 51
+value = 5
+ignorehitpause = 1
+
+[State -2, Lethal hold]
+type = Pause
+trigger1 = var(51) = 5
+time = 324
+movetime = 0
+pausebg = 0
+ignorehitpause = 1
+
+[State -2, Ruined arena]
+type = ModifyBGCtrl
+trigger1 = var(51) = 5
+id = 8710
+value = 1
+ignorehitpause = 1
+
+[State -2, Clear label]
+type = RemoveExplod
+trigger1 = var(51) = 5
+id = 3512
+ignorehitpause = 1
+
+[State -2, Clear victim tag]
+type = RemoveExplod
+trigger1 = var(51) = 5
+redirectid = enemynear, id
+id = 2250
+ignorehitpause = 1
+
+[State -2, Lethal sound]
+type = PlaySnd
+trigger1 = var(51) = 5
+value = 9510, 10
+channel = 14
+ignorehitpause = 1
+
+[State -2, Lethal layer 0]
+type = Explod
+trigger1 = var(51) = 5
+
+anim = 2990
+id = 8790
+postype = left
+pos = 640,360
+facing = facing
+pausemovetime = 332
+supermovetime = 332
+removetime = -2
+sprpriority = 50
+ontop = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Lethal layer 1]
+type = Explod
+trigger1 = var(51) = 5
+redirectid = enemynear, id
+anim = 2992 + (enemynear, var(41))
+id = 8791
+postype = left
+pos = 640,360
+facing = -facing
+pausemovetime = 332
+supermovetime = 332
+removetime = -2
+sprpriority = 51
+ontop = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Lethal layer 2]
+type = Explod
+trigger1 = var(51) = 5
+
+anim = 2991
+id = 8792
+postype = left
+pos = 640,360
+facing = facing
+pausemovetime = 332
+supermovetime = 332
+removetime = -2
+sprpriority = 52
+ontop = 0
+ownpal = 1
+ignorehitpause = 1
+
+[State -2, Hide KO overlays until return]
+type = AssertSpecial
+trigger1 = numexplod(8790)
+flag = nobardisplay
+flag2 = nokoslow
+flag3 = noko
+ignorehitpause = 1
+
+[State -2, Consume lethal cut]
+type = VarSet
+trigger1 = var(51) = 5
+v = 51
+value = 3
+ignorehitpause = 1
+
 [State -2, First clean hit only]
 type = VarSet
 triggerall = roundstate >= 2 && !ishelper && !var(51)
-trigger1 = projhittime(3060) = [0,1] || (stateno = 3105 && time = 5 && var(53)) || (stateno = 3066 && time >= 38 && movehit)
+trigger1 = (projhittime(3060) = [0,1] && (var(40) != 2 || projhittime(3060) = 1)) || (stateno = 3105 && time = 5 && var(53)) || (stateno = 3066 && time >= 38 && movehit)
 v = 51
 value = 1
 ignorehitpause = 1
@@ -14773,13 +14894,13 @@ ignorehitpause = 1
 
 [State -2, HideScouterPL]
 type = RemoveExplod
-trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720)) && NumExplod(2250)
+trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720) || numexplod(8790) || numexplod(8791)) && NumExplod(2250)
 ID = 2250
 ignorehitpause = 1
 
 [State -2, ShowScouterPL]
 type = Explod
-trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720)
+trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720) && !numexplod(8790) && !numexplod(8791)
 trigger1 = !numenemy || (!(enemynear, numexplod(8711)) && !(enemynear, numexplod(8720)))
 anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
 ID = 2250

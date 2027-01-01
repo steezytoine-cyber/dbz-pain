@@ -29,3 +29,11 @@ Register each logical form from `power_scale.PROFILES` in `ultimate_forms.ROUTES
 Rebuild Gohan's solo wheel and banners with `python3 -B tools/build_ikemen.py --solo-arts`. Use `python3 -B tools/verify_attacks.py` to check all installed fighter variants.
 
 An approved Father-Son reply goes in `assets/aftermath/teen_gohan_father.wav` as a dry mono 24 kHz PCM16 clip of at most 1.71 seconds with the current lead. The finisher bake places its end three ticks before the beam fires. A missing take keeps the existing solo call. Keep auditions outside the game until approved.
+
+## Lethal cinematics
+
+The SSJ2 Father-Son finisher uses the supplied December 31 recording. Goku's cue at 44.45 seconds ends three ticks before release. The 324-tick extension uses an isolated Gohan cry and the game's effects, so it never switches the soundtrack. The camera cuts from the hand to the opponent, back to the walk at 63.54 seconds, and then to a final reaction and the damaged arena. The source edit returns to Cell before 70 seconds. Only reviewed attacker and energy cels are in the archive.
+
+Use `tools/last_blow.py` as the reference for future finishers. Check logical form, confirmed projectile damage or a victorious ultimate clash, and zero remaining life. Keep ordinary impact for surviving opponents. Defenders provide their own action 2992 plus the current form bank offset with the same length as the attacker and light layers. Never ship a fixed opponent. Without compatible reaction art, use normal impact. Recheck the timeline and split the receiver action for sequences of different lengths. Test both orientations, alternate spawns, missed attacks, nonlethal hits, KO, round reset and mirroring before signing off a new matchup.
+
+To refresh reviewed footage, use `python3 -B tools/build_ikemen.py --walk-down SOURCE.mov` with the original 1180 × 670 recording. The approved audio stems are in assets/aftermath. Keep new auditions separate.

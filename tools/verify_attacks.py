@@ -5,6 +5,9 @@ import re
 import struct
 import power_scale
 import ultimate_forms
+import last_blow
+import wave
+import io
 import awakenings
 import combat_audio
 
@@ -280,8 +283,22 @@ def verify(slug):
             assert pos+16+size <= len(data)
             clips.add(idx)
         pos = nxt
+    # Every defender must be able to supply the current form on either side.
+    for offset in range(len(banks) + int(slug.endswith('_ssj'))):
+        assert actions[2992 + offset*10000][0] == last_blow.TOTAL
+    if not vegeta:
+        assert set(i for g,i in sprites if g==2990) == set(range(len(last_blow.TIMES)))
+        for n in (2990,2991):
+            assert actions[n][0] == last_blow.TOTAL
+        assert max(last_blow.TIMES) < 69.5
+        assert "enemynear, life <= 0" in cns and "anim = 2992 + (enemynear, var(41))" in cns
+        assert "projhittime(3060) = [0,1] && (enemynear, movetype = H)" in cns
     # Keep the audio in both the base and alternate fighter archives.
     bank = dict(combat_audio.samples(data))
+    if not vegeta:
+        for index,ticks in [(8,189),(10,last_blow.TOTAL)]:
+            with wave.open(io.BytesIO(bank[9510,index])) as cue:
+                assert cue.getframerate()==24000 and cue.getnframes()==ticks*400
     for group, size in ((9520, 49), (9521, 8), (9522, 15)):
         for index in range(size):
             assert len(bank[group, index]) > 44, (slug, group, index)

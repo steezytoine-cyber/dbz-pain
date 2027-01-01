@@ -11,6 +11,7 @@ import rivals
 import destruction
 import cell_games
 import awakenings
+import last_blow
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets" / "aftermath"
@@ -200,6 +201,7 @@ def impact(vegeta):
     if vegeta:
         contact += " || projhittime(3068) = [0,1] || (stateno = 3066 && time = 92 && (enemynear, stateno = 3067))"
     else:
+        contact = contact.replace("projhittime(3060) = [0,1]", "(projhittime(3060) = [0,1] && (var(40) != 2 || projhittime(3060) = 1))")
         contact += " || (stateno = 3066 && time >= 38 && movehit)"
     layers = []
     for i, name in enumerate(("Sky and landscape", "Spirit", "Form", "Blast and cinders")):
@@ -255,6 +257,7 @@ trigger2 = (stateno = 3066 || stateno = 3068 || stateno = 3100) && time <= 1
 v = 51
 value = 0
 
+{"" if vegeta else last_blow.trigger()}
 [State -2, First clean hit only]
 type = VarSet
 triggerall = roundstate >= 2 && !ishelper && !var(51)
@@ -333,6 +336,7 @@ def actions(lines, vegeta, banks):
             scale *= 1672/1440
         lines.append(f"{group},{index}, {x},{y}, {ticks}, ,{blend}, {scale:.4f},{scale:.4f}")
 
+    last_blow.actions(action,frame,banks,vegeta)
     if vegeta:
         destruction.actions(lines)
     else:
@@ -653,6 +657,8 @@ def bake(replace, prebuilt=None):
             father = ART / "teen_gohan_father.wav"
             if slug == "teen_gohan" and father.is_file():
                 sounds[8] = father_son_call(sounds[4], father.read_bytes())
+            if slug == "teen_gohan":
+                sounds[10] = (ART/"teen_gohan_walk.wav").read_bytes()
             rivals.bake(folder,slug,sprite,ART,sprites,sounds)
             for name in (slug,slug+"_ssj"):
                 target = ROOT/"ikemen/chars"/name/name

@@ -7397,13 +7397,13 @@ ignorehitpause = 1
 
 [State -2, HideScouterPL]
 type = RemoveExplod
-trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720)) && NumExplod(2250)
+trigger1 = (roundstate != 2 || numexplod(8711) || numexplod(8720) || numexplod(8790) || numexplod(8791)) && NumExplod(2250)
 ID = 2250
 ignorehitpause = 1
 
 [State -2, ShowScouterPL]
 type = Explod
-trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720)
+trigger1 = roundstate = 2 && !NumExplod(2250) && !numexplod(8711) && !numexplod(8720) && !numexplod(8790) && !numexplod(8791)
 trigger1 = !numenemy || (!(enemynear, numexplod(8711)) && !(enemynear, numexplod(8720)))
 anim = 2250 + ifelse(power >= 2500, 3, ifelse(power >= 1500, 2, ifelse(power >= 800, 1, 0)))
 ID = 2250
@@ -11562,6 +11562,10 @@ def sync_all_fighter_scripts(*, combat_only=False):
 def main():
     import sys
     ultimate_forms.validate()
+    if "--walk-down" in sys.argv:
+        finishers.last_blow.bake(Path(ROOT), sys.argv[sys.argv.index("--walk-down")+1], replace_sff_sprites)
+        sync_all_fighter_scripts(combat_only=True)
+        return
     if "--solo-arts" in sys.argv:
         ultimate_forms.bake(ROOT, render_r1_palette_pngs, replace_sff_sprites)
         sync_all_fighter_scripts(combat_only=True)
