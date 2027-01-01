@@ -14915,6 +14915,7 @@ trigger1 = 1
 fv = 5
 value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(220, max(0, p2dist x * 0.5 - 132)), (var(27) - (enemynear, var(27))) * 26))
 
+; Texture width follows the palette. Solo ultimates use the 640px cels.
 [State 3100, BeamShaft]
 type = Explod
 trigger1 = time >= 1
@@ -14923,7 +14924,7 @@ ID = 3101
 postype = p1
 pos = 115, -205
 removetime = 1
-scale = max(0.02, (fvar(5) - 115) / ifelse(var(53), 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(53), 0.92, 1.09)
+scale = max(0.02, (fvar(5) - 115) / ifelse(var(56) >= 30, 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(56) >= 30, 0.92, 1.09)
 sprpriority = 4
 ownpal = 1
 
@@ -15074,7 +15075,7 @@ anim = 2800 + var(56) + (time / 2) % 8
 pos = 115, -205
 postype = p1
 removetime = 1
-scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(53), 960.0, 640.0)), ifelse(var(53), 1.32, 1.85) * min(1.0, (28-time) / 7.0)
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(56) >= 30, 960.0, 640.0)), ifelse(var(56) >= 30, 1.32, 1.85) * min(1.0, (28-time) / 7.0)
 supermovetime = 999
 sprpriority = 5
 ownpal = 1

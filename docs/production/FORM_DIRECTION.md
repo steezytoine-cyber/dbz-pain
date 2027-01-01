@@ -19,3 +19,13 @@ The [Cell Games profile](https://en.dragon-ball-official.com/news/01_1166.html) 
 2. Check base and every transformation independently. Record pose bank, portrait, light color, arc rhythm, speech frequency, power changes, and whether the music stays, switches or returns. Verify the build-up precedes the release.
 3. Register aliases in rivals.py and dbz_banter.lua. Record challenges, named opponents, replies, idle lines, punishes and low-life reactions. Keep names out of mirror matches. Set line lengths in ticks and test interruption, pause, tag and round reset.
 4. Test both sides in a quiet match, then with pressure and the soundtrack. Review the HUD, hair edges, pose changes, aura onset and release, callouts, clash and stage damage. Archive evidence and distinguish observed behavior from design decisions before signoff.
+
+## Form-specific ultimate review
+
+The [official Cell Games account](https://en.dragon-ball-official.com/news/01_1166.html) places Goku's encouragement and Gohan's final one-handed Kamehameha after his SSJ2 awakening. Reserve the spirit, father dialogue, one-arm release and joint victory shot for that form. The earlier slots follow fighting game precedent from the move lists for [base Teen Gohan](https://sparkingzerometa.com/characters/gohan-teen/profile) and [SSJ Teen Gohan](https://sparkingzerometa.com/characters/gohan-teen-super-saiyan/profile). Super Kamehameha and Raging Masenko are design choices for this roster. Our Masenko is a sustained beam that can enter a clash.
+
+Register each logical form from `power_scale.PROFILES` in `ultimate_forms.ROUTES`. The build rejects missing assignments. For every new fighter, document the story source, any game precedent, and which choices are original. Verify moves separately from presentation. Test both spawn variants, CPU choices, held R1 at low and full Ki, transforms, both screen sides, hit, miss and clash victory. Check that the pose, assist, banner, call, projectile and victory shot all belong to the current form. Never infer an ultimate restriction from a character's first appearance alone.
+
+Rebuild Gohan's solo wheel and banners with `python3 -B tools/build_ikemen.py --solo-arts`. Use `python3 -B tools/verify_attacks.py` to check all installed fighter variants.
+
+An approved Father-Son reply goes in `assets/aftermath/teen_gohan_father.wav` as a dry mono 24 kHz PCM16 clip of at most 1.71 seconds with the current lead. The finisher bake places its end three ticks before the beam fires. A missing take keeps the existing solo call. Keep auditions outside the game until approved.

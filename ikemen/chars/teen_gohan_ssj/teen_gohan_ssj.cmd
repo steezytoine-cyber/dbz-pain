@@ -401,7 +401,7 @@ triggerall = stateno = 1030 && movehit
 trigger1 = command = "holdup" || var(18) = 1
 
 ; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
-;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
+;   R1+Square (500): Masenko | R1+Triangle (1000): Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Super Kamehameha / Raging Masenko / SSJ2 Father-Son
 
 ; MID-AIR R1 + Triangle (y) at 1000+ Power: Aerial Super Kamehameha (cancelable from Air Normals, Air Masenko, & Super Dragon Flight!)
 [State -1, Gohan Mid-Air Super Kamehameha]
@@ -440,8 +440,8 @@ trigger4 = stateno = 750 && movecontact
 
 ; NOTE: Tapping R1 in mid-air intentionally triggers NOTHING (Circle handles Air Soft Ki Blast!).
 
-; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
-[State -1, Gohan R1+Cross Father-Son Kamehameha]
+; R1 + Cross (a) at 2000+ Power: Super Kamehameha / Raging Masenko / SSJ2 Father-Son
+[State -1, Gohan R1+Cross form ultimate]
 type = ChangeState
 value = 3060
 triggerall = !(enemynear, var(52)) || ((enemynear, stateno = 3060) && (enemynear, time <= 12))

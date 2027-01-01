@@ -87,6 +87,42 @@ sprpriority = 34
 ontop = 1
 ownpal = 1
 """ if rush else ""
+    if not vegeta and not rush:
+        pose = """
+[State 3060, Solo charge silhouette]
+type = Explod
+trigger1 = time = 14 && var(40) < 2
+anim = 2742 + var(40)
+ID = 8722
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 34
+ontop = 1
+ownpal = 1
+
+[State 3060, Solo charge light]
+type = Explod
+trigger1 = time = 14 && var(40) < 2
+anim = 2744 + var(40)
+ID = 8723
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 35
+ontop = 1
+ownpal = 1
+
+[State 3060, SSJ Masenko call]
+type = PlaySnd
+trigger1 = time = 14 && var(40) = 1
+value = 9521, 5
+channel = 15
+"""
     return f"""
 [State 3060, End the small eye insert before the full-screen portrait]
 type = RemoveExplod
@@ -153,7 +189,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
-trigger1 = {"0" if sphere or blows else "var(40) != 5" if rush else "1"}
+trigger1 = {"0" if sphere or blows else "var(40) != 5" if rush else "1" if vegeta else "var(40) = 2"}
 value = 9510, {9 if rush else 8}
 channel = 15
 """
@@ -180,6 +216,8 @@ def impact(vegeta):
         else:
             # Only the winner of a struggle still needs a character shot.
             condition = " && stateno = 3105"
+        if not vegeta and i == 1:
+            condition += " && var(40) = 2"
         if vegeta and i == 0:
             anim = f"ifelse(stateno = 3068 || (stateno = 3066 && var(40) = 5), 2963, {anim})"
         if not vegeta and i == 0:
@@ -270,7 +308,7 @@ ignorehitpause = 1
 
 [State -2, Winning call]
 type = PlaySnd
-trigger1 = var(51) = 1 && stateno = 3105
+trigger1 = var(51) = 1 && stateno = 3105{" && var(40) = 2" if not vegeta else ""}
 value = 9510, 4
 channel = 15
 ignorehitpause = 1
@@ -320,7 +358,34 @@ def actions(lines, vegeta, banks):
         for i in range(30):
             frame(2703,10*form+i%10,2)
 
+    # Solo arts hold on the actual attack pose, with separate gathering light.
+    # The shared plates in 2702/2,3,12,13 all contain the father's silhouette.
+    if not vegeta:
+        for form in (0,1):
+            bank = banks[form][1]
+            action(2742+form)
+            frame(2702,1,60)
+            for i in range(36):
+                u = 1 - (1-i/35)**3
+                z = 4.0 - 1.42*u
+                x = -45 if form else 18
+                y = round((224 if form else 190)*z)
+                frame(bank,16 if form else 4,3,z,x,y+(i%3-1)*2)
+            action(2744+form)
+            frame(2702,1,60)
+            for i in range(36):
+                u = 1 - (1-i/35)**3
+                z = 4.0 - 1.42*u
+                x = (-45 if form else 18) + (19 if form else -38)*z
+                y = (-6 if form else 19)*z
+                frame(2802,(0 if form else 10)+i%8,3,
+                      .33+1.29*(i/35)**2, round(x), round(y), "AS225D210")
+
     def focus(form):
+        if not vegeta and form < 2:
+            for i in range(21):
+                frame(2702,11 if form else 0,2,.78+.006*i,-i,0)
+            return
         for i in range(21):
             frame(2702,10*form+(3 if form and not vegeta else 2),2,0.78+0.105*(1-(1-i/20)**2),-i,0)
 
@@ -363,7 +428,7 @@ def actions(lines, vegeta, banks):
                     if vegeta:
                         frame(2702,10*form+2,3,0.78+0.24*ease,round(-48*ease),round(48*ease))
                     else:
-                        frame(2702,10*form+2 if form else 3,3,1.53-0.75*ease,round(415*(1-ease)),round(267*(1-ease)))
+                        frame(2700,i%13,3)
         action(2741+10*rush)
         frame(2702,1,60)
         for i in range((duration-60)//3):
@@ -423,7 +488,7 @@ def actions(lines, vegeta, banks):
                     frame(bank,pose,2,3.55,-186+8*i,523)
                 else:
                     shake = (0,-4,5,-2)[i%4]
-                    frame(bank,116 if not vegeta and bank == 200 else 13,2,3.69+i*0.024,-202+3*i,525+i*3+shake)
+                    frame(bank,13 if vegeta or not bank else 116 if bank == 200 else 17,2,3.69+i*0.024,-202+3*i,525+i*3+shake)
 
         action(base+3)
         frame(2702,1,lead)
@@ -475,6 +540,33 @@ def lead_in(wav, ticks):
             dest.setparams(source.getparams())
             dest.writeframes(bytes(800*ticks)+source.readframes(source.getnframes()))
         return buf.getvalue()
+
+
+def father_son_call(gohan, father):
+    """Sequence two approved takes inside one paused cinematic, at 60 Hz."""
+    def pcm(clip):
+        with wave.open(io.BytesIO(clip)) as src:
+            if src.getparams()[:3] != (1, 2, 24000) or not src.getnframes():
+                raise ValueError("Expected nonempty mono 24 kHz PCM16 dialogue")
+            return src.readframes(src.getnframes())
+
+    # Move tick 14 starts the freeze. The shot leaves the hand on tick 38.
+    # Shorten only the quiet pre-roll in the current take if the reply needs it.
+    first = pcm(gohan)
+    reply = pcm(father)
+    end = (HOLD["g"] + 38 - 14 - 3) * 800
+    excess = len(first) + 3 * 800 + len(reply) - end
+    if excess > 0 and excess <= 30 * 800:
+        prefix = struct.unpack(f"<{excess//2}h", first[:excess])
+        if max(map(abs, prefix)) < 128:
+            first = first[excess:]
+    if len(first) + 3 * 800 + len(reply) > end:
+        raise ValueError("Trim dialogue before mixing to avoid overlap at release")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as dst:
+        dst.setparams((1,2,24000,0,"NONE","not compressed"))
+        dst.writeframes(first + bytes(end-len(first)-len(reply)) + reply)
+    return buf.getvalue()
 
 
 def update_sound(path, sounds):
@@ -557,6 +649,10 @@ def bake(replace, prebuilt=None):
             for i,k in enumerate(kinds):
                 sounds[6+i] = impact_sound(k,HOLD[k])
                 sounds[8+i] = lead_in(sounds[4+i], {"g":64,"v":67,"r":8}[k])
+            # Slot 8 is gated by form in windup. Slot 4 stays solo on clash victory.
+            father = ART / "teen_gohan_father.wav"
+            if slug == "teen_gohan" and father.is_file():
+                sounds[8] = father_son_call(sounds[4], father.read_bytes())
             rivals.bake(folder,slug,sprite,ART,sprites,sounds)
             for name in (slug,slug+"_ssj"):
                 target = ROOT/"ikemen/chars"/name/name

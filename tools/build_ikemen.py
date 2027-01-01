@@ -17,6 +17,7 @@ import destruction
 import cell_games
 import awakenings
 import combat_audio
+import ultimate_forms
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IKEMEN = os.path.join(ROOT, "ikemen")
@@ -264,7 +265,7 @@ def replace_sff_sprites(sff_path, replacements):
     print(f"Upserted {len(replacements)} sprites ({len(handled)} replaced, {added} added) in {sff_path} (total={new_num_spr})")
 
 
-def render_r1_palette_pngs(pre, out_dir, ego=False, ssj2=False):
+def render_r1_palette_pngs(pre, out_dir, ego=False, ssj2=False, form=0):
     """Render 4-Star Dragon Ball Radial Special Wheel (480x248: Triangle=Top, Circle=Right, Cross=Bottom, Square=Left)."""
     import subprocess
     os.makedirs(out_dir, exist_ok=True)
@@ -282,9 +283,9 @@ def render_r1_palette_pngs(pre, out_dir, ego=False, ssj2=False):
         if is_vegeta
         else [
             ("sq",  "left",   "MASENKO",         "",         "500"),
-            ("tri", "top",    "SUPER KAMEHAMEHA","",         "1000"),
+            ("tri", "top",    "KAMEHAMEHA",     "",         "1000"),
             ("cir", "right",  "SUPER DRAGON",    "FLIGHT",   "500"),
-            ("x",   "bottom", "FATHER-SON KAMEHAMEHA", "",   "ULT 2000"),
+            ("x",   "bottom", ultimate_forms.GOHAN[form], "",   "ULT 2000"),
         ]
     )
     if ssj2:
@@ -889,6 +890,8 @@ def beam_trails(lines, vegeta):
         trail(2604, 1, 640, .96, 36, 12, 0, 23)
         trail(2605, 1, 640, .96, 36, 0, 0, 23)
         trail(2606, 3, 960, 1.20, 40, 0, 20, 34)
+        trail(2607, 0, 640, 1.67, 40, 0, 20, 34)
+        trail(2608, 1, 640, 1.54, 40, 0, 20, 34)
 
 
 # Facing-relative directions. Down keeps the existing 410 -> 605 launcher.
@@ -1137,7 +1140,7 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
                 755: [(49,6),(86,7),(10,6),(86,7)],
                 605: [(46,1),(49,1),(48,2),(51,2),(49,-1)],
                 1116: [(44,3),(45,6),(46,6),(47,6),(49,8),(10,-1)],
-                3060: [(82,16),(4,22),(13,4,6,0),(13,34),(67,5),(85,4),(0,3)],
+                3060: [(82,14),(16,24),(17,4,6,0),(17,8),(16,3),(17,19),(67,7),(85,6),(0,3)],
             }
         if awakened:
             # Keep the first three elements in Masenko, the launcher and
@@ -1517,6 +1520,12 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     for aid in range(2100,2105):
         lines.append(f"\n[Begin Action {aid+20}]\n{aid},1, 0,0, -1")
 
+    if not is_vegeta:
+        for aid in range(2100,2105):
+            index = 2 if aid in (2100,2104) else 0
+            lines.append(f"\n[Begin Action {aid+10}]\n{aid},{index}, 0,0, -1")
+        for i in range(2):
+            lines.append(f"\n[Begin Action {2093+i}]\n2086,{i+1}, 0,0, -1")
     # M3 Beam Struggle, Dialogue Cut-Ins, Scouter PL Badges & Ground Destruction FX
     def energy_loop(number,group,palette=0,box=None):
         lines.append(f"\n[Begin Action {number}]")
@@ -1554,6 +1563,9 @@ def build_air(is_ssj=False, form_banks=None, is_vegeta=False):
     #   2095: Strobing Storm Sky Lightning Bolts
     lines.append("\n[Begin Action 2080]\n2080,0, 0,0, -1")
     lines.append("\n[Begin Action 2081]\nLoopstart\n2081,0, 0,0, 5\n2081,1, 0,0, 5")
+    if not is_vegeta:
+        energy_loop(2096,2801,0, "-145, -108, 145, 108")
+        energy_loop(2097,2801,1, "-145, -108, 145, 108")
     energy_loop(2082,2801,3, "-145, -108, 145, 108")
     energy_loop(2083,2800,3)
     energy_loop(2084,2802,4)
@@ -5899,6 +5911,7 @@ trigger1 = 1
 fv = 5
 value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(220, max(0, p2dist x * 0.5 - 132)), (var(27) - (enemynear, var(27))) * 26))
 
+; Texture width follows the palette. Solo ultimates use the 640px cels.
 [State 3100, BeamShaft]
 type = Explod
 trigger1 = time >= 1
@@ -5907,7 +5920,7 @@ ID = 3101
 postype = p1
 pos = 115, -205
 removetime = 1
-scale = max(0.02, (fvar(5) - 115) / ifelse(var(53), 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(53), 0.92, 1.09)
+scale = max(0.02, (fvar(5) - 115) / ifelse(var(56) >= 30, 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(56) >= 30, 0.92, 1.09)
 sprpriority = 4
 ownpal = 1
 
@@ -6057,7 +6070,7 @@ anim = 2800 + var(56) + (time / 2) % 8
 pos = 115, -205
 postype = p1
 removetime = 1
-scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(53), 960.0, 640.0)), ifelse(var(53), 1.32, 1.85) * min(1.0, (28-time) / 7.0)
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(56) >= 30, 960.0, 640.0)), ifelse(var(56) >= 30, 1.32, 1.85) * min(1.0, (28-time) / 7.0)
 supermovetime = 999
 sprpriority = 5
 ownpal = 1
@@ -8044,7 +8057,7 @@ def update_select_and_config():
 
 GOHAN_CMD_R1_SPECIALS = """
 ; TEEN GOHAN — PHASE 2 APPROVED KIT (CD-07/09):
-;   R1+Square (500): Masenko | R1+Triangle (1000): Super Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Father-Son Kamehameha
+;   R1+Square (500): Masenko | R1+Triangle (1000): Kamehameha | R1+Circle (500): Super Dragon Flight (Melee Anti-Air) | R1+Cross (2000): Super Kamehameha / Raging Masenko / SSJ2 Father-Son
 
 ; MID-AIR R1 + Triangle (y) at 1000+ Power: Aerial Super Kamehameha (cancelable from Air Normals, Air Masenko, & Super Dragon Flight!)
 [State -1, Gohan Mid-Air Super Kamehameha]
@@ -8083,8 +8096,8 @@ trigger4 = stateno = 750 && movecontact
 
 ; NOTE: Tapping R1 in mid-air intentionally triggers NOTHING (Circle handles Air Soft Ki Blast!).
 
-; R1 + Cross (a) at 2000+ Power: FATHER-SON KAMEHAMEHA (All Ranges — Gohan signature beam ultimate!)
-[State -1, Gohan R1+Cross Father-Son Kamehameha]
+; R1 + Cross (a) at 2000+ Power: Super Kamehameha / Raging Masenko / SSJ2 Father-Son
+[State -1, Gohan R1+Cross form ultimate]
 type = ChangeState
 value = 3060
 triggerall = !(enemynear, var(52)) || ((enemynear, stateno = 3060) && (enemynear, time <= 12))
@@ -9129,8 +9142,22 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 0
 
+[State 3060, Solo banner]
+type = Explod
+trigger1 = time = 15 && var(40) < 2
+anim = 2093 + var(40)
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1,20,520),618
+bindtime = -1
+removetime = 76
+ontop = 1
+ownpal = 1
+removeongethit = 1
+
 [State 3060, FatherSonBanner]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 15
 anim = 2090
 ID = 3512
@@ -9181,6 +9208,7 @@ supermovetime = 0
 ; Iconic Celestial Spirit of Goku towering behind Teen Gohan guiding the Kamehameha!
 [State 3060, GokuCelestialSpirit]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 8
 anim = 2081
 ID = 3514
@@ -9196,16 +9224,30 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 0
 
+[State 3060, Forehead charge]
+type = Explod
+trigger1 = var(40) = 1 && time = [15,37]
+anim = 2900 + (time/2)%8
+ID = 3514
+postype = p1
+pos = 29,-347
+bindtime = 1
+removetime = 1
+scale = 0.35+(time-15)*0.019,0.35+(time-15)*0.019
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+
 [State 3060, SideCoilCoreOrb]
 type = Explod
-trigger1 = time = 14 && var(40) != 2
-anim = 2075
+trigger1 = var(40) = 0 && time = [16,37]
+anim = 2910 + (time/2)%8
 ID = 3514
-pos = -55, -176
+pos = -55, -265
 postype = p1
-bindtime = -1
-removetime = 24
-scale = 0.50, 0.50
+bindtime = 1
+removetime = 1
+scale = 0.30+(time-16)*0.018,0.30+(time-16)*0.018
 sprpriority = 5
 trans = addalpha
 alpha = 208, 256
@@ -9346,14 +9388,14 @@ time = 38
 ampl = -17
 freq = 105
 
-@beam(3060, 3, 118, -206, 2606)
+@beam(3060, 3, 118, -206, ifelse(var(40) = 2,2606,2608-var(40)))
 
 [State 3060, FatherSonBeamProj]
 type = Projectile
 trigger1 = animelem = 3
 ProjID = 3060
 projpriority = 100
-projanim = 2082
+projanim = ifelse(var(40) = 2,2082,2097-var(40))
 projhitanim = 2071
 projremanim = 2320
 projscale = 1.48, 1.36
@@ -9362,7 +9404,7 @@ projremovetime = 84
 projhits = 10
 projmisstime = 3
 velocity = 40, 0
-offset = 195, -206
+offset = 195, ifelse(var(40) = 1,-230,-206)
 attr = S, HP
 damage = 42, 0
 animtype = Heavy
@@ -11187,6 +11229,8 @@ def render_fighter_cmd(is_vegeta):
 
 def beam_effects(match):
     state, element, x, y, action = match.groups()
+    if state == "3060" and element == "3":
+        y = "ifelse(var(40) = 1,-230,-206)"
     layers = [("Travel with the projectile", "0"), ("Release glow", "10")]
     if state in ("1116","1118"):
         layers[0] = ("Upper Galick stream", "ifelse(var(40) = 5,20,0)")
@@ -11242,7 +11286,7 @@ def render_fighter_cns(is_vegeta, max_form, start_form, start_bank):
         DBZ_CNS_STATES
         .replace("\n[Statedef -2]\n", "\n[Statedef -2]\n" + finishers.impact(is_vegeta), 1)
         .replace("__STRUGGLE_COLOR__", "ifelse(var(53), 40, ifelse(prevstateno = 3055, 10, 20))" if is_vegeta
-                 else "ifelse(var(53), 30, ifelse(prevstateno = 3055, 10, 0))")
+                 else "ifelse(var(53), ifelse(var(40) = 2,30,10-10*var(40)), ifelse(prevstateno = 3055, 10, 0))")
         .replace("__MATCHUP__", rivals.banter("vegeta" if is_vegeta else "teen_gohan"))
         .replace("__RUN_CURVE__", "ifelse(time = 0, 0.74, ifelse(time < 4, 1.18, 0.94))" if is_vegeta
                  else "ifelse(var(40) = 2, ifelse(time = 0, 0.30, ifelse(time < 5, 1.49, 1.07)), "
@@ -11279,7 +11323,7 @@ value = ifelse(var(40) = 5 && var(59) >= 21 && anim != 40003 && alive && roundst
         .replace("__STILL_AURA__", "" if is_vegeta else "triggerall = !(var(40) = 2 && stateno = 0)\n")
         .replace("__ARC_INTERVAL__", "18" if is_vegeta else "ifelse(stateno = 0, 47, 18)")
         .replace("__PUNISH_STEP__", "12" if is_vegeta else "ifelse(var(40) = 2, 21, 12)")
-        .replace("__WHEEL__", "ifelse(var(40) = 5,20,0)" if is_vegeta else "ifelse(var(40) = 2,20,0)")
+        .replace("__WHEEL__", "ifelse(var(40) = 5,20,0)" if is_vegeta else "var(40)*10")
         .replace("__FORM_STRENGTH__", power_scale.strength(slug, max_form))
         .replace("__MAX_FORM__", str(max_form))
         .replace("__START_FORM__", str(start_form))
@@ -11390,6 +11434,7 @@ def write_fighter_scripts(slug, xscale, yscale, attack_power, speed_mult, jump_v
         ego_cards = render_r1_palette_pngs(pre, os.path.join(pal_tmp,"ego"), ego=True)
         base_reps.extend(dict(grp=k,idx=1,path=path,ax=0,ay=0) for k,path in ego_cards.items())
     else:
+        base_reps.extend(card for card in ultimate_forms.cards(render_r1_palette_pngs, Path(pal_tmp)) if card["idx"] != 0)
         cards = render_r1_palette_pngs(pre, os.path.join(pal_tmp,"ssj2"), ssj2=True)
         base_reps.extend(dict(grp=k,idx=1,path=path,ax=0,ay=0) for k,path in cards.items())
     ss_reps = list(base_reps)
@@ -11516,6 +11561,11 @@ def sync_all_fighter_scripts(*, combat_only=False):
 
 def main():
     import sys
+    ultimate_forms.validate()
+    if "--solo-arts" in sys.argv:
+        ultimate_forms.bake(ROOT, render_r1_palette_pngs, replace_sff_sprites)
+        sync_all_fighter_scripts(combat_only=True)
+        return
     if "--scripts-only" in sys.argv or "--combat-only" in sys.argv:
         sync_all_fighter_scripts(combat_only="--combat-only" in sys.argv)
         if "--combat-only" not in sys.argv:
@@ -11593,6 +11643,7 @@ def main():
     finishers.bake(replace_sff_sprites)
     awakenings.bake_royal(Path(ROOT),replace_sff_sprites)
     awakenings.restore_recording(Path(ROOT),replace_sff_sprites,recorded)
+    ultimate_forms.bake(ROOT, render_r1_palette_pngs, replace_sff_sprites)
     print("DBZ PAIN IKEMEN GO BUILD COMPLETE!")
 
 

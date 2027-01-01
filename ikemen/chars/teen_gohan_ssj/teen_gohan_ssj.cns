@@ -8058,6 +8058,40 @@ ontop = 1
 ownpal = 1
 
 
+[State 3060, Solo charge silhouette]
+type = Explod
+trigger1 = time = 14 && var(40) < 2
+anim = 2742 + var(40)
+ID = 8722
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 34
+ontop = 1
+ownpal = 1
+
+[State 3060, Solo charge light]
+type = Explod
+trigger1 = time = 14 && var(40) < 2
+anim = 2744 + var(40)
+ID = 8723
+postype = left
+pos = 640,360
+facing = facing
+supermovetime = 240
+removetime = -2
+sprpriority = 35
+ontop = 1
+ownpal = 1
+
+[State 3060, SSJ Masenko call]
+type = PlaySnd
+trigger1 = time = 14 && var(40) = 1
+value = 9521, 5
+channel = 15
+
 [State 3060, Wind pressure]
 type = Explod
 trigger1 = time = 14
@@ -8082,7 +8116,7 @@ volumescale = 23
 [State 3060, Declaration]
 type = PlaySnd
 trigger1 = time = 14
-trigger1 = 1
+trigger1 = var(40) = 2
 value = 9510, 8
 channel = 15
 
@@ -8127,8 +8161,22 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 0
 
+[State 3060, Solo banner]
+type = Explod
+trigger1 = time = 15 && var(40) < 2
+anim = 2093 + var(40)
+ID = 3512
+postype = left
+pos = ifelse(teamside = 1,20,520),618
+bindtime = -1
+removetime = 76
+ontop = 1
+ownpal = 1
+removeongethit = 1
+
 [State 3060, FatherSonBanner]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 15
 anim = 2090
 ID = 3512
@@ -8179,6 +8227,7 @@ supermovetime = 0
 ; Iconic Celestial Spirit of Goku towering behind Teen Gohan guiding the Kamehameha!
 [State 3060, GokuCelestialSpirit]
 type = Explod
+triggerall = var(40) = 2
 trigger1 = time = 8
 anim = 2081
 ID = 3514
@@ -8194,16 +8243,30 @@ ownpal = 1
 removeongethit = 1
 supermovetime = 0
 
+[State 3060, Forehead charge]
+type = Explod
+trigger1 = var(40) = 1 && time = [15,37]
+anim = 2900 + (time/2)%8
+ID = 3514
+postype = p1
+pos = 29,-347
+bindtime = 1
+removetime = 1
+scale = 0.35+(time-15)*0.019,0.35+(time-15)*0.019
+sprpriority = 5
+ownpal = 1
+removeongethit = 1
+
 [State 3060, SideCoilCoreOrb]
 type = Explod
-trigger1 = time = 14 && var(40) != 2
-anim = 2075
+trigger1 = var(40) = 0 && time = [16,37]
+anim = 2910 + (time/2)%8
 ID = 3514
-pos = -55, -176
+pos = -55, -265
 postype = p1
-bindtime = -1
-removetime = 24
-scale = 0.50, 0.50
+bindtime = 1
+removetime = 1
+scale = 0.30+(time-16)*0.018,0.30+(time-16)*0.018
 sprpriority = 5
 trans = addalpha
 alpha = 208, 256
@@ -8348,10 +8411,10 @@ freq = 105
 [State 3060, Travel with the projectile]
 type = Explod
 trigger1 = animelem = 3
-anim = 0 + 2606
+anim = 0 + ifelse(var(40) = 2,2606,2608-var(40))
 ID = 9060
 postype = p1
-pos = 118, -206
+pos = 118, ifelse(var(40) = 1,-230,-206)
 bindtime = 0
 removetime = -2
 sprpriority = 3
@@ -8361,10 +8424,10 @@ removeongethit = 1
 [State 3060, Release glow]
 type = Explod
 trigger1 = animelem = 3
-anim = 10 + 2606
+anim = 10 + ifelse(var(40) = 2,2606,2608-var(40))
 ID = 9060
 postype = p1
-pos = 118, -206
+pos = 118, ifelse(var(40) = 1,-230,-206)
 bindtime = 0
 removetime = -2
 sprpriority = 3
@@ -8378,7 +8441,7 @@ triggerall = !(fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
 trigger1 = animelem = 3
 ProjID = 3060
 projpriority = 100
-projanim = 2082
+projanim = ifelse(var(40) = 2,2082,2097-var(40))
 projhitanim = 2071
 projremanim = 2320
 projscale = 1.48, 1.36
@@ -8387,7 +8450,7 @@ projremovetime = 84
 projhits = 10
 projmisstime = 3
 velocity = 40, 0
-offset = 195, -206
+offset = 195, ifelse(var(40) = 1,-230,-206)
 attr = S, HP
 damage = 42, 0
 animtype = Heavy
@@ -8412,7 +8475,7 @@ triggerall = (fvar(12) > 0 && ((enemynear, fvar(12)) - fvar(12)) >= 12)
 trigger1 = animelem = 3
 ProjID = 3060
 projpriority = 100
-projanim = 2082
+projanim = ifelse(var(40) = 2,2082,2097-var(40))
 projhitanim = 2071
 projremanim = 2320
 projscale = 1.48, 1.36
@@ -8421,7 +8484,7 @@ projremovetime = 84
 projhits = 10
 projmisstime = 3
 velocity = 40, 0
-offset = 195, -206
+offset = 195, ifelse(var(40) = 1,-230,-206)
 attr = S, HP
 damage = 42, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 30, 14, ifelse(((enemynear, fvar(12)) - fvar(12)) >= 20, 17, 20))
 animtype = Heavy
@@ -11457,7 +11520,7 @@ value = prevstateno = 3060
 type = VarSet
 trigger1 = time = 0
 v = 56
-value = ifelse(var(53), 30, ifelse(prevstateno = 3055, 10, 0))
+value = ifelse(var(53), ifelse(var(40) = 2,30,10-10*var(40)), ifelse(prevstateno = 3055, 10, 0))
 
 [State 3100, SetCooldown]
 type = VarSet
@@ -11602,6 +11665,7 @@ trigger1 = 1
 fv = 5
 value = p2dist x * 0.5 + max(-min(220, max(0, p2dist x * 0.5 - 132)), min(min(220, max(0, p2dist x * 0.5 - 132)), (var(27) - (enemynear, var(27))) * 26))
 
+; Texture width follows the palette. Solo ultimates use the 640px cels.
 [State 3100, BeamShaft]
 type = Explod
 trigger1 = time >= 1
@@ -11610,7 +11674,7 @@ ID = 3101
 postype = p1
 pos = 115, -205
 removetime = 1
-scale = max(0.02, (fvar(5) - 115) / ifelse(var(53), 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(53), 0.92, 1.09)
+scale = max(0.02, (fvar(5) - 115) / ifelse(var(56) >= 30, 960.0, 640.0)) * min(1.0, time / 5.0), ifelse(var(56) >= 30, 0.92, 1.09)
 sprpriority = 4
 ownpal = 1
 
@@ -11761,7 +11825,7 @@ anim = 2800 + var(56) + (time / 2) % 8
 pos = 115, -205
 postype = p1
 removetime = 1
-scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(53), 960.0, 640.0)), ifelse(var(53), 1.32, 1.85) * min(1.0, (28-time) / 7.0)
+scale = max(0.10, (fvar(5) - 115 + (time+1)*110) / ifelse(var(56) >= 30, 960.0, 640.0)), ifelse(var(56) >= 30, 1.32, 1.85) * min(1.0, (28-time) / 7.0)
 supermovetime = 999
 sprpriority = 5
 ownpal = 1
@@ -12238,7 +12302,7 @@ ignorehitpause = 1
 
 [State -2, Winning call]
 type = PlaySnd
-trigger1 = var(51) = 1 && stateno = 3105
+trigger1 = var(51) = 1 && stateno = 3105 && var(40) = 2
 value = 9510, 4
 channel = 15
 ignorehitpause = 1
@@ -12262,7 +12326,7 @@ ignorehitpause = 1
 
 [State -2, Spirit]
 type = Explod
-trigger1 = var(51) = 1 && stateno = 3105
+trigger1 = var(51) = 1 && stateno = 3105 && var(40) = 2
 anim = 2701
 ID = 8712
 postype = left
@@ -13487,7 +13551,7 @@ ignorehitpause = 1
 [State -2, Show R1 Palette Base]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && !NumExplod(2100)
-anim = 2100 + ifelse(var(40) = 2,20,0)
+anim = 2100 + var(40)*10
 ID = 2100
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -13502,7 +13566,7 @@ pausemovetime = 999
 [State -2, Glow Slot 0 Square Left (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2101)
-anim = 2101 + ifelse(var(40) = 2,20,0)
+anim = 2101 + var(40)*10
 ID = 2101
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -13517,7 +13581,7 @@ pausemovetime = 999
 [State -2, Glow Slot 1 Triangle Top (1000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 1000 && !NumExplod(2102)
-anim = 2102 + ifelse(var(40) = 2,20,0)
+anim = 2102 + var(40)*10
 ID = 2102
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -13532,7 +13596,7 @@ pausemovetime = 999
 [State -2, Glow Slot 2 Circle Right (500+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 500 && !NumExplod(2103)
-anim = 2103 + ifelse(var(40) = 2,20,0)
+anim = 2103 + var(40)*10
 ID = 2103
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450
@@ -13547,7 +13611,7 @@ pausemovetime = 999
 [State -2, Glow Slot 3 Cross Bottom ULTIMATE (2000+ Power)]
 type = Explod
 trigger1 = !AILevel && command = "hold_z" && var(22) >= 5 && roundstate = 2 && power >= 2000 && !NumExplod(2104)
-anim = 2104 + ifelse(var(40) = 2,20,0)
+anim = 2104 + var(40)*10
 ID = 2104
 postype = left
 pos = ifelse(teamside = 1, 16, 784), 450

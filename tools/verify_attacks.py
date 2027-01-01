@@ -4,6 +4,7 @@ import math
 import re
 import struct
 import power_scale
+import ultimate_forms
 import awakenings
 import combat_audio
 
@@ -46,6 +47,8 @@ def verify(slug):
             assert g in allowed, (slug,"form pose outside its bank",g,j)
         if g < 2000 and 38 <= j <= 119:
             assert (w,h,x,y) == (400,400,168,310), (slug,g,j)
+        if g == 2800:
+            assert (w,h) == ((960,300) if j >= 30 else (640,192)), (slug,j)
         if g == 2985 or (g == 2986 and j < 6):
             assert (w,h,x,y) == (1440,810,720,405), (slug,"Ungraded transformation",g,j)
         if g == 2702 and j != 1:
@@ -62,6 +65,7 @@ def verify(slug):
     banks = sorted(g for g,j in sprites if g < 500 and j == 5)
     assert len(banks) == (5 if vegeta else 3) - slug.endswith("_ssj")
     cns = path.with_suffix(".cns").read_text()
+    assert cns.count("ifelse(var(56) >= 30, 960.0, 640.0)") == 2
     forms = 5 if vegeta else 2
     profile = "vegeta" if vegeta else "teen_gohan"
     assert power_scale.strength(profile, forms) in cns
@@ -192,12 +196,26 @@ def verify(slug):
         assert len(transform) >= 4 and transform[3] == (14,14) and actions[base+3500][0] == 38
         assert transform[2][1] == (18 if vegeta else 3)
         charge = 3061 if vegeta else 3060
-        assert (44 if vegeta else 38, 116 if ssj2 else 13) in actions[base+charge][2]
+        assert (44 if vegeta else 38, 116 if ssj2 else 17 if not vegeta and (bank == 1 or slug.endswith("_ssj")) else 13) in actions[base+charge][2]
         assert actions[base+charge][0] == (96 if vegeta else 88)
         assert ((11,13) in actions[base+1119][2] if vegeta else (12,118 if ssj2 else 17) in actions[base+1015][2])
         if vegeta:
             keys = dict(actions[base+1026][2])
             assert [keys[t] for t in range(3,32,4)] == [65,64,61,39,42,71,66,16]
+    if not vegeta:
+        ultimate_forms.validate()
+        assert all((2086,i) in sprites for i in (1,2))
+        assert all((g,2) in sprites for g in (2100,2104))
+        assert all(actions[i][0]==168 for i in range(2742,2746))
+        assert "projanim = ifelse(var(40) = 2,2082,2097-var(40))" in cns
+        for charge in ("Forehead charge", "SideCoilCoreOrb", "Charge in the extended right palm"):
+            assert "postype = p1" in cns.split(", " + charge + "]")[1].split("[State ")[0]
+        for marker in ("GokuCelestialSpirit", "FatherSonBanner", "Winning call", "Spirit]", "Declaration"):
+            block = cns.split(", "+marker,1)[1].split("[State ",1)[0]
+            assert "var(40) = 2" in block, (slug,marker)
+        for i in (2700,102700,2740,102740,2742,2743,2744,2745):
+            block = path.with_suffix(".air").read_text().split(f"[Begin Action {i}]")[1].split("[Begin Action")[0]
+            assert not re.search(r"(?m)^2702,(?:2|3|12|13|22|23),",block), (slug,i)
     # Every branch of the director references live art and ends at the pause boundary.
     for base, length in [(2740,180 if vegeta else 168)] + ([(2750,102)] if vegeta else []):
         assert actions[base][0] == actions[base+1][0] == length
@@ -225,11 +243,14 @@ def verify(slug):
             assert [j for _,j in actions[2792][2]] == list(range(len(awakenings.GOHAN)))
         else:
             assert (20,10*form+1) in actions[2790+form][2]
-        assert (60,10*form+2) in actions[2740+100000*form][2]
+        if vegeta or form == 2:
+            assert (60,10*form+2) in actions[2740+100000*form][2]
+        else:
+            assert (60,0) in actions[102740][2]
         assert actions[2740+100000*form][0] == (180 if vegeta else 168)
         winner = actions[2700+100000*form]
         assert winner[0] == 138 and (4,10*form) in winner[2]
-        assert ((24,10*form+2) if vegeta else (50,10*form+3)) in winner[2]
+        assert ((24,10*form+2) if vegeta else (50,11 if form == 1 else 23)) in winner[2]
         if vegeta:
             assert (60,2 if form == 5 else 10*form+3) in actions[2750+100000*form][2]
             assert actions[2750+100000*form][0] == 102

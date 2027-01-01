@@ -130,8 +130,11 @@ def main():
             print("Already in Ultra Ego. Double-tap forward for the shoulder rush.")
             print("After a hit, stay neutral to see the grin or interrupt it with a counter.")
         elif mode >= 6:
-            pad, keys = (("R1+□  Masenko     R1+△  Kamehameha     R1+×  Father-Son", "D+A    D+S    D+Z"),
-                         ("R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"))[mode%2]
+            if mode % 2:
+                pad, keys = "R1+○  Galick Gun     R1+△  Big Bang     R1+×  Final Flash", "D+X    D+S    D+Z"
+            else:
+                pad, keys = "R1+□  Masenko     R1+△  Kamehameha     R1+×  Ultimate", "D+A    D+S    D+Z"
+                print("R1+Cross by form — Base Super Kamehameha, SSJ Raging Masenko, SSJ2 Father-Son.")
         print(f"\n{CHOICES[mode]}\nDualSense    {pad}\nKeyboard     {keys}")
         if mode == 17:
             print("Pick P1, CPU, then stage. Create tags in team fights.")

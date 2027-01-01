@@ -31,9 +31,9 @@ Simulation Rate: **60 Hz** (`1280×720` localcoord)
 | `1105, 1106` | Soft Ki Blast (Ground / Air) | Standalone `Circle` (`b`) | 0 | Strictly isolated from `R1 + Circle` (`command != "hold_z"`). |
 | `1115, 1117` | Hard Ki Blast / Air Barrage | `Tap R1` (`var(25) = 1..11`) | `-250` | Ground 2-hit blast (`1115`) / Air 3-shot explosive barrage (`1117`). |
 | `1015/1016, 1018` | **R1 + Square** (Signature 1) | `hold_z + x` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Masenko** (forehead stacked-palm charge `pose 16` + golden spark `2060` → high double-palm thrust `pose 17` firing jagged golden-amber beam `2061/2062`); Vegeta = **Spirit Breaking Cannon** (relentless Saiyan rushdown `1015→1016/1017` + point-blank gut detonation / air dive-rush `1018`). |
-| `3055, 3056` | **R1 + Triangle** (Super Tier) | `hold_z + y` (Ground / Air) | **`-1000`** | **Phase 2.5 Authentic:** Gohan = **Super Kamehameha** (blazing electric cyan-blue beam `2063/2064` + Budokai Eye Cut-In); Vegeta outside Ultra Ego = **Big Bang Attack** (Super Tier! One-arm straight-out open-palm stance `pose 16`, crackling electric-blue sphere `2070`, massive `ampl=-16` screen shake, 480×420 sky-pillar mushroom-dome explosion `2071`, crater `2301`). |
+| `3055, 3056` | **R1 + Triangle** (Super Tier) | `hold_z + y` (Ground / Air) | **`-1000`** | **Phase 2.5 Authentic:** Gohan = **Kamehameha** (SSJ2 Flash Kamehameha) (blazing electric cyan-blue beam `2063/2064` + Budokai Eye Cut-In); Vegeta outside Ultra Ego = **Big Bang Attack** (Super Tier! One-arm straight-out open-palm stance `pose 16`, crackling electric-blue sphere `2070`, massive `ampl=-16` screen shake, 480×420 sky-pillar mushroom-dome explosion `2071`, crater `2301`). |
 | `1116, 1118` | **R1 + Circle** (Technical) | `hold_z + b` (Ground / Air) | **`-500`** | **Phase 2.5 Authentic:** Gohan = **Super Dragon Flight** (invulnerable-startup melee rising anti-air uppercut launcher — cancelable on hit into Super Dash/Flight/Air Kamehameha); Vegeta outside Ultra Ego = **Galick Gun** (authentic Saiyan Saga side-coil charge `pose 17` → royal violet-magenta beam `2072/2200` + downward air Galick Gun). |
-| `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan = **Father-Son Kamehameha** (`3060` at all ranges) or SSJ2 forward + R1 + Cross for **Two Blows**; Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
+| `3065/3066, 3060, 3068` | **R1 + X** (Cinematic Ultimate) | `hold_z + a` (Ground) | **`-2000`** | **See Ultra Ego destruction techniques below for form 5.** Gohan uses **Super Kamehameha** in base, **Raging Masenko** in SSJ and **Father-Son Kamehameha** in SSJ2. SSJ2 forward + R1 + Cross selects **Two Blows**. Vegeta = Distance-triggered dual-DNA (**Pain Rush** `3065` at close range `<= 320px`, **Final Flash** `3060` at mid/long range `> 320px`). |
 | `3100, 3105, 3106` | Beam Struggle | Opposing Super/Ultimate beams | 0 | Cosmic speedlines, 9-stage mash meter, white-out detonation. |
 | `3500` | Canon Transformation | `R2+L1` | `-1000` | Gohan `Base→SSJ→SSJ2`; Vegeta `Base→SSJ→SSJ2→SSG→SSB→Ultra Ego`. Phase 1 adds `var(34)` release latch. |
 
@@ -179,7 +179,7 @@ The [official Cell Games profile](https://en.dragon-ball-official.com/news/01_11
 | Forward + R1 + Square | 500 | Flash Kick covers a short gap. Tap Up on a clean hit to chase into an air string. A miss or block leaves Gohan grounded. Neutral keeps Masenko. |
 | R1 + Triangle | 1000 | Flash Kamehameha releases on action tick 14 instead of 18. It has higher projectile priority against ordinary shots. It cannot answer an ultimate in a beam struggle. |
 | Forward + R1 + Cross | 2000 | Two Blows starts with a 102-tick cut-in. The first punch is live on ticks 21–31. Its dash stops after 11 ticks and cannot turn around. The second hit on follow-up tick 36 sends a pressure wave across the sky and changes the arena only after contact. |
-| Neutral R1 + Cross | 2000 | Father-Son Kamehameha stays available at any range. SSJ2 charges alone before the camera reveals Goku. The right-hand release stays in the clash victory shot. |
+| Neutral R1 + Cross | 2000 | Only SSJ2 has Father-Son Kamehameha, at any range. SSJ2 charges alone before the camera reveals Goku. The right-hand release stays in the clash victory shot. |
 
 The opponent can time L1 against the first punch. A sufficiently stronger standing guard can brace it and take chip. During an incoming ultimate beam's response window, even a forward input yields to the beam route. The kick and two blows never start a struggle. Super Dragon Flight remains on R1 + Circle. Aerial commands retain their prior behavior.
 
@@ -243,7 +243,9 @@ Use the finisher fights in the playtest menu for a 3000 Ki start against a CPU w
 
 | Move | Charge hold | Release | Clean hit |
 | --- | ---: | --- | --- |
-| Gohan, Father-Son Kamehameha | 168 ticks | Goku is revealed first. The shot widens to show the one-handed charge. Projectile on move tick 38. | Blue column, shattered wasteland or bridge |
+| Base Gohan, Super Kamehameha | 168 ticks | Solo cyan charge and two-hand release on tick 38. | Blue column and stage break |
+| SSJ Gohan, Raging Masenko | 168 ticks | Overhead gold charge and two-hand release on tick 38. | Blue column and stage break |
+| SSJ2 Gohan, Father-Son Kamehameha | 168 ticks | Goku joins Gohan for the one-handed charge. Projectile on move tick 38. | Blue column, shattered wasteland or bridge |
 | Vegeta, Final Flash | 180 ticks | Push in on two widely separated charges. Projectile on move tick 44. | Orbital blast and burning terrain |
 | Vegeta, Pain Rush | 102 ticks | Close approach at or below 320 body distance. Attack starts on move tick 21. | Confirmed rush, violet dome and rubble |
 
@@ -269,6 +271,6 @@ Start two beam ultimates within 12 live ticks. A timely response selects Final F
 
 ### Energy animation
 
-All beam trails, heads and palm bursts cycle eight cels. Sprite groups 2800 through 2803 hold the shaft, leading edge, hand flare and clash. The struggle reads the original attack once on entry. A simultaneous ultimate uses Gohan's blue-white energy against Vegeta's gold. Regular struggles use Masenko amber, Kamehameha cyan, Galick violet. The hit-confirmed Pain Rush finish has a violet and gold beam.
+All beam trails, heads and palm bursts cycle eight cels. Sprite groups 2800 through 2803 hold the shaft, leading edge, hand flare and clash. The struggle reads the original attack once on entry. A simultaneous ultimate uses Gohan's cyan, amber or blue-white energy according to form. The contact point uses the actual shaft width of 640 or 960 pixels. Regular struggles use Masenko amber, Kamehameha cyan, Galick violet. The hit-confirmed Pain Rush finish has a violet and gold beam.
 
 Use the existing projectile velocity, facing, angle and start offset for travel. Each trail keeps its head aligned to the projectile and retracts at the palm. The shared clash uses one animated center, owned by Player 1. Both beams scale against the live score and separation. The visual effects have no independent attack boxes.

@@ -724,6 +724,12 @@ func renderStormLightning() -> [String: Any] {
     return ["path": saveBitmap(rep, "fx_storm_lightning.png"), "ax": 0, "ay": 0]
 }
 
+if CommandLine.arguments.count == 6 && CommandLine.arguments[3] == "--solo-banners" {
+    _ = renderUltimateBanner("solo-0.png", title: CommandLine.arguments[4] + "!!", subtitle: "TEEN GOHAN  •  FULL POWER", accent: (0.10, 0.60, 1.0), edge: (0.40, 0.94, 1.0))
+    _ = renderUltimateBanner("solo-1.png", title: CommandLine.arguments[5] + "!!", subtitle: "SUPER SAIYAN GOHAN  •  FULL POWER", accent: (0.96, 0.47, 0.10), edge: (1.0, 0.94, 0.27))
+    exit(0)
+}
+
 var manifest: [String: Any] = [:]
 
 // Slice Gohan Masenko poses (2 frames: 0=Forehead Charge, 1=High Double-Palm Fire)
