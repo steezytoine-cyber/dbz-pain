@@ -48,4 +48,4 @@ Press the center touchpad or T while standing free to challenge your opponent. T
 
 R2 + L1 (C + Q) is the sole player transformation chord. Hold R2 first and tap L1 with 1000 Ki. The engine reads the physical hat as buttons 15 through 18. A held D-pad direction takes precedence over the stick, then releases it back to the saved controls. Left and right move on screen. Attack directions and guard follow facing.
 
-Pick VS CPU on the title screen or launch `python3 tools/playtest.py select`. Use one controller for both fighters, then select a stage. For teams use VS Mode → Quick Match and select Tag.
+Pick VS CPU on the title screen or launch `python3 tools/playtest.py select`. Cross confirms your fighter, the CPU fighter and then the stage. Circle undoes one choice at a time, then returns to the title. The second cursor says CPU in Free Battle and P2 in local Versus. For teams use VS Mode → Quick Match and select Tag.
